@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wi-Fi / NordVPN — 6 widget concepts</title>
+<style>
+/* ============================================================
+   SHARED — tokens, notch backdrop, figure chrome
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+:root {
+  --sf: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+  --ink:      #12181f;
+  --ink-2:    rgba(18,24,31,.72);
+  --mut:      rgba(18,24,31,.46);
+  --mut-2:    rgba(18,24,31,.26);
+  --hair:     rgba(18,24,31,.09);
+  --hair-2:   rgba(18,24,31,.055);
+  --track:    rgba(18,24,31,.10);
+  --fill:     rgba(18,24,31,.06);
+  --fill-2:   rgba(18,24,31,.11);
+  --card:     rgba(255,255,255,.72);
+  --card-sol: #ffffff;
+  --nord:     #2f6bff;
+  --nord-deep:#1a4fd6;
+  --ok:       #1a8f3c;
+  --warm:     #b2560a;
+  --bad:      #d24a3f;
+  --free:     #7e8794;
+  --paid:     #c9cfd8;
+}
+
+body {
+  font-family: var(--sf);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.011em;
+  background: #b8bfc7;
+}
+
+/* ---- the notch strip every widget hangs from ---- */
+.notch {
+  position: relative;
+  width: 100%;
+  height: 33px;
+  background: radial-gradient(120% 340% at 50% 100%, rgba(18,24,31,.34), rgba(18,24,31,.10) 38%, transparent 66%);
+  -webkit-mask-image: radial-gradient(78% 420% at 50% 100%, #000 0 42%, transparent 72%);
+          mask-image: radial-gradient(78% 420% at 50% 100%, #000 0 42%, transparent 72%);
+}
+.notch::before {
+  content: "";
+  position: absolute;
+  left: 50%; top: 0; transform: translateX(-50%);
+  width: 172px; height: 26px;
+  border-radius: 0 0 13px 13px;
+  background: #101216;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045);
+}
+
+.page {
+  min-height: 100vh;
+  padding: 0 40px 90px;
+  background:
+    radial-gradient(140% 90% at 50% 0%, #e7ebef 0%, #ccd2d9 42%, #a9b0b8 100%);
+}
+
+/* ---- concept header ---- */
+.chead { display: flex; align-items: baseline; gap: 12px; padding: 34px 2px 4px; }
+.cno {
+  font-size: 11px; font-weight: 700; letter-spacing: .09em;
+  color: rgba(18,24,31,.42);
+}
+.cname { font-size: 19px; font-weight: 650; letter-spacing: -.02em; color: var(--ink); }
+.csub  { font-size: 12.5px; font-weight: 450; letter-spacing: 0; color: var(--mut); }
+.cdim  { margin-left: auto; font-size: 11px; font-weight: 550; letter-spacing: 0; color: rgba(18,24,31,.32); font-variant-numeric: tabular-nums; }
+
+.stage {
+  position: relative;
+  width: 760px;
+  height: 300px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* generic card shell used by several concepts */
+.card {
+  background: var(--card);
+  border-radius: 15px;
+  box-shadow:
+    0 0 0 .5px rgba(255,255,255,.72),
+    0 0 0 .5px rgba(18,24,31,.055),
+    0 10px 22px -8px rgba(18,24,31,.20),
+    0 26px 46px -26px rgba(18,24,31,.26);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* ---- tiny primitives ---- */
+.btn {
+  height: 20px; padding: 0 10px; border: 0; border-radius: 10px;
+  font: 600 10.5px/20px var(--sf); letter-spacing: .005em;
+  cursor: pointer; white-space: nowrap; font-variant-numeric: normal;
+}
+.btn.track { background: var(--track); color: var(--ink); }
+.btn.track:hover { background: rgba(18,24,31,.16); }
+.btn.solid { background: var(--nord); color: #fff; box-shadow: 0 1px 3px rgba(26,79,214,.3); }
+.btn.solid:hover { background: var(--nord-deep); }
+.btn.ghost { background: transparent; box-shadow: inset 0 0 0 .5px var(--hair); color: var(--ink); }
+.btn.ghost:hover { background: var(--fill); }
+.btn.link { color: var(--nord); padding: 0 2px; height: 16px; line-height: 16px; background: none; }
+.btn.link:hover { text-decoration: underline; }
+
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex: none; }
+.dot.off { background: var(--mut-2); }
+
+.arrow { display: inline-flex; width: 10px; height: 10px; flex: none; }
+.arrow svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.arrow.up svg { transform: rotate(180deg); }
+.arrow.wide { width: 8px; height: 12px; }
+.arrow.wide svg { stroke-width: 2.1; }
+
+.wico { display: inline-flex; width: 13px; height: 13px; flex: none; color: var(--mut); }
+.wico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.wico .f { fill: currentColor; stroke: none; }
+
+.nordico { display: inline-flex; width: 13px; height: 13px; flex: none; }
+.nordico svg { width: 100%; height: 100%; }
+
+/* chevron-down */
+.chv { display: inline-block; width: 5px; height: 5px; flex: none;
+  border: solid var(--mut); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); margin-left: 4px; }
+
+.n { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.n b { font-size: 15px; font-weight: 600; letter-spacing: -.02em; line-height: 20px; }
+.n b.sm { font-size: 12px; }
+.n small { font-size: 10.5px; font-weight: 500; color: var(--mut); margin-left: -1px; }
+.n.dim { color: var(--mut); }
+.n.dim b { color: var(--mut); font-weight: 550; }
+.n .dn { color: var(--nord); display: inline-flex; }
+.n .up { color: var(--ok); display: inline-flex; }
+
+.nord-blue, .nord-blue:hover { background: var(--nord); border-color: var(--nord); }
+
+/* ============================================================
+   C1 — STATUS DIAL  (instrument cluster)
+   ============================================================ */
+.c1s { width: 232px; height: 232px; padding: 15px 13px 11px; display: flex; flex-direction: column; }
+.c1s .top { display: flex; align-items: center; gap: 6px; }
+.c1s .ssid { font-size: 11.5px; font-weight: 550; letter-spacing: -.005em; color: var(--ink-2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the dial */
+.dial { position: relative; width: 100%; height: 148px; margin-top: 6px; }
+.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dialface { fill: none; stroke: var(--track); stroke-width: 8; stroke-linecap: round; }
+.dialmark { stroke: var(--mut-2); stroke-width: 1.5; }
+.dialmark.maj { stroke: var(--mut); stroke-width: 1.8; }
+.needle { stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
+.needlehub { fill: var(--ink); stroke: var(--card-sol); stroke-width: 2.4; }
+.dialarc { fill: none; stroke: var(--nord); stroke-width: 8; stroke-linecap: round;
+  filter: drop-shadow(0 1px 2px rgba(26,79,214,.28)); }
+
+/* live throughput pulses — thin tick bars that breathe */
+.pulse { position: absolute; bottom: 2px; display: flex; align-items: flex-end; gap: 3px; height: 34px; }
+.pulse span { width: 4px; border-radius: 2px 2px 0 0; display: block; }
+.pulse.dn { left: 16px; }
+.pulse.dn span { background: var(--nord); animation: pd 1.5s ease-in-out infinite; }
+.pulse.up { right: 16px; }
+.pulse.up span { background: var(--ok); animation: pu 2.1s ease-in-out infinite; }
+.pulse span:nth-child(1) { height: 34%; animation-delay: 0s; }
+.pulse span:nth-child(2) { height: 52%; animation-delay: .18s; }
+.pulse span:nth-child(3) { height: 38%; animation-delay: .36s; }
+.pulse span:nth-child(4) { height: 64%; animation-delay: .54s; }
+.pulse span:nth-child(5) { height: 46%; animation-delay: .72s; }
+@keyframes pd { 0%,100% { opacity:.34 } 50% { opacity:1 } }
+@keyframes pu { 0%,100% { opacity:.55 } 50% { opacity:1 } }
+
+.c1s .read { position: absolute; left: 0; right: 0; top: 46px; text-align: center; pointer-events: none; }
+.c1s .read .lab { font-size: 9.5px; font-weight: 600; letter-spacing: .07em; color: var(--mut); }
+.c1s .read .val { font-size: 30px; font-weight: 650; letter-spacing: -.035em; line-height: 30px; color: var(--ink); margin-top: 1px; }
+.c1s .read .unit { font-size: 10px; font-weight: 550; color: var(--mut); letter-spacing: 0; }
+
+/* VPN ring — drawn as a real ring, not a badge */
+.c1s .ring { position: relative; width: 46px; height: 46px; flex: none; }
+.c1s .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.c1s .ring .bg { fill: none; stroke: var(--paid); stroke-width: 3; }
+.c1s .ring .fg { fill: none; stroke: var(--nord); stroke-width: 3; stroke-linecap: round; }
+.c1s .ring .mid { position: absolute; inset: 0; display: grid; place-items: center; }
+.c1s .ring .flag { font-size: 15px; line-height: 1; }
+
+.c1s .row { display: flex; align-items: center; gap: 7px; }
+.c1s .r1 { margin-top: 4px; }
+.c1s .place { font-size: 12.5px; font-weight: 600; letter-spacing: -.005em; line-height: 15px; }
+.c1s .city  { font-size: 10.5px; font-weight: 500; color: var(--mut); line-height: 13px; }
+.c1s .ctrls { margin-top: auto; padding-top: 7px; display: flex; gap: 5px; }
+.c1s .ctrls .btn { flex: 1; text-align: center; }
+</style>
+</head>
+<body>@@BODY@@
+</body>
+</html>

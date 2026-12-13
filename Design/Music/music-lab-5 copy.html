@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NotchBox · Music design lab 5 · HomePod, Wheel, Case, Dock</title>
+<style>
+/* Panel tokens from Sources/HomeHTML.swift (body.v5 light / body.v6 dark). Lab-only vars: --wall, --fab, --ipod, --wh, --hub, --wg, --inner, --shell. */
+body.v5{--card:rgba(255,255,255,.52);--card-edge:rgba(255,255,255,.5);--ink:rgba(15,25,35,.92);--mut:rgba(15,25,35,.7);--track:rgba(15,25,35,.16);--playbg:rgba(15,25,35,.92);--playfg:#fff;--hair:rgba(15,25,35,.12);
+ --lab:#e7eaf1;
+ --wall:radial-gradient(60% 80% at 14% 8%,#c9ddf6,transparent 62%),radial-gradient(52% 70% at 92% 92%,#f6d3cc,transparent 62%),linear-gradient(135deg,#dde5f2,#efe3ee);
+ --fab:#e6e7eb;--ipod:linear-gradient(160deg,#fdfdfe,#d5d7dd);--wh:#eceef2;--hub:#fafafb;--wg:#5a5b61;--inner:#f4f4f6;--shell:linear-gradient(172deg,#fcfcfd,#d9dbe0)}
+body.v6{--card:rgba(255,255,255,.14);--card-edge:rgba(255,255,255,.12);--ink:#fff;--mut:rgba(255,255,255,.72);--track:rgba(255,255,255,.22);--playbg:#fff;--playfg:#111;--hair:rgba(255,255,255,.14);
+ --lab:#0b0c10;
+ --wall:radial-gradient(60% 80% at 14% 8%,#3a2a66,transparent 62%),radial-gradient(52% 70% at 92% 92%,#6b2f4e,transparent 62%),linear-gradient(135deg,#171a33,#2a1b36);
+ --fab:#2b2c31;--ipod:linear-gradient(160deg,#37383d,#0f1012);--wh:#1d1e22;--hub:#2d2e33;--wg:#b9bac0;--inner:#232428;--shell:linear-gradient(172deg,#3b3c41,#16171a)}
+:root{--acc:#8fb7da;--c2:#f0a58f;--c3:#dbe8f3;--ease:cubic-bezier(.34,1.2,.64,1);--out:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--lab);color:var(--ink);font:14px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif;min-height:100vh;font-variant-numeric:tabular-nums;transition:background .4s}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid #0a84ff;outline-offset:2px;border-radius:10px}
+::selection{background:color-mix(in srgb,var(--acc) 55%,transparent)}
+header{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:12px 32px;background:var(--card);backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 .5px 0 var(--hair)}
+header h1{font-size:15px;font-weight:650}
+.seg{display:flex;gap:2px;padding:2px;border-radius:10px;background:var(--track)}
+.seg button{padding:5px 12px;border-radius:8px;font-size:12px;font-weight:500;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--playbg);color:var(--playfg)}
+.sp{flex:1}
+main{padding:36px 32px 72px;display:flex;flex-wrap:wrap;gap:56px 44px;align-items:flex-start}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sec h2{font-size:20px;font-weight:650;letter-spacing:-.02em}
+.sec p{color:var(--mut);font-size:13px;max-width:46ch}
+.stage{position:relative;border-radius:28px;background:var(--wall);box-shadow:0 0 0 .5px var(--card-edge);display:grid;place-items:center;transition:background .4s}
+.note{flex:0 0 100%;color:var(--mut);font-size:12px;max-width:90ch}
+
+.ib{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;flex:0 0 auto;transition:transform .15s var(--out),opacity .15s}
+.ib:hover{transform:scale(1.08)}.ib:active{transform:scale(.92)}
+.ib svg{width:22px;height:22px;fill:currentColor}
+.like svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.like.on svg{fill:currentColor}
+.pp .i-play{display:none}.paused .pp .i-play{display:block}.paused .pp .i-pause{display:none}
+.spg{width:22px;height:22px;display:block;flex:0 0 auto}
+.cv{position:relative;overflow:hidden;container-type:inline-size;flex:0 0 auto}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cv span{position:absolute;left:0;right:0;bottom:9cqw;text-align:center;font:600 5.4cqw/1.2 Georgia,serif;letter-spacing:.14em;color:rgba(255,255,255,.9)}
+.t{font-size:17px;font-weight:650;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== HomePod ===== */
+.sA{width:440px;height:560px}
+.podw{display:flex;flex-direction:column;align-items:center;gap:26px}
+.pod{position:relative;width:300px;height:300px;border-radius:50%;background:var(--fab);box-shadow:0 30px 36px -10px rgba(0,0,0,.38),inset 0 0 0 1px rgba(255,255,255,.22)}
+.pod::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(45deg,rgba(0,0,0,.15) 0 1px,transparent 1px 3.5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.15) 0 1px,transparent 1px 3.5px)}
+.pod::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.5),transparent 52%),radial-gradient(circle at 72% 88%,rgba(0,0,0,.3),transparent 56%)}
+.pring{position:absolute;left:35px;top:35px;width:230px;height:230px;z-index:1;cursor:pointer;border-radius:50%}
+.pring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.pring circle{fill:none;stroke-width:7;stroke-linecap:round}
+.pring .tk{stroke:rgba(0,0,0,.2)}
+.pring .pg{stroke:var(--acc);transition:stroke .6s;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--acc) 80%,transparent))}
+.glass{position:absolute;left:65px;top:65px;width:170px;height:170px;border-radius:50%;background:#050506;overflow:hidden;z-index:2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 0 0 5px rgba(0,0,0,.14)}
+.glass .glow{position:absolute;inset:-20%;transition:opacity .8s}
+.glass .glow i{position:absolute;border-radius:50%;filter:blur(20px);animation:swirl 7s linear infinite}
+.glass .glow i:nth-child(1){width:90px;height:90px;left:20%;top:30%;background:var(--acc)}
+.glass .glow i:nth-child(2){width:80px;height:80px;left:45%;top:42%;background:var(--c2);animation-duration:9s;animation-direction:reverse}
+.glass .glow i:nth-child(3){width:70px;height:70px;left:34%;top:20%;background:var(--c3);animation-duration:11s}
+@keyframes swirl{from{transform:rotate(0) translateX(26px) rotate(0)}to{transform:rotate(360deg) translateX(26px) rotate(-360deg)}}
+.paused .glass .glow{opacity:.16}.paused .glass .glow i{animation-play-state:paused}
+.glass::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(155deg,rgba(255,255,255,.22),transparent 38%);pointer-events:none}
+.glass .zone{position:absolute;top:0;bottom:0;display:grid;place-items:center;color:rgba(255,255,255,.88);z-index:1}
+.glass .zone svg{width:24px;height:24px;fill:currentColor;opacity:.85;transition:opacity .15s,transform .15s var(--out)}
+.glass .zone:hover svg{opacity:1;transform:scale(1.15)}
+.glass .zl{left:0;width:34%}.glass .zc{left:34%;width:32%}.glass .zr{right:0;width:34%}
+.glass .zc svg{width:32px;height:32px}
+.pod .pp .i-play{display:none}.paused .pod .pp .i-play{display:block}.paused .pod .pp .i-pause{display:none}
+.plab{display:grid;grid-template-columns:56px 1fr auto auto;align-items:center;gap:12px;width:300px}
+.plab .cv{width:56px;height:56px;border-radius:12px;box-shadow:0 6px 14px rgba(0,0,0,.28)}
+.plab .meta{min-width:0}
+.plab .ib{width:34px;height:34px;color:var(--mut)}.plab .like.on{color:var(--ink)}
+
+/* ===== Wheel ===== */
+.sB{width:440px;height:560px}
+.ipod{position:relative;width:250px;height:422px;border-radius:34px;padding:18px;background:var(--ipod);box-shadow:0 30px 44px -12px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.5),inset 0 -2px 4px rgba(0,0,0,.12)}
+.screen{height:168px;border-radius:12px;background:#0b0c0e;color:#fff;padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 0 0 2px rgba(0,0,0,.7),inset 0 0 0 3px rgba(255,255,255,.09)}
+.screen .st{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:rgba(255,255,255,.72)}
+.screen .st svg{width:12px;height:12px;fill:currentColor}
+.screen .mid{display:flex;gap:11px;align-items:center}
+.screen .mid .cv{width:74px;height:74px;border-radius:8px}
+.screen .mid .meta{min-width:0}
+.screen .t{font-size:14px;white-space:normal;line-height:1.2}
+.screen .a{font-size:12px;color:rgba(255,255,255,.72);margin-top:2px}
+.screen .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
+.screen .bar i{display:block;height:100%;background:#fff}
+.screen .tm{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.72);margin-top:4px}
+.wheel{position:relative;width:196px;height:196px;border-radius:50%;margin:22px auto 0;background:var(--wh);touch-action:none;cursor:grab;box-shadow:inset 0 2px 5px rgba(0,0,0,.2),0 1px 0 rgba(255,255,255,.4)}
+.wheel.drag{cursor:grabbing}
+.wheel .grip{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from var(--rot,0deg),rgba(0,0,0,.16) 0 1deg,transparent 1deg 10deg);-webkit-mask:radial-gradient(circle,transparent 0 42%,#000 43%);mask:radial-gradient(circle,transparent 0 42%,#000 43%);pointer-events:none}
+.wheel .hub{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;background:var(--hub);box-shadow:0 2px 5px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.5);display:grid;place-items:center}
+.wheel .hub:active{transform:scale(.97)}
+.wheel .pt{position:absolute;display:grid;place-items:center;width:40px;height:40px;color:var(--wg)}
+.wheel .pt svg{width:20px;height:20px;fill:currentColor}
+.wheel .pt.like svg{fill:none;stroke:currentColor;stroke-width:2}.wheel .pt.like.on svg{fill:currentColor}
+.wheel .n{left:78px;top:6px}.wheel .s{left:78px;bottom:6px}.wheel .w{left:6px;top:78px}.wheel .e{right:6px;top:78px}
+.wheel .hub .sp2{width:22px;height:22px}
+.wheel .pt.like.on,.wheel .pt:hover{color:var(--ink)}
+
+/* ===== Case ===== */
+.sC{width:440px;height:560px}
+.cw{display:flex;flex-direction:column;align-items:center;gap:26px}
+.cs{position:relative;width:320px;height:330px;cursor:pointer}
+.cs .back{position:absolute;left:30px;top:0;width:260px;height:210px;border-radius:90px 90px 10px 10px;background:var(--inner);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 10px 24px rgba(0,0,0,.14);clip-path:inset(100% 0 0 0 round 90px 90px 10px 10px);transition:clip-path .75s var(--ease)}
+.open .cs .back{clip-path:inset(0 0 0 0 round 90px 90px 10px 10px)}
+.cs .back .cv{position:absolute;left:34px;top:34px;width:100px;height:100px;border-radius:16px;box-shadow:0 8px 18px rgba(0,0,0,.3)}
+.cs .back .info{position:absolute;left:150px;top:44px;right:16px}
+.cs .back .info .t{font-size:15px;white-space:normal;line-height:1.2}
+.cs .back .info .a{margin-top:2px}
+.cs .back .ico{position:absolute;left:146px;top:122px;display:flex;align-items:center;gap:2px}
+.cs .back .ico .ib{width:32px;height:32px;color:var(--mut)}.cs .back .ico .like.on{color:var(--ink)}
+.cs .lidf{position:absolute;left:0;top:100px;width:320px;height:82px;border-radius:84px 84px 6px 6px;background:var(--shell);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.2);transition:clip-path .6s var(--out),transform .6s var(--out);clip-path:inset(0 0 0 0 round 84px 84px 6px 6px)}
+.open .cs .lidf{clip-path:inset(100% 0 0 0);transform:translateY(8px)}
+.cs .body{position:absolute;left:0;top:180px;width:320px;height:150px;border-radius:8px 8px 80px 80px;background:var(--shell);box-shadow:0 30px 34px -12px rgba(0,0,0,.4),inset 0 -6px 12px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.18)}
+.cs .body::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:rgba(0,0,0,.22)}
+.cs .led{position:absolute;left:138px;top:248px;width:44px;height:44px;z-index:3}
+.cs .led svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.cs .led circle{fill:none;stroke-width:3.5;stroke-linecap:round}
+.cs .led .tk{stroke:rgba(0,0,0,.18)}.cs .led .pg{stroke:var(--ink);transition:stroke-dasharray .7s var(--out)}
+.cs .led i{position:absolute;left:17px;top:17px;width:10px;height:10px;border-radius:50%;background:#ff9f0a;box-shadow:0 0 10px #ff9f0a;transition:background .4s,box-shadow .4s}
+.open .cs .led i{background:#30d158;box-shadow:0 0 10px #30d158}
+.clab{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:12px;width:320px;text-align:center}
+.clab .ib{color:var(--mut)}
+.clab .meta{min-width:0}
+
+/* ===== Dock ===== */
+.sD{width:660px;height:280px;place-items:end center;padding-bottom:50px}
+.dock{position:relative;display:flex;align-items:flex-end;gap:10px;padding:12px 16px 16px;height:98px;border-radius:30px;background:var(--card);backdrop-filter:blur(28px) saturate(1.6);box-shadow:0 0 0 .5px var(--card-edge),0 20px 38px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.4)}
+.di{position:relative;width:var(--s,64px);height:var(--s,64px);border-radius:calc(var(--s,64px)*.23);flex:0 0 auto;transition:width .14s var(--out),height .14s var(--out),opacity .3s;cursor:pointer}
+.di .cv{position:absolute;inset:0;border-radius:inherit;box-shadow:0 5px 12px rgba(0,0,0,.3)}
+.di.prev{opacity:.5}
+.di .bar{position:absolute;left:0;right:0;bottom:-11px;height:4px;border-radius:2px;background:var(--track);display:none}
+.di .bar i{display:block;height:100%;border-radius:2px;background:var(--ink)}
+.di.hero .bar{display:block;cursor:pointer}
+.di .bar::before{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}
+.di .badge{position:absolute;left:50%;top:50%;width:34%;height:34%;min-width:22px;min-height:22px;margin:-17% 0 0 -17%;border-radius:50%;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);display:none;place-items:center;color:#fff}
+.di .badge svg{width:60%;height:60%;fill:currentColor}
+.paused .di.hero .badge{display:grid}
+.paused .di.hero .cv{filter:saturate(.5) brightness(.85)}
+.di .tip{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%) translateY(4px);padding:5px 11px;border-radius:10px;background:var(--card);backdrop-filter:blur(20px) saturate(1.5);box-shadow:0 0 0 .5px var(--card-edge),0 6px 16px rgba(0,0,0,.2);font-size:12px;font-weight:500;color:var(--ink);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .2s var(--out)}
+.di:hover .tip,.di:focus-visible .tip{opacity:1;transform:translateX(-50%)}
+.di.bounce{animation:bounce 1s var(--out)}
+@keyframes bounce{0%{transform:none}22%{transform:translateY(-26px)}44%{transform:none}62%{transform:translateY(-12px)}80%{transform:none}90%{transform:translateY(-4px)}100%{transform:none}}
+.dock .sep{width:1px;height:50px;background:var(--hair);margin:0 6px;align-self:center}
+.dock .ib.u{width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--mut);align-self:center}
+.dock .ib.u.like.on{color:var(--ink)}
+.dock .u .spg{width:26px;height:26px}
+
+/* ===== iPod nano 5th gen (blue). Everything is sized from --W, the body width; ratios measured from the reference render. ===== */
+.nano{--W:210px;--b1:#0a4fb8;--b2:#0b61d6;--b3:#2f84f0;
+ position:relative;width:var(--W);height:calc(var(--W)*2.333);border-radius:calc(var(--W)*.07);
+ background:linear-gradient(90deg,var(--b1) 0%,var(--b3) 4.5%,#0d68de 11%,var(--b2) 28%,#0b5fd0 55%,#0d66da 70%,var(--b3) 77%,#0a5cc8 86%,var(--b1) 100%);
+ box-shadow:0 0 0 1px var(--nrim,rgba(214,224,238,.85)),inset 0 0 0 1px rgba(255,255,255,.28),0 26px 30px -10px rgba(0,0,0,.42),0 6px 10px rgba(0,0,0,.16)}
+.nano::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 14%,transparent 78%,rgba(0,0,0,.2))}
+.nscreen{position:absolute;left:calc(var(--W)*.0758);top:calc(var(--W)*.0758);width:calc(var(--W)*.8485);height:calc(var(--W)*1.288);
+ border-radius:calc(var(--W)*.012);border:calc(var(--W)*.014) solid #04050a;
+ background:linear-gradient(90deg,rgba(255,255,255,.04) 0 71%,rgba(255,255,255,.1) 71.4%,rgba(255,255,255,.04) 100%),linear-gradient(180deg,#2a2d33,#3b3f47 45%,#2c2f35);
+ box-shadow:inset 0 0 14px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.25);z-index:1}
+.nwheel{position:absolute;left:calc(var(--W)*.1515);top:calc(var(--W)*1.4755);width:calc(var(--W)*.697);height:calc(var(--W)*.697);border-radius:50%;z-index:1;
+ background:radial-gradient(circle at 50% 28%,#fff,#eceef1 62%,#cfd3d9);
+ box-shadow:0 1px 2px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.12),inset 0 -3px 5px rgba(0,0,0,.1),inset 0 1px 0 #fff}
+.nl{position:absolute;color:#8c8f97;fill:currentColor;font:700 calc(var(--W)*.03)/1 -apple-system,"SF Pro Text",system-ui,sans-serif;letter-spacing:.07em}
+.nm{left:50%;top:8.5%;transform:translateX(-50%)}
+.nw,.ne{width:calc(var(--W)*.055);height:calc(var(--W)*.033);top:50%;margin-top:calc(var(--W)*-.0165)}
+.nw{left:8%}.ne{right:8%}
+.ns{width:calc(var(--W)*.055);height:calc(var(--W)*.033);left:50%;margin-left:calc(var(--W)*-.0275);bottom:8.5%}
+.nhub{position:absolute;left:50%;top:50%;width:50%;height:50%;margin:-25% 0 0 -25%;border-radius:50%;
+ background:radial-gradient(circle at 50% 24%,#3b8cf2,var(--b2) 52%,var(--b1));
+ box-shadow:0 0 0 1px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+
+body.v6 .nano{--nrim:rgba(120,150,215,.3)} /* dark theme: keep the metal edge, drop the white halo */
+/* nano v2: refinements after review. Only applied to the first copy on the iPod Nano 5 sub-page (class .v2). */
+.nano.v2{background:linear-gradient(90deg,var(--b1) 0%,#2872e0 3%,#2d7fe8 6.5%,#1a6ddd 13%,var(--b2) 30%,#0b5fd0 52%,#0d66da 62%,#2476e4 71%,#3382ea 77%,#2476e4 83%,#0a5cc8 91%,var(--b1) 100%)}
+.nano.v2 .nscreen{
+ background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .045 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  radial-gradient(130% 34% at 50% 0%,rgba(150,178,225,.17),transparent 72%),
+  linear-gradient(90deg,transparent 0 60%,rgba(255,255,255,.065) 72%,rgba(255,255,255,.045) 100%),
+  linear-gradient(180deg,#2b2f37,#394049 42%,#2a2e36);
+ box-shadow:inset 0 1px 0 rgba(190,210,245,.22),inset 0 0 14px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.25)}
+.nano.v2 .nhub{box-shadow:0 1px 2px rgba(0,20,70,.4),0 0 0 .5px rgba(0,30,90,.3),inset 0 1px 0 rgba(255,255,255,.3)}
+
+/* nano v3: wheel labels matched to the reference render (sizes are fractions of the wheel diameter D = .697W) */
+.nano.v3 .nl{color:#5a5c62}
+.nano.v3 .nm{top:5.7%;font:700 calc(var(--W)*.053)/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.005em}
+.nano.v3 .nw,.nano.v3 .ne{width:calc(var(--W)*.0753);height:calc(var(--W)*.0396);margin-top:calc(var(--W)*-.0198)}
+.nano.v3 .nw{left:6.7%}.nano.v3 .ne{right:6.7%}
+.nano.v3 .ns{width:calc(var(--W)*.092);height:calc(var(--W)*.0377);margin-left:calc(var(--W)*-.046);bottom:6.8%}
+
+/* nano colour switching (class .cc is added whenever the colour is not the original blue). Stops are mixes of the three sampled colours. */
+.nano.v2.cc{background:linear-gradient(90deg,var(--b1) 0%,color-mix(in srgb,var(--b2) 45%,var(--b3)) 3%,color-mix(in srgb,var(--b2) 15%,var(--b3)) 6.5%,color-mix(in srgb,var(--b2) 67%,var(--b3)) 13%,var(--b2) 30%,color-mix(in srgb,var(--b2) 90%,var(--b1)) 52%,color-mix(in srgb,var(--b2) 88%,var(--b3)) 62%,color-mix(in srgb,var(--b2) 40%,var(--b3)) 71%,var(--b3) 77%,color-mix(in srgb,var(--b2) 40%,var(--b3)) 83%,color-mix(in srgb,var(--b2) 65%,var(--b1)) 91%,var(--b1) 100%)}
+.nano.cc .nhub{background:radial-gradient(circle at 50% 24%,var(--h1),var(--h2) 52%,var(--h3));box-shadow:0 1px 2px rgba(0,0,0,.4),0 0 0 .5px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.3)}
+.nano.cc .nwheel{background:radial-gradient(circle at 50% 28%,var(--w1,#fff),var(--w2,#eceef1) 62%,var(--w3,#cfd3d9))}
+.nano.cc .nl{color:var(--nlab0,#8c8f97)}
+.nano.v3.cc .nl{color:var(--nlab,#5a5c62)}
+/* colour bar */
+.cbar{display:flex;gap:9px;align-items:center;height:28px}
+.cbar-ph{visibility:hidden}
+.csw{width:22px;height:22px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 1px 2px rgba(0,0,0,.25);transition:transform .15s var(--out),box-shadow .15s}
+.csw:hover{transform:scale(1.14)}
+.csw[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 0 0 2px var(--lab),0 0 0 3.5px var(--ink)}
+
+/* nano v4: each wheel label nudged by --dx/--dy (set by centreLabels) so its midpoint is exactly 50% of the white band */
+.nano.v4 .nl{translate:var(--dx,0px) var(--dy,0px)}
+/* label size on the v4 copy: --ls multiplies the text and icon sizes (1 = the original size) */
+.nano.v4 .nm{font-size:calc(var(--W)*.03*var(--ls,1))}
+.nano.v4 .nw,.nano.v4 .ne{width:calc(var(--W)*.055*var(--ls,1));height:calc(var(--W)*.033*var(--ls,1));margin-top:calc(var(--W)*-.0165*var(--ls,1))}
+.nano.v4 .ns{width:calc(var(--W)*.055*var(--ls,1));height:calc(var(--W)*.033*var(--ls,1));margin-left:calc(var(--W)*-.0275*var(--ls,1))}
+.slab{font-size:12px;color:var(--mut)}
+.ssz button{padding:5px 8px}
+
+/* ===== nano player screens: iPod Nano 5 - v2, designs 1 and 2. Every size is in cqw, so the screen scales with --W. ===== */
+.nano .nscreen.ps,.nano.v2 .nscreen.ps{container-type:inline-size;background:#000;color:#fff;overflow:hidden;font-family:-apple-system,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.ps::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.08),transparent 38%);z-index:9}
+.ps .layer{position:absolute;inset:0}
+.ps .pv{position:absolute;inset:0;animation:pvin .18s ease-out}
+@keyframes pvin{from{opacity:0}to{opacity:1}}
+.ps .cvr{position:relative;width:100%;height:100%;background-size:cover;overflow:hidden}
+.ps .cvr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ps.paused .cvr{filter:saturate(.55) brightness(.78)}
+.ps svg{display:block;fill:currentColor}
+.ps .toast{position:absolute;left:50%;bottom:11cqw;transform:translate(-50%,2cqw);padding:2.6cqw 4.8cqw;border-radius:6cqw;background:rgba(18,18,20,.88);font-size:5.2cqw;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .18s,transform .2s;z-index:8;pointer-events:none}
+.ps .toast.on{opacity:1;transform:translate(-50%,0)}
+.ps .vol{position:absolute;left:14cqw;right:14cqw;bottom:6cqw;height:2.4cqw;border-radius:2cqw;background:rgba(255,255,255,.28);box-shadow:0 0 0 2.6cqw rgba(18,18,20,.86);opacity:0;transition:opacity .2s;z-index:8;pointer-events:none}
+.ps .vol.on{opacity:1}
+.ps .vol i{display:block;height:100%;border-radius:inherit;background:#fff}
+/* design 1: the iPod language (grey header bar, blue selection), cover centred */
+.k1 .a-hd{position:absolute;left:0;right:0;top:0;height:10.5cqw;display:flex;align-items:center;justify-content:space-between;padding:0 3.5cqw;background:linear-gradient(180deg,#6a6e76,#3a3d44 52%,#2d3036);box-shadow:inset 0 -.4cqw 0 rgba(0,0,0,.5);font-size:5.8cqw;font-weight:700}
+.k1 .a-hd svg{width:5cqw;height:5cqw}
+.k1 .a-art{position:absolute;left:8cqw;top:15cqw;width:84cqw;height:84cqw;border-radius:1.4cqw;box-shadow:0 1.2cqw 3cqw rgba(0,0,0,.6);overflow:hidden}
+.k1 .a-info{position:absolute;left:8cqw;right:8cqw;top:104cqw}
+.k1 .a-row{display:flex;gap:2cqw;align-items:center}
+.k1 .a-t{font-size:7.6cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;flex:1}
+.k1 .a-lk{color:#1ed760;width:6cqw;height:6cqw;flex:none}
+.k1 .a-ar{font-size:6.2cqw;color:#a9adb5;margin-top:1.2cqw}
+.k1 .a-pr{position:absolute;left:8cqw;right:8cqw;top:131cqw;height:2cqw;border-radius:1cqw;background:rgba(255,255,255,.2)}
+.k1 .a-pr i,.k2 .b-pr i{display:block;height:100%;border-radius:inherit;background:#fff}
+.k1 .a-tm{position:absolute;left:8cqw;right:8cqw;top:136cqw;display:flex;justify-content:space-between;font-size:4.8cqw;color:#a9adb5;font-variant-numeric:tabular-nums}
+.k1 .a-list{position:absolute;left:0;right:0;top:10.5cqw}
+.k1 .a-it{display:flex;align-items:center;gap:3.5cqw;height:30cqw;padding:0 4cqw;border-bottom:.3cqw solid rgba(255,255,255,.09)}
+.k1 .a-it.sel{background:linear-gradient(180deg,#4e9bf5,#1d6ad3)}
+.k1 .a-th{width:20cqw;height:20cqw;flex:none;border-radius:1cqw;overflow:hidden}
+.k1 .a-it div:nth-child(2){min-width:0;flex:1}
+.k1 .a-it b{display:block;font-size:6.6cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k1 .a-it span{display:block;font-size:5.4cqw;color:#a9adb5;margin-top:.8cqw}
+.k1 .a-it.sel span{color:#d6e6ff}
+.k1 .a-it .a-lk{width:5.4cqw;height:5.4cqw}
+.k1 .a-ft{position:absolute;left:0;right:0;bottom:0;height:11cqw;display:grid;place-items:center;font-size:5cqw;color:#8a8e96}
+/* design 2: cover wash, type-led, cover pinned to the left edge */
+.k2 .b-bg{position:absolute;inset:-25%;filter:blur(18px) saturate(1.5) brightness(.62)}
+.k2 .b-bg .cvr{position:absolute;inset:0}
+.k2 .b-sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.2) 38%,rgba(0,0,0,.66))}
+.k2 .b-ctx{position:absolute;left:8cqw;right:8cqw;top:6cqw;height:6cqw;display:flex;align-items:center;gap:2.4cqw;font-size:5.2cqw;font-weight:700}
+.k2 .b-ctx>svg{width:5.4cqw;height:5.4cqw}
+.k2 .b-ctx span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k2 .b-ctx .ic{width:5.2cqw;height:5.2cqw;color:#1ed760}
+.k2 .b-cv{position:absolute;left:0;top:15cqw;width:84cqw;height:84cqw;border-radius:0 3cqw 3cqw 0;overflow:hidden;box-shadow:0 1.5cqw 4cqw rgba(0,0,0,.5)}
+.k2 .b-bot{position:absolute;left:8cqw;right:8cqw;bottom:8cqw}
+.k2 .b-t{font-size:16cqw;line-height:.98;font-weight:800;letter-spacing:-.035em;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.k2 .b-a{font-size:6.6cqw;margin-top:2.4cqw;color:rgba(255,255,255,.78);font-weight:500}
+.k2 .b-pr{height:1.4cqw;background:rgba(255,255,255,.22);border-radius:1cqw;margin-top:5cqw}
+.k2 .b-tm{display:flex;justify-content:space-between;font-size:4.4cqw;margin-top:1.8cqw;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums}
+.k2 .b-lib{padding-top:7cqw}
+.k2 .b-lh{font-size:5.2cqw;color:rgba(255,255,255,.62);padding:0 8cqw 3cqw}
+.k2 .b-li{display:flex;justify-content:space-between;align-items:center;height:16cqw;padding:0 8cqw;font-size:9cqw;font-weight:800;letter-spacing:-.025em}
+.k2 .b-li span{font-size:5.2cqw;font-weight:500;opacity:.6;letter-spacing:0}
+.k2 .b-li.sel{background:var(--acc,#fff);color:#000}
+.k2 .b-li.sel span{opacity:.7}
+/* click-wheel hit areas: Menu, back, forward, bottom button and the centre */
+.nano .wb{position:absolute;z-index:3;appearance:none;border:0;padding:0;margin:0;background:transparent;cursor:pointer;border-radius:50%}
+.nano .wb:hover{background:rgba(0,0,0,.05)}
+.nano .wb:active{background:rgba(0,0,0,.11)}
+.nano .wb:focus-visible{outline:2px solid #1ed760;outline-offset:-2px}
+.wb-m{left:28%;top:2%;width:44%;height:22%}.wb-w{left:1.5%;top:31%;width:24%;height:38%}.wb-e{right:1.5%;top:31%;width:24%;height:38%}.wb-s{left:28%;bottom:2%;width:44%;height:22%}
+.nano .wb-h{left:25%;top:25%;width:50%;height:50%}.nano .wb-h:hover,.nano .wb-h:active{background:transparent}
+.nhub:has(~ .wb-h:active){filter:brightness(.9)}
+.nano .nl.ns[data-g]{scale:1.45}
+@media (prefers-reduced-motion:reduce){.ps *,.ps{transition:none!important;animation:none!important}}
+
+/* dimension overlay (nano design 1 on the iPod Nano 5 page). Drawn in the nano's own px, so it scales with the zoom. */
+.nano{transition:transform .5s var(--out)}
+.stage.mz-stage{overflow:hidden}
+svg.mz{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:5}
+svg.mz line{stroke:#e5322d;stroke-width:.32}
+svg.mz circle{fill:#e5322d}
+svg.mz text{font:600 3.6px -apple-system,"SF Pro Text",system-ui,sans-serif;fill:#d3241f;paint-order:stroke;stroke:rgba(255,255,255,.9);stroke-width:1.1px;stroke-linejoin:round}
+.mbtn{margin-left:auto;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:500;background:var(--track);color:var(--mut)}
+.mbtn[aria-pressed=true]{background:var(--playbg);color:var(--playfg)}
+.sec p.mnote{font-size:12px}
+
+/* ===== Pages ===== */
+main.page[hidden],.seg[hidden]{display:none}
+#ipodToggle i{display:inline-block;font-style:normal;font-size:9px;margin-left:5px;transition:transform .2s var(--out)}
+#ipodToggle[aria-expanded=true] i{transform:rotate(180deg)}
+.wheel .pt.xl svg{fill:none;stroke:currentColor;stroke-width:2}.wheel .pt.xl.on svg{fill:currentColor}
+.wheel .pt.xl.on{color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+</style></head>
+<body class="v5">
+<header>
+  <h1>Music · lab 5</h1>
+  <div class="seg" id="pages" role="group" aria-label="Page">
+    <button data-p="p-main" aria-pressed="true">Main</button><button data-p="p-2" aria-pressed="false">Page 2</button><button data-p="p-3" aria-pressed="false">Page 3</button><button id="ipodToggle" aria-pressed="false" aria-expanded="false" aria-controls="subpages">iPod<i aria-hidden="true">▼</i></button>
+  </div>
+  <div class="seg" id="subpages" role="group" aria-label="iPod pages" hidden>
+    <button data-p="p-nano5" aria-pressed="false">iPod Nano 5</button><button data-p="p-nano5v2" aria-pressed="false">iPod Nano 5 - v2</button><button data-p="p-gen5" aria-pressed="false">iPod 5th Gen</button><button data-p="p-classic6" aria-pressed="false">iPod Classic 6th Gen</button>
+  </div>
+  <div class="seg" id="tracks" role="group" aria-label="Track"></div>
+  <span class="sp"></span>
+  <div class="seg" id="theme" role="group" aria-label="Appearance">
+    <button data-th="v5" aria-pressed="true">Light</button><button data-th="v6" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<main id="p-main" class="page">
+<section class="sec">
+  <h2>HomePod</h2>
+  <p>A light ring on a fabric puck. The ring fills as the song plays, the glass glows while it's playing and goes dark when paused.</p>
+  <div class="stage sA"><div class="podw" id="pod">
+    <div class="pod">
+      <div class="pring" id="pring" role="slider" tabindex="0" aria-label="Seek"><svg viewBox="0 0 230 230"><circle class="tk" cx="115" cy="115" r="102"/><circle class="pg" cx="115" cy="115" r="102" stroke-dasharray="0,641"/></svg></div>
+      <div class="glass">
+        <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+        <button class="zone zl" data-act="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+        <button class="zone zc pp" data-act="pp" aria-label="Play or pause"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></button>
+        <button class="zone zr" data-act="next" aria-label="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+      </div>
+    </div>
+    <div class="plab">
+      <div class="cv" data-cv></div>
+      <div class="meta"><div class="t ti"></div><div class="a ar"></div></div>
+      <button class="ib like" data-act="like" aria-label="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+      <svg class="spg" viewBox="0 0 24 24" role="img" aria-label="Spotify"><use href="#spot"/></svg>
+    </div>
+  </div></div>
+</section>
+
+<section class="sec">
+  <h2>Wheel</h2>
+  <p>One control, the click wheel. Drag around it to scrub, press the compass points to skip, press the centre to play or pause.</p>
+  <div class="stage sB"><div class="ipod" id="ipod">
+    <div class="screen">
+      <div class="st"><svg class="si" viewBox="0 0 24 24"><use href="#play"/></svg><span class="remm"></span></div>
+      <div class="mid"><div class="cv" data-cv></div><div class="meta"><div class="t ti"></div><div class="a ar"></div></div></div>
+      <div><div class="bar"><i id="ibar"></i></div><div class="tm"><span class="cur"></span><span class="tot"></span></div></div>
+    </div>
+    <div class="wheel" id="wheel" role="slider" tabindex="0" aria-label="Scrub wheel">
+      <div class="grip"></div>
+      <button class="pt n like" data-act="like" aria-label="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+      <button class="pt w" data-act="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+      <button class="pt e" data-act="next" aria-label="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+      <button class="pt s pp" data-act="pp" aria-label="Play or pause"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></button>
+      <button class="hub" data-act="pp" aria-label="Play or pause"></button>
+    </div>
+  </div></div>
+</section>
+
+<section class="sec">
+  <h2>Case</h2>
+  <p>The AirPods case as the player. Open means playing, with the cover on the lid. Closed means paused. The light on the front is green or amber, and its ring tracks the song.</p>
+  <div class="stage sC"><div class="cw" id="cw">
+    <div class="cs" data-act="pp" role="button" tabindex="0" aria-label="Open or close the lid">
+      <div class="back">
+        <div class="cv" data-cv></div>
+        <div class="info"><div class="t ti"></div><div class="a ar"></div></div>
+        <div class="ico">
+          <button class="ib like" data-act="like" aria-label="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+          <svg class="spg" viewBox="0 0 24 24" role="img" aria-label="Spotify"><use href="#spot"/></svg>
+        </div>
+      </div>
+      <div class="lidf"></div>
+      <div class="body"></div>
+      <div class="led"><svg viewBox="0 0 36 36"><circle class="tk" cx="18" cy="18" r="15.9155"/><circle class="pg" cx="18" cy="18" r="15.9155" stroke-dasharray="0,100"/></svg><i></i></div>
+    </div>
+    <div class="clab">
+      <button class="ib" data-act="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+      <div class="meta"><div class="t ti"></div><div class="a ar"></div></div>
+      <button class="ib" data-act="next" aria-label="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+    </div>
+  </div></div>
+</section>
+
+<section class="sec">
+  <h2>Dock</h2>
+  <p>The queue on a glass shelf. Hover to magnify and see when each song starts. The line under the current cover is the progress. Click a cover to jump to it.</p>
+  <div class="stage sD"><div class="dock" id="dock"></div></div>
+</section>
+
+<p class="note">Brothers in Arms uses the real cover from <code>Art/</code>. The other four covers are drawn stand-ins; put <code>sunsetz.jpg</code>, <code>midnight-city.jpg</code>, <code>nights.jpg</code> or <code>dreams.jpg</code> in <code>Art/</code> and they replace them on reload. Titles, artists and lengths are the real songs.</p>
+</main>
+<main id="p-2" class="page" hidden></main>
+<main id="p-3" class="page" hidden></main>
+<main id="p-nano5" class="page" hidden></main>
+<main id="p-nano5v2" class="page" hidden></main>
+<main id="p-gen5" class="page" hidden></main>
+<main id="p-classic6" class="page" hidden></main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="spot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1ed760"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M5.3 8.5c4.3-1.2 9.2-.8 13.5 1.5" stroke-width="2"/><path d="M6 12.1c3.6-1 7.4-.7 10.9 1.2" stroke-width="1.7"/><path d="M6.6 15.4c2.8-.8 5.6-.5 8.4.9" stroke-width="1.4"/></g></symbol>
+</svg>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const TR=[
+ {t:'Brothers in Arms',a:'Dire Straits',len:415,img:'../../Art/Album%20Cover%20-%20Brothers%20in%20Arms.jpg',plate:'#8fb7da',acc:'#8fb7da',c2:'#f0a58f',c3:'#dbe8f3'},
+ {t:'Sunsetz',a:'Cigarettes After Sex',len:215,img:'../../Art/sunsetz.jpg',plate:'#141515',word:'CIGARETTES AFTER SEX',acc:'#d8d2c4',c2:'#8a8678',c3:'#4a4740'},
+ {t:'Midnight City',a:'M83',len:243,img:'../../Art/midnight-city.jpg',plate:'radial-gradient(circle at 50% 40%,#ff9ad0 0 15%,transparent 16%),linear-gradient(180deg,#24093f,#8f2a8c 60%,#ff7ac6)',acc:'#ff7ac6',c2:'#7a2fd0',c3:'#2fd6e0'},
+ {t:'Nights',a:'Frank Ocean',len:307,img:'../../Art/nights.jpg',plate:'linear-gradient(180deg,#f6c26b 0 50%,#140c06 50%)',acc:'#f6b94f',c2:'#c9742a',c3:'#ffd98a'},
+ {t:'Dreams',a:'Fleetwood Mac',len:257,img:'../../Art/dreams.jpg',plate:'radial-gradient(circle at 30% 72%,rgba(230,194,122,.55),transparent 46%),linear-gradient(160deg,#1f3330,#0d1517)',acc:'#e6c27a',c2:'#2e7d6a',c3:'#8a5a2b'}
+];
+const N=TR.length, S={i:0,pos:168,playing:true,liked:true};
+const T=()=>TR[S.i], at=k=>TR[(S.i+k+N)%N];
+let lastI=null;
+
+TR.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.t;b.dataset.i=i;b.setAttribute('aria-pressed',i===0);b.onclick=()=>{S.i=i;S.pos=i?0:168;render()};$('#tracks').appendChild(b)});
+$$('#theme button').forEach(b=>b.onclick=()=>{document.body.className=b.dataset.th;$$('#theme button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+
+const cover=(t,big)=>`<img alt="" src="${t.img}" onerror="this.remove()">${t.word&&big?`<span>${t.word}</span>`:''}`;
+function go(a){
+  if(a==='pp')S.playing=!S.playing;
+  if(a==='like')S.liked=!S.liked;
+  if(a==='next'){S.i=(S.i+1)%N;S.pos=0}
+  if(a==='prev'){if(S.pos>3)S.pos=0;else{S.i=(S.i+N-1)%N;S.pos=0}}
+  render();
+}
+let swallow=false;
+document.addEventListener('click',e=>{
+  if(swallow){swallow=false;e.stopPropagation();e.preventDefault();return}
+  const b=e.target.closest('[data-act]');
+  if(!b)return;
+  // inside the case, a nested button (like) must not also toggle the lid
+  go(b.dataset.act);
+},true);
+document.addEventListener('keydown',e=>{
+  const s=e.target.closest('[role=slider]');
+  if(s&&!s.closest('.xc')){const d={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[e.key];if(d){e.preventDefault();S.pos=clamp(S.pos+d,0,T().len);render()}}
+  const c=e.target.closest('.cs');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go('pp')}
+});
+setInterval(()=>{if(S.playing){S.pos+=.25;if(S.pos>=T().len){S.i=(S.i+1)%N;S.pos=0}render()}},250);
+
+// HomePod: click the light ring to seek
+const pring=$('#pring');
+pring.addEventListener('click',e=>{
+  const r=pring.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,d=Math.hypot(e.clientX-cx,e.clientY-cy),k=r.width/230;
+  if(d<90*k||d>116*k)return;
+  let a=Math.atan2(e.clientY-cy,e.clientX-cx)+Math.PI/2;if(a<0)a+=Math.PI*2;S.pos=a/(Math.PI*2)*T().len;render();
+});
+
+// Wheel: drag around to scrub (one turn = 45 s)
+const wheel=$('#wheel');let wDrag=false,wLast=0,wMoved=0,wRot=0;
+const ang=e=>{const r=wheel.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
+wheel.addEventListener('pointerdown',e=>{if(e.target.closest('.hub'))return;wDrag=true;wMoved=0;wLast=ang(e);wheel.classList.add('drag');wheel.setPointerCapture(e.pointerId)});
+wheel.addEventListener('pointermove',e=>{
+  if(!wDrag)return;
+  const a=ang(e);let d=a-wLast;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;wLast=a;wMoved+=Math.abs(d);
+  S.pos=clamp(S.pos+d/(2*Math.PI)*45,0,T().len);wRot+=d*180/Math.PI;render();
+});
+wheel.addEventListener('pointerup',()=>{wDrag=false;wheel.classList.remove('drag');if(wMoved>.12)swallow=true;setTimeout(()=>swallow=false,0)});
+
+// Dock: magnification
+const dock=$('#dock');
+function buildDock(){
+  dock.innerHTML='';
+  [-1,0,1,2,3].forEach(k=>{
+    const t=at(k),d=document.createElement('div');
+    d.className='di '+(k<0?'prev':k===0?'hero':'next');d.dataset.k=k;d.tabIndex=0;d.dataset.base=k===0?72:64;d.style.setProperty('--s',d.dataset.base+'px');
+    if(k===0){d.dataset.act='pp';d.setAttribute('role','button');d.setAttribute('aria-label','Play or pause')}
+    else d.setAttribute('aria-label',(k<0?'Previous: ':'Play ')+t.t);
+    d.innerHTML=`<div class="cv" style="background:${t.plate}">${cover(t,true)}</div><span class="tip"></span>${k===0?'<div class="badge"><svg viewBox="0 0 24 24"><use href="#play"/></svg></div><div class="bar" id="dbar"><i></i></div>':''}`;
+    if(k!==0)d.addEventListener('click',e=>{e.stopPropagation();S.i=(S.i+k+N)%N;S.pos=0;render()});
+    dock.appendChild(d);
+  });
+  dock.insertAdjacentHTML('beforeend',`<span class="sep"></span><button class="ib u like" data-act="like" aria-label="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button><span class="ib u"><svg class="spg" viewBox="0 0 24 24" role="img" aria-label="Spotify"><use href="#spot"/></svg></span>`);
+}
+dock.addEventListener('pointermove',e=>{
+  $$('#dock .di').forEach(d=>{const r=d.getBoundingClientRect(),c=r.left+r.width/2,dx=e.clientX-c,b=+d.dataset.base;
+    d.style.setProperty('--s',(b*(1+.7*Math.exp(-(dx*dx)/(2*70*70)))).toFixed(1)+'px')});
+});
+dock.addEventListener('pointerleave',()=>$$('#dock .di').forEach(d=>d.style.setProperty('--s',d.dataset.base+'px')));
+dock.addEventListener('pointerdown',e=>{const bar=e.target.closest('.bar');if(!bar)return;const r=bar.getBoundingClientRect();S.pos=clamp((e.clientX-r.left)/r.width)*T().len;render()});
+
+const set=(sel,txt)=>$$(sel).forEach(e=>e.textContent=txt);
+function render(){
+  const t=T(),p=S.pos/t.len,rem=t.len-S.pos,R=document.documentElement.style;
+  R.setProperty('--acc',t.acc);R.setProperty('--c2',t.c2);R.setProperty('--c3',t.c3);
+  if(lastI!==S.i){
+    $$('[data-cv]').forEach(e=>{e.style.background=t.plate;e.innerHTML=cover(t,!e.closest('.plab'))});
+    buildDock();
+    $$('#tracks button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===S.i));
+    if(lastI!==null){const h=dock.querySelector('.hero');h.classList.remove('bounce');void h.offsetWidth;h.classList.add('bounce')}
+    lastI=S.i;
+  }
+  set('.ti',t.t);set('.ar',t.a);set('.cur',fmt(S.pos));set('.tot',fmt(t.len));set('.remm','−'+fmt(rem));
+  $$('.podw,#ipod,.cw,.stage.sD').forEach(d=>d.classList.toggle('paused',!S.playing));
+  $('#cw').classList.toggle('open',S.playing);
+  $$('.like').forEach(b=>{b.classList.toggle('on',S.liked);b.setAttribute('aria-pressed',S.liked)});
+  // pod
+  $('#pring .pg').setAttribute('stroke-dasharray',`${p*641},641`);
+  // wheel
+  $('#ibar').style.width=p*100+'%';
+  wheel.style.setProperty('--rot',wRot+'deg');
+  $('#ipod .si').innerHTML=`<use href="#${S.playing?'play':'pause'}"/>`;
+  // case
+  $('.cs .led .pg').setAttribute('stroke-dasharray',`${p*100},100`);
+  // dock
+  const hb=$('#dbar i');if(hb)hb.style.width=p*100+'%';
+  $$('#dock .di').forEach(d=>{const k=+d.dataset.k,tip=d.querySelector('.tip');
+    if(k===0)tip.textContent=t.t+' · −'+fmt(rem);
+    else if(k<0)tip.textContent=at(k).t;
+    else{let w=rem;for(let j=1;j<k;j++)w+=at(j).len;tip.textContent=at(k).t+' · in '+fmt(w)}});
+}
+render();
+
+// Pages
+// The page lives in the URL (?page=2, ?page=3; Main has no param) so a refresh or a shared link stays on the same page.
+var MEASURE=[],CENTRE=[]; // nanos with a dimension overlay / with centred labels; redone when their page becomes visible (hidden pages have no layout to measure)
+const PAGE_ID={'2':'p-2','3':'p-3','ipod-nano-5':'p-nano5','ipod-nano-5-v2':'p-nano5v2','ipod-5th-gen':'p-gen5','ipod-classic-6':'p-classic6'};
+const SUB=['p-nano5','p-nano5v2','p-gen5','p-classic6']; // pages under the iPod tab
+const pageFromURL=()=>PAGE_ID[new URLSearchParams(location.search).get('page')]||'p-main';
+function setSubOpen(open){$('#subpages').hidden=!open;$('#ipodToggle').setAttribute('aria-expanded',open)}
+function showPage(id){
+  if(!$('#'+id))id='p-main';
+  $$('main.page').forEach(m=>m.hidden=m.id!==id);
+  $$('button[data-p]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===id));
+  $('#ipodToggle').setAttribute('aria-pressed',SUB.includes(id));
+  if(SUB.includes(id))setSubOpen(true);
+  $('#tracks').style.display=id==='p-main'?'':'none'; // the track picker only drives the Main page
+  requestAnimationFrame(()=>{CENTRE.forEach(centreLabels);MEASURE.forEach(applyMeasure)});
+}
+$$('button[data-p]').forEach(b=>b.onclick=()=>{
+  showPage(b.dataset.p);
+  const u=new URL(location.href),n=Object.keys(PAGE_ID).find(k=>PAGE_ID[k]===b.dataset.p);
+  n?u.searchParams.set('page',n):u.searchParams.delete('page');
+  try{history.pushState(null,'',u)}catch(e){}
+});
+$('#ipodToggle').onclick=()=>setSubOpen($('#subpages').hidden); // the iPod tab only opens/closes the list
+addEventListener('popstate',()=>showPage(pageFromURL()));
+showPage(pageFromURL());
+
+// Page 2: three independent copies of the Wheel. Each has its own state, timer and drag; none share the Main page's state.
+const WHEEL_HTML=`<h2>Wheel</h2>
+  <p>One control, the click wheel. Drag around it to scrub, press the compass points to skip, press the centre to play or pause.</p>
+  <div class="stage sB"><div class="ipod xc">
+    <div class="screen">
+      <div class="st"><svg class="si" viewBox="0 0 24 24"><use href="#play"/></svg><span class="xremm"></span></div>
+      <div class="mid"><div class="cv" data-xcv></div><div class="meta"><div class="t xti"></div><div class="a xar"></div></div></div>
+      <div><div class="bar"><i class="xbar"></i></div><div class="tm"><span class="xcur"></span><span class="xtot"></span></div></div>
+    </div>
+    <div class="wheel" role="slider" tabindex="0" aria-label="Scrub wheel">
+      <div class="grip"></div>
+      <button class="pt n xl" data-xact="like" aria-label="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+      <button class="pt w" data-xact="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+      <button class="pt e" data-xact="next" aria-label="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+      <button class="pt s pp" data-xact="pp" aria-label="Play or pause"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></button>
+      <button class="hub" data-xact="pp" aria-label="Play or pause"></button>
+    </div>
+  </div></div>`;
+
+function makeWheel(sec){
+  const q=s=>sec.querySelector(s), ip=q('.ipod'), wh=q('.wheel');
+  const st={i:0,pos:168,playing:true,liked:true};
+  let last=null,drag=false,wLast=0,moved=0,rot=0,swallowX=false;
+  const T=()=>TR[st.i];
+  function act(a){
+    if(a==='pp')st.playing=!st.playing;
+    if(a==='like')st.liked=!st.liked;
+    if(a==='next'){st.i=(st.i+1)%N;st.pos=0}
+    if(a==='prev'){if(st.pos>3)st.pos=0;else{st.i=(st.i+N-1)%N;st.pos=0}}
+    draw();
+  }
+  function draw(){
+    const t=T(),p=st.pos/t.len;
+    if(last!==st.i){const cv=q('[data-xcv]');cv.style.background=t.plate;cv.innerHTML=cover(t,true);last=st.i}
+    q('.xti').textContent=t.t;q('.xar').textContent=t.a;
+    q('.xcur').textContent=fmt(st.pos);q('.xtot').textContent=fmt(t.len);q('.xremm').textContent='−'+fmt(t.len-st.pos);
+    q('.xbar').style.width=p*100+'%';
+    ip.classList.toggle('paused',!st.playing);
+    q('.si').innerHTML=`<use href="#${st.playing?'play':'pause'}"/>`;
+    const lk=q('.xl');lk.classList.toggle('on',st.liked);lk.setAttribute('aria-pressed',st.liked);
+    wh.style.setProperty('--rot',rot+'deg');
+  }
+  sec.addEventListener('click',e=>{
+    if(swallowX){swallowX=false;e.stopPropagation();e.preventDefault();return}
+    const b=e.target.closest('[data-xact]');if(b)act(b.dataset.xact);
+  },true);
+  wh.addEventListener('keydown',e=>{
+    const d={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[e.key];
+    if(d){e.preventDefault();st.pos=clamp(st.pos+d,0,T().len);draw()}
+  });
+  const ang=e=>{const r=wh.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
+  wh.addEventListener('pointerdown',e=>{if(e.target.closest('.hub'))return;drag=true;moved=0;wLast=ang(e);wh.classList.add('drag');wh.setPointerCapture(e.pointerId)});
+  wh.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const a=ang(e);let d=a-wLast;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;wLast=a;moved+=Math.abs(d);
+    st.pos=clamp(st.pos+d/(2*Math.PI)*45,0,T().len);rot+=d*180/Math.PI;draw();
+  });
+  const end=()=>{if(!drag)return;drag=false;wh.classList.remove('drag');if(moved>.12)swallowX=true;setTimeout(()=>swallowX=false,0)};
+  wh.addEventListener('pointerup',end);wh.addEventListener('pointercancel',end);
+  setInterval(()=>{if(st.playing){st.pos+=.25;if(st.pos>=T().len){st.i=(st.i+1)%N;st.pos=0}draw()}},250);
+  draw();
+}
+// Copy 1 is the iPod nano 5th gen replica (visual only, no content on the screen). Copies 2 and 3 stay as Wheel copies.
+const NANO_HTML=`<h2>iPod nano</h2>
+  <p>5th generation, blue. Built in CSS from the reference render, so it stays sharp at any size.</p>
+  <div class="stage sB"><div class="nano" role="img" aria-label="iPod nano 5th generation, blue">
+    <div class="nscreen"></div>
+    <div class="nwheel">
+      <span class="nl nm">MENU</span>
+      <svg class="nl nw" viewBox="0 0 20 12"><path d="M10 1v10L3 6zM19 1v10l-7-5z"/></svg>
+      <svg class="nl ne" viewBox="0 0 20 12"><path d="M1 1v10l7-5zM10 1v10l7-5z"/></svg>
+      <svg class="nl ns" viewBox="0 0 20 12"><path d="M2 1v10l7-5zM12 1h2.6v10H12zM16.4 1H19v10h-2.6z"/></svg>
+      <div class="nhub"></div>
+    </div>
+  </div></div>`;
+for(let k=0;k<3;k++){
+  const s=document.createElement('section');s.className='sec';
+  s.innerHTML=k===0?NANO_HTML:WHEEL_HTML;
+  $('#p-2').appendChild(s);
+  if(k>0)makeWheel(s);
+}
+// v3 wheel labels, measured from the reference render: skip-track glyphs (bar + two triangles), bolder, larger, darker
+const NANO_V3_HTML=NANO_HTML
+ .replace(/<svg class="nl nw"[\s\S]*?<\/svg>/,'<svg class="nl nw" viewBox="0 0 19 10"><path d="M0 0h3v10H0zM11 0 3.4 5 11 10zM19 0 11.4 5 19 10z"/></svg>')
+ .replace(/<svg class="nl ne"[\s\S]*?<\/svg>/,'<svg class="nl ne" viewBox="0 0 19 10"><path d="M0 0 7.6 5 0 10zM8 0 15.6 5 8 10zM16 0h3v10h-3z"/></svg>')
+ .replace(/<svg class="nl ns"[\s\S]*?<\/svg>/,'<svg class="nl ns" viewBox="0 0 24.4 10"><path d="M0 0 10.6 5 0 10zM15 0h3.4v10H15zM21 0h3.4v10H21z"/></svg>');
+// Colours of the nano 5G, sampled from the iPodN33-*_Normal@2x.png renders (b1 = dark edge, b2 = main face, b3 = brightest streak).
+// h = hub [highlight, mid, edge], w = wheel [highlight, mid, edge] (only the black and silver models have a dark wheel), nlab = label colour on a dark wheel.
+// Blue is the original design (its colours live in the .nano rules), so it needs no overrides.
+const DARKWHEEL={w:['#3a3a3c','#262628','#161617'],nlab:'#c8c8cc'};
+const PAL={
+  blue:{n:'Blue',b1:'#0a4fb8',b2:'#0b61d6',b3:'#2f84f0'},
+  green:{n:'Green',b1:'#005828',b2:'#00a552',b3:'#00d36a'},
+  pink:{n:'Pink',b1:'#bc1f5a',b2:'#fe5696',b3:'#ff7daf'},
+  black:{n:'Black',b1:'#3c3d3e',b2:'#5c5d5e',b3:'#9b9b9b',h:['#a0a1a2','#8c8d8d','#6a6b6c'],...DARKWHEEL},
+  purple:{n:'Purple',b1:'#360f5c',b2:'#852ed7',b3:'#9d38ff'},
+  red:{n:'Red',b1:'#92132c',b2:'#d32143',b3:'#df3a55'},
+  silver:{n:'Silver',b1:'#909294',b2:'#bebfc0',b3:'#fdfdfd',h:['#f6f6f7','#e9e9ea','#cfd0d1'],...DARKWHEEL},
+  yellow:{n:'Yellow',b1:'#a68d00',b2:'#f0d122',b3:'#ffe34b'},
+  orange:{n:'Orange',b1:'#b54f01',b2:'#f88c28',b3:'#ffaa55'}
+};
+const mixHex=(a,b,t)=>{const A=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)),B=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const NANO_VARS=['--b1','--b2','--b3','--h1','--h2','--h3','--w1','--w2','--w3','--nlab','--nlab0'];
+function setNanoColour(nano,key){
+  const p=PAL[key],st=nano.style;
+  NANO_VARS.forEach(v=>st.removeProperty(v));
+  nano.classList.toggle('cc',key!=='blue');
+  if(key==='blue')return;
+  st.setProperty('--b1',p.b1);st.setProperty('--b2',p.b2);st.setProperty('--b3',p.b3);
+  const h=p.h||[mixHex(p.b3,'#ffffff',.1),p.b2,p.b1];
+  st.setProperty('--h1',h[0]);st.setProperty('--h2',h[1]);st.setProperty('--h3',h[2]);
+  if(p.w){st.setProperty('--w1',p.w[0]);st.setProperty('--w2',p.w[1]);st.setProperty('--w3',p.w[2]);st.setProperty('--nlab',p.nlab);st.setProperty('--nlab0',p.nlab)}
+}
+const CBAR_HTML=`<div class="cbar" role="group" aria-label="Colour">`+Object.entries(PAL).map(([k,p])=>
+  `<button class="csw" data-c="${k}" aria-label="${p.n}" title="${p.n}" aria-pressed="${k==='blue'}" style="--sw:linear-gradient(135deg,${p.b3},${p.b2} 55%,${p.b1})"></button>`).join('')+`</div>`;
+const CBAR_GAP='<div class="cbar cbar-ph" aria-hidden="true"></div>'; // keeps the other nanos level with the two that have a colour bar
+const SIZES=['1.0','1.25','1.4','1.5','1.65','1.8','2.0','2.5']; // label-size multipliers for the v4 copy (1.0 = the original size)
+const sbarHTML=sel=>'<div class="cbar"><span class="slab">Label size</span><div class="seg ssz" role="group" aria-label="Label size">'+SIZES.map(v=>`<button data-s="${v}" aria-pressed="${v===sel}">${v}</button>`).join('')+'</div></div>';
+
+// Dimension overlay: thin red dimension lines on the wheel, measured live from the DOM (so they stay true if the design changes).
+// Figures are mm, scaled so the body (--W) is 38.7 mm wide.
+// Wheel geometry in the nano's own px (independent of any zoom on it): wheel circle, centre button, and the ink box of each label.
+function geom(nano){
+  const W=nano.offsetWidth,H=nano.offsetHeight,nr=nano.getBoundingClientRect(),sc=nr.width/W;
+  const loc=r=>({l:(r.left-nr.left)/sc,t:(r.top-nr.top)/sc,r:(r.right-nr.left)/sc,b:(r.bottom-nr.top)/sc});
+  const q=s=>nano.querySelector(s);
+  const wr=loc(q('.nwheel').getBoundingClientRect()),hr=loc(q('.nhub').getBoundingClientRect());
+  const cx=(wr.l+wr.r)/2,cy=(wr.t+wr.b)/2,R=(wr.r-wr.l)/2,rh=(hr.r-hr.l)/2,band=R-rh;
+  const cv=document.createElement('canvas').getContext('2d');
+  const inkText=el=>{ // ink box of a text label (not its line box), from canvas font metrics
+    const cs=getComputedStyle(el),b=loc(el.getBoundingClientRect()),fs=parseFloat(cs.fontSize);
+    cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;cv.letterSpacing=cs.letterSpacing==='normal'?'0px':cs.letterSpacing;
+    const m=cv.measureText(el.textContent),base=b.t+(fs-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent))/2+m.fontBoundingBoxAscent;
+    return{l:b.l-m.actualBoundingBoxLeft,r:b.l+m.actualBoundingBoxRight,t:base-m.actualBoundingBoxAscent,b:base+m.actualBoundingBoxDescent};
+  };
+  const inkSvg=el=>loc(el.querySelector('path').getBoundingClientRect());
+  return{W,H,wr,hr,cx,cy,R,rh,band,inks:{t:inkText(q('.nm')),b:inkSvg(q('.ns')),l:inkSvg(q('.nw')),r:inkSvg(q('.ne'))}};
+}
+// Move each label (via its --dx/--dy, applied as CSS translate) so its midpoint sits at exactly 50% of the white band, and is centred on its axis.
+function centreLabels(nano){
+  if(!nano.offsetWidth)return; // its page is hidden
+  const els={t:'.nm',b:'.ns',l:'.nw',r:'.ne'};
+  Object.values(els).forEach(s=>{const e=nano.querySelector(s);e.style.removeProperty('--dx');e.style.removeProperty('--dy')}); // measure from the natural position
+  const g=geom(nano),mid=(g.R+g.rh)/2,tgt={t:[g.cx,g.cy-mid],b:[g.cx,g.cy+mid],l:[g.cx-mid,g.cy],r:[g.cx+mid,g.cy]};
+  for(const k in els){
+    const i=g.inks[k],e=nano.querySelector(els[k]);
+    e.style.setProperty('--dx',(tgt[k][0]-(i.l+i.r)/2)+'px');
+    e.style.setProperty('--dy',(tgt[k][1]-(i.t+i.b)/2)+'px');
+  }
+}
+function drawMeasure(nano,svg){
+  const{W,H,wr,cx,cy,R,rh,band,inks}=geom(nano);
+  const mm=v=>(v*38.7/W).toFixed(2),f=v=>v.toFixed(2);
+  let L='',T='';const FS=3.6,tk=1.5;
+  const ln=(x1,y1,x2,y2)=>{L+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"/>`};
+  const hd=(x1,x2,y)=>{ln(x1,y,x2,y);ln(x1,y-tk,x1,y+tk);ln(x2,y-tk,x2,y+tk)}; // horizontal dimension with end ticks
+  const vd=(y1,y2,x)=>{ln(x,y1,x,y2);ln(x-tk,y1,x+tk,y1);ln(x-tk,y2,x+tk,y2)};
+  const tx=(x,y,s,a='middle')=>{T+=`<text x="${f(x)}" y="${f(y)}" text-anchor="${a}">${s}</text>`};
+  const dot=(x,y)=>{L+=`<circle cx="${f(x)}" cy="${f(y)}" r=".85"/>`};
+  // wheel diameter, left to right and bottom to top (outside the wheel, with extension lines)
+  ln(wr.l,cy,wr.l,wr.b+11);ln(wr.r,cy,wr.r,wr.b+11);hd(wr.l,wr.r,wr.b+9);tx(cx,wr.b+9+FS+1.6,mm(2*R));
+  ln(cx,wr.t,wr.r+11,wr.t);ln(cx,wr.b,wr.r+11,wr.b);vd(wr.t,wr.b,wr.r+9);tx(wr.r+11.6,cy+FS/2-.4,mm(2*R),'start');
+  ['t','b','l','r'].map(k=>({k,ink:inks[k]})).forEach(({k,ink})=>{
+    const w=ink.r-ink.l,h=ink.b-ink.t,mx=(ink.l+ink.r)/2,my=(ink.t+ink.b)/2;let a; // a = outer wheel edge to the label's midpoint, along the axis
+    if(k==='t'){vd(wr.t,cy-rh,cx);a=my-wr.t;dot(cx,my)}
+    if(k==='b'){vd(cy+rh,wr.b,cx);a=wr.b-my;dot(cx,my)}
+    if(k==='l'){hd(wr.l,cx-rh,cy);a=mx-wr.l;dot(mx,cy)}
+    if(k==='r'){hd(cx+rh,wr.r,cy);a=wr.r-mx;dot(mx,cy)}
+    hd(ink.l,ink.r,ink.b+2.8);tx(mx,ink.b+2.8+FS+1.3,mm(w));                   // label width, under it
+    vd(ink.t,ink.b,ink.l-2.8);tx(ink.l-4.4,my+FS/2-.4,mm(h),'end');           // label height, beside it
+    const lab=`m ${mm(a)} · ${(a/band*100).toFixed(1)}%`;
+    if(k==='t'||k==='b'){
+      tx(ink.r+3.2,my+FS/2-.4,lab,'start');
+      tx(cx-2.2,(k==='t'?wr.t+.82*band:wr.b-.82*band)+FS/2-.4,mm(band),'end');
+    }else{
+      tx(mx,ink.t-3,lab);
+      tx(k==='l'?wr.l+.84*band:wr.r-.84*band,cy+FS+3.2,mm(band));
+    }
+  });
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
+  svg.innerHTML=L+T;
+  return{cx,cy};
+}
+function applyMeasure(t){ // t = {nano, svg, stage, note, on}
+  const{nano,svg,stage,note}=t;
+  if(!nano.offsetWidth)return; // its page is hidden
+  stage.classList.toggle('mz-stage',t.on);svg.style.display=t.on?'':'none';note.hidden=!t.on;
+  if(!t.on){nano.style.transform='';return}
+  const{cx,cy}=drawMeasure(nano,svg);
+  // zoom 2.4x around the wheel centre, parked slightly left of the stage centre so the right-hand dimension has room
+  nano.style.transformOrigin=`${cx}px ${cy}px`;
+  nano.style.transform=`translate(${stage.clientWidth*.466-(nano.offsetLeft+cx)}px,${stage.clientHeight*.49-(nano.offsetTop+cy)}px) scale(2.4)`;
+}
+const MBTN='<button class="mbtn" aria-pressed="true" title="Show or hide the dimension lines (zooms to the wheel)">Dimensions</button>';
+const MNOTE='<p class="mnote">All figures in mm, scaled so the body is 38.7 mm wide. Outer lines: wheel diameter. Lines through each label: the white band, wheel edge to centre button. Under and beside each label: its width and height. m = distance from the wheel edge to the label\'s midpoint, and that distance as a share of the band.</p>';
+
+// One nano section, every control independent of every other copy. Options:
+//   v2 refined screen/streaks | v3 larger skip-track labels | bar colour bar | dims Dimensions button + overlay (dimsOn = starts on)
+//   sizes label-size bar + labels centred at 50% of the band (class v4; size = starting multiplier) | gap spacer to keep a row level
+function buildNano(o){
+  const pre=(o.bar?(o.dims?CBAR_HTML.replace(/<\/div>$/,MBTN+'</div>'):CBAR_HTML):CBAR_GAP)+(o.sizes?sbarHTML(o.size||'1.0'):o.gap?CBAR_GAP:'');
+  const s=document.createElement('section');s.className='sec';
+  s.innerHTML=(o.v3?NANO_V3_HTML:NANO_HTML).replace('<div class="stage sB">',pre+'<div class="stage sB">');
+  const n=s.querySelector('.nano');
+  if(o.v2)n.classList.add('v2');
+  if(o.v3)n.classList.add('v3');
+  if(o.sizes){
+    n.classList.add('v4');if(o.size)n.style.setProperty('--ls',o.size);
+    CENTRE.push(n);requestAnimationFrame(()=>centreLabels(n));
+    s.querySelectorAll('.ssz button').forEach(b=>b.onclick=()=>{
+      n.style.setProperty('--ls',b.dataset.s);
+      s.querySelectorAll('.ssz button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+      centreLabels(n);                                           // re-centre at the new size
+      const t=MEASURE.find(m=>m.nano===n);if(t&&t.on)applyMeasure(t); // and redraw the dimension lines if they're showing
+    });
+  }
+  if(o.dims){
+    s.insertAdjacentHTML('beforeend',MNOTE);
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','mz');svg.setAttribute('aria-hidden','true');n.appendChild(svg);
+    const t={nano:n,svg,stage:s.querySelector('.stage'),note:s.querySelector('.mnote'),on:!!o.dimsOn},btn=s.querySelector('.mbtn');btn.setAttribute('aria-pressed',t.on);
+    btn.onclick=()=>{t.on=!t.on;btn.setAttribute('aria-pressed',t.on);applyMeasure(t)};
+    MEASURE.push(t);requestAnimationFrame(()=>applyMeasure(t));
+  }
+  if(o.bar)s.querySelectorAll('.csw').forEach(b=>b.onclick=()=>{
+    setNanoColour(n,b.dataset.c);
+    s.querySelectorAll('.csw').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  });
+  return s;
+}
+// iPod Nano 5 page (3 per row): design 1 (dimensions on), design 2 (v3 labels), a plain v2 copy, a copy of design 1 with the size bar
+// under design 1 (its two row-mates get a spacer so the row stays level), then five original nanos.
+[{bar:1,dims:1,v2:1,dimsOn:1},{bar:1,v2:1,v3:1},{v2:1},{bar:1,dims:1,v2:1,sizes:1},{gap:1},{gap:1},{},{},{}]
+  .forEach(o=>$('#p-nano5').appendChild(buildNano(o)));
+// iPod Nano 5 - v2 page: five independent copies of the size-bar design, each starting at 1.4x with dimensions off
+
+// ===== Players: the nano screens on iPod Nano 5 - v2 (designs 1 and 2). State is per copy. =====
+const LIB=[['Liked Songs','312'],['Made for you','6'],['Playlists','24'],['Albums','88'],['Artists','41'],['Podcasts','7'],['Recently played','']];
+const HEART=(on,cls)=>`<svg class="${cls||''}" viewBox="3 4 18 17"><path d="M12 20.5s-8-5-8-10.6A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.9c0 5.6-8 10.6-8 10.6z" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="${on?0:2.2}" stroke-linejoin="round"/></svg>`;
+const SHUF='<svg viewBox="2 3 19 18"><path d="M3 7h3.5c5 0 5 10 10 10H20M3 17h3.5c1.8 0 3-.8 4-2M13 9c1-1.2 2.2-2 3.5-2H20M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PLAYERS=[];
+function mkPlayer(sec,kind){
+  const n=sec.querySelector('.nano'),scr=n.querySelector('.nscreen'),wheel=n.querySelector('.nwheel'),ns=wheel.querySelector('.ns');
+  scr.classList.add('ps','k'+kind);
+  scr.innerHTML='<div class="layer"></div><div class="toast"></div><div class="vol"><i></i></div>';
+  const layer=scr.querySelector('.layer'),toast=scr.querySelector('.toast'),vol=scr.querySelector('.vol');
+  const st={i:0,pos:94,playing:true,liked:new Set([0,2]),view:'np',sel:0,vol:.6,shuf:false,ctx:'Liked Songs'};
+  let tT,vT,lastHub=0;
+  const cv=t=>`<div class="cvr" style="background:${t.plate}">${cover(t,false)}</div>`;
+  const tm=()=>`<span class="el">${fmt(st.pos)}</span><span class="rm">-${fmt(TR[st.i].len-st.pos)}</span>`;
+  const upNext=()=>[1,2,3,4].map(k=>(st.i+k)%N);
+  function html(){
+    const t=TR[st.i],lk=st.liked.has(st.i);
+    if(kind===1){
+      const hd=x=>`<div class="a-hd"><svg viewBox="0 0 24 24">${st.playing?'<path d="M8 5v14l11-7z"/>':'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>'}</svg><span>${x}</span><svg viewBox="0 0 24 24"><use href="#spot"/></svg></div>`;
+      if(st.view==='q')return `<div class="pv">${hd('Up Next')}<div class="a-list">${upNext().map((j,r)=>`<div class="a-it${r===st.sel?' sel':''}"><div class="a-th">${cv(TR[j])}</div><div><b>${TR[j].t}</b><span>${TR[j].a}</span></div>${st.liked.has(j)?HEART(1,'a-lk'):''}</div>`).join('')}</div><div class="a-ft">Playing from ${st.ctx}</div></div>`;
+      return `<div class="pv">${hd('Now Playing')}<div class="a-art">${cv(t)}</div><div class="a-info"><div class="a-row"><b class="a-t">${t.t}</b>${lk?HEART(1,'a-lk'):''}</div><div class="a-ar">${t.a}</div></div><div class="a-pr"><i class="fill"></i></div><div class="a-tm">${tm()}</div></div>`;
+    }
+    scr.style.setProperty('--acc',t.acc);
+    const bg=`<div class="b-bg">${cv(t)}</div><div class="b-sh"></div>`;
+    if(st.view==='lib')return bg+`<div class="pv b-lib"><div class="b-lh">Library</div>${LIB.map(([a,c],r)=>`<div class="b-li${r===st.sel?' sel':''}"><b>${a}</b><span>${c}</span></div>`).join('')}</div>`;
+    return bg+`<div class="pv"><div class="b-ctx"><svg viewBox="0 0 24 24"><use href="#spot"/></svg><span>${st.ctx}</span>${st.shuf?SHUF.replace('<svg','<svg class="ic"'):''}${lk?HEART(1,'ic'):''}</div><div class="b-cv">${cv(t)}</div><div class="b-bot"><div class="b-t">${t.t}</div><div class="b-a">${t.a}</div><div class="b-pr"><i class="fill"></i></div><div class="b-tm">${tm()}</div></div></div>`;
+  }
+  function glyph(){
+    const on=kind===1?st.liked.has(st.i):st.shuf;
+    ns.setAttribute('data-g','');
+    if(kind===1){ns.setAttribute('viewBox','3 4 18 17');ns.innerHTML=HEART(on).replace(/^<svg[^>]*>|<\/svg>$/g,'')}
+    else{ns.setAttribute('viewBox','2 3 19 18');ns.innerHTML=SHUF.replace(/^<svg[^>]*>|<\/svg>$/g,'')}
+    ns.style.color=on?'#1db954':'';
+  }
+  function prog(){
+    const f=scr.querySelector('.fill');if(f)f.style.width=(st.pos/TR[st.i].len*100)+'%';
+    const e=scr.querySelector('.el'),r=scr.querySelector('.rm');if(e){e.textContent=fmt(st.pos);r.textContent='-'+fmt(TR[st.i].len-st.pos)}
+  }
+  function draw(){layer.innerHTML=html();scr.classList.toggle('paused',!st.playing);glyph();prog()}
+  const say=x=>{toast.textContent=x;toast.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toast.classList.remove('on'),1400)};
+  function setVol(d){st.vol=clamp(st.vol+d*.05);vol.firstChild.style.width=st.vol*100+'%';vol.classList.add('on');clearTimeout(vT);vT=setTimeout(()=>vol.classList.remove('on'),1100)}
+  const go=d=>{st.i=(st.i+d+N)%N;st.pos=0;draw()};
+  const like=()=>{const l=st.liked.has(st.i);l?st.liked.delete(st.i):st.liked.add(st.i);say(l?'Removed from Liked Songs':'Added to Liked Songs');draw()};
+  const act={
+    menu(){st.view=st.view==='np'?(kind===1?'q':'lib'):'np';st.sel=0;draw()},
+    prev(){if(st.pos>3){st.pos=0;draw()}else go(-1)},
+    next(){go(1)},
+    side(){if(kind===1)like();else{st.shuf=!st.shuf;say(st.shuf?'Shuffle on':'Shuffle off');draw()}},
+    hub(){
+      if(st.view==='q'){const j=upNext()[st.sel];st.i=j;st.pos=0;st.view='np';draw();return}
+      if(st.view==='lib'){st.ctx=LIB[st.sel][0];st.view='np';say('Playing '+st.ctx);draw();return}
+      const now=performance.now();
+      if(kind===2&&now-lastHub<320){st.playing=!st.playing;lastHub=0;like();return}   // double-press = like (undo the first press)
+      lastHub=now;st.playing=!st.playing;draw()
+    }
+  };
+  [['m','Menu','menu'],['w','Previous','prev'],['e','Next','next'],['s',kind===1?'Like':'Shuffle','side'],['h','Play / pause','hub']].forEach(([c,l,f])=>{
+    const b=document.createElement('button');b.className='wb wb-'+c;b.setAttribute('aria-label',l);b.title=l;b.onclick=act[f];wheel.appendChild(b)});
+  let acc=0;
+  wheel.addEventListener('wheel',e=>{e.preventDefault();acc+=e.deltaY;
+    while(Math.abs(acc)>=40){const d=Math.sign(acc);acc-=d*40;
+      if(st.view==='np')setVol(-d);else{st.sel=clamp(st.sel+d,0,(st.view==='q'?4:LIB.length)-1);draw()}}},{passive:false});
+  const h2=sec.querySelector('h2'),p=sec.querySelector('p');
+  h2.textContent=kind===1?'Design 1: Up Next':'Design 2: Library';
+  p.textContent=kind===1
+    ?'Centre: play/pause (select, in a list). Menu: flips between Now Playing and Up Next. Back and forward skip (back restarts the song if it is past 3 s). Bottom: Like. Scroll the wheel for volume, or down the queue.'
+    :'Centre: play/pause, double-press to like. Menu: opens your Library, press again to go back. Back and forward skip. Bottom: Shuffle. Scroll the wheel for volume, or down the list.';
+  st.tick=()=>{if(!st.playing)return;st.pos++;if(st.pos>=TR[st.i].len)go(1);else prog()};
+  PLAYERS.push(st);draw();
+}
+setInterval(()=>PLAYERS.forEach(p=>p.tick()),1000);
+for(let i=0;i<5;i++){const s=buildNano({bar:1,dims:1,v2:1,sizes:1,size:'1.4'});$('#p-nano5v2').appendChild(s);if(i<2)mkPlayer(s,i+1)}
+</script>
+</body></html>

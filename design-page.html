@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=800">
+<title>NotchBox · Design</title>
+<!-- The Design tab: browse every HTML design file, preview it live, open one to inspect, tweak and annotate it.
+     Ported from design-lab.html "Design v2 - Front · 1b" (front) and "Design v2 - Specific" (file page: Element / Tweak / Notes).
+     Native side: Sources/DesignHost.swift (index, pins, notes, reveal, open, clipboard + element screenshot). -->
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;-webkit-user-select:none;user-select:none;cursor:default}
+body{font:12.5px/1.2 -apple-system,system-ui,sans-serif;color:rgba(15,25,35,.9)}
+*{box-sizing:border-box}
+input,textarea{-webkit-user-select:text;user-select:text}
+.a{position:absolute}
+[hidden]{display:none!important}
+
+/* ───────── Front ───────── */
+.fd{--rw:48px;--cw:252px;position:absolute;inset:0}
+.fd.ex{--rw:148px}
+.fd .rail{left:12px;top:12px;bottom:12px;width:var(--rw);border-radius:16px;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.6);padding:12px 6px 8px;display:flex;flex-direction:column;overflow:hidden;transition:width .22s ease}
+.fd.ex .rail{padding:12px 8px 8px}
+.fd .rh{display:flex;justify-content:center;align-items:center;margin-bottom:7px;min-height:22px}
+.fd.ex .rh{justify-content:space-between}
+.fd .rh h5{display:none;margin:0 0 0 8px;white-space:nowrap}.fd.ex .rh h5{display:block}
+.fd .tg{flex:none;width:22px;height:22px;border-radius:11px;border:0;background:rgba(255,255,255,.55);color:rgba(15,25,35,.7);font-size:15px;line-height:1;cursor:pointer;padding:0;font-family:inherit}
+.fd .pl{display:none;flex:1;overflow-y:auto;min-height:0;scrollbar-width:none}.fd.ex .pl{display:block}
+.fd .pi{display:flex;flex:0 1 auto;flex-direction:column;gap:7px;align-items:center;overflow-y:auto;scrollbar-width:none;min-height:0}.fd.ex .pi{display:none}
+.fd .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative;flex:none;cursor:pointer}
+.fd .ic.on{background:rgba(255,255,255,.72);box-shadow:0 1px 4px rgba(15,25,35,.1)}
+.fd .ic b{position:absolute;right:-3px;bottom:-3px;min-width:15px;height:15px;border-radius:8px;background:rgba(15,25,35,.85);color:#fff;font-size:8.5px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.fd h5{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:rgba(15,25,35,.5);font-weight:700;margin:0 8px 7px}
+.fd .p{display:flex;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:10px;color:rgba(15,25,35,.75);margin-bottom:1px;cursor:pointer}
+.fd .p span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd .p.on{background:rgba(255,255,255,.7);color:#0f1923;font-weight:650;box-shadow:0 1px 4px rgba(15,25,35,.08)}
+.fd .p em{font-style:normal;color:rgba(15,25,35,.45)}
+.fd .sr{left:calc(var(--rw) + 24px);right:12px;top:12px;display:flex;gap:8px;transition:left .22s ease}
+.fd .q{height:30px;border-radius:15px;background:rgba(255,255,255,.55);padding:0 14px;display:flex;align-items:center;gap:6px;color:rgba(15,25,35,.5);flex:1;margin-right:40px}
+.fd .q input{all:unset;flex:1;min-width:0;color:rgba(15,25,35,.9);font:12.5px -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+.fd .q input::placeholder{color:rgba(15,25,35,.5)}
+.fd .sg{height:30px;padding:0 14px;border-radius:15px;display:flex;align-items:center;background:rgba(255,255,255,.3);cursor:pointer}
+.fd .sg.on{background:rgba(15,25,35,.9);color:#fff}
+.fd .cb{height:30px;padding:0 14px;border-radius:15px;border:0;font:inherit;display:flex;align-items:center;background:rgba(15,25,35,.9);color:#fff;cursor:pointer}
+.fd #blk{background:rgba(255,255,255,.3);color:inherit}
+.fd .cb:disabled{background:rgba(255,255,255,.3);color:rgba(15,25,35,.3);cursor:default}
+.fd .cr{left:calc(var(--rw) + 24px);width:var(--cw);top:52px;height:20px;display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:11px;color:rgba(15,25,35,.55);transition:left .22s ease}
+.fd .cr span{cursor:pointer;padding:1px 4px;border-radius:6px}.fd .cr span:hover{background:rgba(255,255,255,.5)}.fd .cr .now{color:#0f1923;font-weight:650}.fd .cr i{font-style:normal;opacity:.5}
+.fd .c.fo{display:flex;align-items:center;justify-content:center;padding-bottom:14px;background:rgba(255,255,255,.55)}.fd .c.fo .m{background:none;color:#0f1923}.fd .c.fo .m span{color:rgba(15,25,35,.6)}
+.fd .cl{overflow-anchor:none;left:calc(var(--rw) + 24px);transition:left .22s ease;top:76px;bottom:12px;width:var(--cw);overflow-y:auto;padding-right:6px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:calc((var(--cw) - 14px) / 2 * .655);gap:8px;align-content:start;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.fd .cl::-webkit-scrollbar{width:4px}.fd .cl::-webkit-scrollbar-thumb{background:rgba(15,25,35,.35);border-radius:2px}
+.fd .c{border-radius:12px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.65);overflow:hidden;position:relative;cursor:pointer}
+.fd .c.sel{border:2px solid rgba(15,25,35,.85)}
+.fd .th{position:absolute;inset:0;overflow:hidden}
+.fd .th i{position:absolute;border-radius:4px;background:rgba(255,255,255,.6)}
+.fd .th iframe{opacity:0;transition:opacity .25s}.fd .th iframe.ok{opacity:1}
+.fd .m{position:absolute;left:0;right:0;bottom:0;padding:16px 9px 7px;color:#fff;background:linear-gradient(transparent,rgba(10,20,40,.6))}
+.fd .m b{display:block;font-weight:650;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd .m span{display:block;font-size:9.5px;color:rgba(255,255,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd .c.pin::after{content:"★";position:absolute;top:5px;right:8px;color:#e0a800;font-size:11px;text-shadow:0 0 3px rgba(0,0,0,.35)}
+.fd .none{grid-column:1/3;padding:18px 8px;color:rgba(15,25,35,.55);font-size:12px;line-height:1.4}
+.fd .pv{left:calc(var(--rw) + 36px + var(--cw));transition:left .22s ease;right:132px;top:52px;bottom:12px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.6);background:#c5ccd9}
+.fd .sc{position:absolute;inset:0;overflow:auto}.fd .sc::-webkit-scrollbar{width:4px;height:4px}.fd .sc::-webkit-scrollbar-thumb{background:rgba(15,25,35,.35);border-radius:2px}
+.fd .bx{position:relative;overflow:hidden}
+.fd .tag{position:absolute;left:10px;bottom:10px;background:rgba(15,25,35,.82);color:#fff;font-size:10.5px;padding:4px 10px;border-radius:10px;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd .tag b{color:#7be495;margin-right:5px}
+.fd .pvmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:rgba(15,25,35,.5);font-size:12px}
+.fd .fs{right:12px;top:52px;bottom:12px;width:112px;display:flex;flex-direction:column;align-items:stretch;gap:9px;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(15,25,35,.35) transparent}
+.fd .fs h5{margin:0 2px;flex:none}
+.fd .it{display:block;flex:none;cursor:pointer}
+.fd .tb{display:block;position:relative;width:100%;height:58px;border-radius:10px;overflow:hidden;background:#c5ccd9;border:1px solid rgba(255,255,255,.65)}
+.fd .it.on .tb{border:2px solid rgba(15,25,35,.85)}
+.fd .it em{display:block;font-style:normal;font-size:10px;margin:3px 2px 0;color:rgba(15,25,35,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd .it.on em{font-weight:650;color:rgba(15,25,35,.95)}
+.fd .fs .no{font-size:10.5px;color:rgba(15,25,35,.5);margin:2px}
+.fd .rz{left:calc(var(--rw) + 24px + var(--cw));width:12px;top:52px;bottom:12px;cursor:col-resize;display:flex;align-items:center;justify-content:center;touch-action:none;transition:left .22s ease;z-index:3}
+.fd .rz i{width:4px;height:44px;border-radius:2px;background:rgba(15,25,35,.28);transition:background .15s,height .15s}
+.fd .rz:hover i,.fd.dg .rz i{background:rgba(15,25,35,.62);height:64px}
+.fd.dg,.fd.dg *{transition:none!important;cursor:col-resize}
+
+/* ───────── context menu / popovers ───────── */
+.menu{position:absolute;z-index:50;min-width:150px;background:rgba(245,248,255,.97);border:1px solid rgba(15,25,35,.22);border-radius:12px;padding:5px;box-shadow:0 8px 24px rgba(15,25,35,.25);font-size:11.5px}
+.menu div{padding:6px 9px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.menu div:hover{background:rgba(15,25,35,.08)}.menu div.danger{color:#c0261b}
+.ltt{position:absolute;left:12px;bottom:10px;z-index:40;display:flex;align-items:center;gap:9px;background:rgba(15,25,35,.92);color:#fff;border-radius:9px;padding:5px 6px 5px 11px;font-size:11px;white-space:nowrap}.ltt[hidden]{display:none}.ltt span{background:#fff;color:#0f1923;border-radius:7px;padding:2px 10px;font-weight:650;cursor:pointer}
+
+/* ───────── File page ───────── */
+.fl{position:absolute;inset:0;font:11.5px/1.25 -apple-system,system-ui,sans-serif;color:rgba(15,25,35,.85)}
+.fl .bx{border:1.5px solid rgba(15,25,35,.5);border-radius:10px}
+.fl .ds{border:1.5px dashed rgba(15,25,35,.38);border-radius:8px}
+.fl .h{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:rgba(15,25,35,.55)}
+.fl .n{font-size:10px;font-style:italic;color:rgba(15,25,35,.5)}
+.fl .fbt{border:1.5px solid rgba(15,25,35,.55);border-radius:14px;padding:4px 11px;font-weight:650;background:rgba(255,255,255,.35);cursor:pointer;display:inline-block}
+.fl .fbt:active{transform:translateY(1px)}
+.fl .fbt.on{background:rgba(15,25,35,.88)!important;color:#fff}
+.fl .mono{font:10px ui-monospace,Menlo,monospace}
+.fl .bar{left:12px;right:12px;top:7px;height:26px;display:flex;align-items:center;gap:6px;font-size:10.5px;white-space:nowrap}
+.fl .view{left:12px;width:528px;top:40px;height:284px;background:#0b0f14;overflow:hidden}
+.fl .view iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}
+.fl .tt{position:absolute;right:10px;bottom:10px;background:rgba(15,25,35,.9);color:#fff;border-radius:9px;padding:5px 11px;font-size:11px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}
+.fl .tt.show{opacity:1}.fl .tt.act{pointer-events:auto;padding:4px 5px 4px 11px;display:flex;align-items:center;gap:9px}.fl .tt .go{background:#fff;color:#0f1923;border-radius:7px;padding:2px 10px;font-weight:650;cursor:pointer}
+.fl .panel{left:556px;right:12px;top:40px;height:284px;padding:7px 10px;background:rgba(255,255,255,.28)}
+.fl .tabs{display:flex;gap:4px;margin-bottom:8px;text-align:center}
+.fl .tabs .fbt{flex:1;min-width:0;height:26px;padding:0;display:flex;align-items:center;justify-content:center;gap:4px;font-size:10.5px;border-radius:13px;font-weight:500;color:rgba(15,25,35,.75)}
+.fl .tabs .fbt.on{font-weight:600;color:#fff}
+.fl .tabs span{padding:3px 0}
+.fl .tabs span:not(.on){font-weight:500}
+.fl .pane{position:absolute;left:10px;right:10px;top:38px;bottom:0;display:none}
+.fl .pane.on{display:block}
+.fl .sw{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid rgba(15,25,35,.35);vertical-align:-1px;margin-right:6px}
+.fl .ln{display:flex;justify-content:space-between;align-items:center}
+.fl .nm{font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fl .crumb{display:flex;flex-wrap:wrap;align-content:flex-start;column-gap:3px;overflow:auto}.fl .crumb .sp{opacity:.6}
+.fl .crumb .ds{padding:1px 5px;cursor:pointer}
+.fl .row{display:grid;grid-template-columns:50px 1fr 38px;align-items:center;gap:6px;margin-bottom:5px;font-size:10.5px}
+.fl .row b{font:600 10px ui-monospace,Menlo,monospace;text-align:right}
+.fl input[type=range]{width:100%;margin:0;height:14px;accent-color:#0f1923}
+.fl .swb{width:18px;height:18px;border-radius:6px;border:1px solid rgba(15,25,35,.3);cursor:pointer;display:inline-block}
+.fl .swb.on{outline:2px solid #0f1923;outline-offset:1px}
+.fl textarea{width:100%;height:46px;resize:none;border:1px solid rgba(15,25,35,.2);border-radius:9px;background:rgba(255,255,255,.5);font:11px/1.3 -apple-system,system-ui,sans-serif;padding:5px 7px;color:inherit}
+.fl .pin{display:flex;gap:6px;align-items:flex-start;background:rgba(255,255,255,.45);border-radius:9px;padding:4px 6px;margin-bottom:4px;font-size:10.5px;line-height:1.3}
+.fl .pin i{flex:none;width:15px;height:15px;border-radius:50%;background:#2f6df0;color:#fff;font:700 9px/15px -apple-system,sans-serif;text-align:center;font-style:normal;margin-top:1px;cursor:pointer}
+.fl .pin span{min-width:0;flex:1}
+.fl .pin u{margin-left:auto;text-decoration:none;opacity:.5;cursor:pointer}
+.fl .pin [contenteditable]{outline:0;border-bottom:1px dashed rgba(15,25,35,.35);-webkit-user-select:text;user-select:text}
+.fl .pane[data-pane=el].on{display:flex;flex-direction:column;gap:5px;padding-bottom:9px}
+.fl .eb{display:flex;align-items:center;gap:6px;min-width:0;border:1px solid rgba(15,25,35,.3);border-radius:8px;background:rgba(255,255,255,.4);padding:0 8px;height:27px;font-size:11px}
+.fl .eh{flex:1;min-height:0;border:1px solid rgba(15,25,35,.3);border-radius:8px;background:rgba(255,255,255,.4);padding:5px 7px;display:flex;flex-direction:column;gap:5px}
+.fl .eht{display:flex;align-items:center;gap:5px}.fl .eht .nm{flex:1;min-width:0}
+.fl .sq{width:21px;height:21px;padding:0;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:500;flex:none}
+.fl .crumb{margin:0;flex:1;min-height:21px;border:1px dashed rgba(15,25,35,.4);border-radius:6px;padding:3px 6px;font-size:10px;line-height:1.5;background:rgba(255,255,255,.35)}
+.fl .crumb .ds{padding:0 2px;border:0}.fl .crumb .cur{font-weight:700}
+.fl .esz{gap:5px;font-size:11px}.fl .esz b{font-size:12px}.fl .esz .el{color:rgba(15,25,35,.5)}
+.fl .esz .hr{position:relative;flex:1;max-width:30px;height:1px;background:rgba(15,25,35,.5)}
+.fl .esz .hr:before,.fl .esz .hr:after{content:"";position:absolute;top:-3px;width:1px;height:7px;background:rgba(15,25,35,.5)}.fl .esz .hr:before{left:0}.fl .esz .hr:after{right:0}
+.fl .esz{padding:0}.fl .esz .eg{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0}.fl .esz u{flex:none;width:1px;height:16px;background:rgba(15,25,35,.4)}
+.fl .ecol{display:grid;grid-template-columns:1fr 1fr;gap:5px}.fl .ecol .eb{padding:0 6px;gap:5px;justify-content:center}.fl .ecol .sw{margin:0;width:12px;height:12px;flex:none}
+.fl .efont b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}.fl .efont .n{font-style:normal;flex:none}
+.fl .pane[data-pane=el] .claude{margin:auto 0 0;padding:6px 0;border-radius:9px}
+.fl .pane[data-pane=tw].on,.fl .pane[data-pane=cd].on{display:flex;flex-direction:column;gap:5px;padding-bottom:9px}
+.fl .tsl{display:grid;grid-template-columns:58px 1fr 30px;align-items:center;gap:10px;font-size:11px}
+.fl .tsl input[type=range]{-webkit-appearance:none;appearance:none;height:14px;background:transparent;margin:0;width:100%}
+.fl .tsl input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,rgba(15,25,35,.72) var(--v,0%),rgba(15,25,35,.14) var(--v,0%))}
+.fl .tsl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff;border:1.5px solid rgba(15,25,35,.72);box-shadow:0 1px 2px rgba(15,25,35,.2)}
+.fl .tsl b{text-align:right;font:600 11px ui-monospace,Menlo,monospace}
+.fl .tsw{width:22px;height:22px;border-radius:6px;border:1px solid rgba(15,25,35,.3);cursor:pointer;display:inline-block;flex:none;margin:0}
+.fl .tsw.on{outline:2px solid rgba(15,25,35,.85);outline-offset:2px}
+.fl .tcu{border:0;background:conic-gradient(#f43f5e,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#a855f7,#f43f5e);display:flex;align-items:center;justify-content:center}
+.fl .tcu u{width:12px;height:12px;border-radius:50%;background:#fff;color:#0f1923;font:700 11px/12px -apple-system,sans-serif;text-align:center;text-decoration:none}
+.fl .tacts{display:flex;gap:5px}.fl .tacts .claude{flex:1;margin:0;padding:6px 0;border-radius:9px}.fl .tacts .fbt:not(.claude){border-radius:9px;font-weight:500;padding:6px 14px}
+.fl .tpop{position:absolute;left:0;right:0;top:92px;z-index:5;display:none;flex-direction:column;gap:8px;padding:9px;border-radius:12px;background:rgba(246,248,251,.97);border:1.5px solid rgba(15,25,35,.5);box-shadow:0 8px 22px rgba(15,25,35,.28)}
+.fl .tpop.open{display:flex}
+.fl .tpop:before{content:"";position:absolute;top:-6px;right:20px;width:10px;height:10px;background:inherit;border-left:1.5px solid rgba(15,25,35,.5);border-top:1.5px solid rgba(15,25,35,.5);transform:rotate(45deg)}
+.fl .tsv{position:relative;height:66px;border-radius:8px;cursor:crosshair;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(var(--h),100%,50%))}
+.fl .tsv b,.fl .thue b{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(15,25,35,.5),0 1px 3px rgba(15,25,35,.4);pointer-events:none}
+.fl .thue{position:relative;height:10px;border-radius:5px;cursor:pointer;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}.fl .thue b{top:50%}
+.fl .thx{display:flex;gap:5px;align-items:center}
+.fl .thx .tpv{width:26px;height:26px;border-radius:7px;border:1px solid rgba(15,25,35,.3);flex:none}
+.fl .thx input{flex:1;min-width:0;height:26px;border:1.5px solid rgba(15,25,35,.35);border-radius:8px;background:#fff;padding:0 8px;font:600 11px ui-monospace,Menlo,monospace;color:#0f1923;-webkit-user-select:text;user-select:text}
+.fl .thx .fbt{padding:4px 12px;border-radius:9px;font-weight:600}
+.fl .tseg{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.fl .tseg .fbt{text-align:center;border-radius:9px;font-weight:500;padding:5px 0}
+.fl .tseg .fbt.on{background:rgba(15,25,35,.1)!important;color:#0f1923;border-color:rgba(15,25,35,.85);font-weight:700}
+.fl .tcode{flex:1;min-height:0;margin:0;border-radius:9px;background:#161c28;border:1.5px solid rgba(15,25,35,.7);padding:9px 10px;overflow:auto;font:10.5px/1.55 ui-monospace,Menlo,monospace;color:#dbe3ee;white-space:pre;-webkit-user-select:text;user-select:text}
+.fl .tcode .t{color:#ff8fa3}.fl .tcode .at{color:#ffd479}.fl .tcode .s{color:#9be28b}.fl .tcode .p{color:#7fc8ff}.fl .tcode .v{color:#ffd479}.fl .tcode .x{color:#8b95a7}
+.fl .pane[data-pane=cd] .claude{margin:0;padding:6px 0;border-radius:9px}
+.fl .bot{position:absolute;left:0;right:0;bottom:9px}
+.fl .btns3{display:flex;gap:5px}.fl .btns3 .fbt{flex:1;text-align:center;border-radius:9px;font-weight:500;padding:3px 0;white-space:nowrap;min-width:0;font-size:10.5px}
+.fl .mrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex:none}.fl .mrow .fbt{min-width:0;height:22px;padding:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;border-radius:8px;font-size:10px;font-weight:500}.fl .mrow .fbt.on{font-weight:600}.fl .mrow [hidden]{display:none}.fl .mrow .remove{position:relative}.fl .mrow .remove-label{pointer-events:none}.fl .mrow .remove.armed{background:#d92d20;border-color:#d92d20;color:#fff}.fl .mrow .rm-toggle{position:absolute;right:3px;top:3px;width:16px;height:16px;padding:0;border:0;border-radius:5px;background:rgba(15,25,35,.12);color:inherit;font:700 9px/16px -apple-system,sans-serif;cursor:pointer}.fl .mrow .rm-toggle.permanent{background:#d92d20;color:#fff}
+.fl .pane[data-pane=el].on{gap:4px}.fl .pane[data-pane=el] .eh{overflow:hidden;gap:3px;padding:4px 6px}.fl .pane[data-pane=el] .esz,.fl .pane[data-pane=el] .ecol .eb,.fl .pane[data-pane=el] .efont{height:23px;flex:none}
+.fl .claude{text-align:center;border-radius:9px;margin-bottom:5px;display:block}
+.fl .css{background:rgba(15,25,35,.08);border-radius:8px;padding:4px 7px;line-height:1.4;min-height:30px;color:rgba(15,25,35,.7);max-height:50px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fl .dis{opacity:.4;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+
+<!-- ═════════ Front ═════════ -->
+<div class="fd" id="fd">
+  <div class="a rail"><div class="rh"><h5>Projects</h5><button class="tg" id="tg" title="Expand">›</button></div><div class="pl" id="pl"></div><div class="pi" id="pi"></div><div class="ic" id="addf" title="Folders being indexed" style="margin:auto auto 0;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#33414f" stroke-width="1.8" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/></svg></div></div>
+  <div class="a sr"><label class="q">&#8981;<input id="qi" placeholder="Search designs" spellcheck="false" autocomplete="off"></label><button class="cb" id="cmb" title="⌘-click two or more designs to combine them into tabs" disabled>Combine</button><button class="cb" id="blk" title="New blank HTML Lab in this folder">Blank</button><div class="sg on" data-s="recent">Recent</div><div class="sg" data-s="pinned">Pinned</div><div class="sg" data-s="az">A–Z</div></div>
+  <div class="a cr" id="cr"></div>
+  <div class="a cl" id="cl"></div>
+  <div class="a rz" id="rz" title="Drag to resize · double-click to reset"><i></i></div>
+  <div class="a pv" id="pv"><div class="sc" id="sc"><div class="bx" id="bx"></div></div><div class="pvmsg" id="pvmsg"></div><div class="tag" id="tag" hidden><b>● live</b><em style="font-style:normal" id="tagt"></em></div></div>
+  <div class="a fs" id="fs"></div>
+</div>
+
+<!-- ═════════ File page (built on demand) ═════════ -->
+<div class="fl" id="fp" hidden></div>
+<div class="menu" id="menu" hidden></div><div class="ltt" id="ltt" hidden></div>
+
+<script>
+'use strict';
+window.addEventListener('error', e => { try { webkit.messageHandlers.nbd.postMessage({op: 'log', msg: 'ERR ' + e.message + ' @' + e.lineno}); } catch (x) {} const c = document.getElementById('cl'); if (c) c.innerHTML = '<div class="none">Script error: ' + e.message + ' (line ' + e.lineno + ')</div>'; });
+window.addEventListener('unhandledrejection', e => { const c = document.getElementById('cl'); if (c) c.innerHTML = '<div class="none">Error: ' + (e.reason && e.reason.message || e.reason) + '</div>'; });
+const $ = s => document.querySelector(s);
+const NB = (op, a) => (window.webkit && webkit.messageHandlers && webkit.messageHandlers.nbd) ? webkit.messageHandlers.nbd.postMessage(Object.assign({op}, a || {})) : Promise.resolve(null);
+const fileURL = p => 'file://' + encodeURI(p).replace(/#/g, '%23').replace(/\?/g, '%3F');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const store = {get: (k, d) => { try { const v = localStorage.getItem('nbd.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem('nbd.' + k, JSON.stringify(v)); } catch (e) {} }};
+const age = t => { const s = Math.max(0, Date.now() / 1000 - t); return s < 3600 ? Math.max(1, Math.round(s / 60)) + 'm' : s < 86400 ? Math.round(s / 3600) + 'h' : s < 86400 * 30 ? Math.round(s / 86400) + 'd' : Math.round(s / 86400 / 30) + 'mo'; };
+const GRAD = ['#b83280,#ed8936', '#2a4365,#63b3ed', '#553c9a,#d6bcfa', '#1a365d,#4299e1', '#702459,#f687b3', '#2f855a,#68d391', '#b7791f,#f6ad55', '#3b82c4,#7c5cd6'];
+const gradOf = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `linear-gradient(135deg,${GRAD[h % GRAD.length]})`; };
+const PC = ['#3b82c4', '#2f855a', '#b83280', '#c05621', '#6b46c1', '#b7791f', '#0d9488', '#be123c'];
+const TW = 900;      // width the HTML is laid out at before being scaled down for thumbnails and the preview
+
+// ───────── state ─────────
+let files = [], roots = [], curRoot = store.get('root', null), curDir = store.get('dir', null), sort = store.get('sort', 'recent'), query = '', sel = store.get('sel', null), cw = store.get('cw', 252);
+const fd = $('#fd'), cl = $('#cl'), sc = $('#sc'), bx = $('#bx'), fsEl = $('#fs');
+fd.classList.toggle('ex', store.get('ex', false));
+fd.style.setProperty('--cw', cw + 'px');
+let loaded = false, fileOpen = false;
+let multi = [], combining = false;     // ⌘-clicked designs, in click order (that is the tab order)
+
+// ───────── index ─────────
+const base = p => p.slice(p.lastIndexOf('/') + 1), dirOf = p => p.slice(0, p.lastIndexOf('/'));
+const under = (p, dir) => p.startsWith(dir + '/');
+async function refresh(cached) {
+  if (fileOpen) return;
+  let list, rs; try { [list, rs] = await Promise.all([NB(cached ? 'indexCached' : 'index'), NB('roots')]); if (cached && (loaded || !Array.isArray(list) || !list.length)) return; } catch (e) { cl.innerHTML = '<div class="none">Could not read folders: ' + esc(e && e.message || e) + '</div>'; return; }
+  if (!Array.isArray(list) || !Array.isArray(rs)) { cl.innerHTML = '<div class="none">Unexpected reply: ' + esc(typeof list + ' / ' + typeof rs) + '</div>'; return; }
+  const old = new Map(files.map(f => [f.path, f])), first = !loaded;
+  const sig = l => l.map(f => f.path + '|' + f.mtime + '|' + f.pinned).join('\n');
+  const same = !first && sig(list) === sig(files) && JSON.stringify(rs) === JSON.stringify(roots);
+  files = list; roots = rs; loaded = true;
+  if (same) return;
+  if (!roots.includes(curRoot)) { curRoot = roots[0] || null; curDir = curRoot; }
+  if (!curDir || !(curDir === curRoot || under(curDir, curRoot))) curDir = curRoot;
+  if (sel && !files.some(f => f.path === sel)) sel = null;
+  const keep = cl.scrollTop;
+  renderRail(); renderCards(); setTop(first ? 0 : keep);
+  const cur = files.find(f => f.path === sel);
+  if (!cur || !visible().some(f => f.path === sel)) { if (pvPath) clearPreview(); }          // nothing is loaded until the user picks a design
+  else if (pvPath && (!old.get(sel) || old.get(sel).mtime !== cur.mtime)) pick(sel, false, true);   // edited since last time: reload the live preview
+}
+window.nbRefresh = () => { wake(); refresh(); };
+// Thumbnails are live pages and some of them scroll their ancestors (focus(), scrollIntoView). Only the user may scroll this list.
+let want = 0, lastUser = 0;
+const setTop = v => { want = v; cl.scrollTop = v; };
+['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach(ev => cl.addEventListener(ev, () => { lastUser = Date.now(); }, true));
+document.addEventListener('keydown', () => { lastUser = Date.now(); }, true);
+cl.addEventListener('scroll', () => { if (Date.now() - lastUser < 800) want = cl.scrollTop; else if (cl.scrollTop !== want) cl.scrollTop = want; });
+
+function sortFiles(v) {
+  if (sort === 'az') v.sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}));
+  else v.sort((a, b) => (b.pinned - a.pinned) || (b.mtime - a.mtime));
+  return v;
+}
+// What the card list shows: the folder you are in (its sub-folders first, then the HTML files directly inside it).
+// While searching, or on the Pinned filter, it is a flat list of every matching file under the current top-level folder.
+function entries() {
+  if (!curRoot) return [];
+  const q = query.trim().toLowerCase(), inRoot = files.filter(f => under(f.path, curRoot));
+  if (q || sort === 'pinned') return sortFiles(inRoot.filter(f => (!q || f.path.slice(curRoot.length).toLowerCase().includes(q)) && (sort !== 'pinned' || f.pinned)));
+  const dirs = new Map(), direct = [];
+  inRoot.forEach(f => {
+    if (!under(f.path, curDir)) return;
+    const rel = f.path.slice(curDir.length + 1), i = rel.indexOf('/');
+    if (i < 0) { direct.push(f); return; }
+    const n = rel.slice(0, i), d = dirs.get(n) || {isDir: true, name: n, path: curDir + '/' + n, count: 0};
+    d.count++; dirs.set(n, d);
+  });
+  return [...dirs.values()].sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true})).concat(sortFiles(direct));
+}
+const visible = () => entries().filter(e => !e.isDir);
+function afterFilter() { if (!visible().some(f => f.path === sel) && pvPath) clearPreview(); }
+function go(dir) { curDir = dir; store.set('dir', dir); query = ''; $('#qi').value = ''; renderCrumbs(); renderCards(); setTop(0); afterFilter(); }
+
+// ───────── rail: the top-level folders you added ─────────
+const countIn = r => files.reduce((n, f) => n + (under(f.path, r) ? 1 : 0), 0);
+function renderRail() {
+  const folder = c => `<svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="${c}"/></svg>`;
+  $('#pl').innerHTML = roots.map(r => `<div class="p${r === curRoot ? ' on' : ''}" data-root="${esc(r)}" title="${esc(r)}"><span>${esc(base(r))}</span><em>${countIn(r)}</em></div>`).join('');
+  $('#pi').innerHTML = roots.map((r, i) => `<div class="ic${r === curRoot ? ' on' : ''}" data-root="${esc(r)}" title="${esc(base(r))} · ${countIn(r)}">${folder(PC[i % PC.length])}<b>${countIn(r)}</b></div>`).join('');
+  renderCrumbs();
+}
+function renderCrumbs() {
+  const el = $('#cr'); if (!curRoot) { el.innerHTML = ''; return; }
+  const parts = [curRoot].concat(curDir === curRoot ? [] : curDir.slice(curRoot.length + 1).split('/').map((_, i, a) => curRoot + '/' + a.slice(0, i + 1).join('/')));
+  el.innerHTML = parts.map((d, i) => `<span data-dir="${esc(d)}"${i === parts.length - 1 ? ' class="now"' : ''}>${esc(base(d))}</span>`).join('<i>›</i>');
+  el.scrollLeft = el.scrollWidth;
+}
+document.addEventListener('click', e => {
+  const r = e.target.closest('[data-root]');
+  if (r) { curRoot = r.dataset.root; store.set('root', curRoot); renderRail(); go(curRoot); return; }
+  const d = e.target.closest('#cr [data-dir]'); if (d) go(d.dataset.dir);
+});
+$('#tg').addEventListener('click', e => {
+  const ex = fd.classList.toggle('ex'); store.set('ex', ex);
+  e.currentTarget.textContent = ex ? '‹' : '›'; e.currentTarget.title = ex ? 'Collapse' : 'Expand';
+  setCw(cw);
+});
+$('#tg').textContent = fd.classList.contains('ex') ? '‹' : '›';
+
+// ───────── cards (thumbnails are live iframes, created only while scrolled into view) ─────────
+let thumbIO;
+function mkFrame(path, o) {
+  const f = document.createElement('iframe');
+  f.setAttribute('sandbox', 'allow-scripts allow-same-origin'); f.tabIndex = -1;
+  f.src = fileURL(path);
+  f.style.cssText = `position:absolute;left:${o.x || 0}px;top:${o.y || 0}px;border:0;width:${o.w}px;height:${o.h}px;transform:scale(${o.k});transform-origin:0 0;pointer-events:none;background:#fff`;
+  f.addEventListener('load', () => { f.classList.add('ok'); try { f.contentDocument.documentElement.style.overflow = 'hidden'; } catch (e) {} if (o.onload) o.onload(f); });
+  return f;
+}
+// Card thumbnails are static screenshots made natively (one at a time, cached on disk until the file changes). Nothing live loads here.
+const snapMem = new Map(), snapKey = p => { const f = files.find(f => f.path === p); return p + '|' + (f ? f.mtime : 0); };
+function putThumb(c, url) {
+  const th = c.firstElementChild; if (!url || !c.isConnected || th.querySelector('img,.nopv')) return;
+  if (url === 'bad') { const d = document.createElement('div'); d.className = 'nopv'; d.textContent = 'Can’t preview'; d.style.cssText = 'position:absolute;left:0;right:0;top:28%;text-align:center;font-size:11px;font-weight:600;opacity:.55'; th.appendChild(d); return; }
+  const im = document.createElement('img'); im.draggable = false;
+  im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s';
+  im.onload = () => { im.style.opacity = 1; }; im.src = url; th.appendChild(im);
+}
+function loadThumb(c, p) {
+  const k = snapKey(p), hit = snapMem.get(k);
+  if (hit) { putThumb(c, hit); return; }
+  Promise.resolve(NB('snap', {path: p})).then(url => { if (url) { snapMem.set(k, url); putThumb(cl.querySelector('.c[data-path="' + CSS.escape(p) + '"]'), url); } }).catch(() => {});
+}
+function thumbK() { const c = cl.querySelector('.c'); return c ? c.clientWidth / TW : .13; }
+function renderCards() {
+  if (thumbIO) thumbIO.disconnect();
+  const v = entries();
+  if (loaded && multi.length) multi = multi.filter(p => files.some(f => f.path === p));
+  $('#cmb').disabled = combining || multi.length < 2;
+  if (!loaded) { cl.innerHTML = '<div class="none">Looking for HTML files…</div>'; return; }
+  if (!v.length) {
+    cl.innerHTML = `<div class="none">${!roots.length ? 'No folder yet.<br>Use the folder button at the bottom of the left rail to add one.' : query ? 'Nothing matches “' + esc(query) + '”.' : sort === 'pinned' ? 'Nothing pinned yet. Right-click a design to pin it.' : 'No HTML files in this folder.'}</div>`;
+    return;
+  }
+  const flat = query.trim() || sort === 'pinned', fico = c => `<svg width="44" height="44" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="${c}"/></svg>`;
+  cl.innerHTML = v.map(f => f.isDir
+    ? `<div class="c fo" data-dir="${esc(f.path)}" title="${esc(f.path)}">${fico(PC[[...f.name].reduce((h, c) => h + c.charCodeAt(0), 0) % PC.length])}<div class="m"><b>${esc(f.name)}</b><span>${f.count} design${f.count > 1 ? 's' : ''}</span></div></div>`
+    : `<div class="c${f.pinned ? ' pin' : ''}${f.path === sel ? ' sel' : ''}" data-path="${esc(f.path)}"><div class="th" style="background:${gradOf(f.name)}"><i style="left:10%;top:12%;width:42%;height:9%"></i><i style="left:10%;top:28%;width:80%;height:18%;opacity:.4"></i></div><div class="m"><b>${esc(f.name)}</b><span>${flat ? esc(f.path.slice(curRoot.length + 1, -f.name.length - 1) || base(curRoot)) + ' · ' : ''}${age(f.mtime)}</span></div></div>`).join('');
+  thumbIO = new IntersectionObserver(es => es.forEach(en => {
+    const c = en.target, th = c.firstElementChild, p = c.dataset.path;
+    if (en.isIntersecting) { if (!th.querySelector('img')) loadThumb(c, p); }
+    else if (!snapMem.has(snapKey(p))) NB('snapCancel', {path: p});    // scrolled away before its turn: leave the queue
+  }), {root: cl, rootMargin: '200px 0px'});
+  cl.querySelectorAll('.c[data-path]').forEach(c => thumbIO.observe(c));
+  paintSel();
+}
+cl.addEventListener('click', e => { const c = e.target.closest('.c'); if (!c) return; if (c.dataset.dir) go(c.dataset.dir); else if (e.metaKey) toggleMulti(c.dataset.path); else { multi = []; pick(c.dataset.path); } });
+cl.addEventListener('dblclick', e => { const c = e.target.closest('.c[data-path]'); if (c && !e.metaKey) openFile(c.dataset.path); });
+cl.addEventListener('contextmenu', e => {
+  const fo = e.target.closest('.c[data-dir]');
+  if (fo) { e.preventDefault(); const d = fo.dataset.dir, tilde = p => p.replace(/^\/Users\/[^/]+/, '~');
+    showMenuItems(e.clientX, e.clientY, [['Open folder', () => go(d)], ['Reveal in Finder', () => NB('reveal', {path: d})], ['Hide folder from Design', async () => { await NB('hideDir', {path: d}); files = files.filter(f => !under(f.path, d)); if (curDir === d || under(curDir, d)) go(dirOf(d)); else { renderCards(); } renderRail(); refresh(); }]]); return; }
+  const c = e.target.closest('.c[data-path]'); if (!c) return; e.preventDefault(); if (!multi.includes(c.dataset.path)) multi = []; pick(c.dataset.path); showMenu(e.clientX, e.clientY, c.dataset.path); });
+document.querySelectorAll('.sg').forEach(b => { b.classList.toggle('on', b.dataset.s === sort); b.addEventListener('click', () => { sort = b.dataset.s; store.set('sort', sort); document.querySelectorAll('.sg').forEach(x => x.classList.toggle('on', x === b)); renderCards(); afterFilter(); }); });
+// right-click a top-level folder in the rail to remove it from the Design tab (its files are never touched)
+document.addEventListener('contextmenu', e => {
+  const r = e.target.closest('#pl [data-root], #pi [data-root]'); if (!r) return; e.preventDefault();
+  const d = r.dataset.root;
+  showMenuItems(e.clientX, e.clientY, [['Reveal in Finder', () => NB('reveal', {path: d})], ['Remove folder from Design', async () => { await NB('removeRoot', {path: d}); refresh(); }]]);
+});
+$('#qi').addEventListener('input', e => { query = e.target.value; renderCards(); afterFilter(); });
+
+// ───────── folders being indexed ─────────
+async function folderMenu() {
+  let roots = []; try { roots = await NB('roots') || []; } catch (e) {}
+  const r = $('#addf').getBoundingClientRect(), items = roots.map(p => ['✕ ' + p.replace(/^\/Users\/[^/]+/, '~'), async () => { await NB('removeRoot', {path: p}); refresh(); }]);
+  let hd = []; try { hd = await NB('hiddenDirs') || []; } catch (e) {}
+  hd.forEach(p => items.push(['↩ Show ' + p.replace(/^\/Users\/[^/]+/, '~'), async () => { await NB('showDir', {path: p}); refresh(); }]));
+  items.push(['+ Add folder…', async () => { await NB('addRoot'); refresh(); }]);
+  showMenuItems(r.right + 6, Math.max(8, r.top - items.length * 28), items);
+}
+$('#addf').addEventListener('click', e => { e.stopPropagation(); folderMenu(); });
+
+// ───────── context menu ─────────
+function showMenuItems(x, y, list) {
+  const m = $('#menu');
+  m.innerHTML = list.map((x, i) => `<div data-i="${i}" class="${x[2] || ''}">${esc(x[0])}</div>`).join('');
+  m.hidden = false; m.style.left = Math.min(x, 800 - 190) + 'px'; m.style.top = Math.min(y, 343 - list.length * 28 - 10) + 'px'; m._items = list;
+}
+function showMenu(x, y, path) {
+  const f = files.find(f => f.path === path), m = $('#menu');
+  const list = [['Open file page', () => openFile(path)], ['Open in browser', () => NB('open', {path})], ['Reveal in Finder', () => NB('reveal', {path})], ['Copy path', () => NB('copy', {text: path})], [f && f.pinned ? 'Unpin' : 'Pin', () => togglePin(path)], ['Hide from Design', async () => { await NB('hide', {path}); if (sel === path) sel = null; refresh(); }], ['Move to Trash', () => trashFile(path), 'danger']];
+  showMenuItems(x, y, list);
+}
+$('#menu').addEventListener('click', e => { const d = e.target.closest('[data-i]'); if (d) { const fn = $('#menu')._items[+d.dataset.i][1]; $('#menu').hidden = true; fn(); } });
+document.addEventListener('mousedown', e => { if (!e.target.closest('#menu')) $('#menu').hidden = true; }, true);
+let lttT = 0;
+function listToast(msg, undoFn) {
+  const t = $('#ltt'); t.textContent = msg; t.hidden = false; clearTimeout(lttT);
+  if (undoFn) { const b = document.createElement('span'); b.textContent = 'Undo'; b.onclick = () => { t.hidden = true; undoFn(); }; t.appendChild(b); }
+  lttT = setTimeout(() => { t.hidden = true; }, undoFn ? 15000 : 2500);
+}
+async function trashFile(path) {
+  let to = null; try { to = await NB('trash', {path}); } catch (e) {}
+  if (!to) return listToast('Could not move the file to the Trash');
+  files = files.filter(f => f.path !== path); if (sel === path) { sel = null; clearPreview(); }
+  const keep = cl.scrollTop; renderRail(); renderCards(); setTop(keep);
+  listToast('Moved to Trash', async () => { const ok = await NB('untrash', {trashed: to}); listToast(ok ? 'Restored' : 'Could not restore it. Check the Trash'); refresh(); });
+}
+function togglePin(path) {
+  const f = files.find(f => f.path === path); if (!f) return;
+  f.pinned = !f.pinned; NB('pin', {path, on: f.pinned});
+  const keep = cl.scrollTop; renderCards(); setTop(keep);
+}
+
+// ───────── preview + sections ─────────
+let pvDoc = null, pvWin = null, pvFrame = null, pvK = .35, pvH = 1200, secs = [], pvPath = null;
+const paneW = () => Math.max(120, $('#pv').clientWidth - 2);
+function clearPreview() { clearTimeout(pvT); if (pvPath) NB('snapCancel', {path: 'sec:' + pvPath}); sel = null; bx.innerHTML = ''; pvPath = null; $('#tag').hidden = true; fsEl.innerHTML = ''; $('#pvmsg').hidden = false; $('#pvmsg').textContent = files.length ? 'Select a design' : ''; }
+let pvT = 0, asleep = false, sleepT = 0;
+function paintSel() {
+  cl.querySelectorAll('.c[data-path]').forEach(c => c.classList.toggle('sel', multi.length ? multi.includes(c.dataset.path) : c.dataset.path === sel));
+  $('#cmb').disabled = combining || multi.length < 2;
+}
+// The first ⌘-click keeps the highlighted design selected too, as in Finder.
+function toggleMulti(path) {
+  if (!multi.length) multi = sel && sel !== path && visible().some(f => f.path === sel) ? [sel, path] : [path];
+  else multi = multi.includes(path) ? multi.filter(p => p !== path) : multi.concat(path);
+  paintSel();
+}
+async function combine() {
+  if (combining || multi.length < 2) return;
+  const paths = multi.slice(); combining = true; paintSel();
+  let to = null; try { to = await NB('combine', {paths}); } catch (e) {}
+  if (to) multi = [];
+  combining = false; paintSel();
+  if (!to) return listToast('Could not combine those files');
+  await showMade(to); listToast('Combined into ' + base(to));
+}
+// Brings a file the app has just made into the list and selects it.
+async function showMade(to) {
+  await refresh(); if (!files.some(f => f.path === to)) await refresh();
+  curRoot = roots.find(r => under(to, r)) || curRoot; curDir = dirOf(to); store.set('root', curRoot);
+  if (sort === 'pinned') { sort = 'recent'; store.set('sort', sort); document.querySelectorAll('.sg').forEach(x => x.classList.toggle('on', x.dataset.s === sort)); }
+  renderRail(); go(curDir); pick(to, true, true);
+}
+$('#cmb').addEventListener('click', combine);
+$('#blk').addEventListener('click', async () => {
+  if (!curDir) return listToast('Add a folder first');
+  let to = null; $('#blk').disabled = true;
+  try { to = await NB('lab', {dir: curDir, name: 'Untitled.html'}); } catch (e) {}
+  if (to) { await showMade(to); NB('open', {path: to}); }
+  $('#blk').disabled = false;
+  listToast(to ? 'Created ' + base(to) : 'Could not create the lab');
+});
+function pick(path, scroll, now) {
+  sel = path; store.set('sel', path);
+  paintSel();
+  if (scroll) cl.querySelectorAll('.c[data-path]').forEach(c => { if (c.dataset.path === path) c.scrollIntoView({block: 'nearest'}); });
+  clearTimeout(pvT);
+  if (now) renderPreview(path);
+  else pvT = setTimeout(() => renderPreview(path), 250);     // clicking or arrowing through designs only loads the one you stop on
+}
+// The notch closed: drop the live preview (a heavy design keeps burning CPU and memory otherwise). It comes back when the notch reopens.
+window.nbSleep = () => {
+  clearTimeout(sleepT);
+  sleepT = setTimeout(() => { if (fileOpen || asleep) return; asleep = true; clearTimeout(pvT); NB('snapCancel', {path: 'sec:' + pvPath}); bx.innerHTML = ''; pvFrame = null; pvDoc = null; pvWin = null; }, 6000);
+};
+function wake() { clearTimeout(sleepT); if (asleep) { asleep = false; if (sel && files.some(f => f.path === sel)) renderPreview(sel); } }
+function renderPreview(path) {
+  const f = files.find(f => f.path === path); if (!f) return;
+  if (pvPath && pvPath !== path) NB('snapCancel', {path: 'sec:' + pvPath});
+  pvPath = path; secs = []; pvDoc = null;
+  $('#pvmsg').hidden = true; $('#tag').hidden = false; $('#tagt').textContent = f.name;
+  pvK = paneW() / TW;
+  bx.style.width = paneW() + 'px'; bx.style.height = $('#pv').clientHeight + 'px'; bx.innerHTML = '';
+  pvFrame = null; sc.scrollTo(0, 0);
+  fsEl.innerHTML = '<h5>Sections</h5><div class="no">Reading the file…</div>';
+  // A file that gets stuck would freeze this whole page if loaded live, so ask first.
+  const tok = ++pvTok;
+  Promise.resolve(NB('check', {path})).catch(() => true).then(ok => {
+    if (tok !== pvTok || path !== pvPath || asleep) return;
+    if (ok === false) { $('#tag').hidden = true; $('#pvmsg').hidden = false; $('#pvmsg').textContent = 'Can’t preview: this file gets stuck while loading'; fsEl.innerHTML = ''; return; }
+    const fr = mkFrame(path, {w: TW, h: Math.ceil($('#pv').clientHeight / pvK), k: pvK, onload: f2 => setTimeout(() => settle(f2, path), 350)});
+    pvFrame = fr; bx.appendChild(fr);
+  });
+}
+let pvTok = 0;
+function measure() {
+  if (!pvDoc) return;
+  const vh = Math.ceil($('#pv').clientHeight / pvK);                 // laid out like a window of the pane's shape first, so 100vh pages don't stretch
+  pvFrame.style.height = vh + 'px';
+  try { pvH = Math.max(vh, pvDoc.documentElement.scrollHeight, pvDoc.body ? pvDoc.body.scrollHeight : 0); } catch (e) { pvH = vh; }
+  pvFrame.style.height = pvH + 'px'; bx.style.height = Math.round(pvH * pvK) + 'px'; bx.style.width = Math.round(TW * pvK) + 'px';
+}
+function settle(fr, path) {
+  if (path !== pvPath || fr !== pvFrame) return;
+  try { pvDoc = fr.contentDocument; pvWin = fr.contentWindow; pvDoc.body; } catch (e) { pvDoc = null; fsEl.innerHTML = '<h5>Sections</h5><div class="no">Can’t read this file’s sections.</div>'; return; }
+  measure(); secs = sectionsOf(pvDoc, pvWin); renderSecs(path);
+  setTimeout(() => { if (path === pvPath && fr === pvFrame) measure(); }, 800);   // late layout (fonts, scripts)
+}
+const isNav = e => e.tagName === 'BUTTON' || e.tagName === 'A' || e.getAttribute('role') === 'tab';
+function sectionsOf(doc, win) {
+  const pages = [], seen = new Set();
+  doc.querySelectorAll('[data-page]').forEach(e => {
+    const k = e.dataset.page;
+    if (seen.has(k) || !isNav(e)) return;
+    seen.add(k); pages.push({label: (e.textContent || k).trim().replace(/\s+/g, ' ').slice(0, 24), page: k, x: 0, y: 0});
+  });
+  if (pages.length >= 2) return pages.slice(0, 16);
+  const out = [];
+  // headings and caption-like labels: their own text is the section's name
+  doc.querySelectorAll('h1,h2,h3,h4,h5,figcaption,summary,legend,[class*=title],[class*=heading],[class*=caption],[class*=cap0],[class*=head]').forEach(h => {
+    const r = h.getBoundingClientRect(); if (r.width < 10 || r.height < 4) return;
+    const own = [...h.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').trim() || (/^H\d$/.test(h.tagName) ? h.textContent.trim() : '');
+    const t = own.replace(/\s+/g, ' '); if (t.length < 2 || t.length > 40) return;
+    out.push({label: t, x: r.left + win.scrollX, y: r.top + win.scrollY});
+  });
+  out.sort((a, b) => a.y - b.y || a.x - b.x);
+  const uniq = [];
+  out.forEach(o => { if (uniq.length < 12 && !uniq.some(u => Math.abs(u.x - o.x) < 60 && Math.abs(u.y - o.y) < 60)) uniq.push({label: o.label, x: Math.max(0, o.x - 14), y: Math.max(0, o.y - 14)}); });
+  out.length = 0; out.push(...uniq);
+  return out.length >= 2 ? out : [];
+}
+const secMem = new Map();
+function renderSecs(path) {
+  if (!secs.length) { fsEl.innerHTML = '<h5>Sections</h5><div class="no">No sections found in this file.</div>'; return; }
+  const isPage = !!secs[0].page, s = .2;
+  fsEl.innerHTML = `<h5>${secs.length} ${isPage ? 'pages' : 'sections'}</h5>` + secs.map((x, j) => `<a class="it${j === 0 ? ' on' : ''}" data-j="${j}" title="${esc(x.label)}"><i class="tb"></i><em>${esc(x.label)}</em></a>`).join('');
+  // Thumbnails are static pictures made natively in one hidden load of the file (cached on disk), not a live page per section.
+  const tbs = [...fsEl.querySelectorAll('.it .tb')], key = path + '|' + (files.find(f => f.path === path) || {}).mtime + '|' + secs.map(x => (x.page || '') + x.x + ',' + x.y).join(';');
+  const fill = urls => { if (path !== pvPath || !Array.isArray(urls)) return; tbs.forEach((tb, j) => { if (!urls[j] || !tb.isConnected || tb.querySelector('img')) return; const im = document.createElement('img'); im.draggable = false; im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s'; im.onload = () => { im.style.opacity = 1; }; im.src = urls[j]; tb.appendChild(im); }); };
+  if (secMem.has(key)) fill(secMem.get(key));
+  else Promise.resolve(NB('snapSections', {path, secs: secs.map(x => ({x: x.x, y: x.y, page: x.page || ''}))})).then(u => { if (Array.isArray(u)) { secMem.set(key, u); fill(u); } }).catch(() => {});
+}
+fsEl.addEventListener('click', e => {
+  const a = e.target.closest('.it'); if (!a || !pvDoc) return;
+  const x = secs[+a.dataset.j];
+  fsEl.querySelectorAll('.it').forEach(n => n.classList.toggle('on', n === a));
+  if (x.page) {
+    try { const b = [...pvDoc.querySelectorAll('[data-page]')].find(e2 => e2.dataset.page === x.page && isNav(e2)); b && b.click(); } catch (er) {}
+    setTimeout(() => { measure(); sc.scrollTo(0, 0); }, 120);
+    const f = files.find(f => f.path === pvPath); $('#tagt').textContent = (f ? f.name : '') + ' · ' + x.label;
+  } else sc.scrollTo({left: Math.max(0, x.x * pvK), top: Math.max(0, x.y * pvK), behavior: 'smooth'});
+});
+
+// ───────── resizable divider between the cards and the preview ─────────
+const maxCw = () => Math.min(440, 788 - ((fd.classList.contains('ex') ? 148 : 48) + 36) - 120 - 170);
+function setCw(v) {
+  cw = Math.round(Math.max(190, Math.min(maxCw(), v))); fd.style.setProperty('--cw', cw + 'px'); store.set('cw', cw);
+  requestAnimationFrame(() => requestAnimationFrame(() => {      // after layout: rescale live thumbnails and the preview in place
+    if (pvFrame && pvPath) { const r = (paneW() / TW) / pvK, t = sc.scrollTop, l = sc.scrollLeft; pvK = paneW() / TW; pvFrame.style.transform = `scale(${pvK})`; measure(); sc.scrollTop = t * r; sc.scrollLeft = l * r; }
+  }));
+}
+const rz = $('#rz');
+rz.addEventListener('pointerdown', e => {
+  const x0 = e.clientX, w0 = cw; rz.setPointerCapture(e.pointerId); fd.classList.add('dg');
+  const mv = ev => setCw(w0 + ev.clientX - x0);
+  const up = () => { fd.classList.remove('dg'); rz.removeEventListener('pointermove', mv); rz.removeEventListener('pointerup', up); rz.removeEventListener('pointercancel', up); };
+  rz.addEventListener('pointermove', mv); rz.addEventListener('pointerup', up); rz.addEventListener('pointercancel', up);
+});
+rz.addEventListener('dblclick', () => setCw(252));
+
+// ───────── keyboard (front) ─────────
+document.addEventListener('keydown', e => {
+  if (fileOpen) return;
+  const input = e.target.tagName === 'INPUT';
+  if (e.key === 'Escape') { if (!$('#menu').hidden) $('#menu').hidden = true; else if (input && $('#qi').value) { $('#qi').value = ''; query = ''; renderCards(); afterFilter(); } else if (multi.length) { multi = []; paintSel(); } else $('#qi').blur(); return; }
+  const v = visible(), i = v.findIndex(f => f.path === sel);
+  if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key) && !(input && /Left|Right/.test(e.key))) {
+    e.preventDefault(); const d = /Down|Right/.test(e.key) ? 1 : -1, j = Math.max(0, Math.min(v.length - 1, i + d * (/Up|Down/.test(e.key) ? 2 : 1)));
+    if (v[j]) { multi = []; pick(v[j].path, true); }
+  } else if (e.key === 'Enter' && sel) openFile(sel);
+  else if (e.key === 'Backspace' && !input && curDir && curDir !== curRoot) go(dirOf(curDir));
+});
+
+// ═════════ Extract an element into a standalone HTML file ═════════
+// Works from the live, rendered page (so markup a script generated is included) and knows nothing about any particular design.
+// Returns {html, name}: one self-contained document holding the element, the CSS rules that apply to it, the fonts / keyframes /
+// SVG sprites / images it uses, and its ancestor chain (as empty, layout-neutral wrappers) so selectors like `body.dark .card` still match.
+// Copies don't carry walled-off blocks' contents (shadow roots), so write them back in as the markup that recreates them.
+function withShadows(copy, el) {
+  const from = [el, ...el.querySelectorAll('*')], to = [copy, ...copy.querySelectorAll('*')];
+  from.forEach((x, i) => { if (!x.shadowRoot) return; const t = x.ownerDocument.createElement('template'); t.setAttribute('shadowrootmode', 'open'); t.innerHTML = x.shadowRoot.innerHTML; to[i].prepend(t); });
+  return copy;
+}
+// `picked` are stacked top to bottom in the order given. `excluded` parts inside them keep their space (invisible and empty) unless closeGap.
+function extractElements(picked, srcPath, excluded = [], closeGap = false, {dir, keep} = {}) {
+  const doc = picked[0].ownerDocument, win = doc.defaultView, root = doc.documentElement;
+  let els = [...new Set(picked.map(e => { const s = e.closest('svg'); return s || e; }))];   // a lone <g> can't render on its own
+  els = els.filter(e => !els.some(o => o !== e && o.contains(e)));
+  if (els.some(e => e === root || e === doc.body)) throw new Error('Pick an element inside the page');
+  const dirURL = fileURL(dir || srcPath.slice(0, srcPath.lastIndexOf('/') + 1));      // assets in the saved file's own folder stay relative
+  const abs = (u, b) => { try { return new URL(u, b || doc.baseURI).href; } catch (e) { return u; } };
+  const keepURL = u => !u || /^(data:|blob:|about:|javascript:|mailto:|tel:|#|%23)/i.test(u);
+  const fixURL = (u, b) => { if (keepURL(u)) return u; const a = abs(u, b); return a.startsWith(dirURL) ? a.slice(dirURL.length) : a; };
+  const fixCss = (t, b) => t.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/g, (m, q, u) => keepURL(u) ? m : `url("${fixURL(u, b)}")`);
+
+  // — which CSS rules apply: to the element, anything inside it, or any ancestor (inherited look, variables, resets) —
+  const chainOf = el => { const a = []; for (let e = el.parentElement; e; e = e.parentElement) a.push(e); return a; };   // nearest first, ends at <html>
+  const ancestors = [...new Set(els.flatMap(chainOf))];
+  const PSEUDO = /::?(?:before|after|first-line|first-letter|selection|placeholder|marker|backdrop|-[\w-]+)(?:\([^)]*\))?|:(?:hover|focus|focus-visible|focus-within|active|visited|link|any-link|target)\b/gi;
+  const splitTop = t => { const out = []; let d = 0, c0 = '', q = ''; for (const c of t) { if (q) { if (c === q) q = ''; c0 += c; continue; } if (c === '"' || c === "'") { q = c; c0 += c; continue; } if (c === '(' || c === '[') d++; if (c === ')' || c === ']') d--; if (c === ',' && !d) { out.push(c0); c0 = ''; } else c0 += c; } out.push(c0); return out; };
+  const hits = sel => splitTop(sel).some(part => {
+    let t = part.replace(PSEUDO, '').trim().replace(/[>+~\s]+$/, '') || '*';
+    try { return els.some(el => el.matches(t) || !!el.querySelector(t)) || ancestors.some(a => a.matches(t)); } catch (e) { return false; }
+  });
+  const fonts = [], keyframes = new Map(), links = [];
+  const walk = (rules, b) => {
+    const res = [];
+    for (const r of rules) {
+      if (r.type === 3) { try { const sh = r.styleSheet; if (sh) res.push(...walk(sh.cssRules, sh.href || b)); } catch (e) { if (r.href) links.push(abs(r.href, b)); } }
+      else if (r.type === 5) fonts.push(fixCss(r.cssText, b));
+      else if (r.type === 7) keyframes.set(r.name, fixCss(r.cssText, b));
+      else if (r.selectorText !== undefined && r.style) { const t = fixCss(r.cssText, b); if (hits(r.selectorText) || (keep && keep.has(t))) res.push(t); }
+      else if (r.cssRules) { const inner = walk(r.cssRules, b); if (inner.length) res.push(r.cssText.slice(0, r.cssText.indexOf('{')).trim() + '{\n' + inner.join('\n') + '\n}'); }
+      else if (/^@(layer|property)/.test(r.cssText || '')) res.push(r.cssText);
+    }
+    return res;
+  };
+  const rules = [];
+  const sheets = [...doc.styleSheets].concat(doc.adoptedStyleSheets || []);
+  for (const sh of sheets) {
+    let rs; try { rs = sh.cssRules; } catch (e) { if (sh.href) links.push(sh.href); continue; }   // cross-origin sheet (e.g. web fonts): link it instead
+    rules.push(...walk(rs, sh.href || doc.baseURI));
+  }
+
+  // — each element, cloned from the live DOM —
+  const clonePiece = el => {
+  const holder = doc.createElement('div'), clone = el.cloneNode(true); holder.appendChild(clone);
+  const cut = excluded.filter(x => x !== el && el.contains(x)).map(x => {   // find each excluded part in the copy before the copy changes
+    const path = []; for (let e = x; e !== el; e = e.parentElement) path.unshift([...e.parentElement.children].indexOf(e));
+    path.reduce((n, i) => n.children[i], clone).setAttribute('data-nbx', excluded.indexOf(x));
+    return x;
+  });
+  withShadows(clone, el);
+  holder.querySelectorAll('script').forEach(n => n.remove());
+  const srcCv = [...el.querySelectorAll('canvas')].concat(el.tagName === 'CANVAS' ? [el] : []);
+  holder.querySelectorAll('canvas').forEach((c, i) => { try { const im = doc.createElement('img'), o = srcCv.find(x => x.className === c.className && x.id === c.id) || srcCv[i]; im.src = o.toDataURL(); if (c.hasAttribute('data-nbx')) im.setAttribute('data-nbx', c.getAttribute('data-nbx')); im.className = c.className; im.id = c.id; im.setAttribute('style', c.getAttribute('style') || ''); im.width = o.width; im.height = o.height; c.replaceWith(im); } catch (e) {} });
+  const live = [el, ...el.querySelectorAll('input,textarea,select')];
+  holder.querySelectorAll('input,textarea,select').forEach((n, i) => { const o = [...el.querySelectorAll('input,textarea,select')][i]; if (!o) return; if (n.tagName === 'TEXTAREA') n.textContent = o.value; else if (n.tagName === 'SELECT') [...n.options].forEach((op, j) => op.toggleAttribute('selected', o.options[j] && o.options[j].selected)); else { n.setAttribute('value', o.value); n.toggleAttribute('checked', o.checked); } });
+  cut.forEach(x => {
+    const n = holder.querySelector(`[data-nbx="${excluded.indexOf(x)}"]`); if (!n) return;
+    n.removeAttribute('data-nbx');
+    if (closeGap) return n.remove();
+    if (x.namespaceURI !== 'http://www.w3.org/1999/xhtml') return n.style.setProperty('visibility', 'hidden', 'important');
+    const c = win.getComputedStyle(x), box = doc.createElement(/^(img|canvas|input|textarea|select|video|iframe)$/i.test(n.tagName) ? 'span' : n.tagName);
+    [...n.attributes].filter(a => !/^(src|srcset|on)/i.test(a.name)).forEach(a => box.setAttribute(a.name, a.value));
+    const put = (p, v) => box.style.setProperty(p, v, 'important');
+    put('visibility', 'hidden'); put('box-sizing', 'border-box'); put('width', x.offsetWidth + 'px'); put('height', x.offsetHeight + 'px'); put('min-width', x.offsetWidth + 'px'); put('flex', 'none');
+    if (c.display === 'inline') put('display', 'inline-block');
+    n.replaceWith(box);
+  });
+  holder.querySelectorAll('[src],[href],[poster],[data-src],[srcset],[style]').forEach(n => {
+    ['src', 'href', 'poster', 'data-src'].forEach(a => { if (n.hasAttribute(a) && !(a === 'href' && n.tagName !== 'A' && n.tagName !== 'LINK' && n.getAttribute(a).startsWith('#'))) n.setAttribute(a, fixURL(n.getAttribute(a))); });
+    if (n.hasAttribute('xlink:href')) n.setAttribute('xlink:href', fixURL(n.getAttribute('xlink:href')));
+    if (n.hasAttribute('srcset')) n.setAttribute('srcset', n.getAttribute('srcset').split(',').map(p => { const t = p.trim().split(/\s+/); t[0] = fixURL(t[0]); return t.join(' '); }).join(', '));
+    if (n.hasAttribute('style')) n.setAttribute('style', fixCss(n.getAttribute('style')));
+  });
+  // Keep its on-screen size: in the page its width/height often came from a flex or grid parent that won't exist here.
+  const cs = win.getComputedStyle(el), rc = holder.firstElementChild;
+  if (!/^(inline|contents|none)$/.test(cs.display) && el.namespaceURI === 'http://www.w3.org/1999/xhtml') {
+    if (closeGap && excluded.some(x => x !== el && el.contains(x))) { rc.style.setProperty('width', 'fit-content'); rc.style.setProperty('max-width', cs.width); }   // closing gaps lets the box shrink
+    else { rc.style.setProperty('width', cs.width); rc.style.setProperty('min-height', cs.height); }
+    rc.style.setProperty('margin', '0');
+    if (/absolute|fixed|sticky/.test(cs.position)) { rc.style.setProperty('position', 'relative'); ['top', 'left', 'right', 'bottom'].forEach(p => rc.style.setProperty(p, 'auto')); }
+  }
+
+  return {holder, cs};
+  };
+  const pieces = els.map(clonePiece), inner = () => pieces.map(p => p.holder.innerHTML).join('');
+
+  // — SVG sprites / gradients / filters the element points at (<use href="#x">, fill="url(#x)") that live outside it —
+  const cssText = rules.join('\n');
+  const defs = new Map();
+  for (let more = true; more;) {
+    more = false;
+    const hay = inner() + cssText + [...defs.values()].join('');
+    for (const m of hay.matchAll(/(?:href=["']#|url\(\s*["']?(?:#|%23))([^"')\s]+)/g)) {
+      const id = decodeURIComponent(m[1]); if (defs.has(id) || pieces.some(p => p.holder.querySelector('[id="' + id.replace(/"/g, '\\"') + '"]'))) continue;
+      const t = doc.getElementById(id); if (t) { defs.set(id, t.outerHTML); more = true; }
+    }
+  }
+
+  // — fonts / keyframes actually used —
+  const used = (inner() + cssText).toLowerCase();
+  const fontCss = fonts.filter(f => { const m = /font-family:\s*([^;}]+)/i.exec(f); return !m || used.includes(m[1].trim().replace(/^["']|["']$/g, '').toLowerCase()); });
+  const kfCss = [...keyframes].filter(([n]) => used.includes(n.toLowerCase())).map(x => x[1]);
+
+  // — ancestor chain, rebuilt empty: same tag / class / id / data-*, no layout of its own —
+  const attrs = a => [...a.attributes].filter(x => x.name !== 'style' && !/^on/i.test(x.name)).map(x => ` ${x.name}="${esc(x.value)}"`).join('');
+  const vars = a => { let t = ''; for (const n of a.style) if (n.startsWith('--')) t += n + ':' + a.style.getPropertyValue(n) + ';'; return t; };
+  const RESET = 'margin:0!important;padding:0!important;min-height:0!important;height:auto!important;width:auto!important;max-width:none!important;display:block!important;position:static!important;overflow:visible!important;border:0!important;background:none!important;transform:none!important;filter:none!important;';
+  let stageBg = '';
+  for (const a of chainOf(els[0])) {
+    const c = win.getComputedStyle(a);
+    if (c.backgroundImage !== 'none' || !/^(transparent|rgba\(.*,\s*0\))$/.test(c.backgroundColor)) { stageBg = `background-color:${c.backgroundColor};background-image:${fixCss(c.backgroundImage, doc.baseURI)};background-size:${c.backgroundSize};background-position:${c.backgroundPosition};background-repeat:${c.backgroundRepeat};`; break; }
+  }
+  const body = els.map((el, i) => {
+    const between = chainOf(el).filter(a => a !== root && a !== doc.body).reverse();
+    const open = between.map(a => `<${a.tagName.toLowerCase()}${attrs(a)} style="${vars(a)}display:contents!important">`).join('');
+    const close = between.map(a => `</${a.tagName.toLowerCase()}>`).reverse().join('');
+    const one = `${open}\n${pieces[i].holder.innerHTML}\n${close}`;
+    return els.length > 1 ? `<div class="nb-piece">\n${one}\n</div>` : one;
+  }).join('\n');
+
+  // — name —
+  const el = els[0], cs = pieces[0].cs;
+  const heading = el.querySelector('h1,h2,h3,h4,h5,h6,[class*=title],[class*=name]');
+  const word = (el.id || el.getAttribute('aria-label') || (heading && heading.textContent) || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40)
+    || el.tagName.toLowerCase() + (typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/)[0] : '');
+  const slug = word.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'element';
+  const baseName = srcPath.slice(srcPath.lastIndexOf('/') + 1).replace(/\.html?$/i, '');
+  const title = (heading ? heading.textContent.trim().replace(/\s+/g, ' ').slice(0, 60) : '') || word;
+
+  const html = `<!DOCTYPE html>
+<html${attrs(root)} style="${vars(root)}${RESET}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<!-- Extracted from ${esc(srcPath)}
+     ${els.map(e => 'Element: ' + esc(selectorFor(e))).join('\n     ')}${excluded.length ? '\n     ' + excluded.length + ' part(s) excluded' : ''}
+     Static copy: the page's scripts are not included. The ancestor tags below are empty wrappers (display:contents) kept only so the CSS selectors still match. -->
+${[...new Set(links)].map(h => `<link rel="stylesheet" href="${esc(h)}">`).join('\n')}
+<style>
+${fontCss.join('\n')}
+${kfCss.join('\n')}
+${cssText}
+</style>
+<style>
+.nb-piece{display:flow-root;max-width:100%}
+.nb-stage{box-sizing:border-box;min-height:100vh;padding:48px;${els.length > 1 ? 'display:flex;flex-direction:column;align-items:flex-start;gap:24px;' : ''}${stageBg}${cs.colorScheme && cs.colorScheme !== 'normal' ? 'color-scheme:' + cs.colorScheme + ';' : ''}}
+</style>
+</head>
+<body${attrs(doc.body)} style="${vars(doc.body)}${RESET}">
+${defs.size ? `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">\n${[...defs.values()].join('\n')}\n</svg>\n` : ''}<div class="nb-stage">
+${body}
+</div>
+</body>
+</html>
+`;
+  return {html, name: baseName + '--' + slug + (els.length > 1 ? '-plus-' + (els.length - 1) : '') + '.html',
+    css: [...fontCss, ...kfCss, cssText].join('\n'), body, stage: stageBg, links: [...new Set(links)],
+    defs: defs.size ? `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">${[...defs.values()].join('')}</svg>` : ''};
+}
+// ═════════ A selection as an HTML Lab design ═════════
+// A lab takes one element styled only inline, so each node's computed look is written onto it wherever it differs from a bare element.
+const LOOK_TEXT = 'color font-family font-size font-weight font-style font-variant-numeric line-height letter-spacing word-spacing text-align text-transform text-indent text-shadow white-space word-break visibility list-style-type list-style-position border-collapse border-spacing fill fill-opacity stroke stroke-width stroke-linecap stroke-linejoin text-anchor dominant-baseline'.split(' ');
+const LOOK_BOX = 'display position top right bottom left z-index float box-sizing width height min-width min-height max-width max-height margin-top margin-right margin-bottom margin-left padding-top padding-right padding-bottom padding-left border-top border-right border-bottom border-left border-top-left-radius border-top-right-radius border-bottom-right-radius border-bottom-left-radius outline background-color background-image background-size background-position background-repeat background-clip -webkit-background-clip -webkit-text-fill-color box-shadow opacity overflow-x overflow-y flex-direction flex-wrap flex-grow flex-shrink flex-basis justify-content justify-items justify-self align-items align-content align-self order row-gap column-gap grid-template-columns grid-template-rows grid-template-areas grid-auto-flow grid-auto-columns grid-auto-rows grid-column-start grid-column-end grid-row-start grid-row-end vertical-align text-decoration text-overflow transform transform-origin filter backdrop-filter -webkit-backdrop-filter mix-blend-mode clip-path -webkit-mask-image object-fit object-position aspect-ratio table-layout stop-color stop-opacity'.split(' ');
+function labFragment(picked, excluded = [], closeGap = false, stage = '') {
+  const doc = picked[0].ownerDocument, win = doc.defaultView;
+  const host = doc.createElement('div'); host.style.cssText = 'all:initial;position:absolute;left:-9999px;top:0';
+  const bare = host.attachShadow({mode: 'open'}), seen = {}; doc.body.appendChild(host);
+  const SVG = 'http://www.w3.org/2000/svg';
+  const defaults = el => seen[el.namespaceURI + el.localName] || (() => {
+    const n = doc.createElementNS(el.namespaceURI, el.localName); let top = n;
+    if (el.namespaceURI === SVG && el.localName !== 'svg') { top = doc.createElementNS(SVG, 'svg'); top.appendChild(n); }
+    bare.appendChild(top);
+    const c = win.getComputedStyle(n), o = Object.fromEntries(LOOK_BOX.map(p => [p, c.getPropertyValue(p)])); top.remove();
+    return seen[el.namespaceURI + el.localName] = o;
+  })();
+  const styleOf = (c, el, parent) => {
+    const d = defaults(el); let out = '';
+    LOOK_TEXT.forEach(p => { const v = c.getPropertyValue(p); if (v && (!parent || v !== parent.getPropertyValue(p) || /^(H\d|B|STRONG|I|EM|SMALL|CODE|PRE|A|BUTTON|INPUT|SELECT|TEXTAREA|TH|UL|OL|LI)$/.test(el.tagName))) out += p + ':' + v + ';'; });
+    // box sizing, spacing, borders and the like are written even when they are the browser's own, because the lab resets them
+    const reset = p => p === 'box-sizing' || (p === 'display' && /^(img|svg|video)$/.test(el.localName)) || (p === 'background-color' && /^(button|input|select|textarea)$/.test(el.localName));
+    LOOK_BOX.forEach(p => { const v = c.getPropertyValue(p); if (v && (v !== d[p] || reset(p) || (/^(margin|padding|border-(top|right|bottom|left)$)/.test(p) && !/^0px/.test(v)))) out += p + ':' + v + ';'; });
+    return out;
+  };
+  const ghost = (el, which, c) => {
+    const s = win.getComputedStyle(el, which), t = s.content;
+    if (!t || t === 'none' || t === 'normal') return null;
+    const n = doc.createElement('span'), m = /^"([\s\S]*)"$/.exec(t); n.textContent = m ? m[1] : ''; n.setAttribute('style', styleOf(s, n, c)); return n;
+  };
+  const copy = (el, parent) => {
+    const c = win.getComputedStyle(el), cut = excluded.includes(el);
+    if (/^(script|style|link|noscript|template|iframe)$/i.test(el.localName) || c.display === 'none' || (cut && closeGap)) return null;
+    let out;
+    if (el.localName === 'canvas') { out = doc.createElement('img'); try { out.src = el.toDataURL(); } catch (e) {} }
+    else out = el.cloneNode(false);
+    if (el.localName === 'img' && el.currentSrc) { out.removeAttribute('srcset'); out.setAttribute('src', el.currentSrc); }
+    if (el.localName === 'input') { out.setAttribute('value', el.value); out.toggleAttribute('checked', el.checked); }
+    out.removeAttribute('class'); if (el.namespaceURI !== SVG) out.removeAttribute('id');
+    out.setAttribute('style', styleOf(c, el.localName === 'canvas' ? out : el, parent) + (cut ? 'visibility:hidden;' : ''));
+    if (cut || el.localName === 'canvas') return out;
+    const add = n => { if (n) out.appendChild(n); };
+    add(ghost(el, '::before', c));
+    if (el.localName === 'textarea') out.textContent = el.value;
+    else (el.shadowRoot || el).childNodes.forEach(k => add(k.nodeType === 3 ? doc.createTextNode(k.nodeValue) : k.nodeType === 1 ? copy(k, c) : null));
+    add(ghost(el, '::after', c));
+    return out;
+  };
+  let els = [...new Set(picked.map(e => e.closest('svg') || e))];
+  els = els.filter(e => !els.some(o => o !== e && o.contains(e)));
+  const box = doc.createElement('div'), pad = stage ? 24 : 0;
+  box.setAttribute('style', `display:flex;flex-direction:column;align-items:flex-start;gap:24px;box-sizing:border-box;width:100%;height:100%;padding:${pad}px;${stage}`);
+  let w = 0, h = pad * 2 + (els.length - 1) * 24;
+  els.forEach(el => {
+    const n = copy(el, null), r = el.getBoundingClientRect(); if (!n) return;
+    ['margin', 'top', 'right', 'bottom', 'left'].forEach(p => n.style.removeProperty(p)); n.style.margin = '0'; n.style.flex = 'none';
+    if (/absolute|fixed|sticky/.test(win.getComputedStyle(el).position)) n.style.position = 'relative';
+    w = Math.max(w, el.offsetWidth || r.width); h += el.offsetHeight || r.height; box.appendChild(n);
+  });
+  // icons and gradients defined elsewhere on the page travel with the design
+  const defs = doc.createElementNS(SVG, 'svg'); defs.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
+  for (let more = true; more;) {
+    more = false;
+    for (const m of (box.outerHTML + defs.outerHTML).matchAll(/(?:href="#|url\((?:&quot;|["'])?#)([\w:.-]+)/g)) {
+      const q = '[id="' + m[1] + '"]', src = doc.getElementById(m[1]);
+      if (src && !box.querySelector(q) && !defs.querySelector(q)) { defs.appendChild(src.cloneNode(true)); more = true; }
+    }
+  }
+  if (defs.childNodes.length) box.appendChild(defs);
+  host.remove();
+  return {html: box.outerHTML, w: Math.ceil(w) + pad * 2, h: Math.ceil(h)};
+}
+// ═════════ Pages inside one file ═════════
+// Page 1 is whatever the file already held. Later pages are blocks at the end of <body>, with a tab bar and a few lines of script.
+// It stays one ordinary document (no frames), so elements on every page can still be selected.
+const pageCount = h => (h.match(/<nb-tab data-nb-go="\d+"/g) || []).length || 1;
+function addPage(h, bg) {
+  const n = pageCount(h) + 1, tab = i => `<nb-tab data-nb-go="${i}"${i === 1 ? ' data-on' : ''}>Page ${i}</nb-tab>`;
+  if (!h.includes('<!--nb-pages-->')) {
+    const css = 'nb-tabs{all:initial;position:fixed;left:0;right:0;top:0;z-index:2147483000;display:flex;gap:4px;padding:8px 10px;overflow-x:auto;background:#111;font:13px -apple-system,BlinkMacSystemFont,sans-serif}nb-tab{all:initial;flex:none;font:inherit;color:#999;border-radius:7px;padding:6px 12px;cursor:pointer}nb-tab:hover{color:#eee}nb-tab[data-on]{color:#fff;background:#2c2c2e}body:has(>nb-tabs)::before{content:"";display:block;height:44px}[data-nb-off]{display:none!important}';
+    const js = "(function(){function show(p){[].forEach.call(document.body.children,function(e){if(/^(nb-tabs|script|style|link|template)$/i.test(e.tagName)||(e.tagName==='svg'&&e.getAttribute('width')==='0'))return;e.toggleAttribute('data-nb-off',+(e.getAttribute('data-nb-page')||1)!==p)});[].forEach.call(document.querySelectorAll('nb-tab'),function(t){t.toggleAttribute('data-on',+t.getAttribute('data-nb-go')===p)})}document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('nb-tab');if(t){show(+t.getAttribute('data-nb-go'));scrollTo(0,0)}},true);show(1)})();";
+    const b = h.toLowerCase().lastIndexOf('</body>'), at = b >= 0 ? b : h.length;
+    h = h.slice(0, at) + `<!--nb-pages-->\n<nb-tabs>${tab(1)}<!--/nb-tabs--></nb-tabs>\n<style data-nb-pages>${css}</style>\n<script data-nb-pages>${js}<\/script>\n` + h.slice(at);
+  }
+  const sheet = `<div data-nb-page="${n}" data-nb-off style="box-sizing:border-box;min-height:100vh;padding:48px;display:flex;flex-direction:column;align-items:flex-start;gap:24px;${esc(bg || '')}">\n<!--/nb-page ${n}--></div>\n`;
+  const bar = h.lastIndexOf('<nb-tabs>'); h = h.slice(0, bar) + sheet + h.slice(bar);
+  const last = h.lastIndexOf('<!--/nb-tabs-->'); return h.slice(0, last) + tab(n) + h.slice(last);
+}
+// ═════════ Interactive pieces ═════════
+// A part drawn by scripts only works with all of the page's code, so each piece is the whole source page in its own sealed frame
+// (sandboxed: it can't reach this app or your files), with everything but the picked element hidden and the frame cropped to it.
+const routeOf = el => { const p = []; for (let e = el, top = el.ownerDocument.body; e && e !== top && e.parentElement; e = e.parentElement) p.unshift([e.localName, [...e.parentElement.children].indexOf(e), [...e.classList].join(' ')]); return p; };
+function liveBlocks(dir, srcPath, picked, excluded, source, presses = []) {
+  const doc = picked[0].ownerDocument, win = doc.defaultView;
+  const json = v => JSON.stringify(v).replace(/</g, '\\u003c');
+  // runs inside the frame: finds the part again after every redraw and reports where it is
+  const focus = function (P, X, C) {
+    var start = 0, n = 0, since = 0;
+    function find(p) {
+      var e = document.body;
+      for (var k = 0; k < p.length; k++) {
+        var want = p[k][2] ? p[k][2].split(' ') : [], best = null, top = -1e9;
+        for (var j = 0; j < e.children.length; j++) {
+          var c = e.children[j]; if (c.localName !== p[k][0]) continue;
+          var same = want.filter(function (n) { return c.classList.contains(n) }).length; if (want.length && !same) continue;
+          var score = same * 1000 - Math.abs(j - p[k][1]); if (score > top) { top = score; best = c }
+        }
+        if (!best) return {el: k ? e : null, full: false};
+        e = best;
+      }
+      return {el: e, full: true};
+    }
+    // first repeat the presses made on the original, so a part that only appears after pressing is there to show
+    function press() {
+      if (n >= C.length) { start = Date.now(); return }
+      var r = find(C[n][0]); since = since || Date.now();
+      if (!r.full && Date.now() - since < 3000) return setTimeout(press, 100);
+      if (r.full) {
+        var q = r.el.getBoundingClientRect(), o = {bubbles: true, cancelable: true, composed: true, view: window, clientX: q.left + q.width * C[n][1], clientY: q.top + q.height * C[n][2]};
+        ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(function (k) { r.el.dispatchEvent(new (k.charAt(0) === 'p' ? PointerEvent : MouseEvent)(k, o)) });
+      }
+      n++; since = 0; setTimeout(press, 450);
+    }
+    if (C.length) addEventListener('load', function () { setTimeout(press, 400) }); else start = Date.now();
+    setInterval(function () {
+      if (!start) return;
+      var r = find(P), el = r.el; if (!el || (!r.full && Date.now() - start < 3000)) return;     // not drawn yet
+      [].forEach.call(document.querySelectorAll('[data-nb-t]'), function (o) { if (o !== el) o.removeAttribute('data-nb-t') });
+      el.setAttribute('data-nb-t', '');
+      X.forEach(function (p) { var x = find(p); if (x.full) x.el.setAttribute('data-nb-x', '') });
+      var b = el.getBoundingClientRect(); scrollTo(b.left + scrollX - 16, b.top + scrollY - 16); b = el.getBoundingClientRect();
+      if (b.width) parent.postMessage({nbLive: 1, x: b.left, y: b.top, w: b.width, h: b.height}, '*');
+    }, 150);
+  };
+  const store = `for(const n of ['localStorage','sessionStorage']){try{window[n].length}catch(e){const m=new Map();Object.defineProperty(window,n,{value:{getItem:a=>m.has(a)?m.get(a):null,setItem:(a,b)=>m.set(a,String(b)),removeItem:a=>m.delete(a),clear:()=>m.clear()}})}}`;
+  const from = srcPath.slice(0, srcPath.lastIndexOf('/') + 1);
+  return picked.map(el => {
+    const head = (from !== dir && !/<base\s/i.test(source) ? `<base href="${esc(fileURL(from))}">` : '') + `<script>${store}<\/script><style>html{overflow:hidden!important;scroll-behavior:auto!important}html,body{background:transparent!important}body{visibility:hidden!important}[data-nb-t]{visibility:visible!important}[data-nb-x]{visibility:hidden!important}</style>`;
+    const tail = `<script>(${focus})(${json(routeOf(el))},${json(excluded.filter(x => el.contains(x)).map(routeOf))},${json(presses)})<\/script>`;
+    let page = /<head(\s[^>]*)?>/i.test(source) ? source.replace(/<head(\s[^>]*)?>/i, m => m + head) : head + source;
+    const end = page.toLowerCase().lastIndexOf('</body>'); page = end < 0 ? page + tail : page.slice(0, end) + tail + page.slice(end);
+    const b = el.getBoundingClientRect(), w = Math.ceil(b.width) + 32, h = Math.ceil(b.height) + 32, tall = Math.max(win.innerHeight, h + 32);
+    // a part of a card keeps that card's colour behind it; the page's own backdrop is left out, so no box appears round a whole card
+    let back = '';
+    for (let a = el.parentElement; a && a !== doc.body && !back; a = a.parentElement) {
+      const c = win.getComputedStyle(a), painted = c.backgroundImage !== 'none' || !/^(transparent|rgba\(.*,\s*0\))$/.test(c.backgroundColor);
+      if (painted && (parseFloat(c.borderTopLeftRadius) || c.boxShadow !== 'none')) back = `background-color:${c.backgroundColor};background-image:${c.backgroundImage};border-radius:${c.borderTopLeftRadius};`;
+    }
+    // every < and > is escaped too, so nothing inside the frame's page can be mistaken for part of the file around it
+    const doc2 = page.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return `<div class="nb-added nb-live" data-nb-live style="${esc(back)}position:relative;overflow:hidden;flex:none;margin-top:24px;width:${w}px;height:${h}px"><iframe sandbox="allow-scripts" scrolling="no" data-h="${tall}" style="position:absolute;left:0;top:0;width:${win.innerWidth}px;height:${tall}px;border:0;visibility:hidden" srcdoc="${doc2}"></iframe></div>`;
+  }).join('\n');
+}
+// added once to the receiving file: crops each frame to where its part is
+const LIVE_HOST = `<script data-nb-live-host>addEventListener('message',function(e){var d=e.data;if(!d||!d.nbLive)return;[].forEach.call(document.querySelectorAll('[data-nb-live]'),function(box){var f=box.querySelector('iframe');if(!f||f.contentWindow!==e.source)return;box.style.width=Math.ceil(d.w+32)+'px';box.style.height=Math.ceil(d.h+32)+'px';f.style.height=Math.max(+f.dataset.h,Math.ceil(d.h+64))+'px';f.style.left=(16-d.x)+'px';f.style.top=(16-d.y)+'px';f.style.visibility='visible'})})<\/script>`;
+// ═════════ Add the selection to an existing file ═════════
+// Same original design as the file: the pieces join it and share one stylesheet, rebuilt in the source's order so nothing already there changes.
+// Anything else: the pieces go in a walled-off block (shadow root), so neither side's styles can reach the other.
+function addToFile(target, text, srcPath, picked, excluded, closeGap, page = 1, live = null, presses = []) {
+  if (/id=["']?preview-iframe/.test(text)) throw new Error('That file only wraps a design in a frame');
+  if (text.includes('<iframe role="tabpanel" id="p0"')) throw new Error('Adding to a combined file isn’t supported yet');
+  const dir = target.slice(0, target.lastIndexOf('/') + 1);
+  const block = /<style>\n([\s\S]*?)\n<\/style>\n<style>\n(?=[^<]*\.nb-stage\{)/;
+  // page 1 ends inside the file's own stage if it is an extracted file, otherwise at the end of its content
+  const end = (h, n) => {
+    if (n > 1) return h.lastIndexOf(`<!--/nb-page ${n}-->`);
+    const m = h.indexOf('<!--nb-pages-->'), b = h.toLowerCase().lastIndexOf('</body>'), stop = m >= 0 ? m : b >= 0 ? b : h.length;
+    const s = block.test(h) ? h.slice(0, stop).lastIndexOf('</div>') : -1;
+    return s >= 0 ? s : stop;
+  };
+  const place = (h, add, bg) => {
+    let n = page; if (n === 'new') { h = addPage(h, bg); n = pageCount(h); }
+    const at = end(h, n); if (at < 0) throw new Error('That page is no longer in the file');
+    return h.slice(0, at) + add.replace(/<!--\/?nb-(pages|tabs|page \d+)-->/g, '') + '\n' + h.slice(at);
+  };
+  if (live !== null) {
+    let h = place(text, liveBlocks(dir, srcPath, picked, excluded, live, presses), '');
+    if (!h.includes('<script data-nb-live-host>')) { const b = h.toLowerCase().lastIndexOf('</body>'), at = b >= 0 ? b : h.length; h = h.slice(0, at) + LIVE_HOST + '\n' + h.slice(at); }
+    return {html: h, sealed: true};
+  }
+  const old = block.exec(text);
+  if (old && text.includes('Extracted from ' + esc(srcPath) + '\n')) {
+    const sheet = new CSSStyleSheet(); sheet.replaceSync(old[1]);
+    const keep = new Set(), walk = rs => { for (const r of rs) { if (r.selectorText !== undefined) keep.add(r.cssText); else if (r.cssRules) walk(r.cssRules); } };
+    walk(sheet.cssRules);
+    const r = extractElements(picked, srcPath, excluded, closeGap, {dir, keep});
+    let h = text.replace(block, () => `<style>\n${r.css}\n</style>\n<style>\n`);
+    const more = r.links.map(l => `<link rel="stylesheet" href="${esc(l)}">`).filter(l => !h.includes(l)).join('\n');
+    if (more) h = h.replace(block, m => more + '\n' + m);
+    if (!h.includes('nb-stack')) h = h.replace('</head>', () => '<style data-nb-stack>/* nb-stack */.nb-stage{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.nb-piece{display:flow-root;max-width:100%}</style>\n</head>');
+    const body = picked.length > 1 && r.body.startsWith('<div class="nb-piece">') ? r.body : `<div class="nb-piece">\n${r.body}\n</div>`;
+    return {html: place(h, r.defs + body, r.stage), sealed: false};
+  }
+  const r = extractElements(picked, srcPath, excluded, closeGap, {dir});
+  const d = new DOMParser().parseFromString(r.html, 'text/html');
+  const sheet = new CSSStyleSheet(); sheet.replaceSync([...d.querySelectorAll('head style')].map(s => s.textContent).join('\n'));
+  const global = [];      // fonts and registered properties only work from the outer page
+  const rename = s => s.replace(/:root(?![\w-])/g, '[nb-html]').replace(/(^|[\s,>+~(])(html|body)(?=$|[\s,>+~.#:\[)])/g, '$1nb-$2');
+  const walk = rs => { for (const x of rs) { if (x.selectorText !== undefined) { const n = rename(x.selectorText); if (n !== x.selectorText) x.selectorText = n; } if (x.cssRules && x.type !== 7) walk(x.cssRules); } };
+  walk(sheet.cssRules);
+  const css = [...sheet.cssRules].filter(x => !(x.type === 5 || /^@property/.test(x.cssText)) || !global.push(x.cssText)).map(x => x.cssText).join('\n');
+  const at = e => [...e.attributes].map(a => ` ${a.name}="${esc(a.value)}"`).join('');
+  const wall = `<div class="nb-added" style="display:block;margin-top:24px;max-width:100%"><template shadowrootmode="open"><style>:host{all:initial;display:block}nb-html,nb-body{display:block}
+${css}
+.nb-stage{min-height:0!important;padding:24px!important;border-radius:12px}</style><nb-html nb-html${at(d.documentElement)}><nb-body${at(d.body)}>${d.body.innerHTML}</nb-body></nb-html></template></div>`;
+  const head = [...r.links.map(l => `<link rel="stylesheet" href="${esc(l)}">`), global.length ? `<style>\n${global.join('\n')}\n</style>` : ''].filter(x => x && !text.includes(x)).join('\n');
+  let h = head ? (/<\/head>/i.test(text) ? text.replace(/<\/head>/i, m => head + '\n' + m) : head + '\n' + text) : text;
+  return {html: place(h, wall, r.stage), sealed: true};
+}
+function selectorFor(el) { const p = []; for (let e = el; e && e.nodeType === 1 && e.tagName !== 'HTML' && p.length < 4; e = e.parentElement) p.unshift(e.tagName.toLowerCase() + (e.id ? '#' + e.id : typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : '')); return p.join(' > '); }
+
+
+// ═════════ File page ═════════
+function openFile(path) {
+  const f = files.find(f => f.path === path); if (!f || fileOpen) return;
+  fileOpen = true; $('#menu').hidden = true;
+  const fp = $('#fp'); fp.hidden = false; fd.hidden = true;
+  const btns3 = [['html', 'HTML'], ['png', 'PNG'], ['extract', 'Create'], ['addto', 'Add to…']].map(x => `<span class="fbt" data-a="${x[0]}">${x[1]}</span>`).join('');
+  const SW = ['#ffffff', '#e9eefc', '#0f1923', '#2f6df0', '#f0b429'];
+  fp.innerHTML = `
+  <div class="a bar"><span class="fbt" data-a="front" style="padding:2px 9px;font-weight:500">‹ Front</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis"><b style="font-size:12.5px">${esc(f.name)}</b> <span class="n">${esc(base(dirOf(f.path)))} · edited ${age(f.mtime)} ago</span></span>
+    <span class="fbt" data-a="use" title="Turn selecting off, so clicks work as they would in a browser" style="padding:2px 8px;font-weight:500;margin-right:8px">Interact</span><span class="fbt" data-v="520" style="padding:2px 8px;font-weight:500">520</span><span class="fbt" data-v="800" style="padding:2px 8px;font-weight:500">800</span><span class="fbt on" data-v="1100" style="padding:2px 8px">Full</span>
+    <span class="fbt" data-z="-1" style="padding:0 7px">–</span><b id="zoom" style="min-width:30px;text-align:center">100%</b><span class="fbt" data-z="1" style="padding:0 6px">+</span><span class="fbt" data-a="more" style="padding:0 8px;font-weight:700">⋯</span></div>
+  <div class="a bx view" id="view"><iframe id="fr" sandbox="allow-scripts allow-same-origin"></iframe><div class="tt" id="tt"></div><div id="inb" hidden style="position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;white-space:nowrap;max-width:calc(100% - 12px);background:rgba(15,25,35,.9);color:#fff;font-size:11px;padding:4px 5px 4px 10px;border-radius:99px"><span id="inbt" style="min-width:0;overflow:hidden;text-overflow:ellipsis"></span><span class="fbt" data-a="inner" id="inbb" style="padding:2px 9px"></span><span class="fbt" data-a="unwrap" id="inbs" title="Save the design inside as its own file, buttons and all. This one stays as it is." style="padding:2px 9px" hidden>Save unwrapped</span><span class="fbt" data-a="perm" id="inbp" title="Remove the Arena wrapper from this file, keeping the design’s code. You can undo it straight after." style="padding:2px 9px" hidden>Unwrap permanently</span></div></div>
+  <div class="a bx panel">
+    <div class="tabs"><span class="fbt on" data-t="el" title="Element"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2.5 1.5l7 3.2-3 1.1-1.1 3z"/></svg><i class="tl" style="font-style:normal">Element</i></span><span class="fbt" data-t="tw" title="Tweak"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1.5 3.5h9M1.5 8.5h9"/><circle cx="4" cy="3.5" r="1.4" fill="currentColor"/><circle cx="8" cy="8.5" r="1.4" fill="currentColor"/></svg><i class="tl" style="font-style:normal">Tweak</i></span><span class="fbt" data-t="cd" title="Code"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3L1.5 6 4 9M8 3l2.5 3L8 9"/></svg><i class="tl" style="font-style:normal">Code</i></span></div>
+    <div class="pane on" data-pane="el">
+      <div class="eh"><div class="eht"><b class="nm" id="e-name">Click an element</b><span class="fbt sq" data-a="up">↑</span><span class="fbt sq" data-a="down">↓</span></div><div class="crumb" id="e-crumb"></div></div>
+       <div class="mrow"><span class="fbt" data-a="madd" title="Shift-click does the same">Add</span><span class="fbt" data-a="mex" title="Option-click does the same">Exclude</span><span class="fbt remove" data-a="remove" title="Remove the selected element"><span class="remove-label">Remove</span><button class="rm-toggle" data-a="remove-mode" aria-label="Remove mode: preview" title="Preview remove">↕</button></span><span class="fbt" data-a="mgap" id="mgap" hidden title="What happens to the space an excluded part leaves">Gap: keep</span></div>
+      <div class="eb esz"><span class="eg"><span class="el">W</span><i class="hr"></i><b id="e-w">—</b></span><u></u><span class="eg"><span class="el">H</span><i class="hr"></i><b id="e-h">—</b></span></div>
+      <div class="ecol"><div class="eb"><i class="sw" id="e-bgsw"></i><span class="mono" id="e-bg">—</span></div><div class="eb"><i class="sw" id="e-fgsw"></i><span class="mono" id="e-fg">—</span></div></div>
+      <div class="eb efont"><b id="e-fam">—</b><span class="n" id="e-fsz"></span></div>
+      <span class="fbt on claude" data-a="claude">Copy for Claude</span>
+      <div class="btns3">${btns3}</div></div>
+    <div class="pane" data-pane="tw">
+      <div class="eb" style="height:34px;justify-content:space-between;padding:0 9px"><b class="nm" id="t-name" style="flex:1;min-width:0">—</b><span class="n" id="t-cnt" style="font-style:normal;font-size:11px;flex:none">no changes</span></div>
+      <div id="t-ctl" style="display:flex;flex-direction:column;gap:5px;flex:1;min-height:0">
+        <div class="eb" id="t-sw" style="height:38px;flex:none;justify-content:space-between;padding:0 9px"></div>
+        <div class="eb" style="flex:1;min-height:0;flex-direction:column;align-items:stretch;justify-content:space-around;gap:0;height:auto;padding:6px 10px">
+          <div class="tsl"><span>Text size</span><input type="range" data-p="font-size" min="8" max="48" value="14"><b id="t-text">—</b></div>
+          <div class="tsl"><span>Padding</span><input type="range" data-p="padding" min="0" max="60" value="16"><b id="t-pad">—</b></div>
+          <div class="tsl"><span>Corners</span><input type="range" data-p="border-radius" min="0" max="48" value="12"><b id="t-rad">—</b></div>
+          <div class="tsl"><span>Opacity</span><input type="range" data-p="opacity" min="10" max="100" value="100"><b id="t-op">—</b></div></div></div>
+      <div class="tacts"><span class="fbt on claude" data-a="tcopy">Copy for Claude</span><span class="fbt" data-a="treset">Reset</span></div>
+      <div class="tpop" id="tpop" style="--h:210"><div class="tsv" id="tsv"><b id="tsvh"></b></div><div class="thue" id="thue"><b id="thh"></b></div><div class="thx"><i class="tpv" id="tpv"></i><input id="thex" value="#2F6FED" maxlength="7" spellcheck="false"><span class="fbt on" data-a="tdone">Done</span></div></div></div>
+    <div class="pane" data-pane="cd">
+      <div class="tseg"><span class="fbt on" data-cv="html">HTML</span><span class="fbt" data-cv="css">CSS</span></div>
+      <pre class="tcode" id="c-box"></pre>
+      <span class="fbt on claude" data-a="ccopy">Copy code</span></div>
+  </div>
+  <div class="a bx" id="addp" hidden style="left:556px;right:12px;top:40px;height:284px;z-index:6;background:#eef1f5;padding:8px;display:none;flex-direction:column;gap:6px">
+    <div style="display:flex;align-items:center;gap:6px"><b id="addt" style="flex:1;font-size:12px">Add to which file?</b><span class="fbt" data-a="addx" style="padding:1px 9px">Cancel</span></div>
+    <input id="addq" placeholder="Search files" spellcheck="false" style="font:inherit;font-size:11px;padding:4px 8px;border:1px solid rgba(15,25,35,.3);border-radius:8px;background:#fff;min-width:0">
+    <div id="addl" style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:3px"></div></div>
+  <div class="menu" id="fmenu" hidden style="right:12px;left:auto;top:32px"><div data-a="open">Open in browser</div><div data-a="reveal">Reveal in Finder</div><div data-a="cpath">Copy path</div></div>`;
+  const q = s => fp.querySelector(s), frame = q('#fr'), view = q('#view');
+  let doc, win, cur = null, hov, marks = [], picks = [], lastX = null, mode = '', closeGap = false, removeMode = 'preview', vw = 1100, zoom = 1, k = 528 / 1100, tmr, src = '';
+  const cut = new Set();      // parts excluded from inside the selected elements
+  const tweaks = new Map();   // element -> {sel, props:{prop:value}, orig: style attribute before any change}
+
+   let made = null, undo = null;
+  // permanent remove asks inside the page (this web view answers "no" to confirm()): first click arms, second deletes
+  let armed = null, armTmr;
+  const disarm = () => { armed = null; clearTimeout(armTmr); q('.mrow .remove').classList.remove('armed'); q('.remove-label').textContent = 'Remove'; };
+   updateRemoveMode();
+  const toast = (m, open, undoable) => { const t = q('#tt'); t.textContent = m; t.classList.toggle('act', !!open); if (open) (open === 'undo' ? [['undo', 'Undo']] : [['openmade', 'Open'], ['undo', 'Undo']].slice(0, undoable ? 2 : 1)).forEach(([a, label]) => { const b = document.createElement('span'); b.className = 'go'; b.dataset.a = a; b.textContent = label; t.appendChild(b); }); t.classList.add('show'); clearTimeout(tmr); tmr = setTimeout(() => t.classList.remove('show'), undoable ? 15000 : open ? 8000 : 1700); };
+  const hex = c => { const m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); if (p.length > 3 && p[3] < .05) return null; return '#' + p.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); };
+  const short = (el, n = 14) => { const t = el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : ''); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+  const chain = el => { const c = []; for (let e = el; e && e !== doc.documentElement; e = e.parentElement) c.unshift(e); return c; };
+  const label = el => {
+    const a = el.getAttribute('aria-label') || el.getAttribute('title'); if (a) return a.slice(0, 28);
+    const own = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join(' ').trim(); if (own) return own.slice(0, 28);
+    const h = el.querySelector('h1,h2,h3,h4,figcaption,[class*=title],[class*=name]'); if (h && h.textContent.trim()) return h.textContent.trim().slice(0, 28);
+    const t = el.textContent.trim().replace(/\s+/g, ' '); if (t && t.length < 30) return t;
+    return short(el, 24);
+  };
+  const selectorOf = el => {
+    const parts = [];
+    for (let e = el; e && e !== doc.documentElement && parts.length < 4; e = e.parentElement) {
+      let p = e.tagName.toLowerCase();
+      if (e.id) { parts.unshift('#' + e.id); break; }
+      const c0 = typeof e.className === 'string' ? e.className.trim().split(/\s+/).filter(Boolean)[0] : '';
+      if (c0) p += '.' + c0;
+      if (e.parentElement) { const same = [...e.parentElement.children].filter(x => x.tagName === e.tagName); if (same.length > 1) p += `:nth-of-type(${same.indexOf(e) + 1})`; }
+      parts.unshift(p);
+    }
+    return parts.join(' > ');
+  };
+  const bgOf = el => { for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const h = hex(win.getComputedStyle(e).backgroundColor); if (h) return h; } return null; };
+  const lineOf = el => {
+    const text = inner || src; if (!text) return '';
+    const t = '<' + el.tagName.toLowerCase(), id = el.id ? ` id="${el.id}"` : '', c = typeof el.className === 'string' && el.className.trim() ? ` class="${el.className.trim()}"` : '';
+    let i = text.indexOf(t + id + c); if (i < 0 && c) i = text.indexOf(t + c); if (i < 0 && id) i = text.indexOf(t + id);
+    return i < 0 ? 'generated by the page’s script' : 'line ' + (text.slice(0, i).split('\n').length) + (inner ? ' of the inner page · ' : ' · ') + f.name;
+  };
+  const info = el => {
+    const cs = win.getComputedStyle(el), r = el.getBoundingClientRect();
+    return {el, name: label(el), sel: selectorOf(el), w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.left + win.scrollX), y: Math.round(r.top + win.scrollY), bg: bgOf(el), fg: hex(cs.color), radius: cs.borderTopLeftRadius,
+      fam: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(), fsz: Math.round(parseFloat(cs.fontSize)), fwt: cs.fontWeight, font: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim() + ' · ' + Math.round(parseFloat(cs.fontSize)) + ' · ' + cs.fontWeight, line: lineOf(el), chain: chain(el), kids: [...el.children]};
+  };
+  const set = (id, v) => { const n = q('#' + id); if (n) n.textContent = v; };
+  const placeBox = (b, el) => { const r = el.getBoundingClientRect(); Object.assign(b.style, {display: 'block', left: r.left + win.scrollX + 'px', top: r.top + win.scrollY + 'px', width: r.width + 'px', height: r.height + 'px'}); return r; };
+
+  // ── Element tab
+  function render(i) {
+    const W = {100:'Thin',200:'ExtraLight',300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'};
+    set('e-name', i.name); set('e-w', i.w); set('e-h', i.h); set('e-bg', i.bg ? i.bg.toUpperCase() : 'none'); set('e-fg', i.fg ? i.fg.toUpperCase() : '—'); set('e-fam', i.fam); set('e-fsz', i.fsz + ' · ' + (W[i.fwt] || i.fwt));
+    q('#e-bgsw').style.background = i.bg || 'transparent'; q('#e-fgsw').style.background = i.fg || 'transparent';
+    const ch = i.chain;
+    q('#e-crumb').innerHTML = ch.map((e, j) => `<span class="ds${e === i.el ? ' cur' : ''}" data-i="${j}">${esc(short(e, 28))}</span>`).join('<span class="sp">›</span>');
+    renderTweak(); renderCode();
+  }
+  const mark = css => { const d = doc.createElement('div'); d.style.cssText = 'position:absolute;pointer-events:none;box-sizing:border-box;z-index:2147483646;' + css; doc.body.appendChild(d); marks.push(d); return d; };
+  const tag = (box, text, color, low) => { const l = doc.createElement('div'); l.textContent = text; l.style.cssText = `position:absolute;left:-3px;background:${color};color:#fff;font:600 ${Math.round(11 / k)}px/1 -apple-system,system-ui,sans-serif;padding:5px 9px;border-radius:6px;white-space:nowrap;${low ? 'bottom' : 'top'}:${Math.round(-30 / k)}px`; box.appendChild(l); };
+  // Fade whatever Create would leave out, so only what gets saved stays bright.
+  // Animations change the look only, never the markup or styles that Create and Copy read.
+  let fades = [];
+  const unfade = () => { fades.forEach(a => a.cancel()); fades = []; };
+  function fade() {
+    unfade(); if (!picks.length) return;
+    const out = new Set(cut);
+    picks.forEach(p => { for (let e = p; e !== doc.body && e.parentElement; e = e.parentElement) [...e.parentElement.children].forEach(x => { if (x !== hov && !/^(defs|style|script|template|nb-tabs)$/i.test(x.tagName) && !picks.some(q => x.contains(q))) out.add(x); }); });
+    out.forEach(el => fades.push(el.animate({opacity: win.getComputedStyle(el).opacity * .15}, {duration: 0, fill: 'forwards'})));
+  }
+  function paint() {
+    marks.forEach(m => m.remove()); marks = []; if (!doc) return;
+    if (armed && (armed.length !== picks.length || armed.some((e, n) => e !== picks[n]))) disarm();
+    fade();
+    const bw = Math.max(2, Math.round(2.5 / k)) + 'px';
+    picks.forEach((el, n) => {
+      const b = mark(`border:${bw} solid #2f6df0;background:rgba(47,109,240,.1)`), r = placeBox(b, el), many = picks.length > 1 ? (n + 1) + ' · ' : '';
+      if (cur && cur.el === el) tag(b, `${many}${short(el, 22)}  ${Math.round(r.width)}×${Math.round(r.height)}`, '#2f6df0', r.top < 40);
+      else if (many) tag(b, String(n + 1), '#2f6df0', r.top < 40);
+    });
+    cut.forEach(el => placeBox(mark(`border:${bw} solid #d92d20;background:repeating-linear-gradient(45deg,rgba(217,45,32,.38) 0 6px,rgba(217,45,32,.12) 6px 12px)`), el));
+    const n = q('[data-a=extract]'); if (n) n.textContent = picks.length > 1 ? 'Create · ' + picks.length : 'Create';
+    q('#mgap').hidden = !cut.size; q('#mgap').textContent = closeGap ? 'Gap: close' : 'Gap: keep';
+  }
+  const blank = () => { ['e-w', 'e-h', 'e-bg', 'e-fg', 'e-fam', 'e-fsz'].forEach(x => set(x, '—')); set('e-name', 'Click an element'); q('#e-crumb').innerHTML = ''; q('#e-bgsw').style.background = 'transparent'; q('#e-fgsw').style.background = 'transparent'; renderTweak(); renderCode(); };
+  // exclusions only exist strictly inside something that is selected
+  function show(el) {
+    cut.forEach(x => { if (!picks.some(p => p !== x && p.contains(x))) cut.delete(x); });
+    if (!picks.includes(el)) el = picks[picks.length - 1];
+    cur = el ? info(el) : null; paint(); if (cur) render(cur); else blank();
+  }
+  function select(el) { if (!el || el === doc.documentElement) return; picks = [el]; cut.clear(); lastX = null; show(el); }
+  // move one of the selected elements up or down the tree, keeping the others
+  function swap(from, to) { if (!to || to === doc.documentElement || to === doc.body) return; picks = picks.map(p => p === from ? to : p).filter(p => p === to || !to.contains(p)); picks = [...new Set(picks)]; lastX = null; show(to); }
+  function toggleAdd(el) { const hit = picks.find(p => p.contains(el)); lastX = null; if (hit) picks = picks.filter(p => p !== hit); else picks = picks.filter(p => !el.contains(p)).concat(el); show(hit ? null : el); }
+  const exclude = el => { cut.forEach(x => { if (el.contains(x)) cut.delete(x); }); cut.add(el); lastX = el; paint(); set('e-name', 'Excluded ' + short(el, 18)); };
+  function toggleCut(el) {
+    const hit = [...cut].find(x => x.contains(el));
+    if (hit) { cut.delete(hit); lastX = null; return show(cur && cur.el); }
+    if (!picks.some(p => p !== el && p.contains(el))) return toast('Select the box first, then exclude parts inside it');
+    exclude(el);
+  }
+  function deselect() { if (!doc) return; picks = []; cut.clear(); lastX = null; cur = null; paint(); blank(); }
+  function updateRemoveMode() {
+    const b = q('[data-a=remove-mode]'); if (!b) return;
+    const permanent = removeMode === 'permanent';
+    b.classList.toggle('permanent', permanent); b.title = permanent ? 'Permanent remove' : 'Preview remove';
+    b.setAttribute('aria-label', 'Remove mode: ' + removeMode);
+  }
+  // The same element in a fresh parse of the file, found by position. null unless it is clearly the same one.
+  function inSource(el, d) {
+    const steps = [];
+    for (let e = el; e !== doc.documentElement; e = e.parentElement) { if (!e) return null; steps.unshift(e); }
+    let found = d.documentElement;
+    const wall = x => x.matches('template[shadowrootmode]');     // an added design's insides: in the file, but not a child of the live element
+    for (const e of steps) {
+      const same = p => [...p.children].filter(x => x.localName === e.localName && x !== hov && !marks.includes(x) && !wall(x));
+      const live = same(e.parentElement), file = same(found);
+      if (live.length !== file.length) return null;
+      found = file[live.indexOf(e)]; if (found.id !== e.id) return null;
+    }
+    const shape = n => JSON.stringify([n.getAttribute('class'), n.textContent.replace(/\s+/g, ' ').trim(), [...n.querySelectorAll('*')].filter(x => !wall(x)).map(x => x.localName)]);
+    return shape(found) === shape(el) ? found : null;
+  }
+  async function removeSelected() {
+    if (!picks.length) return toast('Select an element first');
+    const els = [...picks], what = els.length > 1 ? els.length + ' elements' : 'this element';
+    if (removeMode === 'preview') {
+      els.forEach(el => el.style.setProperty('display', 'none', 'important')); deselect();
+      return toast('Removed from preview');
+    }
+    if (inner) return toast('Permanent remove is unavailable for an inner page');
+    if (cut.size) return toast('Clear the excluded parts before deleting');
+    if (!armed) {
+      armed = els; armTmr = setTimeout(disarm, 4000);
+      q('.mrow .remove').classList.add('armed'); q('.remove-label').textContent = 'Sure?';
+      return toast(`Click again to delete ${what} from the file`);
+    }
+    disarm();
+    try {
+      const text = await NB('read', {path}); if (!text) throw new Error('The file could not be read');
+      const d = new DOMParser().parseFromString(text, 'text/html');
+      const found = els.map(el => inSource(el, d));
+      if (found.some(x => !x)) return toast(`Nothing deleted: couldn’t safely find ${els.length > 1 ? 'every selected element' : 'this element'} in the file`);
+      found.forEach(x => x.remove());
+      // everything at the top level as it was, so a file without a doctype doesn't gain one
+      const out = [...d.childNodes].map(n => n.nodeType === 10 ? new XMLSerializer().serializeToString(n) : n.nodeType === 8 ? `<!--${n.data}-->` : n.outerHTML).join('\n');
+      const backup = await NB('overwrite', {path, text: out});
+      if (!backup) throw new Error('The file could not be saved');
+      undo = {path, backup}; made = path;
+      frame.src = fileURL(path) + '?nb=' + Date.now(); deselect(); toast(`Deleted ${els.length > 1 ? what : 'element'}`, true, true);
+    } catch (er) { toast('Could not delete: ' + (er.message || er)); }
+  }
+  // a copy of an element's markup without the excluded parts
+  const markup = el => { const c = withShadows(el.cloneNode(true), el); [...cut].filter(x => x !== el && el.contains(x)).map(x => { const path = []; for (let e = x; e !== el; e = e.parentElement) path.unshift([...e.parentElement.children].indexOf(e)); return path.reduce((n, i) => n.children[i], c); }).forEach(n => n.remove()); return c.outerHTML; };
+  const payload = () => {
+    const L = [`File: ${path}${inner ? ' (element is in the page inside this file’s frame)' : ''}`];
+    picks.forEach((el, n) => {
+      const i = info(el), h = markup(el);
+      L.push(picks.length > 1 ? `\nElement ${n + 1}: ${i.name}` : `Element: ${i.name}`, `Selector: ${i.sel}`, `Size: ${i.w} × ${i.h} at (${i.x}, ${i.y})`, `Style: background ${i.bg || 'transparent'}, text ${i.fg}, font ${i.font}, radius ${i.radius}`);
+      const out = [...cut].filter(x => el.contains(x)); if (out.length) L.push('Leave out: ' + out.map(selectorOf).join(' ; '));
+      L.push('HTML:', h.length > 1800 ? h.slice(0, 1800) + '…' : h);
+    });
+    return L.join('\n');
+  };
+  // rectangle of the selected element in the page's own coordinates (for the native screenshot), clipped to the preview
+  const snapRect = () => {
+    const fr = frame.getBoundingClientRect(), r = cur.el.getBoundingClientRect(), v = view.getBoundingClientRect();
+    const x0 = Math.max(fr.left + r.left * k, v.left), y0 = Math.max(fr.top + r.top * k, v.top), x1 = Math.min(fr.left + r.right * k, v.right), y1 = Math.min(fr.top + r.bottom * k, v.bottom);
+    return {x: x0, y: y0, w: x1 - x0, h: y1 - y0};
+  };
+  async function copyWithShot(text, msg) {
+    if (!cur) { await NB('copy', {text}); return toast(msg); }
+    const hv = hov.style.display; marks.forEach(m => m.style.display = 'none'); hov.style.display = 'none'; unfade();
+    const was = [...cut].map(x => [x, x.getAttribute('style')]); cut.forEach(x => x.style.setProperty('visibility', 'hidden', 'important'));
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    let ok = false; try { ok = await NB('copy', {text, snap: snapRect()}); } catch (e) {}
+    was.forEach(([x, s]) => s == null ? x.removeAttribute('style') : x.setAttribute('style', s)); hov.style.display = hv; paint();
+    toast(msg + (ok ? (picks.length > 1 ? ' + screenshot of the highlighted one' : ' + screenshot') : ''));
+  }
+
+  // ── Tweak tab (edits the preview only)
+  function cssText(short) {
+    const out = []; tweaks.forEach(t => { const p = Object.entries(t.props); if (p.length) out.push((short ? t.sel.split(' > ').slice(-1)[0] : t.sel) + ' {' + (short ? ' ' + p.map(([a, b]) => `${a}: ${b};`).join(' ') + ' }' : '\n' + p.map(([a, b]) => `  ${a}: ${b};`).join('\n') + '\n}')); }); return out.join('\n');
+  }
+  function renderTweak() {
+    const n = [...tweaks.values()].reduce((a, t) => a + Object.keys(t.props).length, 0);
+    set('t-cnt', n ? n + (n > 1 ? ' changes' : ' change') : 'no changes');
+    q('#t-ctl').classList.toggle('dis', !cur);
+    const t = cur && tweaks.get(cur.el);
+    set('t-name', cur ? cur.name : '—');
+    if (cur) {
+      const cs = win.getComputedStyle(cur.el), v = {fs: parseFloat(cs.fontSize), pad: parseFloat(cs.paddingTop), rad: parseFloat(cs.borderTopLeftRadius) || 0, op: Math.round(parseFloat(cs.opacity) * 100)};
+      set('t-text', v.fs); set('t-pad', v.pad); set('t-rad', v.rad); set('t-op', v.op + '%');
+      q('[data-p=font-size]').value = v.fs; q('[data-p=padding]').value = v.pad; q('[data-p=border-radius]').value = v.rad; q('[data-p=opacity]').value = v.op;
+      const pres = [...q('#t-sw').querySelectorAll('.tsw[data-c]')];
+      pres.forEach(s2 => s2.classList.toggle('on', !!t && t.props.background === s2.dataset.c));
+      const cu = q('.tcu'); if (cu) cu.classList.toggle('on', !!t && !!t.props.background && !pres.some(s2 => s2.dataset.c === t.props.background));
+    } else ['t-text', 't-pad', 't-rad', 't-op'].forEach(x => set(x, '—'));
+    fp.querySelectorAll('.tsl input[type=range]').forEach(r => r.style.setProperty('--v', ((r.value - r.min) / (r.max - r.min) * 100) + '%'));
+  }
+  function applyTweak(prop, val) {
+    if (!cur) return;
+    let t = tweaks.get(cur.el); if (!t) { t = {sel: cur.sel, props: {}, orig: cur.el.getAttribute('style')}; tweaks.set(cur.el, t); }
+    t.props[prop] = val; cur.el.style.setProperty(prop, val, 'important');
+    paint(); renderTweak();
+  }
+  function resetTweaks() { tweaks.forEach((t, el) => { if (t.orig == null) el.removeAttribute('style'); else el.setAttribute('style', t.orig); }); tweaks.clear(); if (cur) show(cur.el); else renderTweak(); }
+
+  NB('read', {path}).then(t => { src = t || ''; if (cur) set('e-line', lineOf(cur.el)); });
+
+  // ── Code tab
+  let cv = 'html', codeRaw = '';
+  const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
+  const fmtHtml = h => { let d = 0; const out = []; h.replace(/\s+/g, ' ').split(/(<[^>]+>)/).filter(x => x.trim()).forEach(tk => { if (/^<\//.test(tk)) d = Math.max(0, d - 1); out.push('  '.repeat(d) + tk.trim()); if (/^<[^!\/]/.test(tk) && !/\/>$/.test(tk) && !VOID.test((/^<([\w-]+)/.exec(tk) || [])[1] || '')) d++; }); return out; };
+  const matchedCss = el => {
+    const out = [], fmt = r => r.selectorText + ' {\n' + [...r.style].map(pn => `  ${pn}: ${r.style.getPropertyValue(pn)};`).join('\n') + '\n}';
+    const walk = rules => { for (const r of rules) { try { if (r.selectorText !== undefined && r.style) { if (el.matches(r.selectorText)) out.push(fmt(r)); } else if (r.type === 4 && r.cssRules && win.matchMedia(r.conditionText).matches) walk(r.cssRules); } catch (er) {} } };
+    [...doc.styleSheets].forEach(ss => { try { walk(ss.cssRules); } catch (er) {} });
+    if (el.style && el.style.length) out.push('element.style {\n' + [...el.style].map(pn => `  ${pn}: ${el.style.getPropertyValue(pn)};`).join('\n') + '\n}');
+    return out.join('\n').split('\n').filter(Boolean);
+  };
+  const hlHtml = line => line.replace(/<(\/?)([\w-]+)([^>]*?)(\/?)>|([^<]+)/g, (m, sl, tag, at, self, txt) => txt !== undefined ? esc(txt) : '<span class="x">&lt;' + sl + '</span><span class="t">' + tag + '</span>' + at.replace(/(\s+)([\w:-]+)(=)?("[^"]*"|'[^']*')?/g, (m2, sp, nm, eq, val) => sp + '<span class="at">' + esc(nm) + '</span>' + (eq ? '<span class="x">=</span>' : '') + (val ? '<span class="s">' + esc(val) + '</span>' : '')) + '<span class="x">' + self + '&gt;</span>');
+  const hlCss = line => { const m = /^(\s+)([\w-]+)(:)(.*?)(;)$/.exec(line); if (m) return m[1] + '<span class="p">' + esc(m[2]) + '</span><span class="x">:</span><span class="v">' + esc(m[4]) + '</span><span class="x">;</span>'; return /^[}]$/.test(line) ? '<span class="x">}</span>' : esc(line).replace(/ \{$/, ' <span class="x">{</span>'); };
+  function renderCode() {
+    const box = q('#c-box'); if (!box) return;
+    fp.querySelectorAll('[data-cv]').forEach(b => b.classList.toggle('on', b.dataset.cv === cv));
+    if (!cur) { codeRaw = ''; box.innerHTML = '<span class="x">Click an element to see its code.</span>'; return; }
+    let lines = cv === 'html' ? fmtHtml(cur.el.outerHTML) : matchedCss(cur.el);
+    if (lines.length > 40) lines = lines.slice(0, 40).concat('…');
+    codeRaw = lines.join('\n'); box.innerHTML = lines.map(cv === 'html' ? hlHtml : hlCss).join('\n') || '<span class="x">No styles found.</span>';
+  }
+  // ── custom colour picker (Tweak tab)
+  let pH = 220, pS = .78, pV = .94;
+  const hsv2hex = (h, s2, v2) => { const f = n => { const k = (n + h / 60) % 6; return v2 - v2 * s2 * Math.max(0, Math.min(k, 4 - k, 1)); }; return '#' + [f(5), f(3), f(1)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('').toUpperCase(); };
+  const hex2hsv = hx => { const m = /^#?([0-9a-f]{6})$/i.exec(hx || ''); if (!m) return null; const n = parseInt(m[1], 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; return {h: d ? (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60 : pH, s: mx ? d / mx : 0, v: mx}; };
+  function pickPaint(apply) {
+    const c = hsv2hex(pH, pS, pV), pop = q('#tpop'); pop.style.setProperty('--h', pH); q('#thex').value = c; q('#tpv').style.background = c;
+    q('#tsvh').style.cssText = 'left:' + pS * 100 + '%;top:' + (1 - pV) * 100 + '%'; q('#thh').style.left = pH / 360 * 100 + '%';
+    if (apply && cur) applyTweak('background', c);
+  }
+  function pickDrag(el, fn) { const mv = e => { const r = el.getBoundingClientRect(); fn(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))); pickPaint(true); }; el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); mv(e); el.onpointermove = mv; el.onpointerup = () => { el.onpointermove = null; }; }); }
+  pickDrag(q('#tsv'), (x, y) => { pS = x; pV = 1 - y; }); pickDrag(q('#thue'), x => { pH = x * 360; });
+  q('#thex').addEventListener('input', () => { const h = hex2hsv(q('#thex').value); if (!h) return; pH = h.h; pS = h.s; pV = h.v; pickPaint(true); });
+  function renderSwatches() {
+    if (!doc) return; const cnt = new Map();
+    try { [...doc.querySelectorAll('*')].slice(0, 2500).forEach(e => { const cs = win.getComputedStyle(e); [cs.backgroundColor, cs.color].forEach(c => { const h = hex(c); if (h) cnt.set(h, (cnt.get(h) || 0) + 1); }); }); } catch (er) {}
+    const top = [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
+    q('#t-sw').innerHTML = top.map(c => `<i class="tsw" data-c="${c}" title="${c.toUpperCase()}" style="background:${c}"></i>`).join('') + '<i class="tsw tcu" title="Custom colour"><u>+</u></i>'; renderTweak();
+  }
+
+  // ── wrapper pages: the design sits in one big frame the picker can't reach, so offer to open that inner page instead
+  let wrap = null, inner = null, busy = false;
+  let using = false, lock = null;     // Interact: selecting is off and the page gets its own clicks. Selecting is the default for every file.
+  function setUsing(on) {
+    using = on; q('[data-a=use]').classList.toggle('on', on);
+    if (lock) lock.disabled = on;
+    if (on) { deselect(); if (hov) hov.style.display = 'none'; set('e-name', 'Selecting is off'); return toast('Selecting is off'); }
+    set('e-name', 'Click an element'); toast('Selecting is on');
+    // a link may have taken the frame elsewhere; selecting only ever works on this file
+    let away = false; try { away = !inner && win.location.pathname !== new URL(fileURL(path), location.href).pathname; } catch (e) { away = true; }
+    if (away) frame.src = fileURL(path);
+  }
+  const banner = (text, btn, low) => { const s = q('#inb').style; s.top = low ? 'auto' : '6px'; s.bottom = low ? '6px' : 'auto'; q('#inb').hidden = !text; q('#inbt').textContent = text || ''; q('#inbb').textContent = btn || ''; q('#inbb').hidden = !btn; q('#inbs').hidden = !/^(Open inside|Try again)$/.test(btn); q('#inbp').hidden = !arena || !!inner || /…$/.test(text || ''); };
+  // A combined file (scripts/combine_html.py) keeps each design in its own tab frame, so each tab is opened inside on its own.
+  let tab = 0, wantTab = 0;     // tab: which one is open inside (from 1) · wantTab: the one to come back to
+  const combinedBar = d => d.querySelector('body > main > iframe[role=tabpanel]') ? d.querySelector('body > nav[role=tablist]') : null;
+  let arena = false;           // the file on show is, or holds, an Arena wrapper
+  const isArena = d => {
+    if (!combinedBar(d)) return !!d.querySelector('iframe#preview-iframe') && /arena\.(ai|site)/i.test(d.documentElement.innerHTML);
+    return [...d.querySelectorAll('body > main > iframe[role=tabpanel]')].some(f => { const h = f.getAttribute('srcdoc') || ''; return /<iframe\b[^>]*\sid=["']?preview-iframe\b/i.test(h) && /arena\.(ai|site)/i.test(h); });
+  };
+  // Changes the file itself (the old copy is kept for Undo).
+  async function unwrapHere() {
+    if (busy || inner) return;
+    const was = [!!combinedBar(doc)];
+    busy = true; banner('Unwrapping…');
+    const r = await Promise.resolve(NB('unwrap', {path})).catch(e => ({error: e.message || e}));
+    busy = false; if (!frame.isConnected) return;
+    if (!r || !r.backup) { const why = String(r && r.error || 'something went wrong'); banner('Couldn’t unwrap: ' + why.split(' (')[0], '', was[0]); q('#inbt').title = why; return; }
+    undo = {path, backup: r.backup}; deselect(); tweaks.clear(); wrap = null; arena = false; banner();
+    frame.src = fileURL(path) + '?nb=' + Date.now();
+    toast(r.skipped ? 'Unwrapped, but ' + r.skipped + ' tab' + (r.skipped > 1 ? 's' : '') + ' couldn’t be' : 'Unwrapped', 'undo', true);
+  }
+  const isTabs = x => !!(x.closest && (x.closest('nb-tabs') || (!inner && x.closest('body > nav[role=tablist]') && combinedBar(doc))));
+  const source = () => tab ? path.replace(/\.html?$/i, '') + ' tab ' + tab + '.html' : path;     // designs from different tabs must not share a stylesheet
+  const findWrap = (d = doc, w = win) => {
+    if (!d || !d.body || d.body.innerText.trim().length > 300 || d.documentElement.scrollHeight > w.innerHeight * 1.2) return null;
+    return [...d.querySelectorAll('iframe')].find(i => { const r = i.getBoundingClientRect();
+      return !i.closest('.nb-live') && r.width >= w.innerWidth * .85 && r.height >= w.innerHeight * .85 && ((i.getAttribute('srcdoc') || '').length > 200 || /^https:/i.test(i.getAttribute('src') || '')); }) || null;
+  };
+  // Pages that draw themselves with scripts are run once in a sealed frame (no access to this page), which hands back the finished markup.
+  const drawn = (html, base) => new Promise((ok, fail) => {
+    const tok = 'nb' + Math.random(), run = document.createElement('iframe');
+    run.setAttribute('sandbox', 'allow-scripts');
+    run.style.cssText = `position:fixed;left:0;top:0;width:${vw}px;height:${Math.ceil(284 / k)}px;opacity:0;pointer-events:none;z-index:-1;border:0`;
+    const end = out => { clearTimeout(timer); window.removeEventListener('message', got); run.remove(); out ? ok(out) : fail(new Error('the inner page did not finish drawing')); };
+    const got = e => { if (e.source === run.contentWindow && e.data && e.data.tok === tok) end(e.data.html); };
+    const timer = setTimeout(() => end(null), 20000);
+    window.addEventListener('message', got);
+    const grab = `for(const n of ['localStorage','sessionStorage']){try{window[n].length}catch(e){const m=new Map();Object.defineProperty(window,n,{value:{getItem:a=>m.has(a)?m.get(a):null,setItem:(a,v)=>m.set(a,String(v)),removeItem:a=>m.delete(a),clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}}})}}let nbd=0;const nbg=()=>{if(nbd++)return;for(const s of document.querySelectorAll('style')){try{if(!s.textContent.trim())s.textContent=[...s.sheet.cssRules].map(r=>r.cssText).join(' ')}catch(e){}}parent.postMessage({tok:'${tok}',html:'<!DOCTYPE html>'+document.documentElement.outerHTML},'*')};addEventListener('load',()=>setTimeout(nbg,1200));addEventListener('DOMContentLoaded',()=>setTimeout(nbg,4000))`;
+    const d = new DOMParser().parseFromString(html, 'text/html'), s = d.createElement('script'); s.textContent = grab; d.head.prepend(s);
+    if (base && !d.querySelector('base[href]')) { const b = d.createElement('base'); b.href = base; d.head.prepend(b); }
+    run.srcdoc = '<!DOCTYPE html>' + d.documentElement.outerHTML; fp.appendChild(run);
+  });
+  // The copy that gets inspected is still: no scripts, no redirects.
+  const still = (html, base) => {
+    const d = new DOMParser().parseFromString(html, 'text/html');
+    d.querySelectorAll('script,meta[http-equiv=refresh i]').forEach(n => n.remove());
+    const csp = d.createElement('meta'); csp.httpEquiv = 'Content-Security-Policy'; csp.content = "script-src 'none'"; d.head.prepend(csp);
+    if (base && !d.querySelector('base[href]')) { const b = d.createElement('base'); b.href = base; d.head.appendChild(b); }
+    return (d.doctype ? '<!DOCTYPE html>' : '') + d.documentElement.outerHTML;
+  };
+  // The page behind the frame, exactly as written: the frame in this file, or the one in the tab on show.
+  async function framed() {
+    const shown = combinedBar(doc) && doc.querySelector('body > main > iframe.on');
+    if (!wrap && !shown) return null;
+    const from = shown ? findWrap(shown.contentDocument, shown.contentWindow) || shown : wrap;     // a tab may itself only wrap a design
+    let html = from.getAttribute('srcdoc'), root = shown && html ? fileURL(dirOf(path) + '/') : '', downloaded = false;
+    if (!html) { root = new URL('/', from.getAttribute('src')).href; html = await NB('innerPage', {url: from.getAttribute('src')}); if (!html) throw new Error('couldn’t download it'); downloaded = true; }
+    return {html, root, downloaded, shown, n: shown ? [...shown.parentElement.children].indexOf(shown) : 0};
+  }
+  // A new file holding that page with its code intact, so it stays interactive. The wrapper is left alone.
+  async function saveInner() {
+    if (busy || inner) return;
+    const was = [q('#inbt').textContent, !!combinedBar(doc)];
+    busy = true; banner('Saving…');
+    try {
+      const s = await framed(); if (!s) throw new Error('there is no inner page');
+      let html = s.html;
+      // a downloaded page needs its web address only if it points at files that live beside it there
+      if (s.downloaded && /<(script|link|img|source|video|audio)\b[^>]*?\s(src|href)=["'](?![a-z][a-z0-9+.-]*:|\/\/|#)[^"']/i.test(html)) {
+        const tag = `<base href="${esc(s.root)}">`; html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + tag) : tag + html;
+      }
+      const stem = (s.shown ? s.shown.title : base(path).replace(/\.html?$/i, '')).replace(/[\/:]+/g, '-').slice(0, 120);
+      made = await NB('create', {dir: dirOf(path), name: stem + ' unwrapped.html', text: html});
+      if (!made) throw new Error('the file could not be saved');
+      toast('Saved …' + base(made).slice(-30), true);
+    } catch (e) { toast('Could not save: ' + (e.message || e)); }
+    finally { busy = false; if (frame.isConnected) banner(was[0], 'Open inside', was[1]); }
+  }
+  async function toggleInner() {
+    if (busy) return;
+    if (inner) { deselect(); tweaks.clear(); inner = null; tab = 0; frame.removeAttribute('srcdoc'); frame.src = fileURL(path); return; }
+    if (!wrap && !combinedBar(doc)) return;
+    busy = true; banner('Opening the inner page…');
+    try {
+      const s = await framed(); if (!s) throw new Error('there is no inner page');
+      const {shown, n, root} = s; let html = s.html;
+      if (/<script[\s>]/i.test(html)) html = await drawn(html, root);
+      if (!frame.isConnected) return;
+      if (new DOMParser().parseFromString(html, 'text/html').body.querySelectorAll(':not(script):not(style)').length < 5) throw new Error('it came out blank');
+      deselect(); tweaks.clear(); inner = still(html, root); if (shown) { wantTab = n; tab = n + 1; } frame.srcdoc = inner;
+    } catch (e) { if (frame.isConnected) banner('Couldn’t open inside: ' + e.message, 'Try again'); }
+    finally { busy = false; }
+  }
+
+  // ── layout of the live preview
+  function layout() {
+    k = (528 / vw) * zoom;
+    Object.assign(frame.style, {width: vw + 'px', height: Math.ceil(284 / k) + 'px', transform: `scale(${k})`});
+    set('zoom', Math.round(zoom * 100) + '%');
+    if (hov) { hov.style.borderWidth = Math.max(1, Math.round(2 / k)) + 'px'; paint(); }
+  }
+
+  // ── "Add to…": choose an existing file for the selection
+  const addPanel = on => { const p = q('#addp'); p.hidden = !on; p.style.display = on ? 'flex' : 'none'; if (on) { q('#addt').textContent = 'Add to which file?'; q('#addq').hidden = false; q('#addq').value = ''; addList(); q('#addq').focus(); } };
+  const addList = () => {
+    const s = q('#addq').value.trim().toLowerCase(), made1 = f => f.name.includes('--') ? 1 : 0;
+    const list = files.filter(f => f.path !== path && f.path.toLowerCase().includes(s)).sort((a, b) => made1(b) - made1(a) || b.mtime - a.mtime).slice(0, 40);
+    q('#addl').innerHTML = list.map(f => { const cut2 = f.name.indexOf('--'), main = cut2 < 0 ? f.name : '…' + f.name.slice(cut2), sub2 = (cut2 < 0 ? base(dirOf(f.path)) : f.name.slice(0, cut2)) + ' · ' + age(f.mtime) + ' ago';
+      return `<div class="fbt" data-to="${esc(f.path)}" title="${esc(f.path)}" style="display:block;flex:none;text-align:left;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:600;line-height:1.35"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(main)}</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400;font-size:9.5px;opacity:.65">${esc(sub2)}</div></div>`; }).join('') || '<div style="font-size:11px;opacity:.6">No files found</div>';
+  };
+  q('#addq').addEventListener('input', addList);
+  let keepLive = true, presses = [];     // presses made with Interact since the file loaded: [where, x, y]
+  const canLive = () => !inner && !!doc.querySelector('script:not([data-nb-pages]):not([data-nb-live-host])');
+  async function choosePage(target) {
+    if (!picks.length) { addPanel(false); return toast('Select an element first'); }
+    let text = null; try { text = await NB('read', {path: target}); } catch (e) {}
+    if (!text || text.includes('<iframe role="tabpanel" id="p0"')) { addPanel(false); return toast(text ? 'Adding to a combined file isn’t supported yet' : 'That file can’t be read (or is over 6 MB)'); }
+    q('#addt').textContent = 'Which page?'; q('#addq').hidden = true;
+    const row = (v, label) => `<div class="fbt" data-to="${esc(target)}" data-pg="${v}" style="display:block;flex:none;text-align:left;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:600">${label}</div>`;
+    const toggle = canLive() ? `<div class="fbt${keepLive ? ' on' : ''}" data-a="addlive" title="On: the part keeps working, with the design’s code. Off: a still copy of how it looks now." style="display:block;flex:none;text-align:left;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:600">Keep it interactive: ${keepLive ? 'On' : 'Off'}</div>` : '';
+    q('#addl').innerHTML = toggle + Array.from({length: pageCount(text)}, (x, i) => row(i + 1, 'Page ' + (i + 1))).join('') + row('new', '+ New page');
+  }
+  async function addTo(target, page) {
+    addPanel(false); if (!picks.length) return toast('Select an element first');
+    try {
+      const text = await NB('read', {path: target}); if (!text) throw new Error('That file can’t be read (or is over 6 MB)');
+      let live = null;
+      if (keepLive && canLive()) { live = await NB('read', {path}); if (!live) throw new Error('This design is over 6 MB, so turn “Keep it interactive” off'); }
+      const r = addToFile(target, text, source(), picks, [...cut], closeGap, page, live, presses);
+      if (r.html.length >= 6000000 && live !== null) throw new Error('The file would pass 6 MB. Use another file, or turn “Keep it interactive” off');
+      const backup = await NB('overwrite', {path: target, text: r.html}); if (!backup) throw new Error('The file could not be saved');
+      made = target; undo = {path: target, backup};
+      toast(`Added to page ${page === 'new' ? pageCount(r.html) : page} · …${base(target).slice(-14)}`, true, true);
+    } catch (er) { toast('Could not add: ' + (er.message || er)); }
+  }
+
+  // ── events
+  const showTab = t => { fp.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t)); fp.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.pane === t)); };
+  const back = () => { document.removeEventListener('keydown', onKey, true); clearTimeout(tmr); fp.hidden = true; fp.innerHTML = ''; fd.hidden = false; fileOpen = false; refresh(); };
+  const onKey = e => { if (e.key !== 'Escape') return; if (!q('#addp').hidden) addPanel(false); else if (!q('#fmenu').hidden) q('#fmenu').hidden = true; else if (cur) deselect(); else back(); e.preventDefault(); };
+  document.addEventListener('keydown', onKey, true);
+  // assigned, not added: #fp is reused for every file, and stacked handlers undid each other (the ⋯ menu opened and shut at once)
+  fp.onclick = async e => {
+    const tgt = e.target;
+    if (!tgt.closest('#fmenu,[data-a=more]')) q('#fmenu').hidden = true;
+    const tb = tgt.closest('[data-t]'); if (tb) return showTab(tb.dataset.t);
+    const v = tgt.closest('[data-v]'), z = tgt.closest('[data-z]');
+    if (v) { vw = +v.dataset.v; fp.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b === v)); return layout(); }
+    if (z) { zoom = Math.min(2, Math.max(.5, Math.round((zoom + .25 * +z.dataset.z) * 100) / 100)); return layout(); }
+    const ix = tgt.closest('[data-i]'); if (ix && cur) return swap(cur.el, cur.chain[+ix.dataset.i]);
+    if (!tgt.closest('#tpop,.tcu')) q('#tpop').classList.remove('open');
+    const sw = tgt.closest('.tsw');
+    if (sw && sw.classList.contains('tcu')) { if (!cur) return toast('Select an element first'); const h = hex2hsv(cur.bg || '#2f6fed'); if (h) { pH = h.h; pS = h.s; pV = h.v; } pickPaint(false); return q('#tpop').classList.toggle('open'); }
+    if (sw) return applyTweak('background', sw.dataset.c);
+    const cvb = tgt.closest('[data-cv]'); if (cvb) { cv = cvb.dataset.cv; return renderCode(); }
+    const to = tgt.closest('[data-to]'); if (to) { const pg = to.dataset.pg; return pg ? addTo(to.dataset.to, pg === 'new' ? pg : +pg) : choosePage(to.dataset.to); }
+    const a = tgt.closest('[data-a]'); if (!a) return;
+    const act = a.dataset.a;
+    if (act === 'front') return back();
+    if (act === 'use') return setUsing(!using);
+    if (act === 'inner') return toggleInner();
+    if (act === 'unwrap') return saveInner();
+    if (act === 'perm') return unwrapHere();
+    if (act === 'addx') return addPanel(false);
+    if (act === 'addlive') { keepLive = !keepLive; a.classList.toggle('on', keepLive); a.textContent = 'Keep it interactive: ' + (keepLive ? 'On' : 'Off'); return; }
+    if (act === 'undo') { const u = undo; if (!u) return; undo = null; const ok = await NB('restore', u); if (ok && u.path === path) { deselect(); frame.src = fileURL(path) + '?nb=' + Date.now(); } return toast(ok ? 'Undone' : 'Could not undo'); }
+    if (act === 'openmade') { const target = made; if (!target) return; back(); await refresh(); return openFile(target); }
+    if (act === 'more') { const m = q('#fmenu'); m.hidden = !m.hidden; return; }
+    if (act === 'remove-mode') { disarm(); removeMode = removeMode === 'preview' ? 'permanent' : 'preview'; updateRemoveMode(); return toast(removeMode === 'permanent' ? 'Permanent remove selected' : 'Preview remove selected'); }
+    if (act === 'remove') return removeSelected();
+    if (act === 'open') { NB('open', {path}); return toast('Opening in your browser'); }
+    if (act === 'reveal') { NB('reveal', {path}); return toast('Revealed in Finder'); }
+    if (act === 'cpath') { await NB('copy', {text: path}); return toast('Copied path'); }
+    if (act === 'tdone') return q('#tpop').classList.remove('open');
+    if (act === 'ccopy') { if (!codeRaw) return toast('Select an element first'); await NB('copy', {text: codeRaw}); return toast('Copied ' + cv.toUpperCase()); }
+    if (act === 'treset') { resetTweaks(); return toast('Reset'); }
+    if (act === 'tcopy') { const c = cssText(); if (!c) return toast('Nothing to copy yet'); await NB('copy', {text: `In ${path}, change:\n${c}`}); return toast('Copied change for Claude'); }
+    if (act === 'madd' || act === 'mex') { const m = act === 'madd' ? 'add' : 'ex'; mode = mode === m ? '' : m; ['madd', 'mex'].forEach(n => q(`[data-a=${n}]`).classList.toggle('on', mode === n.slice(1))); return toast(mode === 'add' ? 'Click as many things as you like' : mode === 'ex' ? 'Click parts to leave out' : 'Back to normal clicking'); }
+    if (act === 'mgap') { closeGap = !closeGap; return paint(); }
+    if (!cur) return toast('Select an element first');
+    if ((act === 'up' || act === 'down') && lastX) {     // resize the exclusion just made
+      const next = act === 'up' ? lastX.parentElement : [...lastX.children].find(x => x.getBoundingClientRect().width > 0);
+      if (next && picks.some(p => p !== next && p.contains(next))) { cut.delete(lastX); exclude(next); } else toast(act === 'up' ? 'That would be the whole selection' : 'Nothing inside it');
+      return;
+    }
+    if (act === 'up') swap(cur.el, cur.el.parentElement);
+    else if (act === 'down') { const c = cur.kids.find(x => x.getBoundingClientRect().width > 0); if (c) swap(cur.el, c); }
+    else if (act === 'selector') { await NB('copy', {text: cur.sel}); toast('Copied selector'); }
+    else if (act === 'html') { await NB('copy', {text: picks.map(markup).join('\n')}); toast('Copied HTML'); }
+    else if (act === 'png') await copyWithShot(cur.sel, 'Copied PNG');
+    else if (act === 'extract') {
+      try { const r = extractElements(picks, source(), [...cut], closeGap); made = await NB('lab', {dir: dirOf(path), name: r.name, title: base(r.name).replace(/\.html$/, ''), ...labFragment(picks, [...cut], closeGap, r.stage)}); toast(made ? 'Saved ' + base(made) : 'Could not save the file', !!made); }
+      catch (er) { toast('Could not extract: ' + (er.message || er)); }
+    }
+    else if (act === 'addto') addPanel(true);
+    else if (act === 'claude') await copyWithShot(payload(), 'Copied for Claude');
+  };
+  fp.querySelectorAll('input[type=range]').forEach(r => r.addEventListener('input', () => {
+    const p = r.dataset.p; if (!cur) return;
+    applyTweak(p, p === 'opacity' ? String(r.value / 100) : r.value + 'px');
+  }));
+  frame.addEventListener('load', () => {
+    try { doc = frame.contentDocument; win = frame.contentWindow; doc.body; } catch (e) { toast('Can’t inspect this file'); return; }
+    setTimeout(renderSwatches, 300);
+    if (inner) banner(tab ? 'Showing tab ' + tab : 'Showing the inner page', 'Back');
+    else if (combinedBar(doc)) { wrap = null; arena = isArena(doc); const b = combinedBar(doc).children[wantTab]; if (b) b.click(); banner('Pick a tab to work on', 'Open inside', true); }
+    else { wrap = null; arena = false; banner(); const d0 = doc; setTimeout(() => { if (doc !== d0 || inner) return; arena = isArena(doc); wrap = findWrap(); if (wrap) banner(arena ? 'Wrapped by Arena' : 'This design is inside a frame', 'Open inside'); else if (arena) banner('Wrapped by Arena'); }, 400); }
+    presses = [];
+    const mk = css => { const d = doc.createElement('div'); d.style.cssText = 'position:absolute;display:none;pointer-events:none;box-sizing:border-box;z-index:2147483647;' + css; doc.body.appendChild(d); return d; };
+    hov = mk('border:2px dashed #7fb2ff;background:rgba(80,140,255,.12)'); marks = []; picks = []; cut.clear(); lastX = null; cur = null;
+    const skip = t => t === doc.documentElement || t === doc.body || t === hov || isTabs(t);
+    const how = e => e.altKey ? 'ex' : e.shiftKey || e.metaKey ? 'add' : mode;
+    doc.addEventListener('mousemove', e => { if (using) return; if (skip(e.target)) { hov.style.display = 'none'; return; } const x = how(e) === 'ex'; hov.style.borderColor = x ? '#d92d20' : '#7fb2ff'; hov.style.background = x ? 'rgba(217,45,32,.14)' : 'rgba(80,140,255,.12)'; placeBox(hov, e.target); }, true);
+    doc.addEventListener('mouseleave', () => { hov.style.display = 'none'; }, true);
+    // click selects one; ⇧ / ⌘-click adds or removes; ⌥-click leaves a part out. Plain click on the only selection (or empty page) clears.
+    doc.addEventListener('click', e => {
+      if (using || isTabs(e.target)) { const b = e.target.getBoundingClientRect(), at = (v, from, size) => { const f = (v - from) / size; return f >= 0 && f <= 1 ? Math.round(f * 1000) / 1000 : .5; }; if (e.isTrusted || window.nbTest) presses.push([routeOf(e.target), at(e.clientX, b.left, b.width), at(e.clientY, b.top, b.height)]); }
+      if (using) return;
+      if (isTabs(e.target)) return deselect();     // page tabs still switch while selecting
+      e.preventDefault(); e.stopPropagation(); const t = e.target, m = how(e);
+      if (m) { if (!skip(t)) (m === 'ex' ? toggleCut : toggleAdd)(t); }
+      else if (skip(t) || (picks.length === 1 && picks[0] === t)) deselect(); else select(t);
+    }, true);
+    doc.addEventListener('keydown', e => { if (!using && e.key === 'Escape') { if (cur) deselect(); else back(); } });
+    doc.addEventListener('selectstart', e => { if (!using) e.preventDefault(); });
+    const st2 = doc.createElement('style'); st2.textContent = '*{-webkit-user-select:none!important;user-select:none!important}.nb-live>iframe{pointer-events:none!important}'; doc.head.appendChild(st2); lock = st2; st2.disabled = using;
+    layout();
+  });
+  layout();
+  Promise.resolve(NB('check', {path})).catch(() => true).then(ok => {
+    if (!frame.isConnected) return;
+    if (ok !== false) { frame.src = fileURL(path); return; }
+    const d = document.createElement('div'); d.className = 'nopv'; d.textContent = 'Can’t preview: this file gets stuck while loading';
+    d.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font-weight:600;background:#fff;color:#555;border-radius:inherit';
+    frame.parentElement.appendChild(d);
+  });
+  renderTweak(); renderCode();
+}
+
+// start
+$('#pvmsg').textContent = 'Select a design';
+renderCards();   // shows “Looking for HTML files…” until the first scan returns
+refresh(true);   // last known list from disk: cards appear at once
+refresh();       // then the real scan, which only redraws if something changed
+setTimeout(refresh, 1500);   // the first scan can race the page load
+</script>
+</body></html>

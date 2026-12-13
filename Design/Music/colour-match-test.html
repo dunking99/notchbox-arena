@@ -1,0 +1,137 @@
+<!DOCTYPE html><meta charset="utf-8"><title>iPod colour-match test</title>
+<style>
+body{font:14px -apple-system,system-ui,sans-serif;background:#e9ebef;margin:24px;color:#222}
+h1{font-size:16px}p{color:#666;max-width:70ch}
+#drop{border:2px dashed #aaa;border-radius:12px;padding:18px;text-align:center;margin:14px 0;color:#666;cursor:pointer}
+#grid{display:flex;flex-wrap:wrap;gap:22px}
+.c{display:flex;gap:12px;align-items:flex-start;background:#f6f7f9;border-radius:14px;padding:12px;width:330px}
+.cov{width:120px;height:120px;border-radius:6px;object-fit:cover;box-shadow:0 1px 4px #0004}
+.pod{width:96px;height:190px;border-radius:12px;position:relative;box-shadow:0 2px 6px #0005;flex:none}
+.pod i{position:absolute;left:9px;right:9px;top:9px;height:78px;border-radius:6px;background:#111 center/cover no-repeat}
+.pod b{position:absolute;left:50%;bottom:12px;width:70px;height:70px;margin-left:-35px;border-radius:50%;background:#f2f3f5}
+.m{font-size:11px;color:#555;line-height:1.6}
+.m span{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-3px;margin-right:4px}
+nav{display:flex;gap:8px;margin:6px 0 14px}nav button{font:inherit;border:0;border-radius:9px;padding:6px 14px;background:#f6f7f9;cursor:pointer}nav button.on{background:#222;color:#fff}
+.pg:not(.on){display:none!important}.pg.on{display:flex}#grid2{flex-wrap:wrap;gap:22px}
+table{border-collapse:collapse;font-size:12px;background:#f6f7f9;border-radius:10px;overflow:hidden}td,th{padding:6px 10px;text-align:left;border-bottom:1px solid #e2e4e8}
+td span{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}tr.same td:last-child{color:#888}tr.diff td:last-child{color:#b04a00;font-weight:600}
+#rev{flex-direction:column;gap:14px}.rv{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+.opt{border:0;background:#f6f7f9;border-radius:16px;padding:16px 22px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;font:inherit;box-shadow:0 0 0 2px transparent}
+.opt:hover{box-shadow:0 0 0 2px #aab}.opt.sel{box-shadow:0 0 0 3px #0b61d6}.opt .pod{zoom:1.5}.opt b{font-size:18px}
+.rbar{display:flex;gap:10px;align-items:center}.rbar button{font:inherit;border:0;border-radius:9px;padding:6px 14px;background:#f6f7f9;cursor:pointer}
+</style>
+<h1>iPod colour-match test</h1>
+<p>Drop any album covers below (several at once is fine). Each shows the colour the picker would choose and a mock iPod using the lab's gradient recipe. The first six are synthetic covers for the hard cases. Tune the rules in the script, reload, drop again.</p>
+<div id="drop">Drop cover images here, or click to choose (they are remembered after a refresh)<input id="f" type="file" accept="image/*" multiple hidden></div>
+<button onclick="clearSaved()" style="font:inherit;border:0;border-radius:9px;padding:4px 12px;background:#f6f7f9;cursor:pointer;margin-bottom:8px">Clear saved covers</button>
+<nav><button class="on" data-p="grid">Page 1 · Original picker</button><button data-p="grid2">Page 2 · Material Score</button><button data-p="cmp">Compare</button><button data-p="rev">Review</button></nav>
+<div id="grid" class="pg on"></div><div id="grid2" class="pg"></div><div id="rev" class="pg"></div><div id="cmp" class="pg" style="flex-direction:column;gap:10px"><div id="sum"></div><table id="tbl"></table></div>
+<script src="mcu.js"></script>
+<script>
+// ---- picker: hue buckets weighted by saturation x area, with grey fallback ----
+const hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;let h=0,s=0;
+ if(d){s=d/(1-Math.abs(2*l-1));h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,s,l]};
+const toHex=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return'#'+[f(0),f(8),f(4)].map(v=>v.toString(16).padStart(2,'0')).join('')};
+function pick(img){
+ const S=64,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,S,S);
+ const px=x.getImageData(0,0,S,S).data,N=24,B=Array.from({length:N},()=>({w:0,h:0,s:0,l:0}));let grey=0,n=0,lum=0;
+ for(let i=0;i<px.length;i+=4){const[h,s,l]=hsl(px[i],px[i+1],px[i+2]);n++;lum+=l;
+  if(s<.18||l<.12||l>.92){grey++;continue}
+  const w=s*s*(1-Math.abs(2*l-1)),b=B[Math.floor(h/360*N)%N];b.w+=w;b.h+=h*w;b.s+=s*w;b.l+=l*w}
+ B.sort((a,b)=>b.w-a.w);const t=B[0];
+ if(!t.w||t.w/n<.02||grey/n>.85)return{key:lum/n>.55?'silver':'black',grey:grey/n};
+ return{h:t.h/t.w,s:t.s/t.w,l:t.l/t.w,grey:grey/n}}
+// clamp into the range the nine real colours occupy, then derive the three tones
+const tones=p=>{const s=Math.min(.9,Math.max(.55,p.s*1.1)),l=Math.min(.55,Math.max(.4,p.l));
+ return{b1:toHex(p.h,s,l*.58),b2:toHex(p.h,s,l),b3:toHex(p.h,Math.min(1,s*1.05),Math.min(.7,l+.16))}};
+const FIXED={silver:{b1:'#909294',b2:'#bebfc0',b3:'#fdfdfd'},black:{b1:'#3c3d3e',b2:'#5c5d5e',b3:'#9b9b9b'}};
+// ---- page 2: Google's Material Color Utilities (quantize + Score), then the same clamping / tone building ----
+function pick2(img){
+ const S=96,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,S,S);
+ const d=x.getImageData(0,0,S,S).data,px=[];let lum=0;
+ for(let i=0;i<d.length;i+=4){px.push(MCU.argbFromRgb(d[i],d[i+1],d[i+2]));lum+=hsl(d[i],d[i+1],d[i+2])[2]}
+ const FB=0xff123456,top=MCU.Score.score(MCU.QuantizerCelebi.quantize(px,128),{desired:1,fallbackColorARGB:FB})[0];
+ if(top===FB)return{key:lum/px.length>.55?'silver':'black',grey:0};
+ const hx=MCU.hexFromArgb(top),[h,s,l]=hsl(parseInt(hx.slice(1,3),16),parseInt(hx.slice(3,5),16),parseInt(hx.slice(5,7),16));
+ return{h,s,l,grey:0,seed:hx}}
+// ---- page 3 picker: judges colour by chroma (so dark purple / cream backgrounds are handled), ignores plain backgrounds ----
+function pick3(img){
+ const S=64,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,S,S);
+ const d=x.getImageData(0,0,S,S).data,N=24,B=Array.from({length:N},()=>({w:0,h:0,s:0,l:0}));let col=0,n=0,lum=0;
+ for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),ch=mx-mn,[h,s,l]=hsl(d[i],d[i+1],d[i+2]);n++;lum+=l;
+  if(ch<.12||mx<.16)continue;                 // no real colour here (grey, near-black, white); cream / dark purple still count
+  col++;const w=ch*ch*(1-.5*Math.abs(2*l-1)),bk=B[Math.floor(h/360*N)%N];bk.w+=w;bk.h+=h*w;bk.s+=s*w;bk.l+=l*w}
+ B.sort((a,b)=>b.w-a.w);const t=B[0];
+ if(!t.w||col/n<.03)return{key:lum/n>.55?'silver':'black',grey:1-col/n};
+ return{h:t.h/t.w,s:t.s/t.w,l:t.l/t.w,grey:1-col/n}}
+const SEEN=new Set();
+function add(src,name){if(SEEN.has(name))return;SEEN.add(name);const img=new Image();img.onload=()=>{
+ const R={};
+ for(const [gid,fn] of [['grid',pick],['grid2',pick2]]){
+ let p,t;try{p=fn(img);t=p.key?FIXED[p.key]:tones(p)}catch(e){console.error(e);continue}
+ const d=document.createElement('div');d.className='c';
+ d.innerHTML=`<img class="cov" src="${src}"><div class="pod" style="background:linear-gradient(90deg,${t.b1} 0%,${t.b3} 8%,${t.b2} 30%,${t.b2} 60%,${t.b3} 80%,${t.b1} 100%)"><i style="background-image:url(${src})"></i><b></b></div>
+ <div class="m"><em style="font-style:normal;font-size:10px;font-weight:700;letter-spacing:.06em;color:#fff;background:${gid==='grid'?'#666':'#0b61d6'};border-radius:4px;padding:1px 6px">${gid==='grid'?'PAGE 1':'PAGE 2'}</em><br><b>${name}</b><br>${p.key?'grey cover → '+p.key:`hue ${Math.round(p.h)}°  sat ${p.s.toFixed(2)}  light ${p.l.toFixed(2)}`}<br>
+ <span style="background:${t.b1}"></span>${t.b1}<br><span style="background:${t.b2}"></span>${t.b2}<br><span style="background:${t.b3}"></span>${t.b3}<br>${gid==='grid'?'grey share '+(p.grey*100|0)+'%':(p.seed?'seed '+p.seed:'no usable colour (fallback)')}</div>`;
+ R[gid]={p,t};document.getElementById(gid).appendChild(d)}
+ if(R.grid&&R.grid2){logRow(name,R.grid,R.grid2);let t3,p3;try{p3=pick3(img);t3=p3.key?FIXED[p3.key]:tones(p3)}catch(e){console.error(e)}
+  if(t3){ITEMS.push({name,src,t:{page1:R.grid.t,page2:R.grid2.t,page3:t3},p:{page1:R.grid.p,page2:R.grid2.p,page3:p3}});ITEMS.sort((a,b)=>a.name.localeCompare(b.name));renderRev()}}};img.src=src}
+// ---- review: three anonymous options per cover, shuffled per cover (stable), your pick saved in localStorage ----
+const ITEMS=[],VOTES=JSON.parse(localStorage.getItem('ipodVotes')||'{}');let REVCUR=null;
+const PERMS=[['page1','page2','page3'],['page1','page3','page2'],['page2','page1','page3'],['page2','page3','page1'],['page3','page1','page2'],['page3','page2','page1']];
+const perm=n=>PERMS[[...n].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%6];
+const gr=t=>`linear-gradient(90deg,${t.b1} 0%,${t.b3} 8%,${t.b2} 30%,${t.b2} 60%,${t.b3} 80%,${t.b1} 100%)`;
+const vote=(n,v)=>{VOTES[n]=v;localStorage.setItem('ipodVotes',JSON.stringify(VOTES))};
+function go(d){const i=ITEMS.findIndex(x=>x.name===REVCUR);REVCUR=ITEMS[Math.max(0,Math.min(ITEMS.length-1,i+d))].name;renderRev()}
+function det(it,k){const p=it.p[k],t=it.t[k];
+ return `${p.key?'grey cover → '+p.key:`hue ${Math.round(p.h)}° sat ${p.s.toFixed(2)} light ${p.l.toFixed(2)}`}<br><span style="background:${t.b1}"></span>${t.b1}<br><span style="background:${t.b2}"></span>${t.b2}<br><span style="background:${t.b3}"></span>${t.b3}<br>`+
+ (k==='page2'?(p.seed?'seed '+p.seed:'no usable colour (fallback)'):'colour-free share '+((p.grey||0)*100|0)+'%')}
+function same(it,k,ord){const o=ord.map((x,j)=>[x,j+1]).filter(([x])=>x!==k&&it.t[x].b2===it.t[k].b2).map(([,n])=>n);return o.length?`<br><b style="color:#b04a00">identical to option ${o.join(' and ')}</b>`:''}
+function renderRev(){const el=document.getElementById('rev');if(!ITEMS.length){el.innerHTML='<p>Drop covers first.</p>';return}
+ if(!ITEMS.some(x=>x.name===REVCUR))REVCUR=ITEMS[0].name;
+ const i=ITEMS.findIndex(x=>x.name===REVCUR),it=ITEMS[i],v=VOTES[it.name],done=ITEMS.filter(x=>VOTES[x.name]).length;
+ const ord0=perm(it.name),ids=ord0.map((k,j)=>j+1),allSame=new Set(ord0.map(k=>it.t[k].b2)).size===1,nSame=new Set(ord0.map(k=>it.t[k].b2)).size;
+ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),dist=(a,b)=>Math.hypot(...rgb(a).map((v,i)=>v-rgb(b)[i])),bs=ord0.map(k=>it.t[k].b2),near=Math.max(dist(bs[0],bs[1]),dist(bs[0],bs[2]),dist(bs[1],bs[2]))<24;
+ const banner=allSame?'All three options are identical.':near?'All three look the same (near-identical). Use "No preference".':nSame===2?'Two of the three options are identical.':'All three options are different.';
+ el.innerHTML=`<div class="rbar"><button onclick="go(-1)">← Prev</button><b>${i+1} / ${ITEMS.length}</b><button onclick="go(1)">Next →</button><span>${done} chosen</span><button onclick="pickTie()" style="${v&&v.choice==='tie'?'outline:3px solid #0b61d6':''}">No preference (0)</button><button onclick="exportVotes()">Export JSON</button><span style="color:#888">keys: 1 2 3 choose · 0 no preference · ← → move</span><b style="color:${nSame===3?'#2a7a2a':'#b04a00'}">${banner}</b></div>
+ <div class="rv"><img class="cov" style="width:240px;height:240px" src="${it.src}">`+ord0.map((k,j)=>`<button class="opt ${v&&v.choice===k?'sel':''}" onclick="pickOpt(${j})"><div class="pod" style="background:${gr(it.t[k])}"><i style="background-image:url(${it.src})"></i><b style="font-size:0"></b></div><b>${j+1}</b><div class="m" style="text-align:left">${det(it,k)}${same(it,k,ord0)}</div></button>`).join('')+
+ `<div><label>None of these. Pick your own: <input type="color" value="${v&&v.hex||'#888888'}" onchange="vote(REVCUR,{choice:'custom',hex:this.value});renderRev()"></label>${v&&v.choice==='custom'?'<br><b>custom '+v.hex+'</b>':''}</div></div>`}
+function pickTie(){vote(REVCUR,{choice:'tie'});const i=ITEMS.findIndex(x=>x.name===REVCUR);if(i<ITEMS.length-1)go(1);else renderRev()}
+function pickOpt(j){const it=ITEMS.find(x=>x.name===REVCUR);vote(it.name,{choice:perm(it.name)[j]});const i=ITEMS.indexOf(it);if(i<ITEMS.length-1)go(1);else renderRev()}
+function exportVotes(){const out=ITEMS.map(it=>({cover:it.name,choice:(VOTES[it.name]||{}).choice||null,customHex:(VOTES[it.name]||{}).hex||null,page1:it.t.page1,page2:it.t.page2,page3:it.t.page3}));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download='ipod-colour-votes.json';a.click()}
+addEventListener('keydown',e=>{if(!document.getElementById('rev').classList.contains('on')||!ITEMS.length||e.target.tagName==='INPUT')return;
+ if(e.key==='0')pickTie();else if('123'.includes(e.key)&&e.key)pickOpt(+e.key-1);else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1)});
+// ---- compare log: same cover, both pickers; 'same' = identical b2 hex, 'close' = within 12 degrees of hue ----
+const ROWS=[];
+function logRow(name,a,b){
+ const lab=r=>r.p.key?r.p.key:r.t.b2,hue=r=>r.p.key?null:r.p.h;
+ const ha=hue(a),hb=hue(b),dh=ha==null||hb==null?null:Math.min(Math.abs(ha-hb),360-Math.abs(ha-hb));
+ const verdict=lab(a)===lab(b)?'identical':(dh!=null&&dh<12)?'close (same hue family)':'different';
+ ROWS.push({cover:name,page1:lab(a),page2:lab(b),hueDiff:dh==null?'n/a':Math.round(dh)+'°',verdict});
+ console.table(ROWS);renderCmp()}
+function renderCmp(){
+ const cnt=v=>ROWS.filter(r=>r.verdict.startsWith(v)).length,sw=c=>c[0]==='#'?`<span style="background:${c}"></span>`:'';
+ document.getElementById('sum').innerHTML=`<b>${ROWS.length} covers:</b> ${cnt('identical')} identical, ${cnt('close')} close, ${cnt('different')} different`;
+ document.getElementById('tbl').innerHTML='<tr><th>Cover</th><th>Page 1</th><th>Page 2</th><th>Hue diff</th><th>Verdict</th></tr>'+ROWS.map(r=>`<tr class="${r.verdict==='different'?'diff':'same'}"><td>${r.cover}</td><td>${sw(r.page1)}${r.page1}</td><td>${sw(r.page2)}${r.page2}</td><td>${r.hueDiff}</td><td>${r.verdict}</td></tr>`).join('')}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.pg').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});
+// ---- covers survive a refresh: the dropped files are kept in IndexedDB and re-added on load ----
+const DB=new Promise((res,rej)=>{const r=indexedDB.open('ipodcov',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const dbPut=(k,v)=>DB.then(db=>{db.transaction('c','readwrite').objectStore('c').put(v,k)}).catch(console.error);
+const dbAll=()=>DB.then(db=>new Promise(res=>{const o=db.transaction('c').objectStore('c'),ks=o.getAllKeys(),vs=o.getAll();vs.onsuccess=()=>res(ks.result.map((k,i)=>[k,vs.result[i]]))})).catch(()=>[]);
+const take=fs=>[...fs].filter(f=>f.type.startsWith('image/')).forEach(f=>{dbPut(f.name,f);add(URL.createObjectURL(f),f.name)});
+dbAll().then(a=>a.forEach(([k,f])=>add(URL.createObjectURL(f),k)));
+function clearSaved(){DB.then(db=>{const t=db.transaction('c','readwrite');t.objectStore('c').clear();t.oncomplete=()=>location.reload()})}
+const dz=document.getElementById('drop'),fi=document.getElementById('f');
+dz.onclick=()=>fi.click();fi.onchange=()=>take(fi.files);
+dz.ondragover=e=>e.preventDefault();dz.ondrop=e=>{e.preventDefault();take(e.dataTransfer.files)};
+// synthetic covers for the hard cases
+const syn=(n,fn)=>{const c=document.createElement('canvas');c.width=c.height=200;fn(c.getContext('2d'));add(c.toDataURL(),n)};
+const lg=(x,a,b)=>{const g=x.createLinearGradient(0,0,200,200);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,200,200)};
+syn('mango orange',x=>lg(x,'#e0842a','#c06a1c'));
+syn('mostly grey, faint warm',x=>lg(x,'#8a8884','#6e6c69'));
+syn('near black + red dot',x=>{x.fillStyle='#0e0e10';x.fillRect(0,0,200,200);x.fillStyle='#d02030';x.beginPath();x.arc(100,100,22,0,7);x.fill()});
+syn('pastel pink',x=>lg(x,'#f7cfe0','#eeb6d0'));
+syn('navy',x=>lg(x,'#10203f','#1a3366'));
+syn('sepia + small teal',x=>{lg(x,'#d9a03a','#b07a28');x.fillStyle='#2aa5a5';x.fillRect(80,150,30,40)});
+</script>

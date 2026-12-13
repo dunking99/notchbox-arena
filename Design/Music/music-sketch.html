@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NotchBox · Music sketches · four ideas</title>
+<style>
+/* Rough sketch sheet: greyscale on purpose. Colour, real covers, both themes come after approval. */
+*{box-sizing:border-box;margin:0}
+body{background:#ececee;color:#1d1d1f;font:14px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:28px 32px 64px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid #1d1d1f;outline-offset:2px;border-radius:6px}
+header{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin-bottom:28px}
+h1{font-size:18px;font-weight:650}
+header p{color:#5c5c61;font-size:13px}
+.grid{display:flex;flex-wrap:wrap;gap:48px 44px;align-items:flex-start}
+.sec{display:flex;flex-direction:column;gap:10px}
+.sec h2{font-size:16px;font-weight:650}
+.sec p{color:#5c5c61;font-size:13px;max-width:44ch}
+.sec .try{color:#1d1d1f;font-size:12px}
+.card{position:relative;background:#fafafb;border:1.5px dashed #9a9aa0;border-radius:24px}
+.cov{display:grid;place-items:center;background:var(--g,#bdbdbd);color:var(--gi,#fff);font-weight:700;overflow:hidden;flex:0 0 auto}
+.ring{position:relative;flex:0 0 auto}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:3.5;stroke-linecap:round}
+.ring .tk{stroke:#d4d4d8}.ring .pg{stroke:#1d1d1f;transition:stroke-dasharray .6s cubic-bezier(.22,1,.36,1)}
+.ring .cv{position:absolute;inset:17%;border-radius:50%}
+.mut{color:#5c5c61}
+.ib{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%}
+.ib:hover{background:#e4e4e8}
+.ib svg{width:20px;height:20px;fill:currentColor}
+.pp .i-play{display:none}.paused .pp .i-play{display:block}.paused .pp .i-pause{display:none}
+
+/* 1 Shelf */
+.shelf{width:720px;height:210px;display:flex;align-items:center;justify-content:center;gap:34px;padding-bottom:36px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;transition:opacity .3s,transform .45s cubic-bezier(.34,1.2,.64,1)}
+.slot .ring{width:66px;height:66px}
+.slot.prev{opacity:.4}
+.slot.hero .ring{width:128px;height:128px}
+.slot .when{position:absolute;top:100%;margin-top:2px;font-size:12px;color:#1d1d1f;opacity:0;transition:opacity .15s;white-space:nowrap}
+.slot:hover .when,.slot:focus-within .when{opacity:1}
+.shelf.slide .slot{animation:sl .5s cubic-bezier(.22,1,.36,1)}
+@keyframes sl{from{transform:translateX(70px)}to{transform:none}}
+.shelf .cap{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:13px}
+.slot.hero .ring.done .pg{stroke:#1a8f3c}
+
+/* 2 Develop */
+.dev{width:300px;padding:20px 20px 18px}
+.dev .cov{width:260px;height:260px;border-radius:22px;touch-action:none;cursor:ew-resize;position:relative}
+.dev .art{position:absolute;inset:0;display:grid;place-items:center}
+.dev .art i{position:absolute;display:block;background:#2b2b2e}
+.dev .art i:nth-child(1){width:120px;height:120px;border-radius:50%;left:30px;top:34px;background:#f3f3f3}
+.dev .art i:nth-child(2){width:0;height:0;background:none;border-left:70px solid transparent;border-right:70px solid transparent;border-bottom:120px solid #2b2b2e;left:100px;bottom:20px}
+.dev .frost{position:absolute;inset:0;background:#fff;pointer-events:none}
+.dev .row{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px}
+.dev .t{font-weight:650;font-size:16px}
+
+/* 3 Ruler */
+.rul{width:560px;height:158px;padding:16px 20px 0}
+.rul .top{display:flex;align-items:center;gap:12px}
+.rul .top .cov{width:46px;height:46px;border-radius:10px}
+.rul .meta{flex:1;min-width:0}
+.t{font-weight:650;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl{position:relative;height:66px;margin:10px -20px 0;overflow:hidden;cursor:ew-resize;touch-action:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.rl .ticks{position:absolute;top:0;bottom:0;left:0}
+.rl .tick{position:absolute;top:8px;width:1.5px;height:14px;background:#a3a3a9;transform:translateX(-50%)}
+.rl .tick.m{height:20px;background:#6b6b70}
+.rl .tick.M{height:28px;background:#1d1d1f}
+.rl .lab{position:absolute;top:40px;font-size:12px;color:#5c5c61;transform:translateX(-50%);transform-origin:50% 0}
+.rl .head{position:absolute;left:50%;top:0;bottom:6px;width:2px;background:#1d1d1f;transform:translateX(-50%);border-radius:1px}
+.rl .head::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:5px solid transparent;border-bottom:7px solid #1d1d1f;border-top:0}
+
+/* 4 Title */
+.ttl{width:420px;height:270px;padding:20px 24px 20px;display:flex;flex-direction:column;justify-content:space-between}
+.ttl .cov{width:44px;height:44px;border-radius:10px}
+.ttl .big{font-size:58px;line-height:1;font-weight:750;letter-spacing:-.035em;cursor:ew-resize;touch-action:none;user-select:none}
+.ttl .big span{color:#cfcfd4;transition:color .25s}
+.ttl .big span.on{color:#1d1d1f}
+.ttl .foot{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+
+.note{margin-top:36px;color:#5c5c61;font-size:12px;max-width:80ch}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style></head><body>
+<header><h1>Music · four sketches</h1><p>Grey on purpose. Approve or deny each idea and I'll do the full design on the ones you keep.</p></header>
+
+<div class="grid">
+
+<section class="sec">
+  <h2>Shelf</h2>
+  <p>The queue as a row of objects. You see what's playing, what just played, and when the next ones will start.</p>
+  <div class="card shelf" id="shelf"><div class="cap"><b class="ti"></b> <span class="mut ar"></span></div></div>
+  <p class="try">Try it: hover a small cover, click one to jump, click the big cover to pause, click its ring to scrub.</p>
+</section>
+
+<section class="sec">
+  <h2>Develop</h2>
+  <p>No ring or bar. The cover starts frosted and out of focus, and sharpens as the song plays.</p>
+  <div class="card dev" id="dev">
+    <div class="cov" id="devCov"><div class="art"><i></i><i></i></div><div class="frost" id="frost"></div></div>
+    <div class="row"><div><div class="t ti"></div><div class="mut ar"></div></div><span class="mut remm"></span></div>
+  </div>
+  <p class="try">Try it: drag across the cover to scrub, tap it to pause.</p>
+</section>
+
+<section class="sec">
+  <h2>Ruler</h2>
+  <p>Time moves and the playhead stays still, like the camera zoom dial. You can see 30 seconds either side of now.</p>
+  <div class="card rul" id="rul">
+    <div class="top"><div class="cov"></div><div class="meta"><div class="t ti"></div><div class="mut ar"></div></div>
+      <button class="ib pp" data-act="pp" aria-label="Play or pause"><svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button></div>
+    <div class="rl" id="rl"><div class="ticks" id="ticks"></div><div class="head"></div></div>
+  </div>
+  <p class="try">Try it: drag the ruler left or right.</p>
+</section>
+
+<section class="sec">
+  <h2>Title</h2>
+  <p>The song name is the progress bar. It fills in left to right, so a long title is a long bar.</p>
+  <div class="card ttl" id="ttl">
+    <div class="cov"></div>
+    <div class="big" id="big" aria-label="Song title"></div>
+    <div class="foot"><span class="mut ar"></span><span class="remm"></span></div>
+  </div>
+  <p class="try">Try it: drag across the title to scrub, tap it to pause.</p>
+</section>
+
+</div>
+<p class="note">Sketch only: grey squares stand in for real covers, and there is no colour, theme or polish yet. Titles and lengths are real. Crown (the watch face) is unchanged in music-lab-4.html.</p>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const TR=[
+ {t:'Brothers in Arms',a:'Dire Straits',len:415,g:'#bdbdc2'},
+ {t:'Sunsetz',a:'Cigarettes After Sex',len:215,g:'#3a3a3e'},
+ {t:'Midnight City',a:'M83',len:243,g:'#8e8e94'},
+ {t:'Nights',a:'Frank Ocean',len:307,g:'#d4d4d9'},
+ {t:'Dreams',a:'Fleetwood Mac',len:257,g:'#66666b'}
+];
+const S={i:0,pos:168,playing:true};
+const T=()=>TR[S.i], N=TR.length, at=k=>TR[(S.i+k+N)%N];
+let lastI=null;
+function go(i,pos=0){S.i=(i+N)%N;S.pos=pos;render()}
+function covStyle(e,t){e.style.setProperty('--g',t.g);e.style.setProperty('--gi',parseInt(t.g.slice(1,3),16)>140?'#3a3a3e':'#fff');}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&b.dataset.act==='pp'){S.playing=!S.playing;render()}});
+setInterval(()=>{if(S.playing){S.pos+=.25;if(S.pos>=T().len){go(S.i+1)}else render()}},250);
+
+// ---- Shelf
+const shelf=$('#shelf');
+const RING='<svg viewBox="0 0 36 36"><circle class="tk" cx="18" cy="18" r="15.9155"/><circle class="pg" cx="18" cy="18" r="15.9155" stroke-dasharray="0,100"/></svg>';
+function buildShelf(){
+  [...shelf.querySelectorAll('.slot')].forEach(s=>s.remove());
+  [-1,0,1,2,3].forEach(k=>{
+    const t=at(k), s=document.createElement('div');
+    s.className='slot '+(k<0?'prev':k===0?'hero':'next');
+    s.innerHTML=`<div class="ring" ${k===0?'data-ring':''}>${RING}<button class="cov cv" ${k===0?'data-act="pp"':`data-jump="${k}"`} aria-label="${k===0?'Play or pause':'Play '+t.t}">${t.t[0]}</button></div>${k>0?'<span class="when"></span>':''}`;
+    covStyle(s.querySelector('.cv'),t);
+    shelf.insertBefore(s,shelf.querySelector('.cap'));
+  });
+}
+shelf.addEventListener('click',e=>{
+  const j=e.target.closest('[data-jump]');if(j){go(S.i+ +j.dataset.jump);return}
+  const r=e.target.closest('[data-ring]');if(r&&!e.target.closest('.cv')){
+    const b=r.getBoundingClientRect();let a=Math.atan2(e.clientY-(b.top+b.height/2),e.clientX-(b.left+b.width/2))+Math.PI/2;if(a<0)a+=Math.PI*2;S.pos=a/(Math.PI*2)*T().len;render()}
+});
+
+// ---- Develop (drag to scrub, tap to pause)
+function dragger(el,onMove){
+  let sx=0,moved=false,on=false;
+  el.addEventListener('pointerdown',e=>{on=true;moved=false;sx=e.clientX;el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{if(!on)return;if(Math.abs(e.clientX-sx)>4)moved=true;if(moved)onMove(e,sx)});
+  el.addEventListener('pointerup',()=>{on=false;if(!moved){S.playing=!S.playing;render()}});
+}
+const devCov=$('#devCov');
+dragger(devCov,e=>{const b=devCov.getBoundingClientRect();S.pos=clamp((e.clientX-b.left)/b.width)*T().len;render()});
+
+// ---- Ruler
+const PPS=7, ticks=$('#ticks'), rl=$('#rl'); let labs=[];
+function buildRuler(){
+  ticks.innerHTML='';labs=[];const len=T().len;ticks.style.width=len*PPS+'px';
+  for(let s=0;s<=len;s+=5){
+    const k=document.createElement('i');k.className='tick'+(s%30===0?' M':s%15===0?' m':'');k.style.left=s*PPS+'px';ticks.appendChild(k);
+    if(s%30===0){const l=document.createElement('span');l.className='lab';l.textContent=fmt(s);l.style.left=s*PPS+'px';l.dataset.s=s;ticks.appendChild(l);labs.push(l)}
+  }
+}
+let rx=0,rp=0,rdrag=false;
+rl.addEventListener('pointerdown',e=>{rdrag=true;rx=e.clientX;rp=S.pos;rl.setPointerCapture(e.pointerId)});
+rl.addEventListener('pointermove',e=>{if(rdrag){S.pos=clamp(rp-(e.clientX-rx)/PPS,0,T().len);render()}});
+rl.addEventListener('pointerup',()=>rdrag=false);
+
+// ---- Title
+const big=$('#big'); let chars=[];
+function buildTitle(){big.innerHTML='';chars=[];[...T().t].forEach(c=>{const s=document.createElement('span');s.textContent=c;big.appendChild(s);chars.push(s)})}
+dragger(big,e=>{const b=big.getBoundingClientRect();S.pos=clamp((e.clientX-b.left)/b.width)*T().len;render()});
+
+const set=(sel,txt)=>$$(sel).forEach(e=>e.textContent=txt);
+function render(){
+  const t=T(),p=S.pos/t.len,rem=t.len-S.pos;
+  if(lastI!==S.i){
+    buildShelf();buildRuler();buildTitle();
+    $$('.card .cov').forEach(e=>{if(!e.closest('.ring'))covStyle(e,t)});
+    $('#devCov .art').parentElement.style.setProperty('--g',t.g);
+    $$('.card .cov').forEach(e=>{if(!e.closest('.ring')&&!e.closest('.dev')&&e.children.length===0)e.textContent=t.t[0]});
+    if(lastI!==null){shelf.classList.remove('slide');void shelf.offsetWidth;shelf.classList.add('slide')}
+    lastI=S.i;
+  }
+  set('.ti',t.t);set('.ar',t.a);set('.remm','−'+fmt(rem));
+  $$('.card').forEach(c=>c.classList.toggle('paused',!S.playing));
+  // shelf
+  const hero=shelf.querySelector('.hero .ring');
+  hero.querySelector('.pg').setAttribute('stroke-dasharray',`${p*100},100`);
+  hero.classList.toggle('done',p>.985);
+  shelf.querySelectorAll('.slot.next').forEach((s,idx)=>{let w=rem;for(let k=1;k<=idx;k++)w+=at(k).len;s.querySelector('.when').textContent='in '+fmt(w)});
+  // develop
+  devCov.style.filter=`blur(${((1-p)*13).toFixed(1)}px) contrast(${(.5+.5*p).toFixed(2)})`;
+  $('#frost').style.opacity=((1-p)*.6).toFixed(2);
+  // ruler
+  const cx=rl.clientWidth/2;
+  ticks.style.transform=`translateX(${cx-S.pos*PPS}px)`;
+  labs.forEach(l=>{const d=Math.abs(+l.dataset.s-S.pos);l.style.transform=`translateX(-50%) scale(${(1+.45*clamp(1-d/24)).toFixed(2)})`;l.style.color=d<14?'#1d1d1f':''});
+  // title
+  const n=Math.round(p*chars.length);chars.forEach((c,i)=>c.classList.toggle('on',i<n));
+}
+render();
+</script>
+</body></html>

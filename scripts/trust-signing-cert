@@ -1,0 +1,9 @@
+#!/bin/zsh
+# One-time: mark the "NotchBox Dev" certificate as trusted for code signing (your user only), so Keychain/privacy
+# permissions recognise the app by its certificate instead of by each build's hash. Asks for your login password.
+# Undo: Keychain Access > NotchBox Dev > Get Info > Trust > "Use System Defaults".
+set -e
+P=$(mktemp -d)/nbdev.pem
+security find-certificate -c "NotchBox Dev" -p ~/Library/Keychains/login.keychain-db > $P
+security add-trusted-cert -r trustRoot -p codeSign -k ~/Library/Keychains/login.keychain-db $P
+security find-identity -v -p codesigning | grep "NotchBox Dev" && echo "trusted. Now run ./build.sh and relaunch"

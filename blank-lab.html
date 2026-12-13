@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blank Box Studies</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-width: 800px; min-height: 100%; }
+    body {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding: 30px 32px;
+      background: #15161b;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    }
+    .box-group {
+      width: 800px;
+    }
+    .box-title {
+      margin: 0 0 8px;
+      color: #f4f6fa;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .box {
+      width: 800px;
+      height: 344px;
+      flex: 0 0 344px;
+      border-radius: 30px;
+      background: #dce6f2;
+    }
+    .box.wireframe {
+      display: grid;
+      grid-template-columns: 1.08fr 1.35fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 10px;
+      padding: 14px;
+      background: #dce6f2;
+    }
+    .wire-card {
+      min-width: 0;
+      min-height: 0;
+      padding: 12px;
+      border: 1px solid rgba(36, 53, 70, .2);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .46);
+      color: #263645;
+    }
+    .wire-card.music {
+      grid-row: 1 / 3;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .wire-card.telemetry { grid-column: 2; grid-row: 1; }
+    .wire-card.servers { grid-column: 2; grid-row: 2; }
+    .wire-card.ai { grid-column: 3; grid-row: 1; }
+    .wire-stack {
+      grid-column: 3;
+      grid-row: 2;
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 10px;
+      min-height: 0;
+    }
+    .wire-card.network,
+    .wire-card.devices { padding: 10px; }
+    .wire-label {
+      margin-bottom: 10px;
+      color: #536273;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .wire-line {
+      height: 7px;
+      margin-top: 8px;
+      border-radius: 4px;
+      background: rgba(74, 94, 114, .2);
+    }
+    .wire-line.short { width: 62%; }
+    .wire-line.mid { width: 80%; }
+    .wire-line.dark { background: rgba(74, 94, 114, .38); }
+    .wire-disc {
+      width: 58px;
+      height: 58px;
+      margin: auto;
+      border: 7px solid rgba(74, 94, 114, .22);
+      border-top-color: rgba(74, 94, 114, .65);
+      border-radius: 50%;
+    }
+    .wire-metric-row,
+    .wire-device-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 9px;
+    }
+    .wire-metric-row span:first-child,
+    .wire-device-row span:first-child { flex: 1; }
+    .wire-bar {
+      width: 50px;
+      height: 5px;
+      border-radius: 3px;
+      background: rgba(74, 94, 114, .22);
+      overflow: hidden;
+    }
+    .wire-bar i { display: block; width: 68%; height: 100%; background: rgba(74, 94, 114, .64); }
+    .wire-bar i.low { width: 34%; }
+    .wire-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #5f9b70;
+    }
+    .wire-pill {
+      display: inline-block;
+      width: 42px;
+      height: 16px;
+      border-radius: 8px;
+      background: rgba(74, 94, 114, .2);
+    }
+    .box.wireframe-v2 {
+      display: grid;
+      grid-template-columns: 1.08fr 1.35fr 1fr;
+      grid-template-rows: 1fr 1fr 36px;
+      gap: 10px;
+      padding: 14px;
+      background: #dce6f2;
+    }
+    .wireframe-v2 .music { grid-column: 1; grid-row: 1 / 3; }
+    .wireframe-v2 .telemetry { grid-column: 2; grid-row: 1; }
+    .wireframe-v2 .ai { grid-column: 2; grid-row: 2; }
+    .wireframe-v2 .network { grid-column: 3; grid-row: 1; }
+    .wireframe-v2 .devices-fixed {
+      grid-column: 3;
+      grid-row: 2;
+      width: 378.66px;
+      height: 91.82px;
+      align-self: start;
+    }
+    .wireframe-v2 .servers-strip {
+      grid-column: 1 / 4;
+      grid-row: 3;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 12px;
+    }
+    .wireframe-v2 .servers-strip .wire-label { margin: 0 auto 0 0; }
+    .wireframe-v2 .servers-strip .wire-device-row { margin: 0; }
+    .wireframe-v2 .servers-strip .wire-bar { width: 34px; }
+    .box.wireframe-v3 {
+      display: grid;
+      grid-template-columns: 1.08fr 1.35fr 1fr;
+      grid-template-rows: 68px 1fr 34px;
+      gap: 10px;
+      padding: 14px;
+      background: #dce6f2;
+    }
+    .wireframe-v3 .music-column {
+      grid-column: 1;
+      grid-row: 1 / 4;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+    .wireframe-v3 .music-overview { flex: 1; }
+    .wireframe-v3 .music-card {
+      flex: 0 0 126px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .wireframe-v3 .music-art {
+      width: 62px;
+      height: 62px;
+      flex: 0 0 62px;
+      border-radius: 10px;
+      background: rgba(74, 94, 114, .27);
+    }
+    .wireframe-v3 .telemetry { grid-column: 2; grid-row: 1 / 3; }
+    .wireframe-v3 .ai { grid-column: 3; grid-row: 2; }
+    .wireframe-v3 .network-compact {
+      grid-column: 3;
+      grid-row: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+    }
+    .wireframe-v3 .network-compact .wire-label { margin: 0 auto 0 0; }
+    .wireframe-v3 .devices-compact {
+      grid-column: 3;
+      grid-row: 3;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px;
+    }
+    .wireframe-v3 .devices-compact .wire-label { margin: 0 auto 0 0; }
+    .wireframe-v3 .servers-right {
+      grid-column: 2 / 4;
+      grid-row: 3;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 10px;
+    }
+    .wireframe-v3 .servers-right .wire-label { margin: 0 auto 0 0; }
+    .wireframe-v3 .servers-right .wire-device-row { margin: 0; }
+    .wireframe-v3 .servers-right .wire-bar { width: 28px; }
+  </style>
+</head>
+<body>
+  <div class="box-group"><h2 class="box-title">Box 1</h2><div class="box wireframe">
+    <section class="wire-card music">
+      <div><div class="wire-label">Music / Spotify</div><div class="wire-disc"></div></div>
+      <div><div class="wire-line dark"></div><div class="wire-line short"></div><div class="wire-line mid"></div></div>
+    </section>
+    <section class="wire-card telemetry">
+      <div class="wire-label">Telemetry</div>
+      <div class="wire-metric-row"><span>CPU</span><div class="wire-bar"><i></i></div></div>
+      <div class="wire-metric-row"><span>Memory</span><div class="wire-bar"><i class="low"></i></div></div>
+      <div class="wire-metric-row"><span>Storage</span><div class="wire-bar"><i></i></div></div>
+    </section>
+    <section class="wire-card servers">
+      <div class="wire-label">Running dev servers</div>
+      <div class="wire-device-row"><i class="wire-dot"></i><span></span><span class="wire-pill"></span></div>
+      <div class="wire-device-row"><i class="wire-dot"></i><span></span><span class="wire-pill"></span></div>
+      <div class="wire-device-row"><i class="wire-dot"></i><span></span><span class="wire-pill"></span></div>
+    </section>
+    <section class="wire-card ai">
+      <div class="wire-label">AI / Claude usage</div>
+      <div class="wire-metric-row"><span>Session</span><div class="wire-bar"><i></i></div></div>
+      <div class="wire-metric-row"><span>Weekly</span><div class="wire-bar"><i class="low"></i></div></div>
+      <div class="wire-line mid"></div>
+    </section>
+    <div class="wire-stack">
+      <section class="wire-card network"><div class="wire-label">Wi-Fi / VPN</div><div class="wire-device-row"><i class="wire-dot"></i><span></span><span class="wire-pill"></span></div><div class="wire-line short"></div></section>
+      <section class="wire-card devices"><div class="wire-label">Devices</div><div class="wire-device-row"><span>●</span><div class="wire-bar"><i></i></div></div><div class="wire-device-row"><span>●</span><div class="wire-bar"><i class="low"></i></div></div></section>
+    </div>
+  </div></div>
+  <div class="box-group"><h2 class="box-title">Box 2</h2><div class="box wireframe wireframe-v2">
+    <section class="wire-card music">
+      <div><div class="wire-label">Music / Spotify</div><div class="wire-disc"></div></div>
+      <div><div class="wire-line dark"></div><div class="wire-line short"></div><div class="wire-line mid"></div></div>
+    </section>
+    <section class="wire-card telemetry">
+      <div class="wire-label">Telemetry</div>
+      <div class="wire-metric-row"><span>CPU</span><div class="wire-bar"><i></i></div></div>
+      <div class="wire-metric-row"><span>Memory</span><div class="wire-bar"><i class="low"></i></div></div>
+      <div class="wire-metric-row"><span>Storage</span><div class="wire-bar"><i></i></div></div>
+    </section>
+    <section class="wire-card ai">
+      <div class="wire-label">AI / Claude usage</div>
+      <div class="wire-metric-row"><span>Session</span><div class="wire-bar"><i></i></div></div>
+      <div class="wire-metric-row"><span>Weekly</span><div class="wire-bar"><i class="low"></i></div></div>
+    </section>
+    <section class="wire-card network"><div class="wire-label">Wi-Fi / VPN</div><div class="wire-device-row"><i class="wire-dot"></i><span></span><span class="wire-pill"></span></div><div class="wire-line short"></div></section>
+    <section class="wire-card devices-fixed">
+      <div class="wire-label">Devices</div>
+      <div class="wire-device-row"><span>●</span><div class="wire-bar"><i></i></div><span class="wire-pill"></span></div>
+      <div class="wire-device-row"><span>●</span><div class="wire-bar"><i class="low"></i></div><span class="wire-pill"></span></div>
+    </section>
+    <section class="wire-card servers-strip">
+      <div class="wire-label">Running dev servers</div>
+      <div class="wire-device-row"><i class="wire-dot"></i><span></span><div class="wire-bar"><i></i></div></div>
+      <div class="wire-device-row"><i class="wire-dot"></i><span></span><div class="wire-bar"><i></i></div></div>
+      <div class="wire-device-row"><i class="wire-dot"></i><span></span><div class="wire-bar"><i></i></div></div>
+    </section>
+  </div></div>
+  <div class="box-group"><h2 class="box-title">Box 3</h2><div class="box wireframe wireframe-v3">
+    <div class="music-column">
+      <section class="wire-card music-overview"><div class="wire-label">Music / Spotify</div><div class="wire-disc"></div><div class="wire-line mid"></div></section>
+      <section class="wire-card music-card"><div class="music-art"></div><div><div class="wire-line dark"></div><div class="wire-line short"></div><div class="wire-line"></div></div></section>
+    </div>
+    <section class="wire-card telemetry">
+      <div class="wire-label">Telemetry</div>
+      <div class="wire-metric-row"><span>CPU</span><div class="wire-bar"><i></i></div></div>
+      <div class="wire-metric-row"><span>Memory</span><div class="wire-bar"><i class="low"></i></div></div>
+      <div class="wire-metric-row"><span>Storage</span><div class="wire-bar"><i></i></div></div>
+    </section>
+    <section class="wire-card network-compact"><div class="wire-label">Wi-Fi / VPN</div><i class="wire-dot"></i><span class="wire-pill"></span></section>
+    <section class="wire-card ai"><div class="wire-label">AI / Claude usage</div><div class="wire-metric-row"><span>Session</span><div class="wire-bar"><i></i></div></div><div class="wire-metric-row"><span>Weekly</span><div class="wire-bar"><i class="low"></i></div></div></section>
+    <section class="wire-card devices-compact"><div class="wire-label">Devices</div><span>●</span><div class="wire-bar"><i></i></div><span>●</span><div class="wire-bar"><i class="low"></i></div></section>
+    <section class="wire-card servers-right"><div class="wire-label">Running dev servers</div><div class="wire-device-row"><i class="wire-dot"></i><div class="wire-bar"><i></i></div></div><div class="wire-device-row"><i class="wire-dot"></i><div class="wire-bar"><i></i></div></div><div class="wire-device-row"><i class="wire-dot"></i><div class="wire-bar"><i></i></div></div></section>
+  </div></div>
+  <div class="box-group"><h2 class="box-title">Box 4</h2><div class="box"></div></div>
+  <div class="box-group"><h2 class="box-title">Box 5</h2><div class="box"></div></div>
+  <div class="box-group"><h2 class="box-title">Box 6</h2><div class="box"></div></div>
+  <div class="box-group"><h2 class="box-title">Box 7</h2><div class="box"></div></div>
+  <div class="box-group"><h2 class="box-title">Box 8</h2><div class="box"></div></div>
+  <div class="box-group"><h2 class="box-title">Box 9</h2><div class="box"></div></div>
+  <div class="box-group"><h2 class="box-title">Box 10</h2><div class="box"></div></div>
+</body>
+</html>

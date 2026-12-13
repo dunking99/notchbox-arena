@@ -1,0 +1,18 @@
+# build output and caches
+build/
+.DS_Store
+__pycache__/
+node_modules/
+.next/
+.impeccable/hook.cache.json
+
+# secrets
+.env
+.env.*
+
+# HTML Lab files hold a private key and must stay on this Mac
+/Untitled.html
+/Design/Tray Test/Tray Test.html
+
+# saved chat transcript
+/*-local-command-caveat*.txt

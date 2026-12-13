@@ -1,0 +1,24 @@
+#!/bin/zsh
+# One-time: create a self-signed "NotchBox Dev" code-signing identity in the login keychain, so every build is signed
+# with the same identity and macOS stops re-asking for Keychain / "data from other apps" access after each rebuild.
+# Undo: delete the "NotchBox Dev" certificate and key in Keychain Access.
+set -e
+NAME="NotchBox Dev"
+if security find-identity -p codesigning | grep -q "$NAME"; then echo "already installed"; exit 0; fi
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+cat > $T/cs.cnf <<'EOF'
+[req]
+distinguished_name=dn
+x509_extensions=ext
+prompt=no
+[dn]
+CN=NotchBox Dev
+[ext]
+keyUsage=critical,digitalSignature
+extendedKeyUsage=critical,codeSigning
+basicConstraints=critical,CA:false
+EOF
+openssl req -x509 -newkey rsa:2048 -nodes -keyout $T/k.pem -out $T/c.pem -days 3650 -config $T/cs.cnf 2>/dev/null
+openssl pkcs12 -export -legacy -inkey $T/k.pem -in $T/c.pem -out $T/id.p12 -passout pass:nb
+security import $T/id.p12 -k ~/Library/Keychains/login.keychain-db -P nb -T /usr/bin/codesign
+security find-identity -p codesigning | grep "$NAME" && echo "installed. Now run ./build.sh"

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 Blank Boxes — 279.5 × 204.8 px</title>
+<style>
+  :root {
+    --paper: #F7F2EA;
+    --paper-hi: #FCF9F3;
+    --paper-lo: #EDE3D4;
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    min-height: 100vh;
+  }
+
+  body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 48px;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    background: radial-gradient(120% 120% at 50% 0%, rgb(232, 236, 240) 0%, rgb(220, 226, 232) 52%, rgb(209, 216, 224) 100%);
+  }
+
+  .card {
+    position: relative;
+    width: 279.5px;
+    height: 204.8px;
+    border-radius: 22.4px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    background: radial-gradient(130% 150% at 0% 0%, var(--paper-hi) 0%, var(--paper) 46%, var(--paper-lo) 100%);
+    box-shadow:
+      rgba(255, 255, 255, 0.9) 0px 1px 0px inset,
+      rgba(58, 38, 22, 0.48) 0px 18px 44px -24px,
+      rgba(58, 38, 22, 0.06) 0px 2px 8px;
+  }
+
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0px;
+    pointer-events: none;
+    opacity: 0.035;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+</style>
+</head>
+<body>
+  <div class="card"></div>
+  <div class="card"></div>
+  <div class="card"></div>
+  <div class="card"></div>
+  <div class="card"></div>
+</body>
+</html>

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NotchBox design – tray wireframes</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{background:#c9d3e0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:40px;display:flex;flex-direction:column;gap:40px;align-items:flex-start;color:#445}
+  .label{font-size:12px;color:#556;margin-bottom:8px}
+  .label b{color:#223}
+  .notchbox{width:800px;height:343px;background:#eef3f9;border-radius:0 0 28px 28px;box-shadow:0 8px 30px rgba(20,30,50,.18);display:flex;flex-direction:column;overflow:hidden;font-size:11px}
+
+  /* tab bar */
+  .tabs{height:32px;flex:none;display:flex;align-items:center;gap:6px;padding:0 14px;border-bottom:1px solid #d3dbe6}
+  .tabs span{padding:3px 10px;border-radius:6px;color:#778}
+  .tabs .on{background:#d9e1ec;color:#223;font-weight:600}
+  .tabs .sp{flex:1;padding:0}
+  .tabs .gear{width:16px;height:16px;border:1.5px solid #99a;border-radius:50%;padding:0}
+
+  .body{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+  .col{display:flex;flex-direction:column;gap:8px;min-width:0}
+
+  /* wire primitives */
+  .panel{background:#f7f9fc;border:1.5px solid #cbd4e0;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0}
+  .drop{flex:1;border:1.5px dashed #b5c0cf;border-radius:10px;display:grid;place-items:center;text-align:center;color:#889;line-height:1.5}
+  .drop b{display:block;color:#445;font-size:12px}
+  .btn{width:26px;height:26px;border-radius:50%;background:#dfe6ef;flex:none}
+  .btns{display:flex;gap:6px;align-items:center}
+  .btns .div{width:1px;height:16px;background:#c5cedb;margin:0 3px}
+  .btns.v{flex-direction:column}
+  .btns.v .div{width:16px;height:1px;margin:3px 0}
+  .search{height:26px;border-radius:13px;background:#e3e9f1;display:flex;align-items:center;padding:0 10px;color:#99a;flex:1}
+  .row{display:flex;gap:8px;align-items:center}
+  .chip{height:20px;padding:0 9px;border-radius:10px;background:#e3e9f1;display:grid;place-items:center;color:#667;flex:none}
+  .chips{display:flex;gap:5px;overflow:hidden}
+  .item{display:flex;gap:8px;align-items:center;height:36px;flex:none}
+  .ico{width:26px;height:26px;border-radius:7px;background:#dfe6ef;flex:none}
+  .lines{flex:1;display:flex;flex-direction:column;gap:5px}
+  .ln{height:6px;border-radius:3px;background:#cfd8e4}
+  .ln.s{height:5px;background:#dde4ee}
+  .list{display:flex;flex-direction:column;gap:2px;overflow:hidden;flex:1}
+  .foot{display:flex;justify-content:space-between;border-top:1px solid #d3dbe6;padding-top:6px;color:#99a;flex:none}
+  .foot i{font-style:normal;color:#58a}
+  .count{font-weight:700;color:#223;font-size:12px}
+  .tile{width:84px;height:84px;border-radius:10px;border:1.5px dashed #b5c0cf;flex:none}
+  .tile.f{border-style:solid;background:#e3e9f1;border-color:#d3dbe6}
+
+  /* v2 wireframes */
+  .t{font-size:10px;color:#556}
+  .tb{font-size:10.5px;color:#223;font-weight:600}
+  .pill{height:20px;padding:0 9px;border-radius:10px;background:#e3e9f1;display:inline-grid;place-items:center;color:#667;font-size:10px;flex:none;white-space:nowrap}
+  .pill.on{background:#33415c;color:#fff}
+  .pill.acc{background:#dbe7ff;color:#2a56b8}
+  .tag{font-size:8.5px;padding:1px 5px;border-radius:4px;background:#dfe6ef;color:#667;flex:none}
+  .tag.tr{background:#dbe7ff;color:#2a56b8}
+  .sep{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:#99a;padding:4px 0 2px;flex:none}
+  .sel{background:#e6eefb;border-radius:8px}
+  .act{border-radius:8px;background:#e3e9f1;height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9.5px;color:#556;gap:1px}
+  .grid{display:grid;gap:6px}
+  .thumb{border-radius:8px;background:#dfe6ef;position:relative}
+  .thumb.s{outline:2px solid #4a7be0}
+  .thumb:after{content:"";position:absolute;left:5px;top:5px;width:10px;height:10px;border-radius:50%;border:1.5px solid #fff;background:rgba(0,0,0,.08)}
+  .thumb.s:after{background:#4a7be0}
+  .stack{position:relative;width:96px;height:96px;flex:none}
+  .stack i{position:absolute;width:76px;height:76px;border-radius:10px;border:1.5px solid #cbd4e0;background:#e3e9f1}
+  .dest{border-radius:10px;background:#e3e9f1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:#445;border:1.5px dashed #b5c0cf}
+  .dest small{font-size:8.5px;color:#889}
+  .dest i{width:18px;height:18px;border-radius:50%;background:#cbd5e3}
+  .ring{width:22px;height:22px;border-radius:50%;border:3px solid #4a7be0;border-right-color:#dde4ee;flex:none}
+  .sw{width:22px;height:22px;border-radius:6px;flex:none}
+
+  .pair{display:flex;gap:40px;align-items:flex-start}
+  .ph{border-radius:8px;flex:none}
+  .p1{background:linear-gradient(135deg,#f6a35c,#e0577a)}
+  .p2{background:linear-gradient(160deg,#8cc8f0,#2f5fa8)}
+  .p3{background:linear-gradient(135deg,#8fd3a8,#2f7a5a)}
+  .p4{background:radial-gradient(circle at 30% 30%,#ffe29a,#c96f4a)}
+  .p5{background:linear-gradient(135deg,#2b2f4a,#7a5cc9)}
+  .p6{background:linear-gradient(120deg,#e8d5b5,#a98467)}
+  .p7{background:repeating-linear-gradient(180deg,#fff 0 5px,#e4e9f0 5px 6px);border:1px solid #cfd8e4}
+  .p8{background:linear-gradient(135deg,#c8e8f4,#5aa0c8)}
+  .ico.g,.btn.g{display:grid;place-items:center;font-size:11px;color:#556;font-weight:600}
+  .pop .lines{min-width:0;gap:1px}
+  .pop .tb2{font-size:11.5px;color:#223;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pop .tb2.m{font:10.5px ui-monospace,Menlo,monospace}
+  .pop .t2{font-size:9.5px;color:#889;white-space:nowrap}
+  .pop .btn.g{background:#e3e9f1}
+  .cap{font-size:9px;color:#556;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+  .tile.ph{border:none}
+  .stack i.p1{background:linear-gradient(135deg,#f6a35c,#e0577a)}
+  .stack i.p5{background:linear-gradient(135deg,#2b2f4a,#7a5cc9)}
+  .stack i.p2{background:linear-gradient(160deg,#8cc8f0,#2f5fa8)}
+
+  .seg{display:flex;background:#e3e9f1;border-radius:8px;padding:2px;gap:2px;flex:none}
+  .seg span{flex:1;text-align:center;padding:3px 0;border-radius:6px;font-size:10px;color:#667}
+  .seg .on{background:#fff;color:#223;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .otp{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #cbd4e0;border-radius:12px;padding:6px 10px;flex:none}
+  .gtile{border:1.5px dashed #b5c0cf;border-radius:10px;background:#f2f5f9}
+
+  .live .tile2{cursor:pointer;position:relative}
+  .live .tile2 .ph{transition:transform .12s}
+  .live .tile2:hover .ph{transform:translateY(-1px)}
+  .live .chk{position:absolute;left:5px;top:5px;width:12px;height:12px;border-radius:50%;border:1.5px solid #fff;background:rgba(0,0,0,.12);z-index:2}
+  .live .tile2.s .chk{background:#4a7be0}
+  .live .tile2.s .ph{outline:2px solid #4a7be0}
+  .live .pin{position:absolute;right:5px;top:3px;font-size:10px;z-index:2}
+  .live [data-a]{cursor:pointer;user-select:none}
+  .live .act:hover,.live .pill:hover,.live .btn:hover{filter:brightness(.94)}
+  .live .act:active,.live .btn:active{transform:scale(.97)}
+  .live .rowi{display:flex;gap:8px;align-items:center;height:34px;padding:0 6px;border-radius:8px;cursor:pointer;flex:none}
+  .live .rowi:hover{background:#eaf0f8}.rowi.s{background:#e6eefb}
+  .live .toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(20,24,34,.88);color:#fff;padding:6px 14px;border-radius:999px;font-size:11px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;white-space:nowrap}
+  .live .toast.on{opacity:1}
+  .live.drag .tray-panel{outline:2px dashed #4a7be0;outline-offset:-4px;background:#eaf1ff}
+  .live input.q{border:0;background:transparent;font:inherit;font-size:10.5px;color:#223;outline:none;width:100%}
+  .live .ocr{background:#eef3f9;border-radius:6px;padding:4px 6px;font:9.5px ui-monospace,Menlo,monospace;color:#445}
+  .live .pill.on{background:#33415c;color:#fff}
+  .live .seg span{cursor:pointer}
+
+  .live .fly{position:absolute;left:62px;width:210px;background:#fff;border:1.5px solid #cbd4e0;border-radius:12px;padding:10px;box-shadow:0 10px 30px rgba(20,30,50,.22);z-index:8;display:flex;flex-direction:column;gap:6px}
+  .live .fh{display:flex;align-items:center;gap:8px;font-size:12px;color:#223}
+  .live .fh .x{margin-left:auto;color:#99a;cursor:pointer;font-size:11px}
+  .live .fd{font-size:10.5px;color:#556;line-height:1.4}
+  .live .ft{font-size:10px;color:#889}
+  .live .fb{background:#33415c;color:#fff;border-radius:8px;text-align:center;padding:5px;font-size:10.5px;cursor:pointer}
+  .live .btn[data-tip]{position:relative}
+  .live .btn[data-tip]:hover:after{content:attr(data-tip);position:absolute;left:34px;top:50%;transform:translateY(-50%);background:rgba(20,24,34,.9);color:#fff;font:500 10px -apple-system,sans-serif;padding:3px 8px;border-radius:6px;white-space:nowrap;z-index:7;pointer-events:none}
+  .live .grid::-webkit-scrollbar{width:4px}.live .grid::-webkit-scrollbar-thumb{background:#c5cedb;border-radius:2px}
+  .live .chk{width:10px;height:10px;left:4px;top:4px}
+  .live .hdr .pill{padding:0 7px;font-size:9.5px}
+  .live .hdr .count{font-size:11.5px}
+
+  .custom{background:#f7f9fc;border:1.5px solid #cbd4e0;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:14px;width:800px;margin-bottom:-24px}
+  .custom .ct{font-size:12px;font-weight:700;color:#223}
+  .custom .cd{font-size:11px;color:#778}
+  .sw2{position:relative;width:34px;height:20px;flex:none}
+  .sw2 input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:2}
+  .sw2 i{position:absolute;inset:0;border-radius:10px;background:#c5cedb;transition:background .15s}
+  .sw2 i:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+  .sw2 input:checked+i{background:#4a7be0}
+  .sw2 input:checked+i:after{transform:translateX(14px)}
+  .live .hb .btn[data-tip]:hover:after{left:50%;top:auto;bottom:32px;transform:translateX(-50%)}
+  .custom label{margin-left:6px}
+  .live .btns.v{gap:4px}
+  .live .btns.v .btn{width:22px;height:22px;font-size:10px}
+  .live .btns.v .div{margin:2px 0}
+  .custom{flex-wrap:wrap;row-gap:8px}
+  .dseg{display:flex;align-items:center;gap:6px;border-top:1px solid #e0e6ee;padding-top:8px}
+  .dseg .dl{font-size:11px;color:#778;margin-right:4px}
+  .dseg button{border:0;border-radius:8px;background:#e3e9f1;color:#445;font:500 11px -apple-system,sans-serif;padding:5px 10px;cursor:pointer}
+  .dseg button.on{background:#33415c;color:#fff}
+  .live .off{opacity:.38}
+  .live .d1{display:flex;align-items:center;gap:4px;flex:none}
+  .live .lb{display:flex;align-items:center;gap:5px;height:26px;padding:0 9px 0 6px;border-radius:13px;background:#e3e9f1;font-size:10px;color:#334;cursor:pointer;white-space:nowrap;transition:background .15s}
+  .live .lb b{font-weight:600;font-size:11px;width:16px;text-align:center;color:#556}
+  .live .lb:hover,.live .lb.on{background:#d3dcea}
+  .live .menu{position:absolute;left:12px;bottom:52px;width:330px;background:#fff;border:1.5px solid #cbd4e0;border-radius:12px;box-shadow:0 12px 32px rgba(20,30,50,.24);z-index:8;padding:8px;animation:menuIn .16s ease-out;transform-origin:bottom left}
+  @keyframes menuIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+  .live .menu .mh{display:flex;justify-content:space-between;font-size:10px;color:#2a56b8;border-bottom:1px solid #e6ebf2;padding:0 2px 6px;margin-bottom:6px}
+  .live .menu .mh span{cursor:pointer}
+  .live .mcols{columns:3;column-gap:10px}
+  .live .mg{break-inside:avoid;margin-bottom:4px}
+  .live .menu:not(.cl){width:476px}
+  .live .gh{font-size:8.5px;letter-spacing:.07em;text-transform:uppercase;color:#99a;padding:3px 4px 2px}
+  .live .mi{display:flex;align-items:center;gap:7px;font-size:10.5px;color:#223;padding:3px 4px;border-radius:6px;cursor:pointer}
+  .live .mi:hover,.live .cr:hover{background:#eaf0f8}
+  .live .mi b,.live .cr b{width:16px;text-align:center;font-weight:600;color:#556;font-size:11px}
+  .live .d2{display:flex;align-items:center;gap:4px;flex:none}
+  .live .d2.min{height:26px;justify-content:center;gap:8px;border:1.5px dashed #b5c0cf;border-radius:13px;font-size:10px;color:#889;cursor:pointer}
+  .live .d2.in{animation:dockIn .28s cubic-bezier(.2,.9,.3,1.1)}
+  @keyframes dockIn{from{opacity:0;transform:translateY(12px) scaleY(.5)}to{opacity:1;transform:none}}
+  .live .dk{display:flex;align-items:center;height:26px;padding:0 6px;border-radius:13px;background:#e3e9f1;cursor:pointer;color:#445;flex:none;transition:background .15s}
+  .live .dk b{width:14px;text-align:center;font-size:11px;font-weight:600}
+  .live .dk em{font-style:normal;font-size:10px;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .22s ease,opacity .18s,margin .22s}
+  .live .dk:hover{background:#d3dcea}
+  .live .dk:hover em{max-width:90px;opacity:1;margin-left:4px;margin-right:3px}
+  .live .dk.pop{animation:popIn .24s both}
+  @keyframes popIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+  .live .d3{display:flex;align-items:center;gap:6px;flex:none}
+  .live .cmdin{display:flex;align-items:center;gap:6px;height:26px;border-radius:13px;background:#e3e9f1;padding:0 10px;width:176px;flex:none}
+  .live .kbd{font-size:9px;color:#889;border:1px solid #c5cedb;border-radius:4px;padding:0 3px}
+  .live input.qc{border:0;background:transparent;font:inherit;font-size:10.5px;color:#223;outline:none;width:100%}
+  .live .c3{height:26px;padding:0 11px;border-radius:13px;background:#33415c;color:#fff;font-size:10.5px;display:grid;place-items:center;cursor:pointer;white-space:nowrap}
+  .live .c3.ghost{background:transparent;color:#2a56b8}
+  .live .c3:hover{filter:brightness(1.15)}
+  .live .menu.cl{width:350px;max-height:210px;overflow:auto}
+  .live .cr{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#223;padding:4px 6px;border-radius:6px;cursor:pointer}
+  .live .cr span{flex:none;width:92px}
+  .live .cr small{color:#99a;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .live .car{font-style:normal;font-size:8px;margin-left:5px;opacity:.7}
+  .live .gb{padding:0 9px}
+  .live .menu.gm{bottom:52px;animation:menuIn .16s ease-out}
+  .live .fchips{display:flex;flex-wrap:wrap;gap:4px;padding:2px 2px 4px}
+  .live .fchips span{background:#e3e9f1;border-radius:10px;padding:3px 9px;font-size:10px;color:#334;cursor:pointer}
+  .live .fchips span:hover{background:#33415c;color:#fff}
+  .live .dk .car{margin-left:3px}
+  .live .dk.on{background:#33415c;color:#fff}
+  .live .dk.off{pointer-events:auto}
+
+  .bbh{margin-top:30px;font-size:15px;font-weight:700;color:#223}
+  .bbh span{font-weight:400;font-size:12px;color:#556}
+  .bbseg{display:flex;gap:6px;margin:10px 0 8px}
+  .bbseg button{border:0;border-radius:9px;background:#dde4ee;color:#445;font:500 12px -apple-system,sans-serif;padding:7px 14px;cursor:pointer}
+  .bbseg button.on{background:#33415c;color:#fff}
+  .bbstage{position:relative;width:740px;height:330px;background:#eef3f9;border-radius:16px;box-shadow:0 8px 30px rgba(20,30,50,.15);padding:14px;display:flex;flex-direction:column;font-size:11px;color:#556}
+  .bbsel{display:flex;align-items:center;gap:8px;font-size:12px;color:#223}
+  .bbsel .tp{background:#33415c;color:#fff;border-radius:8px;padding:2px 8px;font-size:10px}
+  .bbmid{flex:1;display:grid;place-items:center;color:#aab4c4;border:1.5px dashed #cdd6e2;border-radius:12px;margin:10px 0}
+  .bbbar{position:relative;background:#fff;border:1.5px solid #cbd4e0;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:7px}
+  .bbq{display:flex;align-items:center;gap:6px;min-height:24px;font-size:10.5px;flex-wrap:wrap}
+  .bbq .ql{color:#99a;font-size:9px;letter-spacing:.07em;text-transform:uppercase;margin-right:2px}
+  .bbq .qb{display:flex;align-items:center;gap:5px;background:#dbe7ff;color:#2a56b8;border-radius:12px;height:24px;padding:0 6px 0 10px;cursor:pointer}
+  .bbq .qb i{font-style:normal;opacity:.5;padding:0 3px}
+  .bbq .qb i:hover{opacity:1}
+  .bbq .sug{color:#556;background:#fff6dc;border-radius:12px;height:24px;padding:0 10px;display:flex;align-items:center;gap:6px}
+  .bbq .sug b{color:#2a56b8;cursor:pointer}
+  .bbrow{display:flex;align-items:center;gap:4px}
+  .bbrow .cb{display:flex;align-items:center;height:28px;padding:0 10px;border-radius:14px;background:#e3e9f1;color:#334;font-size:11px;cursor:pointer;white-space:nowrap;transition:background .15s}
+  .bbrow .cb:hover,.bbrow .cb.on{background:#d3dcea}
+  .bbrow .cb i{font-style:normal;font-size:8px;margin-left:6px;opacity:.7}
+  .bbrow .cb.more{background:transparent;border:1.5px dashed #b5c0cf}
+  .bbrow .del{width:28px;height:28px;border-radius:50%;background:#e3e9f1;display:grid;place-items:center;cursor:pointer;color:#445;margin-left:4px}
+  .bbmenu{position:absolute;bottom:calc(100% + 8px);background:#fff;border:1.5px solid #cbd4e0;border-radius:12px;box-shadow:0 12px 32px rgba(20,30,50,.24);padding:8px;z-index:6;animation:menuIn .16s ease-out;transform-origin:bottom left;max-height:260px;overflow:auto}
+  .bbmenu .gh{font-size:8.5px;letter-spacing:.07em;text-transform:uppercase;color:#99a;padding:4px 6px 2px}
+  .bbmenu .bi{display:flex;align-items:center;gap:6px;font-size:11px;color:#223;padding:4px 6px;border-radius:6px;cursor:pointer}
+  .bbmenu .bi span{flex:1;white-space:nowrap}
+  .bbmenu .bi small{font-size:9px;color:#99a}
+  .bbmenu .bi:hover{background:#eaf0f8}
+  .bbmenu .star{font-style:normal;color:#c5cedb;font-size:12px;padding:0 2px}
+  .bbmenu .bi:hover .star{color:#8a96aa}
+  .bbmenu .star.on{color:#e0a030}
+  .bbmenu .chps{display:flex;flex-wrap:wrap;gap:4px;padding:2px 4px 6px}
+  .bbmenu .chp{background:#e3e9f1;border-radius:10px;padding:3px 9px;font-size:10.5px;color:#334;cursor:pointer}
+  .bbmenu .chp:hover{background:#33415c;color:#fff}
+  .bbmenu.two{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;width:400px}
+  .bbtoast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(20,24,34,.88);color:#fff;padding:5px 14px;border-radius:999px;font-size:11px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .bbtoast.on{opacity:1}
+  .strip500{width:500px;height:50px;background:#f7f9fc;border:1.5px solid #cbd4e0;border-radius:14px;flex:none}
+
+  .strip500{position:relative;display:flex;align-items:center;padding:0 6px;gap:5px}
+  .sxa .cl{display:flex;align-items:center;gap:1px;background:#eef2f8;border-radius:19px;padding:3px 4px 3px 3px;flex:none}
+  .sxa .par{width:26px;height:26px;border-radius:50%;background:#33415c;color:#fff;display:grid;place-items:center;font-size:12px;cursor:pointer;flex:none}
+  .sxa .par:hover,.sxb .ph2:hover{filter:brightness(1.25)}
+  .sxa .kid{font-size:9.5px;color:#334;padding:0 4px;height:22px;display:grid;place-items:center;border-radius:12px;cursor:pointer;white-space:nowrap}
+  .sxa .kid:hover,.sxb .kid:hover{background:#33415c;color:#fff}
+  .sxa .more{width:28px;height:28px;border-radius:50%;border:1.5px dashed #b5c0cf;display:grid;place-items:center;font-size:12px;color:#556;cursor:pointer;flex:none}
+  .sxa .dl,.sxb .dl{width:26px;height:26px;border-radius:50%;background:#e3e9f1;display:grid;place-items:center;cursor:pointer;color:#445;flex:none;font-size:11px}
+  .sxb .col{display:flex;flex-direction:column;gap:3px;flex:none}
+  .sxb .ph2{display:flex;align-items:center;gap:4px;font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:#33415c;font-weight:700;border-bottom:1.5px solid #33415c;padding-bottom:2px;cursor:pointer}
+  .sxb .ph2 b{font-size:10px;letter-spacing:0}
+  .sxb .kids{display:flex;gap:2px}
+  .sxb .kid{font-size:9.5px;color:#445;background:#e3e9f1;border-radius:10px;height:19px;padding:0 5px;display:grid;place-items:center;cursor:pointer;white-space:nowrap}
+  .sxb .col.more2{justify-content:center}
+  .sxm{position:absolute;bottom:calc(100% + 6px);background:#fff;border:1.5px solid #cbd4e0;border-radius:12px;box-shadow:0 12px 32px rgba(20,30,50,.24);padding:6px;z-index:9;min-width:180px;max-height:280px;overflow:auto;animation:menuIn .16s ease-out;transform-origin:bottom left}
+  .sxm .gh{font-size:8.5px;letter-spacing:.07em;text-transform:uppercase;color:#99a;padding:4px 6px 2px}
+  .sxm .bi{font-size:11px;color:#223;padding:4px 8px;border-radius:6px;cursor:pointer;white-space:nowrap}
+  .sxm .bi:hover{background:#eaf0f8}
+  .sxt{position:absolute;left:50%;top:-20px;transform:translateX(-50%);background:rgba(20,24,34,.88);color:#fff;padding:3px 12px;border-radius:999px;font-size:10.5px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+  .sxt.on{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- A: Split – tray left (large), clipboard right -->
+<div class="pair"><div>
+  <div class="label"><b>A · Split</b> — tray drop zone left, clipboard right, actions along the tray's bottom</div>
+  <div class="notchbox" id="box1">
+    <div class="tabs"><span>Home</span><span>Folder</span><span class="sp"></span><span class="on">Tray</span><span>Sessions</span><span>Design</span><span class="gear"></span></div>
+    <div class="body">
+      <div class="panel" style="flex:1.45">
+        <div class="count">0 items <span style="font-weight:400;color:#99a">· 0 B</span></div>
+        <div class="drop"><div><b>Tray is empty</b>Drop files, images, text or folders here</div></div>
+        <div class="btns" style="border-top:1px solid #d3dbe6;padding-top:8px">
+          <i class="btn"></i><i class="btn"></i><i class="btn"></i><i class="btn"></i><i class="div"></i><i class="btn"></i><i class="btn"></i><i class="div"></i><i class="btn"></i><i class="btn"></i><i class="btn"></i><i class="div"></i><i class="btn"></i>
+        </div>
+      </div>
+      <div class="panel" style="flex:1">
+        <div class="row"><div class="search">Search clipboard</div><i class="btn"></i></div>
+        <div class="chips"><span class="chip">Text</span><span class="chip">Links</span><span class="chip">Images</span><span class="chip">Files</span><span class="chip">Colours</span></div>
+        <div class="list">
+          <div class="item"><i class="ico"></i><div class="lines"><i class="ln" style="width:70%"></i><i class="ln s" style="width:45%"></i></div></div>
+          <div class="item"><i class="ico"></i><div class="lines"><i class="ln" style="width:55%"></i><i class="ln s" style="width:45%"></i></div></div>
+          <div class="item"><i class="ico"></i><div class="lines"><i class="ln" style="width:80%"></i><i class="ln s" style="width:45%"></i></div></div>
+          <div class="item"><i class="ico"></i><div class="lines"><i class="ln" style="width:40%"></i><i class="ln s" style="width:45%"></i></div></div>
+        </div>
+        <div class="foot"><span>Password managers excluded</span><i>Clear unpinned</i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- B: Rail – vertical action rail | tray | clipboard -->
+<div class="pop"><div class="label"><b>A · Split</b> · populated example</div><div class="notchbox"><div class="tabs"><span>Home</span><span>Folder</span><span class="sp"></span><span class="on">Tray</span><span>Sessions</span><span>Design</span><span class="gear"></span></div><div class="body">
+<div class="panel" style="flex:1.45"><div class="count">6 items <span style="font-weight:400;color:#99a">· 9.8 MB</span></div>
+<div class="grid" style="grid-template-columns:repeat(3,1fr);flex:1;min-height:0;align-content:start;gap:6px 8px"><div><div class="ph p2" style="height:56px"></div><div class="cap">IMG_4821.png</div></div><div><div class="ph p1" style="height:56px"></div><div class="cap">Beach_trip.jpg</div></div><div><div class="ph p7" style="height:56px"></div><div class="cap">Invoice_Nov.pdf</div></div><div><div class="ph p5" style="height:56px"></div><div class="cap">Logo_v3.svg</div></div><div><div class="ph p3" style="height:56px"></div><div class="cap">Sketch.fig</div></div><div><div class="ph p4" style="height:56px"></div><div class="cap">Mockup.png</div></div></div>
+<div class="btns" style="border-top:1px solid #d3dbe6;padding-top:8px"><i class="btn g">◉</i><i class="btn g">⤴</i><i class="btn g">▣</i><i class="btn g">⎘</i><i class="div"></i><i class="btn g">⇪</i><i class="btn g">◎</i><i class="div"></i><i class="btn g">⇄</i><i class="btn g">▤</i><i class="btn g">▦</i><i class="div"></i><i class="btn g">⌫</i></div></div>
+<div class="panel" style="flex:1"><div class="row"><div class="search">Search clipboard</div><i class="btn g">❚❚</i></div>
+<div class="chips"><span class="pill on">All</span><span class="pill">Text</span><span class="pill">Links</span><span class="pill">Images</span><span class="pill">Files</span></div>
+<div class="list"><div class="item " style="padding:0 4px"><i class="ico g">T</i><div class="lines"><div class="tb2 ">Meeting notes – Q4 roadmap sync</div><div class="t2">Notion · 2m ago</div></div></div><div class="item " style="padding:0 4px"><i class="ico g">↗</i><div class="lines"><div class="tb2 ">figma.com/design/k3Xa9/NotchBox-tray</div><div class="t2">Chrome · 6m ago</div></div></div><div class="item " style="padding:0 4px"><i class="ico g">{ }</i><div class="lines"><div class="tb2 m">const tray = await loadItems({ limit: 50 })</div><div class="t2">Xcode · 11m ago</div></div></div><div class="item " style="padding:0 4px"><i class="ico ph p2"></i><div class="lines"><div class="tb2 ">IMG_4821.png</div><div class="t2">Screenshot · 14m ago</div></div></div><div class="item " style="padding:0 4px"><i class="ico" style="background:#4a7be0"></i><div class="lines"><div class="tb2 ">#4A7BE0</div><div class="t2">Figma · 21m ago</div></div></div></div>
+<div class="foot"><span>Passwords excluded</span><i>Clear unpinned</i></div></div></div></div></div></div>
+<div class="pair"><div>
+  <div class="label"><b>B · Rail</b> — actions move to a slim vertical rail; tray and clipboard get full height</div>
+  <div class="notchbox" id="box2">
+    <div class="tabs"><span>Home</span><span>Folder</span><span class="sp"></span><span class="on">Tray</span><span>Sessions</span><span>Design</span><span class="gear"></span></div>
+    <div class="body">
+      <div class="panel" style="width:46px;flex:none;padding:8px 9px;align-items:center">
+        <div class="btns v"><i class="btn"></i><i class="btn"></i><i class="btn"></i><i class="btn"></i><i class="div"></i><i class="btn"></i><i class="btn"></i><i class="div"></i><i class="btn"></i><i class="btn"></i></div>
+        <div style="flex:1"></div>
+        <i class="btn"></i>
+      </div>
+      <div class="panel" style="flex:1.25">
+        <div class="row" style="justify-content:space-between"><span class="count">0 items <span style="font-weight:400;color:#99a">· 0 B</span></span><span class="chip">Sort</span></div>
+        <div class="drop"><div><b>Tray is empty</b>Drop anything here<br>or over the notch from any tab</div></div>
+      </div>
+      <div class="panel" style="flex:1">
+        <div class="row"><div class="search">Search clipboard</div><i class="btn"></i></div>
+        <div class="chips"><span class="chip">All</span><span class="chip">Text</span><span class="chip">Links</span><span class="chip">Images</span><span class="chip">Files</span></div>
+        <div class="list">
+          <div class="item"><i class="ico"></i><div class="lines"><i class="ln" style="width:70%"></i><i class="ln s" style="width:45%"></i></div></div>
+          <div class="item"><i class="ico"></i><div class="lines"><i class="ln" style="width:55%"></i><i class="ln s" style="width:45%"></i></div></div>
+          <div class="item"><i class="ico"></i><div class="lines"><i class="ln" style="width:80%"></i><i class="ln s" style="width:45%"></i></div></div>
+          <div class="item"><i class="ico"></i><div class="lines"><i class="ln" style="width:40%"></i><i class="ln s" style="width:45%"></i></div></div>
+        </div>
+        <div class="foot"><span>Passwords excluded</span><i>Clear</i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- C: Shelf – tray as a horizontal shelf on top, clipboard as a wide two-column list below -->
+<div class="pop"><div class="label"><b>B · Rail</b> · populated example</div><div class="notchbox"><div class="tabs"><span>Home</span><span>Folder</span><span class="sp"></span><span class="on">Tray</span><span>Sessions</span><span>Design</span><span class="gear"></span></div><div class="body">
+<div class="panel" style="width:46px;flex:none;padding:8px 9px;align-items:center"><div class="btns v"><i class="btn g">◉</i><i class="btn g">⤴</i><i class="btn g">▣</i><i class="btn g">⎘</i><i class="div"></i><i class="btn g">⇪</i><i class="btn g">◎</i><i class="div"></i><i class="btn g">⇄</i><i class="btn g">▤</i></div><div style="flex:1"></div><i class="btn g">⌫</i></div>
+<div class="panel" style="flex:1.25"><div class="row" style="justify-content:space-between"><span class="count">6 items <span style="font-weight:400;color:#99a">· 9.8 MB</span></span><span class="pill">Sort: Newest ▾</span></div>
+<div class="grid" style="grid-template-columns:repeat(3,1fr);gap:6px 8px;align-content:start;flex:1;min-height:0"><div><div class="ph p2" style="height:62px"></div><div class="cap">IMG_4821.png</div></div><div><div class="ph p1" style="height:62px"></div><div class="cap">Beach_trip.jpg</div></div><div><div class="ph p7" style="height:62px"></div><div class="cap">Invoice_Nov.pdf</div></div><div><div class="ph p5" style="height:62px"></div><div class="cap">Logo_v3.svg</div></div><div><div class="ph p3" style="height:62px"></div><div class="cap">Sketch.fig</div></div><div><div class="ph p4" style="height:62px"></div><div class="cap">Mockup.png</div></div></div></div>
+<div class="panel" style="flex:1"><div class="row"><div class="search">Search clipboard</div><i class="btn g">❚❚</i></div>
+<div class="chips"><span class="pill on">All</span><span class="pill">Text</span><span class="pill">Links</span><span class="pill">Images</span></div>
+<div class="list"><div class="item " style="padding:0 4px"><i class="ico g">T</i><div class="lines"><div class="tb2 ">Meeting notes – Q4 roadmap sync</div><div class="t2">Notion · 2m ago</div></div></div><div class="item " style="padding:0 4px"><i class="ico g">↗</i><div class="lines"><div class="tb2 ">figma.com/design/k3Xa9/NotchBox-tray</div><div class="t2">Chrome · 6m ago</div></div></div><div class="item " style="padding:0 4px"><i class="ico g">{ }</i><div class="lines"><div class="tb2 m">const tray = await loadItems({ limit: 50 })</div><div class="t2">Xcode · 11m ago</div></div></div><div class="item " style="padding:0 4px"><i class="ico ph p2"></i><div class="lines"><div class="tb2 ">IMG_4821.png</div><div class="t2">Screenshot · 14m ago</div></div></div><div class="item " style="padding:0 4px"><i class="ico g">▤</i><div class="lines"><div class="tb2 ">Invoice_Nov2026.pdf</div><div class="t2">Finder · 32m ago</div></div></div></div>
+<div class="foot"><span>Passwords excluded</span><i>Clear</i></div></div></div></div></div></div>
+<div class="pair"><div>
+  <div class="label"><b>C · Shelf</b> — tray becomes a horizontal shelf of tiles; clipboard gets the wide lower area</div>
+  <div class="notchbox" id="box3">
+    <div class="tabs"><span>Home</span><span>Folder</span><span class="sp"></span><span class="on">Tray</span><span>Sessions</span><span>Design</span><span class="gear"></span></div>
+    <div class="body" style="flex-direction:column">
+      <div class="panel" style="flex:none;flex-direction:row;align-items:center;gap:10px;padding:8px 10px">
+        <div style="width:90px;flex:none"><div class="count">0 items</div><div style="color:#99a">0 B</div></div>
+        <div class="tile" style="width:84px;height:60px;display:grid;place-items:center;color:#99a">Drop</div>
+        <div style="flex:1"></div>
+        <div class="btns"><i class="btn"></i><i class="btn"></i><i class="btn"></i><i class="div"></i><i class="btn"></i><i class="btn"></i><i class="div"></i><i class="btn"></i><i class="btn"></i></div>
+      </div>
+      <div class="panel" style="flex:1">
+        <div class="row"><div class="search" style="max-width:260px">Search clipboard</div><div class="chips"><span class="chip">Text</span><span class="chip">Links</span><span class="chip">Images</span><span class="chip">Files</span><span class="chip">Colours</span></div><div style="flex:1"></div><i class="btn" style="width:22px;height:22px"></i></div>
+        <div class="list" style="display:grid;grid-template-columns:1fr 1fr;column-gap:16px;grid-auto-rows:36px;align-content:start">
+          <div class="item"><i class="ico"></i><div class="lines"><i class="ln" style="width:70%"></i><i class="ln s" style="width:45%"></i></div></div>
+          <div class="item"><i class="ico"></i><div class="lines"><i class="ln" style="width:55%"></i><i class="ln s" style="width:45%"></i></div></div>
+          <div class="item"><i class="ico"></i><div class="lines"><i class="ln" style="width:80%"></i><i class="ln s" style="width:45%"></i></div></div>
+          <div class="item"><i class="ico"></i><div class="lines"><i class="ln" style="width:40%"></i><i class="ln s" style="width:45%"></i></div></div>
+        </div>
+        <div class="foot"><span>Password managers excluded · codes expire</span><i>Clear unpinned</i></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="pop"><div class="label"><b>C · Shelf</b> · populated example</div><div class="notchbox"><div class="tabs"><span>Home</span><span>Folder</span><span class="sp"></span><span class="on">Tray</span><span>Sessions</span><span>Design</span><span class="gear"></span></div><div class="body" style="flex-direction:column">
+<div class="panel" style="flex:none;flex-direction:row;align-items:center;gap:10px;padding:8px 10px">
+<div style="width:70px;flex:none"><div class="count">5 items</div><div style="color:#99a">8.3 MB</div></div>
+<div class="row" style="gap:8px"><div style="width:64px"><div class="ph p2" style="height:44px"></div><div class="cap" style="margin-top:2px">IMG_4821.png</div></div><div style="width:64px"><div class="ph p1" style="height:44px"></div><div class="cap" style="margin-top:2px">Beach_trip.jpg</div></div><div style="width:64px"><div class="ph p7" style="height:44px"></div><div class="cap" style="margin-top:2px">Invoice_Nov.pdf</div></div><div style="width:64px"><div class="ph p5" style="height:44px"></div><div class="cap" style="margin-top:2px">Logo_v3.svg</div></div><div style="width:64px"><div class="ph p3" style="height:44px"></div><div class="cap" style="margin-top:2px">Sketch.fig</div></div><div class="tile" style="width:50px;height:44px;display:grid;place-items:center;color:#99a;align-self:flex-start">＋</div></div>
+<div style="flex:1"></div><div class="btns"><i class="btn g">◉</i><i class="btn g">⤴</i><i class="btn g">⎘</i><i class="div"></i><i class="btn g">⇪</i><i class="btn g">◎</i><i class="div"></i><i class="btn g">⇄</i><i class="btn g">⌫</i></div></div>
+<div class="panel" style="flex:1"><div class="row"><div class="search" style="max-width:240px;flex:none;width:240px">Search clipboard</div><div class="chips"><span class="pill on">All</span><span class="pill">Text</span><span class="pill">Links</span><span class="pill">Images</span><span class="pill">Files</span></div><div style="flex:1"></div><i class="btn g" style="width:22px;height:22px">❚❚</i></div>
+<div class="list" style="display:grid;grid-template-columns:1fr 1fr;column-gap:16px;grid-auto-rows:36px;align-content:start"><div class="item " style="padding:0 4px"><i class="ico g">T</i><div class="lines"><div class="tb2 ">Meeting notes – Q4 roadmap sync</div><div class="t2">Notion · 2m ago</div></div></div><div class="item " style="padding:0 4px"><i class="ico g">↗</i><div class="lines"><div class="tb2 ">figma.com/design/k3Xa9/NotchBox-tray</div><div class="t2">Chrome · 6m ago</div></div></div><div class="item " style="padding:0 4px"><i class="ico g">{ }</i><div class="lines"><div class="tb2 m">const tray = await loadItems({ limit: 50 })</div><div class="t2">Xcode · 11m ago</div></div></div><div class="item " style="padding:0 4px"><i class="ico ph p2"></i><div class="lines"><div class="tb2 ">IMG_4821.png</div><div class="t2">Screenshot · 14m ago</div></div></div><div class="item " style="padding:0 4px"><i class="ico g">▤</i><div class="lines"><div class="tb2 ">Invoice_Nov2026.pdf</div><div class="t2">Finder · 32m ago</div></div></div><div class="item " style="padding:0 4px"><i class="ico g">{ }</i><div class="lines"><div class="tb2 m">ssh deploy@meridian-prod-1</div><div class="t2">Terminal · 1h ago</div></div></div></div>
+<div class="foot"><span>Password managers excluded · codes expire</span><i>Clear unpinned</i></div></div></div></div></div></div>
+<div class="pair"><div><div class="label"><b>D · Stream</b> — one unified timeline (tray + clipboard merged), command bar on top, inspector with smart actions on the right</div>
+<div class="notchbox" id="box4"><div class="body" style="flex-direction:column;padding:10px 12px;gap:8px">
+ <div class="row"><div class="search" style="max-width:none">⌘ Search everything, or type a command: “convert”, “ocr”, “ask…”</div><span class="pill on">All</span><span class="pill">Tray</span><span class="pill">Clipboard</span><span class="pill">Pinned</span><span class="pill">⚙</span></div>
+ <div class="row" style="flex:1;min-height:0;align-items:stretch;gap:10px">
+  <div class="list" style="flex:1.5;overflow:hidden">
+   <div class="sep">Just now · drag a row out to use it</div>
+   <div class="item sel" style="padding:0 4px"><i class="ico"></i><div class="lines"><i class="ln" style="width:70%"></i><i class="ln s" style="width:40%"></i></div><span class="tag tr">TRAY</span></div><div class="item " style="padding:0 4px"><i class="ico"></i><div class="lines"><i class="ln" style="width:55%"></i><i class="ln s" style="width:45%"></i></div><span class="tag">CLIP</span></div>
+   <div class="sep">Earlier today</div>
+   <div class="item " style="padding:0 4px"><i class="ico"></i><div class="lines"><i class="ln" style="width:80%"></i><i class="ln s" style="width:40%"></i></div><span class="tag">CLIP</span></div><div class="item " style="padding:0 4px"><i class="ico"></i><div class="lines"><i class="ln" style="width:45%"></i><i class="ln s" style="width:40%"></i></div><span class="tag tr">TRAY</span></div><div class="item " style="padding:0 4px"><i class="ico"></i><div class="lines"><i class="ln" style="width:65%"></i><i class="ln s" style="width:40%"></i></div><span class="tag">CLIP</span></div><div class="item " style="padding:0 4px"><i class="ico"></i><div class="lines"><i class="ln" style="width:50%"></i><i class="ln s" style="width:40%"></i></div><span class="tag">CLIP</span></div>
+  </div>
+  <div class="panel" style="flex:1;padding:8px;gap:6px">
+   <div class="thumb" style="height:84px;display:grid;place-items:center;color:#99a;font-size:10px">Preview · Quick Look</div>
+   <div class="row" style="justify-content:space-between"><span class="tb">screenshot.png</span><span class="t">2.4 MB · 3m</span></div>
+   <div class="grid" style="grid-template-columns:repeat(3,1fr)"><div class="act" style="height:28px">Copy</div><div class="act" style="height:28px">Share</div><div class="act" style="height:28px">Convert</div><div class="act" style="height:28px">OCR text</div><div class="act" style="height:28px">Compress</div><div class="act" style="height:28px">Ask Claude</div></div>
+   <div class="row t" style="justify-content:space-between"><span>Auto-remove: <b>in 1 h</b></span><span>📌 Pin</span></div>
+  </div>
+ </div>
+</div></div></div>
+<div class="pop"><div class="label"><b>D · Stream</b> · populated example</div><div class="notchbox"><div class="body" style="flex-direction:column;padding:10px 12px;gap:8px">
+<div class="row"><div class="search" style="max-width:none">⌘ Search everything, or type a command…</div><span class="pill on">All</span><span class="pill">Tray</span><span class="pill">Clipboard</span><span class="pill">Pinned</span><span class="pill">⚙</span></div>
+<div class="row" style="flex:1;min-height:0;align-items:stretch;gap:10px"><div class="list" style="flex:1.5;overflow:hidden"><div class="sep">Just now · drag a row out to use it</div><div class="item sel" style="padding:0 4px"><i class="ico ph p2"></i><div class="lines"><div class="tb2 ">IMG_4821.png</div><div class="t2">Tray · Screenshot · 2.4 MB</div></div><span class="tag tr">TRAY</span></div><div class="item " style="padding:0 4px"><i class="ico g">T</i><div class="lines"><div class="tb2 ">Meeting notes – Q4 roadmap sync</div><div class="t2">Notion · 2m ago</div></div><span class="tag">CLIP</span></div><div class="sep">Earlier today</div><div class="item " style="padding:0 4px"><i class="ico g">↗</i><div class="lines"><div class="tb2 ">figma.com/design/k3Xa9/NotchBox-tray</div><div class="t2">Chrome · 6m ago</div></div><span class="tag">CLIP</span></div><div class="item " style="padding:0 4px"><i class="ico ph p1"></i><div class="lines"><div class="tb2 ">Beach_trip.jpg</div><div class="t2">Tray · Photos · 3.1 MB</div></div><span class="tag tr">TRAY</span></div><div class="item " style="padding:0 4px"><i class="ico g">{ }</i><div class="lines"><div class="tb2 m">const tray = await loadItems({ limit: 50 })</div><div class="t2">Xcode · 11m ago</div></div><span class="tag">CLIP</span></div><div class="item " style="padding:0 4px"><i class="ico g">▤</i><div class="lines"><div class="tb2 ">Invoice_Nov2026.pdf</div><div class="t2">Finder · 32m ago</div></div><span class="tag">CLIP</span></div><div class="item " style="padding:0 4px"><i class="ico" style="background:#4a7be0"></i><div class="lines"><div class="tb2 ">#4A7BE0</div><div class="t2">Figma · 21m ago</div></div><span class="tag">CLIP</span></div></div>
+<div class="panel" style="flex:1;padding:8px;gap:6px"><div class="ph p2" style="height:92px;position:relative"><span class="tag" style="position:absolute;right:6px;bottom:6px;background:rgba(255,255,255,.8)">2880 × 1800</span></div>
+<div class="row" style="justify-content:space-between"><span class="tb">IMG_4821.png</span><span class="t">2.4 MB · 3m</span></div>
+<div class="t">From Screenshot · detected text: “Q4 roadmap”, “Ship tray v2”</div>
+<div class="grid" style="grid-template-columns:repeat(3,1fr)"><div class="act" style="height:26px">Copy</div><div class="act" style="height:26px">Share</div><div class="act" style="height:26px">Convert</div><div class="act" style="height:26px">OCR text</div><div class="act" style="height:26px">Compress</div><div class="act" style="height:26px">Ask Claude</div></div>
+<div class="row t" style="justify-content:space-between"><span>Auto-remove: <b>in 1 h</b></span><span>📌 Pin</span></div></div></div></div></div></div></div>
+<div class="pair"><div><div class="label"><b>E · Spaces</b> — tray becomes a library: named spaces on the left, thumbnail grid, multi-select bar for batch actions</div>
+<div class="notchbox" id="box5"><div class="body" style="padding:10px">
+ <div class="col" style="width:128px;flex:none;gap:3px">
+  <div class="tb" style="padding:2px 6px">Spaces</div>
+  <div class="row sel" style="padding:5px 8px;justify-content:space-between"><span class="tb">Tray</span><span class="t">8</span></div>
+  <div class="row" style="padding:5px 8px;justify-content:space-between"><span>Pinned</span><span class="t">3</span></div>
+  <div class="row" style="padding:5px 8px;justify-content:space-between"><span>Screenshots</span><span class="t">12</span></div>
+  <div class="row" style="padding:5px 8px;justify-content:space-between"><span>Code</span><span class="t">5</span></div>
+  <div class="row" style="padding:5px 8px;justify-content:space-between"><span>Receipts</span><span class="t">2</span></div>
+  <div class="row" style="padding:5px 8px;color:#2a56b8">＋ New space</div>
+  <div style="flex:1"></div>
+  <div class="panel" style="padding:6px 8px;gap:2px"><span class="tb">Auto-rules</span><span class="t">PDFs → Receipts<br>.png → Screenshots</span></div>
+ </div>
+ <div class="col" style="flex:1;gap:8px">
+  <div class="row"><div class="search">Search Tray</div><span class="pill on">▦ Grid</span><span class="pill">☰ List</span><span class="pill">Sort ▾</span><span class="pill">Clipboard ↗</span></div>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);flex:1;min-height:0;align-content:start"><div class="thumb s" style="height:64px"></div><div class="thumb" style="height:64px"></div><div class="thumb s" style="height:64px"></div><div class="thumb s" style="height:64px"></div><div class="thumb" style="height:64px"></div><div class="thumb" style="height:64px"></div><div class="thumb" style="height:64px"></div><div class="thumb" style="height:64px"></div></div>
+  <div class="row" style="background:#33415c;color:#fff;border-radius:12px;padding:6px 10px;font-size:10.5px;gap:10px"><b>3 selected</b><span style="flex:1"></span><span>Zip</span><span>Merge PDF</span><span>Convert ▾</span><span>Rename…</span><span>AirDrop</span><span>Move to ▾</span></div>
+ </div>
+</div></div></div>
+<div class="pop"><div class="label"><b>E · Spaces</b> · populated example</div><div class="notchbox"><div class="body" style="padding:10px">
+<div class="col" style="width:128px;flex:none;gap:3px"><div class="tb" style="padding:2px 6px">Spaces</div>
+<div class="row sel" style="padding:5px 8px;justify-content:space-between"><span class="tb">Tray</span><span class="t">8</span></div>
+<div class="row" style="padding:5px 8px;justify-content:space-between"><span>Pinned</span><span class="t">3</span></div>
+<div class="row" style="padding:5px 8px;justify-content:space-between"><span>Screenshots</span><span class="t">12</span></div>
+<div class="row" style="padding:5px 8px;justify-content:space-between"><span>Code</span><span class="t">5</span></div>
+<div class="row" style="padding:5px 8px;justify-content:space-between"><span>Receipts</span><span class="t">2</span></div>
+<div class="row" style="padding:5px 8px;color:#2a56b8">＋ New space</div><div style="flex:1"></div>
+<div class="panel" style="padding:6px 8px;gap:2px"><span class="tb">Auto-rules</span><span class="t">PDFs → Receipts<br>.png → Screenshots</span></div></div>
+<div class="col" style="flex:1;gap:8px"><div class="row"><div class="search">Search Tray</div><span class="pill on">▦ Grid</span><span class="pill">☰ List</span><span class="pill">Newest ▾</span><span class="pill">Clipboard ↗</span></div>
+<div class="grid" style="grid-template-columns:repeat(4,1fr);flex:1;min-height:0;align-content:start;gap:6px 8px"><div><div class="thumb ph p2 s" style="height:62px"></div><div class="cap">IMG_4821.png</div></div><div><div class="thumb ph p1 " style="height:62px"></div><div class="cap">Beach_trip.jpg</div></div><div><div class="thumb ph p7 s" style="height:62px"></div><div class="cap">Invoice_Nov.pdf</div></div><div><div class="thumb ph p5 s" style="height:62px"></div><div class="cap">Logo_v3.svg</div></div><div><div class="thumb ph p3 " style="height:62px"></div><div class="cap">Sketch.fig</div></div><div><div class="thumb ph p4 " style="height:62px"></div><div class="cap">Mockup.png</div></div><div><div class="thumb ph p7 " style="height:62px"></div><div class="cap">Report.pdf</div></div><div><div class="thumb ph p8 " style="height:62px"></div><div class="cap">Header.jpg</div></div></div>
+<div class="row" style="background:#33415c;color:#fff;border-radius:12px;padding:6px 10px;font-size:10.5px;gap:10px"><b>3 selected · 5.9 MB</b><span style="flex:1"></span><span>Zip</span><span>Merge PDF</span><span>Convert ▾</span><span>Rename…</span><span>AirDrop</span><span>Move to ▾</span></div></div></div></div></div></div>
+<div class="pair"><div><div class="label"><b>F · Destinations</b> — drag-first: tray is a card stack, centre is a grid of drop targets that act on what you drop; clipboard is grouped by smart type</div>
+<div class="notchbox" id="box6"><div class="body" style="padding:10px">
+ <div class="panel" style="width:150px;flex:none;align-items:center;gap:6px">
+  <div class="stack"><i style="left:0;top:14px"></i><i style="left:10px;top:7px"></i><i style="left:20px;top:0;background:#dbe7ff"></i></div>
+  <div class="tb">3 items · 4.1 MB</div>
+  <span class="pill acc">Drag all out</span>
+  <div class="t" style="text-align:center;line-height:1.4">Drop here to stash.<br>Peek · Quick Look · Remove</div>
+ </div>
+ <div class="col" style="flex:1.3">
+  <div class="row t" style="justify-content:space-between"><span class="tb">Drop on a target to act</span><span>Customise ⚙</span></div>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;flex:1"><div class="dest"><i></i>AirDrop<small>nearby</small></div><div class="dest"><i></i>Messages<small>recent</small></div><div class="dest"><i></i>Mail<small>attach</small></div><div class="dest"><i></i>Folder<small>~/Desktop</small></div><div class="dest"><i></i>Convert<small>PNG→JPG</small></div><div class="dest"><i></i>Compress<small>Zip / shrink</small></div><div class="dest"><i></i>OCR<small>image→text</small></div><div class="dest"><i></i>Ask Claude<small>summarise</small></div></div>
+ </div>
+ <div class="panel" style="flex:1;padding:8px;gap:6px">
+  <div class="row"><div class="search" style="height:22px">Search clipboard</div><i class="btn" style="width:22px;height:22px"></i></div>
+  <div class="sep" style="padding:0">One-time code</div>
+  <div class="row"><i class="ring"></i><span class="tb" style="letter-spacing:.1em">••• •••</span><span class="t">expires 0:42</span></div>
+  <div class="sep" style="padding:0">Colours</div>
+  <div class="row"><i class="sw" style="background:#4a7be0"></i><i class="sw" style="background:#e0724a"></i><i class="sw" style="background:#59b97a"></i><i class="sw" style="background:#222"></i></div>
+  <div class="sep" style="padding:0">Recent · Snippets</div>
+  <div class="list" style="gap:0"><div class="item " style="padding:0 4px"><i class="ico"></i><div class="lines"><i class="ln" style="width:70%"></i><i class="ln s" style="width:40%"></i></div></div><div class="item " style="padding:0 4px"><i class="ico"></i><div class="lines"><i class="ln" style="width:50%"></i><i class="ln s" style="width:40%"></i></div></div></div>
+  <div class="foot"><span>Strip formatting ✓</span><i>Clear</i></div>
+ </div>
+</div></div></div>
+<div class="pop"><div class="label"><b>F · Destinations</b> · populated example</div><div class="notchbox"><div class="body" style="padding:10px">
+<div class="panel" style="width:150px;flex:none;align-items:center;gap:6px"><div class="stack"><i class="ph p1" style="left:0;top:14px;border:none"></i><i class="ph p5" style="left:10px;top:7px;border:none"></i><i class="ph p2" style="left:20px;top:0;border:none"></i></div>
+<div class="tb">3 items · 4.1 MB</div><span class="pill acc">Drag all out</span><div class="t" style="text-align:center;line-height:1.4">Beach_trip, Logo_v3, IMG_4821<br>Peek · Quick Look · Remove</div></div>
+<div class="col" style="flex:1.3"><div class="row t" style="justify-content:space-between"><span class="tb">Drop on a target to act</span><span>Customise ⚙</span></div>
+<div class="grid" style="grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;flex:1"><div class="dest"><i></i>AirDrop<small>My iPhone</small></div><div class="dest"><i></i>Messages<small>Sam, Priya</small></div><div class="dest"><i></i>Mail<small>attach</small></div><div class="dest"><i></i>Folder<small>~/Desktop</small></div><div class="dest"><i></i>Convert<small>PNG → JPG</small></div><div class="dest"><i></i>Compress<small>Zip / shrink</small></div><div class="dest"><i></i>OCR<small>image → text</small></div><div class="dest"><i></i>Ask Claude<small>summarise</small></div></div></div>
+<div class="panel" style="flex:1;padding:8px;gap:5px"><div class="row"><div class="search" style="height:22px">Search clipboard</div><i class="btn g" style="width:22px;height:22px">❚❚</i></div>
+<div class="sep" style="padding:0">One-time code · Messages</div><div class="row"><i class="ring"></i><span class="tb" style="letter-spacing:.1em;font-size:13px">482 913</span><span class="t">expires 0:42</span></div>
+<div class="sep" style="padding:0">Colours</div><div class="row"><i class="sw" style="background:#4a7be0"></i><i class="sw" style="background:#e0724a"></i><i class="sw" style="background:#59b97a"></i><i class="sw" style="background:#222"></i><span class="t">#4A7BE0</span></div>
+<div class="sep" style="padding:0">Recent</div><div class="list" style="gap:0"><div class="item " style="padding:0 2px"><i class="ico g">T</i><div class="lines"><div class="tb2 ">Meeting notes – Q4 roadmap sync</div><div class="t2">Notion · 2m ago</div></div></div><div class="item " style="padding:0 2px"><i class="ico g">↗</i><div class="lines"><div class="tb2 ">figma.com/design/k3Xa9/NotchBox-tray</div><div class="t2">Chrome · 6m ago</div></div></div></div>
+<div class="foot"><span>Strip formatting ✓</span><i>Clear</i></div></div></div></div></div></div>
+<div class="pair"><div><div class="label"><b>G · Workbench</b> — tray is the centrepiece; action rail (left), one-time-code card + expandable inspector / clipboard tabs (right)</div><div class="notchbox" id="box4"><div class="tabs"><span>Home</span><span>Folder</span><span class="sp"></span><span class="on">Tray</span><span>Sessions</span><span>Design</span><span class="gear"></span></div><div class="body"><div class="panel" style="width:46px;flex:none;padding:8px 9px;align-items:center"><div class="btns v"><i class="btn"></i><i class="btn"></i><i class="btn"></i><i class="btn"></i><i class="div"></i><i class="btn"></i><i class="btn"></i><i class="div"></i><i class="btn"></i><i class="btn"></i></div><div style="flex:1"></div><i class="btn"></i></div><div class="panel" style="flex:1;padding:10px;gap:7px">
+ <div class="row" style="justify-content:space-between"><div class="count">N items <span style="font-weight:400;color:#99a">· size · auto-clear timer</span></div><div class="row" style="gap:4px"><span class="pill on">▦</span><span class="pill">☰</span><span class="pill">Newest ▾</span></div></div>
+ <div class="row" style="gap:5px"><span class="pill on">Tray</span><span class="pill">Pinned</span><span class="pill">Spaces…</span><span class="pill">＋</span></div>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:8px;flex:1;min-height:0;align-content:start"><div><div class="gtile" style="height:72px"></div><div class="lines" style="margin-top:4px"><i class="ln" style="width:70%"></i></div></div><div><div class="gtile" style="height:72px"></div><div class="lines" style="margin-top:4px"><i class="ln" style="width:70%"></i></div></div><div><div class="gtile" style="height:72px"></div><div class="lines" style="margin-top:4px"><i class="ln" style="width:70%"></i></div></div><div><div class="gtile" style="height:72px"></div><div class="lines" style="margin-top:4px"><i class="ln" style="width:70%"></i></div></div><div><div class="gtile" style="height:72px"></div><div class="lines" style="margin-top:4px"><i class="ln" style="width:70%"></i></div></div><div><div class="gtile" style="height:72px;display:grid;place-items:center;color:#99a">＋ Drop</div></div></div>
+ <div class="row" style="background:#33415c;color:#fff;border-radius:12px;padding:6px 10px;font-size:10.5px;gap:10px;flex:none"><b>N selected</b><span style="flex:1"></span><span>Zip</span><span>Merge</span><span>Convert ▾</span><span>AirDrop</span><span>Move ▾</span></div></div><div class="col" style="width:270px;flex:none;gap:8px"><div class="otp"><i class="ring"></i><div style="flex:1"><div class="sep" style="padding:0">One-time code · app</div><div class="row"><span class="tb">••• •••</span><span class="t">expires m:ss</span></div></div><span class="pill acc">Copy</span></div><div class="panel" style="flex:1;padding:8px;gap:6px"><div class="seg"><span class="on">Inspector</span><span>Clipboard</span></div><div class="gtile" style="height:78px;flex:none;display:grid;place-items:center;color:#99a;position:relative">Preview<span class="tag" style="position:absolute;left:5px;top:5px">⤢ Expand</span></div>
+<div class="row" style="justify-content:space-between"><i class="ln" style="width:50%"></i><i class="ln s" style="width:25%"></i></div>
+<div class="lines"><i class="ln s" style="width:85%"></i></div>
+<div class="grid" style="grid-template-columns:repeat(3,1fr);gap:4px"><div class="act" style="height:24px">Copy</div><div class="act" style="height:24px">Share</div><div class="act" style="height:24px">Convert</div><div class="act" style="height:24px">OCR</div><div class="act" style="height:24px">Compress</div><div class="act" style="height:24px">Ask</div></div>
+<div class="row t" style="justify-content:space-between"><span>Auto-remove</span><span>Pin</span></div></div></div></div></div></div>
+<div class="pop"><div class="label"><b>G · Workbench</b> · <b style="color:#2a56b8">interactive</b> — click tiles, ⌘/Ctrl-click or tick circles to multi-select, drop real files on it, try every button</div><div class="notchbox live" id="live" style="position:relative"></div></div></div>
+<div class="custom"><div><div class="ct">Customise · G copy 1</div><div class="cd">Toggle layout options</div></div><div style="flex:1"></div><label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#334"><span>Actions as bottom bar</span><span class="sw2"><input type="checkbox" id="hbarToggle"><i></i></span></label>
+<label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#334"><span>One-time code card</span><span class="sw2"><input type="checkbox" id="otpToggle" checked><i></i></span></label><div class="dseg" style="flex-basis:100%"><span class="dl">Action bar design</span><button data-d="cur" class="on">Current</button><button data-d="d1">1 · Labelled + More</button><button data-d="d2">2 · Adaptive dock</button><button data-d="d3">3 · Command bar</button></div></div>
+<div class="pair"><div class="pop"><div class="label"><b>G · Workbench — copy 1</b> · <b style="color:#2a56b8">interactive</b> — inspector action buttons removed</div><div class="notchbox live" id="live2" style="position:relative"></div></div><div class="pop"><div class="label"><b>G · Workbench — copy 2</b> · <b style="color:#2a56b8">interactive</b> — same as original</div><div class="notchbox live" id="live3" style="position:relative"></div></div></div>
+<div><div class="label"><b>Blank 6</b> · 800 × 343</div><div class="notchbox" id="box9"></div></div>
+<div><div class="label"><b>Blank 7</b> · 800 × 343</div><div class="notchbox" id="box10"></div></div>
+<div><div class="label"><b>Blank 8</b> · 800 × 343</div><div class="notchbox" id="box11"></div></div>
+<div><div class="label"><b>Blank 9</b> · 800 × 343</div><div class="notchbox" id="box12"></div></div>
+<div><div class="label"><b>Blank 10</b> · 800 × 343</div><div class="notchbox" id="box13"></div></div>
+
+<div style="margin-top:20px;font-size:15px;font-weight:700;color:#223">Grouped-dropdown button bar · 2 designs <span style="font-weight:400;font-size:12px;color:#556">— click any group to open its menu. Items grey out when they don't apply to what's selected (two images are selected to start; select a PDF to see PDF tools)</span></div>
+<div class="pair"><div class="pop"><div class="label"><b>Bar A · Labelled groups + Tools</b> — Open / Copy / Share / Convert as text buttons; everything else inside a Tools mega-menu</div><div class="notchbox live" id="live4" style="position:relative"></div></div>
+<div class="pop"><div class="label"><b>Bar B · Icon groups</b> — all 9 groups always visible as icons; hover to reveal the label; menus show per-item icons</div><div class="notchbox live" id="live5" style="position:relative"></div></div></div>
+<script>
+function makeLive(root,opts){opts=opts||{};
+const TAB='<div class="tabs"><span>Home</span><span>Folder</span><span class="sp"></span><span class="on">Tray</span><span>Sessions</span><span>Design</span><span class="gear"></span></div>';
+const G=['p1','p2','p3','p4','p5','p6','p8'];
+let uid=30;
+let items=[{"id": 1, "name": "Bedroom 2 Ceiling Damage.PNG", "size": 836614, "img": "design-assets/t1.jpg", "doc": false, "sp": "tray", "dims": "1179 × 2556", "text": "", "pin": 0}, {"id": 2, "name": "Screenshot 2025-04-22 at 15.49.36.png", "size": 386105, "img": "design-assets/t2.jpg", "doc": false, "sp": "shots", "dims": "1094 × 1260", "text": "", "pin": 1}, {"id": 3, "name": "Screenshot 2024-12-14 at 19.18.39.png", "size": 114684, "img": "design-assets/t3.jpg", "doc": false, "sp": "shots", "dims": "2206 × 644", "text": "", "pin": 0}, {"id": 4, "name": "Screenshot 2026-03-15 at 01.12.48.png", "size": 1087133, "img": "design-assets/t4.jpg", "doc": false, "sp": "shots", "dims": "2612 × 1534", "text": "", "pin": 0}, {"id": 5, "name": "Screenshot 2026-03-15 at 01.08.23.png", "size": 569858, "img": "design-assets/t5.jpg", "doc": false, "sp": "shots", "dims": "2466 × 1310", "text": "", "pin": 0}, {"id": 6, "name": "Screenshot 2025-07-09 at 22.14.49.png", "size": 237676, "img": "design-assets/t6.jpg", "doc": false, "sp": "shots", "dims": "1016 × 1060", "text": "", "pin": 0}, {"id": 7, "name": "Screenshot 2025-03-11 at 13.44.01.png", "size": 3786028, "img": "design-assets/t7.jpg", "doc": false, "sp": "shots", "dims": "2280 × 1286", "text": "", "pin": 0}, {"id": 8, "name": "European Security in the Twenty-First Century_26_04_29_10_38_25.pdf", "size": 903236, "img": "design-assets/t8.jpg", "doc": true, "sp": "tray", "dims": "PDF file", "text": "", "pin": 1}, {"id": 9, "name": "PL12003_Seminar Groups (4).xlsx", "size": 74028, "img": "design-assets/t9.jpg", "doc": true, "sp": "tray", "dims": "XLSX file", "text": "", "pin": 0}, {"id": 10, "name": "16153_SP22053_BlogPost.pdf", "size": 499660, "img": "design-assets/t11.jpg", "doc": true, "sp": "tray", "dims": "PDF file", "text": "", "pin": 0}];
+const clips=[
+ {t:'Meeting notes – Q4 roadmap sync',m:'Notion · 2m ago',k:'T'},
+ {t:'figma.com/design/k3Xa9/NotchBox-tray',m:'Chrome · 6m ago',k:'↗'},
+ {t:'const tray = await loadItems({ limit: 50 })',m:'Xcode · 11m ago',k:'{ }',mono:1},
+ {t:'#4A7BE0',m:'Figma · 21m ago',k:'■',col:'#4a7be0'},
+ {t:'ssh deploy@meridian-prod-1',m:'Terminal · 1h ago',k:'{ }',mono:1},
+ {t:'Can you send over the updated deck before Thursday?',m:'Messages · 2h ago',k:'T'}
+];
+const S={design:opts.design||'cur',gm:null,gmLeft:0,menu:null,cmd:false,cq:'',dc:0,sig:'',prevKeys:[],exp:1,sel:new Set(opts.sel||[2,8]),active:(opts.sel||[2])[0],space:'tray',view:'grid',sort:'new',tab:'insp',q:'',otp:'482 913',ttl:42,rm:['1 h','24 h','Never'],ocr:0};
+const RI={ql:['◉','Quick Look','Preview the selected item full-size without opening an app.'],open:['⤴','Open','Open the selected item in its default app (Preview, Pages, …).'],reveal:['▣','Reveal in Finder','Jump to where the original file lives on disk.'],copy:['⎘','Copy','Copy the item to the clipboard so you can paste it anywhere.'],share:['⇪','Share','Open the share sheet: Messages, Mail, Notes, social and more.'],airdrop:['◎','AirDrop','Send the selected items to a nearby iPhone, iPad or Mac.'],zip:['▥','Zip','Compress the selection into a single .zip archive.'],convert:['⇄','Convert','Change format: HEIC → JPG, PNG → PDF, MOV → GIF and so on.'],merge:['▤','Merge','Combine the selection into one PDF, or a single contact sheet of images.'],del:['⌫','Delete','Remove the selected items from the tray (the originals stay untouched).']};
+Object.assign(RI,{compress:['⇲','Compress','Shrink file size by re-encoding images or optimising PDFs.'],resize:['⤡','Resize','Change image dimensions, e.g. 50% or 1080 px wide.'],rotate:['↻','Rotate','Rotate images 90° left or right.'],ocr:['Aa','OCR text','Read the text out of an image or PDF so you can copy it.'],ask:['✦','Ask Claude','Send the item to Claude to summarise, explain or answer questions about it.'],markup:['✍','Markup','Draw, highlight or annotate on an image.'],pin:['★','Pin','Keep the item from auto-clearing and show it under Pinned.'],move:['⇥','Move to space','File the selection into another space (Pinned, Screens…).'],rename:['✐','Rename','Rename the selected file.'],timer:['◷','Auto-remove','Choose when items clear themselves: 1 h, 24 h or never.'],dup:['⧉','Duplicate','Make a copy of the item inside the tray.'],save:['⤓','Save to…','Save the selection to a folder you choose.']});
+const AM={ql:{g:'View',n:1,p:1},open:{g:'View',n:1,p:2},reveal:{g:'View',n:1,p:12},copy:{g:'Send',n:1,p:3},share:{g:'Send',n:1,p:4},airdrop:{g:'Send',n:1,p:5},save:{g:'Send',n:1,p:14},convert:{g:'Transform',n:1,p:6},zip:{g:'Transform',n:1,p:7},compress:{g:'Transform',n:1,p:8},merge:{g:'Transform',n:2,p:9},resize:{g:'Transform',n:1,img:1,p:13},rotate:{g:'Transform',n:1,img:1,p:15},ocr:{g:'Understand',n:1,p:10},ask:{g:'Understand',n:1,p:11},markup:{g:'Understand',n:1,max:1,img:1,p:16},pin:{g:'Organise',n:1,p:17},move:{g:'Organise',n:1,p:18},rename:{g:'Organise',n:1,max:1,p:19},timer:{g:'Organise',n:1,p:20},dup:{g:'Organise',n:1,p:21},del:{g:'Remove',n:1,p:99}};
+const ORDER=Object.keys(AM).filter(k=>k!=='del').sort((a,b)=>AM[a].p-AM[b].p);
+const GROUPS=['View','Send','Transform','Understand','Organise'];
+const RAIL=(k)=>`<i class="btn g" data-a="rail" data-v="${k}" data-tip="${RI[k][1]}">${RI[k][0]}</i>`;
+const fmt=b=>b>=1e6?(b/1e6).toFixed(1)+' MB':Math.round(b/1e3)+' KB';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let toastT;function toast(m){const t=root.querySelector('.toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1400)}
+function vis(){let v=items.filter(i=>S.space==='pinned'?i.pin:S.space==='tray'?true:i.sp===S.space);
+ if(S.sort==='name')v=[...v].sort((a,b)=>a.name.localeCompare(b.name));else if(S.sort==='size')v=[...v].sort((a,b)=>b.size-a.size);else v=[...v].sort((a,b)=>b.id-a.id);return v}
+const thumb=(i,h)=>i.img?`<div class="ph" style="height:${h}px;background:#fff url(${i.img}) ${i.doc?'top':'center'}/cover;${i.doc?'border:1px solid #cfd8e4':''}"></div>`:`<div class="ph ${i.c}" style="height:${h}px"></div>`;
+const SORTN={new:'Newest',name:'Name',size:'Size'};
+function render(){
+ const v=vis(),selItems=items.filter(i=>S.sel.has(i.id)),tot=selItems.reduce((a,i)=>a+i.size,0),all=items.reduce((a,i)=>a+i.size,0);
+ const cnt=k=>k==='tray'?items.length:k==='pinned'?items.filter(i=>i.pin).length:items.filter(i=>i.sp===k).length;
+ const pills=[['tray','Tray'],['pinned','Pinned'],['shots','Screens']].map(([k,n])=>`<span class="pill ${S.space===k?'on':''}" data-a="space" data-v="${k}">${n} ${cnt(k)}</span>`).join('')+'<span class="pill" data-a="newspace">＋</span>';
+ let body;
+ if(!v.length)body='<div style="flex:1;display:grid;place-items:center;color:#99a;text-align:center;line-height:1.6"><div><b style="color:#445">Nothing here</b><br>Drop files onto this panel</div></div>';
+ else if(S.view==='grid')body='<div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 6px;flex:1;min-height:0;align-content:start;overflow-x:hidden;overflow-y:auto">'+v.map(i=>`<div class="tile2 ${S.sel.has(i.id)?'s':''}" style="min-width:0" data-a="pick" data-id="${i.id}" draggable="true"><span class="chk" data-a="tick" data-id="${i.id}"></span>${i.pin?'<span class="pin">📌</span>':''}${i.fav?'<span class="pin" style="top:16px;color:#e0a030">★</span>':''}${thumb(i,50)}<div class="cap" style="font-size:8.5px">${esc(i.name)}</div></div>`).join('')+'<div class="tile2" data-a="add"><div class="gtile" style="height:50px;display:grid;place-items:center;color:#99a;font-size:10px">＋ Drop</div><div class="cap" style="font-size:8.5px">&nbsp;</div></div></div>';
+ else body='<div style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:1px">'+v.map(i=>`<div class="rowi ${S.sel.has(i.id)?'s':''}" data-a="pick" data-id="${i.id}"><span class="chk" style="position:static;flex:none;border-color:#b5c0cf;${S.sel.has(i.id)?'background:#4a7be0':''}" data-a="tick" data-id="${i.id}"></span><div style="width:26px;flex:none">${thumb(i,26)}</div><div class="lines" style="min-width:0"><div class="tb2" style="font-size:11.5px;color:#223">${esc(i.name)}${i.pin?' 📌':''}</div><div class="t2" style="font-size:9.5px;color:#889">${i.dims}</div></div><span class="t">${fmt(i.size)}</span></div>`).join('')+'</div>';
+ const a=items.find(i=>i.id===S.active);
+ let insp;
+ if(S.sel.size>1)insp=`<div class="ph p5" style="height:78px;display:grid;place-items:center;color:#fff;font-weight:600;flex:none">${S.sel.size} items</div><div class="row" style="justify-content:space-between"><span class="tb">${S.sel.size} items selected</span><span class="t">${fmt(tot)}</span></div><div class="t" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${selItems.map(i=>esc(i.name)).join(', ')}</div>`+acts('Zip','Share','Convert','AirDrop','Compress','Ask Claude')+`<div class="row t" style="justify-content:space-between"><span></span><span data-a="clear">Clear selection</span></div>`;
+ else if(a&&S.sel.has(a.id))insp=`<div style="position:relative;${S.exp?'flex:1;display:flex;min-height:78px':'flex:none'}">${S.exp?(a.img?`<div class="ph" style="flex:1;background:#e9eef5 url(${a.img}) center/contain no-repeat"></div>`:`<div class="ph ${a.c}" style="flex:1"></div>`):thumb(a,78)}<span class="tag" style="position:absolute;right:5px;bottom:5px;background:rgba(255,255,255,.85)">${a.dims}</span><span class="tag" data-a="expand" style="position:absolute;left:5px;top:5px;background:rgba(255,255,255,.85);cursor:pointer">⤢ ${S.exp?'Collapse':'Expand'}</span></div><div class="row" style="justify-content:space-between"><span class="tb" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">${esc(a.name)}</span><span class="t" style="flex:none">${fmt(a.size)}</span></div>${a.text?'<div class="t">'+(S.ocr?'<div class="ocr">'+esc(a.text)+'</div>':'Detected text: '+esc(a.text))+'</div>':''}`+acts('Copy','Share','Convert','OCR text','Compress','Ask Claude');
+ else insp='<div style="flex:1;display:grid;place-items:center;color:#99a;text-align:center;line-height:1.6">Select an item<br>to inspect it</div>';
+ function acts(...l){if(opts.noActs)return '';return '<div class="grid" style="grid-template-columns:repeat(3,1fr);gap:4px">'+l.map(x=>`<div class="act" style="height:24px" data-a="act" data-v="${x}">${x}</div>`).join('')+'</div>'}
+ const cl=clips.filter(c=>c.t.toLowerCase().includes(S.q.toLowerCase()));
+ const clip=`<div class="row" style="height:22px;border-radius:11px;background:#e3e9f1;padding:0 8px;flex:none"><span class="t">⌕</span><input class="q" data-a="q" placeholder="Search clipboard" value="${esc(S.q)}"></div><div style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column">`+(cl.length?cl.map((c,i)=>`<div class="rowi" style="height:32px;padding:0 2px" data-a="copyclip" data-v="${esc(c.t)}"><i class="ico g" style="width:22px;height:22px;${c.col?'background:'+c.col+';color:#fff':''}">${c.k}</i><div class="lines" style="min-width:0"><div class="tb2 ${c.mono?'m':''}" style="font-size:${c.mono?10:11}px;color:#223;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.t)}</div><div class="t2" style="font-size:9px;color:#889">${c.m}</div></div><span class="tag tr" data-a="totray" data-v="${esc(c.t)}">→ Tray</span></div>`).join(''):'<div class="t" style="padding:10px">No matches</div>')+'</div>';
+ const D='<i class="div"></i>';
+ root.innerHTML=TAB+`<div class="body">
+ ${HB()?'':`<div class="panel" style="width:46px;flex:none;padding:8px 9px;align-items:center"><div class="btns v">${RAIL('ql')}${RAIL('open')}${RAIL('reveal')}${RAIL('copy')}${D}${RAIL('share')}${RAIL('airdrop')}${D}${RAIL('convert')}${RAIL('zip')}${RAIL('merge')}</div><div style="flex:1"></div>${RAIL('del')}</div>`}
+ <div class="panel tray-panel" style="flex:1;padding:10px;gap:7px;min-width:0"><div class="row hdr" style="gap:6px;flex:none;min-width:0"><div class="count" style="white-space:nowrap;flex:none">${S.sel.size?S.sel.size+' of '+v.length+' selected':v.length+' items'} <span style="font-weight:400;color:#99a">· ${fmt(S.sel.size?tot:all)}</span></div><div class="row" style="gap:4px;flex:1;min-width:0;overflow:hidden">${pills}</div><div class="row" style="gap:4px;flex:none"><span class="pill ${S.view==='grid'?'on':''}" data-a="view" data-v="grid">▦</span><span class="pill ${S.view==='list'?'on':''}" data-a="view" data-v="list">☰</span><span class="pill" data-a="sort">${SORTN[S.sort]} ▾</span></div></div>
+ ${body}
+${bottomBar()}</div>
+ <div class="col" style="width:270px;flex:none;gap:8px">${S.noOtp?'':`<div class="otp"><svg width="24" height="24" viewBox="0 0 24 24" style="flex:none"><circle cx="12" cy="12" r="9" fill="none" stroke="#dde4ee" stroke-width="3"/><circle cx="12" cy="12" r="9" fill="none" stroke="#4a7be0" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(56.5*S.ttl/60).toFixed(1)} 60" transform="rotate(-90 12 12)"/></svg><div style="flex:1"><div class="sep" style="padding:0">One-time code · Messages</div><div class="row"><span class="tb" style="letter-spacing:.1em;font-size:14px">${S.otp}</span><span class="t">expires 0:${String(S.ttl).padStart(2,'0')}</span></div></div><span class="pill acc" data-a="copyotp">Copy</span></div>`}
+ <div class="panel" style="flex:1;padding:8px;gap:6px;min-height:0"><div class="seg"><span class="${S.tab==='insp'?'on':''}" data-a="tab" data-v="insp">Inspector</span><span class="${S.tab==='clip'?'on':''}" data-a="tab" data-v="clip">Clipboard ${clips.length}</span></div>${S.tab==='insp'?insp:clip}</div></div></div><div class="toast"></div>${fly()}`;
+}
+const D='<i class="div"></i>';
+const HB=()=>S.hbar||S.design!=='cur';
+function selI(){return items.filter(i=>S.sel.has(i.id))}
+function why(k){const n=S.sel.size,m=AM[k],l=selI();if(n<m.n)return n?'Select '+m.n+' or more items':'Select an item first';if(m.max&&n>m.max)return 'Select exactly 1 item';if(m.img&&!l.every(i=>i.img&&!i.doc))return 'Select image files';return ''}
+const en=k=>!why(k);
+const ic=k=>RI[k][0],lb=k=>RI[k][1];
+const ibtn=(k)=>`<i class="btn g ${en(k)?'':'off'}" data-a="rail" data-v="${k}" data-tip="${lb(k)}">${ic(k)}</i>`;
+function moreMenu(){return `<div class="menu"><div class="mh"><span data-a="selall">☑ Select all</span><span data-a="clear">✕ Clear selection</span></div><div class="mcols">`+GROUPS.map(g=>`<div class="mg"><div class="gh">${g}</div>`+ORDER.filter(k=>AM[k].g===g).map(k=>`<div class="mi ${en(k)?'':'off'}" data-a="rail" data-v="${k}" title="${en(k)?RI[k][2]:why(k)}"><b>${ic(k)}</b>${lb(k)}</div>`).join('')+`</div>`).join('')+`</div></div>`}
+function d1(){const main=['ql','share','convert','zip','ask'];
+ return `<div class="d1">${main.map(k=>`<span class="lb ${en(k)?'':'off'}" data-a="rail" data-v="${k}"><b>${ic(k)}</b>${lb(k)}</span>`).join('')}<span class="lb more ${S.menu?'on':''}" data-a="more"><b>⋯</b>More</span><span style="flex:1"></span>${ibtn('del')}</div>${S.menu?moreMenu():''}`}
+function d2(){const n=S.sel.size;const sig=(n?'o':'m')+S.dc;const anim=S.sig!==sig;S.sig=sig;
+ if(!n||S.dc){const t=!n?'Select items to see actions':'Actions hidden';return `<div class="d2 min ${anim?'in':''}" data-a="dock"><span>${t}</span><b>${S.dc?'⌃':'⌄'}</b></div>`}
+ const list=ORDER.filter(en),show=list.slice(0,11),extra=list.length>11;const prev=S.prevKeys;S.prevKeys=show;
+ return `<div class="d2 open ${anim?'in':''}">${show.map((k,i)=>`<span class="dk ${prev.includes(k)&&!anim?'':'pop'}" data-a="rail" data-v="${k}" style="animation-delay:${anim?i*22:0}ms"><b>${ic(k)}</b><em>${lb(k)}</em></span>`).join('')}${extra?`<span class="dk" data-a="more"><b>⋯</b><em>More</em></span>`:''}<span style="flex:1"></span><span class="dk" data-a="dock"><b>⌄</b><em>Hide</em></span>${ibtn('del')}</div>${S.menu?moreMenu():''}`}
+function d3(){const q=S.cq.toLowerCase();const sug=['zip','convert','ask','share','compress','merge'].filter(en).slice(0,3);
+ const res=GROUPS.map(g=>[g,ORDER.filter(k=>AM[k].g===g&&(lb(k)+' '+g+' '+RI[k][2]).toLowerCase().includes(q))]).filter(x=>x[1].length);
+ const list=S.cmd?`<div class="menu cl">${res.length?res.map(([g,ks])=>`<div class="gh">${g}</div>`+ks.map(k=>`<div class="cr ${en(k)?'':'off'}" data-a="rail" data-v="${k}"><b>${ic(k)}</b><span>${lb(k)}</span><small>${en(k)?RI[k][2].split('.')[0]:why(k)}</small></div>`).join('')).join(''):'<div class="t" style="padding:8px">No matching actions</div>'}</div>`:'';
+ return `<div class="d3"><div class="cmdin"><span class="kbd">⌘K</span><input class="qc" data-a="qc" placeholder="Search ${ORDER.length} actions…" value="${esc(S.cq)}"></div>${sug.map(k=>`<span class="c3" data-a="rail" data-v="${k}">${lb(k)}</span>`).join('')}<span style="flex:1"></span><span class="c3 ghost" data-a="selall">Select all</span>${S.sel.size?'<span class="c3 ghost" data-a="clear">Clear</span>':''}</div>${list}`}
+const GR=[
+{k:'open',l:'Open',g:'⤴',it:[['open','Open','any','⤴'],['openwith','Open with…','any','▾'],['finder','Show in Finder','any','▣']]},
+{k:'copy',l:'Copy',g:'⎘',it:[['copy','Copy','any','⎘'],['copytext','Copy as text','txt','Aa'],['copypath','Copy path','any','/'],['copyimg','Copy as image','txt','▨'],['copypdf','Copy as PDF','img','▤']]},
+{k:'share',l:'Share',g:'⇪',it:[['airdrop','AirDrop','any','◎'],['messages','Messages','any','✉'],['mail','Mail / Gmail','any','@'],['iphone','Send to iPhone','any','▯'],['print','Print','any','⎙']]},
+{k:'convert',l:'Convert',g:'⇄',it:[]},
+{k:'transform',l:'Transform',g:'⇲',it:[['compress','Compress','any','⇲'],['zip','Zip','any','▥'],['unzip','Unzip','arc','▢'],['crop','Crop','imgone','⌗'],['removebg','Remove background','img','◌'],['audio','Extract audio','vid','♪'],['frames','Extract frames at N fps','vid','▦']]},
+{k:'pdf',l:'PDF',g:'▤',it:[['merge','Merge PDFs','pdfm','⊕'],['split','Split PDF','pdf','⫴'],['cut','Cut pages','pdf','✂'],['rotatep','Rotate pages','pdf','↻'],['reorder','Reorder pages','pdf','⇅'],['protect','Password-protect','pdf','⚿'],['sign','Sign','pdf','✍'],['redact','Redact','pdf','▬']]},
+{k:'understand',l:'Understand',g:'✦',it:[['ocr','OCR text','txt','Aa'],['ask','Ask Claude','any','✦'],['summarise','Summarise','txt','≡'],['similar','Find similar','single','≈']]},
+{k:'edit',l:'Edit',g:'✐',it:[['rename','Rename','single','✐'],['batch','Batch rename','multi','✐✐'],['note','Add note','any','✎'],['tag','Add tag / label','any','⚑']]},
+{k:'organise',l:'Organise',g:'★',it:[['pin','Pin','any','★'],['fav','Favourite','any','♡'],['move','Move to space','any','⇥'],['dup','Duplicate','any','⧉'],['stack','Group into stack','multi','▤'],['archive','Archive','any','▭']]}];
+const FM={img:['JPG','PNG','HEIC','WebP','TIFF','GIF','PDF'],pdf:['DOCX','TXT','Markdown','HTML','Images'],sheet:['CSV','PDF'],doc:['PDF','TXT','Markdown','HTML'],vid:['MP4','MOV','GIF','WebM','MP3'],aud:['MP3','M4A','WAV','FLAC']};
+function typ(i){const e=(i.name.split('.').pop()||'').toLowerCase();if(['png','jpg','jpeg','heic','webp','gif','tiff'].includes(e))return 'img';if(e==='pdf')return 'pdf';if(['xlsx','csv','xls'].includes(e))return 'sheet';if(['docx','txt','md','pages'].includes(e))return 'doc';if(['mp4','mov','webm'].includes(e))return 'vid';if(['mp3','m4a','wav','flac'].includes(e))return 'aud';if(e==='zip')return 'arc';return 'file'}
+function rule(r){const l=selI(),n=l.length,t=l.map(typ),all=x=>n&&t.every(y=>y===x);
+ if(!n)return 'Select an item first';
+ switch(r){case 'any':return '';case 'single':return n===1?'':'Select exactly 1 item';case 'multi':return n>=2?'':'Select 2 or more items';
+ case 'img':return all('img')?'':'Select image files';case 'imgone':return n===1&&all('img')?'':'Select one image';
+ case 'pdf':return all('pdf')?'':'Select a PDF';case 'pdfm':return n>=2&&all('pdf')?'':'Select 2 or more PDFs';
+ case 'vid':return all('vid')?'':'Select a video';case 'arc':return all('arc')?'':'Select a zip file';
+ case 'txt':return t.every(y=>y==='img'||y==='pdf')?'':'Select an image or PDF'}return ''}
+function fmts(){const l=selI();if(!l.length)return {why:'Select an item first',f:[]};const t=[...new Set(l.map(typ))];if(t.length>1)return {why:'Mixed file types',f:[]};const f=FM[t[0]];return f?{why:'',f}:{why:'No conversions for this file type',f:[]}}
+function gItems(g){return g.k==='convert'?fmts().f.map(f=>[f,f,'']):g.it.map(([k,l,r,gl])=>[k,l,rule(r),gl])}
+function gOff(g){if(g.k==='convert')return fmts().why;const w=g.it.map(x=>rule(x[2]));return w.every(Boolean)?(w.find(Boolean)||''):''}
+function runItem(k,label){const l=selI();
+ if(k==='zip')return doZip();
+ if(k==='pin'||k==='fav'){l.forEach(i=>{const f=k==='pin'?'pin':'fav';i[f]=i[f]?0:1});return toast((k==='pin'?'Pin':'Favourite')+' toggled on '+l.length+' item'+(l.length>1?'s':''))}
+ if(k==='dup'){const ids=[];l.forEach(i=>{const id=++uid;ids.push(id);items.push(Object.assign({},i,{id,name:i.name.replace(/(\.[^.]*)?$/,' copy$1')}))});S.sel=new Set(ids);S.active=ids[ids.length-1];return toast('Duplicated '+l.length)}
+ if(k==='compress'){l.forEach(i=>i.size=Math.round(i.size*.6));return toast('Compressed '+l.length+' item'+(l.length>1?'s':''))}
+ toast(label+' · done (mock)')}
+function gMenu(){if(!S.gm)return '';const w=S.design==='g2'?206:(S.gm==='tools'?476:176);const left=Math.max(8,Math.min(S.gmLeft-8,root.clientWidth-w-8));
+ const sec=g=>{const its=gItems(g);const off=gOff(g);
+  if(g.k==='convert')return `<div class="gh">Convert to</div>`+(off?`<div class="t" style="padding:4px">${off}</div>`:`<div class="fchips">${its.map(x=>`<span data-a="fmt" data-v="${x[0]}">${x[1]}</span>`).join('')}</div>`);
+  return `<div class="gh">${g.l}</div>`+its.map(([k,l,r,gl])=>`<div class="mi ${r?'off':''}" data-a="gi" data-v="${k}" data-l="${l}" title="${r||''}">${S.design==='g2'?`<b>${gl}</b>`:''}${l}</div>`).join('')};
+ const body=S.gm==='tools'?'<div class="mcols">'+['transform','pdf','understand','edit','organise'].map(k=>`<div class="mg">${sec(GR.find(g=>g.k===k))}</div>`).join('')+'</div>':sec(GR.find(g=>g.k===S.gm));
+ return `<div class="menu gm" style="left:${left}px;width:${w}px">${body}</div>`}
+function g1(){const main=['open','copy','share','convert'];
+ return `<div class="d1">${main.map(k=>{const g=GR.find(x=>x.k===k),o=gOff(g);return `<span class="lb gb ${o?'off':''} ${S.gm===k?'on':''}" data-a="grp" data-v="${k}" title="${o}">${g.l}<i class="car">▾</i></span>`}).join('')}<span class="lb gb ${S.gm==='tools'?'on':''}" data-a="grp" data-v="tools">Tools<i class="car">▾</i></span><span style="flex:1"></span>${ibtn('del')}</div>${gMenu()}`}
+function g2(){return `<div class="d2 open">${GR.map(g=>{const o=gOff(g);return `<span class="dk ${o?'off':''} ${S.gm===g.k?'on':''}" data-a="grp" data-v="${g.k}" title="${o||g.l}"><b>${g.g}</b><em>${g.l}</em><i class="car">▾</i></span>`}).join('')}<span style="flex:1"></span>${ibtn('del')}</div>${gMenu()}`}
+function bottomBar(){if(S.design==='g1')return g1();if(S.design==='g2')return g2();if(S.design==='d1')return d1();if(S.design==='d2')return d2();if(S.design==='d3')return d3();
+ if(!S.hbar)return '';return `<div class="btns hb" style="flex:none;gap:6px">${RAIL('ql')}${RAIL('open')}${RAIL('reveal')}${RAIL('copy')}${D}${RAIL('share')}${RAIL('airdrop')}${D}${RAIL('convert')}${RAIL('zip')}${RAIL('merge')}<span style="flex:1"></span>${RAIL('del')}</div>`}
+function fly(){if(!S.pop)return '';const r=RI[S.pop],n=S.sel.size,names=items.filter(i=>S.sel.has(i.id)).map(i=>i.name);
+ const tgt=n?(n===1?esc(names[0]):n+' items selected'):'Nothing selected yet';
+ const label=S.pop==='del'?(n?'Remove '+n+' item'+(n>1?'s':''):'Select items first'):('Try on '+(n?(n===1?'1 item':n+' items'):'…'));
+ return `<div class="fly" style="${HB()?`left:${Math.max(8,Math.min(S.popLeft-10,root.clientWidth-222))}px;bottom:${root.clientHeight-S.popTop+8}px`:`top:${Math.max(40,Math.min(S.popTop-6,root.clientHeight-140))}px`}"><div class="fh"><i class="btn g" style="width:22px;height:22px">${r[0]}</i><b>${r[1]}</b><span class="x" data-a="closefly">✕</span></div><div class="fd">${r[2]}</div><div class="ft">On: <b>${tgt}</b></div><div class="fb" data-a="flygo">${label}</div></div>`}
+function doZip(){if(!S.sel.size){toast('Select items first');return}const l=items.filter(i=>S.sel.has(i.id)),t=l.reduce((x,i)=>x+i.size,0);items=items.filter(i=>!S.sel.has(i.id));addItem({name:'Archive.zip',size:Math.round(t*.7),c:'p6',dims:l.length+' files'});toast('Zipped '+l.length+' file'+(l.length>1?'s':''))}
+function addItem(o){const id=++uid;items.push(Object.assign({id,sp:'tray',dims:'—',text:'',pin:0,c:G[id%G.length]},o));S.sel=new Set([id]);S.active=id;S.space=S.space==='pinned'?'tray':S.space;return id}
+root.addEventListener('click',e=>{
+ const el=e.target.closest('[data-a]');const keep=el&&(el.dataset.a==='rail'||el.dataset.a==='flygo'||el.dataset.a==='q'||el.dataset.a==='qc');if(!keep&&!e.target.closest('.fly'))S.pop=null;if(!(el&&el.dataset.a==='more')&&!(el&&el.closest('.menu')&&el.dataset.a==='selall'))S.menu=null;if(!(el&&el.dataset.a==='qc'))S.cmd=false;if(!(el&&el.dataset.a==='grp'))S.gm=null;if(!el)return render();const a=el.dataset.a,v=el.dataset.v,id=+el.dataset.id;
+ if(a==='q')return;
+ if(a==='grp'){if(el.classList.contains('off')){toast(el.title||'Not available');return render()}S.gm=S.gm===v?null:v;S.gmLeft=el.getBoundingClientRect().left-root.getBoundingClientRect().left;return render()}
+ if(a==='gi'){S.gm=null;if(el.classList.contains('off')){toast(el.title);return render()}runItem(v,el.dataset.l);return render()}
+ if(a==='fmt'){S.gm=null;selI().forEach(i=>{i.name=i.name.replace(/\.[^.]*$/,'')+'.'+v.toLowerCase().replace('markdown','md').replace('images','zip')});return toast('Converted to '+v+' (mock)'),render()}
+ if(a==='qc'){S.cmd=true;render();const n=root.querySelector('input.qc');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}return}
+ if(a==='more'){S.menu=S.menu?null:'more';return render()}
+ if(a==='dock'){S.dc=S.dc?0:1;return render()}
+ if(a==='selall'){S.sel=new Set(vis().map(i=>i.id));S.active=[...S.sel].pop()||null;toast('Selected '+S.sel.size);return render()}
+ if(a==='rail'&&(el.classList.contains('off')||(AM[v]&&!en(v)))){toast(why(v));return render()}
+ if(a==='rail'){S.pop=S.pop===v?null:v;S.popTop=el.getBoundingClientRect().top-root.getBoundingClientRect().top;S.popLeft=el.getBoundingClientRect().left-root.getBoundingClientRect().left;return render()}
+ if(a==='closefly'){S.pop=null;return render()}
+ if(a==='flygo'){const k=S.pop;S.pop=null;if(k==='zip')doZip();else if(k==='pin'){const l=selI();l.forEach(i=>i.pin=i.pin?0:1);toast('Pin toggled on '+l.length+' item'+(l.length>1?'s':''))}else if(k==='dup'){const l=selI(),ids=[];l.forEach(i=>{const id=++uid;ids.push(id);items.push(Object.assign({},i,{id,name:i.name.replace(/(\.[^.]*)?$/,' copy$1')}))});S.sel=new Set(ids);S.active=ids[ids.length-1];toast('Duplicated '+l.length+' item'+(l.length>1?'s':''))}else if(k==='del'){if(!S.sel.size)toast('Select items first');else{const n=S.sel.size;items=items.filter(i=>!S.sel.has(i.id));S.sel=new Set();toast('Removed '+n+' item'+(n>1?'s':''))}}else toast(RI[k][1]+' · done (mock)');return render()}
+ if(a==='tick'){e.stopPropagation();S.sel.has(id)?S.sel.delete(id):S.sel.add(id);S.active=S.sel.has(id)?id:([...S.sel].pop()||null);S.tab='insp'}
+ else if(a==='pick'){if(e.metaKey||e.ctrlKey||e.shiftKey||S.sel.has(id)){S.sel.has(id)?S.sel.delete(id):S.sel.add(id)}else S.sel=new Set([id]);S.active=S.sel.has(id)?id:([...S.sel].pop()||null);S.tab='insp';S.ocr=0}
+ else if(a==='space'){S.space=v}
+ else if(a==='newspace')toast('New space (mock)');
+ else if(a==='view')S.view=v;
+ else if(a==='sort'){S.sort=S.sort==='new'?'name':S.sort==='name'?'size':'new'}
+ else if(a==='tab')S.tab=v;
+ else if(a==='clear')S.sel=new Set();
+ else if(a==='add'){addItem({name:'Pasted_'+(uid+1)+'.png',size:Math.round(2e5+Math.random()*2e6),dims:'1920 × 1080'});toast('Added to tray')}
+  
+ else if(a==='pin'){const it=items.find(i=>i.id===S.active);if(it)it.pin=it.pin?0:1}
+ else if(a==='rm'){S.rm.push(S.rm.shift())}
+ else if(a==='expand'){S.exp=!S.exp}
+ else if(a==='act'){const it=items.find(i=>i.id===S.active);
+  if(v==='OCR text'){S.ocr=1;if(!it.text)toast('No text found')}
+  else if(v==='Compress'&&S.sel.size===1){it.size=Math.round(it.size*.6);toast('Compressed to '+fmt(it.size))}
+  else if(v==='Zip'){doZip()}
+  else toast(v==='Copy'?'Copied to clipboard':v+' · done (mock)')}
+ else if(a==='copyotp')toast('Code '+S.otp+' copied');
+ else if(a==='copyclip')toast('Copied');
+ else if(a==='totray'){e.stopPropagation();addItem({name:v.slice(0,24)+(v.length>24?'…':'')+'.txt',size:v.length*2,c:'p6',dims:'Text clip'});S.tab='insp';toast('Sent to tray')}
+ else if(a==='t'){toast(v+(/ \(mock\)/.test(v)?'':' (mock)'))}
+ render();
+});
+root.addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.cmd||S.menu||S.pop)){S.cmd=false;S.menu=null;S.pop=null;render()}});
+root.addEventListener('input',e=>{if(e.target.dataset.a==='qc'){S.cq=e.target.value;S.cmd=true;const p=e.target.selectionStart;render();const n=root.querySelector('input.qc');n.focus();n.setSelectionRange(p,p);return}if(e.target.dataset.a==='q'){S.q=e.target.value;const p=e.target.selectionStart;render();const n=root.querySelector('input.q');n.focus();n.setSelectionRange(p,p)}});
+['dragenter','dragover'].forEach(t=>root.addEventListener(t,e=>{e.preventDefault();root.classList.add('drag')}));
+['dragleave','drop'].forEach(t=>root.addEventListener(t,e=>{e.preventDefault();if(t==='drop'||e.target===root)root.classList.remove('drag')}));
+root.addEventListener('drop',e=>{const fs=[...(e.dataTransfer.files||[])];fs.forEach(f=>addItem({name:f.name,size:f.size,img:f.type.startsWith('image/')?URL.createObjectURL(f):'',dims:f.type||'file'}));if(fs.length){toast('Added '+fs.length+' file'+(fs.length>1?'s':''));render()}});
+setInterval(()=>{S.ttl--;if(S.ttl<0){S.ttl=59;S.otp=String(Math.floor(100+Math.random()*900))+' '+String(Math.floor(100+Math.random()*900))}
+ const svg=root.querySelector('.otp circle:last-of-type'),sp=root.querySelector('.otp .t');
+ if(svg){svg.setAttribute('stroke-dasharray',(56.5*S.ttl/60).toFixed(1)+' 60');sp.textContent='expires 0:'+String(S.ttl).padStart(2,'0');root.querySelector('.otp .tb').textContent=S.otp}},1000);
+render();
+return {setOtp(v){S.noOtp=!v;render()},setHbar(v){S.hbar=!!v;S.pop=null;render()},setDesign(v){S.design=v;S.pop=null;S.menu=null;S.cmd=false;S.sig='';S.prevKeys=[];render()}};
+}
+makeLive(document.getElementById('live'));
+const live2=makeLive(document.getElementById('live2'),{noActs:true});
+document.getElementById('otpToggle').addEventListener('change',e=>live2.setOtp(e.target.checked));
+document.getElementById('hbarToggle').addEventListener('change',e=>live2.setHbar(e.target.checked));
+document.querySelectorAll('.dseg button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.dseg button').forEach(x=>x.classList.toggle('on',x===b));live2.setDesign(b.dataset.d);document.getElementById('hbarToggle').closest('label').style.opacity=b.dataset.d==='cur'?1:.4}));
+makeLive(document.getElementById('live3'));
+makeLive(document.getElementById('live4'),{noActs:true,design:'g1',sel:[1,2]});
+makeLive(document.getElementById('live5'),{noActs:true,design:'g2',sel:[1,2]});
+
+</script>
+<div class="bbh">Adaptive button bar · by file type <span>— pick a file type; the categories change to match. Open a menu, tap ☆ to pin an item to the Quick row, and use items to build usage (try Compress)</span></div>
+<div class="bbseg" id="bbseg"><button data-t="img" class="on">Picture (jpg, png)</button><button data-t="pdf">PDF</button><button data-t="docx">Word doc (docx)</button><button data-t="html">HTML</button></div>
+<div class="bbstage" id="bbstage"></div>
+<script>
+(function(){
+const OPEN=['Open','Open with…','Show in Finder'],ORG=['Pin','Favourite','Move to space','Duplicate','Tag'];
+const T={
+img:{n:'Picture',f:'Bedroom 2 Ceiling Damage.PNG',c:[['Open',OPEN],['Copy',['Copy','Copy as text','Copy as PDF','Copy path']],['Convert',{h:'Convert to',ch:['JPG','PNG','HEIC','WebP','TIFF','GIF','PDF'],r:['Compress']}],['Edit',['Crop','Resize','Rotate','Flip','Markup','Remove background','Strip metadata']],['Understand',['OCR text','Ask Claude','Describe image','Scan QR code','Pick colour','Find similar']],['Organise',ORG]]},
+pdf:{n:'PDF',f:'European Security in the Twenty-first Century.pdf',c:[['Open',OPEN],['Copy',['Copy','Copy as text','Copy as image','Copy path']],['Convert',{h:'Convert to',ch:['DOCX','TXT','Markdown','HTML','Images'],r:['Compress']}],['Pages',['Merge','Split','Cut pages','Extract pages','Rotate pages','Reorder']],['Sign & protect',['Sign','Password-protect','Remove password','Redact','Watermark']],['Understand',['Summarise','Ask Claude','Extract tables / data','Translate','OCR scanned pages','Find similar']],['Organise',ORG]]},
+docx:{n:'Word doc',f:'Dissertation draft v4.docx',c:[['Open',['Open','Open with… (Word, Pages)','Show in Finder']],['Copy',['Copy','Copy as text','Copy as PDF','Copy path']],['Convert',{h:'Convert to',ch:['PDF','TXT','Markdown','HTML','Pages'],r:['Compress']}],['Doc tools',['Word count','Extract images','Remove comments / metadata','Compare versions']],['Understand',['Summarise','Ask Claude','Proofread','Translate','Pull out action items','Find similar']],['Organise',ORG]]},
+html:{n:'HTML',f:'portfolio-index.html',c:[['Open',['Open in browser','Open in editor','Open with…','Show in Finder']],['Copy',['Copy source','Copy visible text','Copy as Markdown','Copy path']],['Convert',{h:'Convert to',ch:['PDF','Markdown','TXT','DOCX','PNG screenshot'],r:['Minify']}],['Preview',['Preview in tray','Phone / tablet width','Full-page screenshot']],['Code tools',['View source','Prettify','Extract links','Extract images','Extract text','Validate']],['Understand',['Summarise','Ask Claude','Translate','Extract tables / data']],['Organise',ORG]]}};
+const MORE=[['Share',['AirDrop','Messages','Mail / Gmail','Send to iPhone','Print']],['Files',['Zip / Unzip','Batch rename','Archive','Group into stack','Add note']],['Safety',['Lock with Touch ID','Secure delete']],['Selection',['Select all','Invert selection','Select by type']]];
+const S={t:'img',menu:null,left:0,pins:['Copy as text','Open with…'],use:{'Compress':2,'Ask Claude':2,'Copy as text':4}};
+const root=document.getElementById('bbstage');let tt;
+const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+function toast(m){const t=root.querySelector('.bbtoast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1500)}
+function allKeys(){const ks=new Set();T[S.t].c.forEach(([_,v])=>{(Array.isArray(v)?v:[...(v.r||[])]).forEach(k=>ks.add(k))});MORE.forEach(([_,v])=>v.forEach(k=>ks.add(k)));return ks}
+function row(k){const on=S.pins.includes(k),u=S.use[k];return `<div class="bi" data-a="item" data-k="${esc(k)}"><span>${esc(k)}</span>${u?`<small>${u}×</small>`:''}<i class="star ${on?'on':''}" data-a="pin" data-k="${esc(k)}" title="${on?'Unpin from':'Pin to'} Quick row">${on?'★':'☆'}</i></div>`}
+function menu(){if(S.menu===null)return '';const ty=T[S.t];
+ if(S.menu==='more')return `<div class="bbmenu two" style="left:${Math.max(0,Math.min(S.left-10,700-400))}px">`+MORE.map(([h,v])=>`<div><div class="gh">${h}</div>${v.map(row).join('')}</div>`).join('')+`</div>`;
+ const [n,v]=ty.c[S.menu];
+ let body;if(Array.isArray(v))body=v.map(row).join('');else body=`<div class="gh">${v.h}</div><div class="chps">${v.ch.map(c=>`<span class="chp" data-a="item" data-k="Convert to ${esc(c)}">${esc(c)}</span>`).join('')}</div><div class="gh">Optimise</div>`+v.r.map(row).join('');
+ return `<div class="bbmenu" style="left:${Math.max(0,Math.min(S.left-6,700-230))}px;min-width:210px">${body}</div>`}
+function render(){const ty=T[S.t],keys=allKeys();
+ const pins=S.pins.filter(k=>keys.has(k));
+ const cand=Object.keys(S.use).filter(k=>S.use[k]>=3&&!S.pins.includes(k)&&keys.has(k)).sort((a,b)=>S.use[b]-S.use[a])[0];
+ root.innerHTML=`<div class="bbtoast"></div><div class="bbsel"><span class="tp">${ty.n}</span>${esc(ty.f)}</div><div class="bbmid">tray grid sits here</div>
+ <div class="bbbar"><div class="bbq"><span class="ql">Quick</span>${pins.map(k=>`<span class="qb" data-a="item" data-k="${esc(k)}">${esc(k)}<i data-a="pin" data-k="${esc(k)}" title="Unpin">×</i></span>`).join('')}${pins.length?'':'<span style="color:#aab4c4">Pin your most-used items here for one-click access (☆ in any menu)</span>'}${cand?`<span class="sug">✦ You’ve used “${esc(cand)}” ${S.use[cand]}× — <b data-a="pin" data-k="${esc(cand)}">Pin to bar</b></span>`:''}</div>
+ <div class="bbrow">${ty.c.map(([n],i)=>`<span class="cb ${S.menu===i?'on':''}" data-a="cat" data-i="${i}">${n}<i>▾</i></span>`).join('')}<span class="cb more ${S.menu==='more'?'on':''}" data-a="cat" data-i="more">More ⋯</span><span style="flex:1"></span><span class="del" data-a="del" title="Delete">⌫</span></div>${menu()}</div>`}
+root.addEventListener('click',e=>{const el=e.target.closest('[data-a]');const a=el&&el.dataset.a;
+ if(a==='cat'){const i=el.dataset.i;S.menu=S.menu==(i==='more'?'more':+i)?null:(i==='more'?'more':+i);S.left=el.offsetLeft;return render()}
+ if(a==='pin'){e.stopPropagation();const k=el.dataset.k;S.pins=S.pins.includes(k)?S.pins.filter(x=>x!==k):[...S.pins,k];render();return toast(S.pins.includes(k)?'Pinned “'+k+'” to the Quick row':'Unpinned “'+k+'”')}
+ if(a==='item'){const k=el.dataset.k;S.use[k]=(S.use[k]||0)+1;S.menu=null;render();return toast(k+' · done (mock)')}
+ if(a==='del'){return toast('Delete · removed from tray (mock)')}
+ if(S.menu!==null){S.menu=null;render()}});
+document.getElementById('bbseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#bbseg button').forEach(x=>x.classList.toggle('on',x===b));S.t=b.dataset.t;S.menu=null;render()});
+render();
+})();
+</script>
+<div class="bbseg" id="sxseg" style="margin:30px 0 0"><button data-t="img" class="on">Picture</button><button data-t="pdf">PDF</button><button data-t="docx">Word doc</button><button data-t="html">HTML</button></div>
+<div><div class="label"><b>Strip 1 · Design A</b> — tinted clusters: dark round icon = parent, light text chips = its children · 500 × 50</div><div class="strip500" id="strip1"></div></div>
+<div><div class="label"><b>Strip 2 · Design B</b> — column headers: small-caps parent with its icon, children as chips underneath · 500 × 50</div><div class="strip500" id="strip2"></div></div>
+<div><div class="label"><b>Strip 3</b> · 500 × 50</div><div class="strip500" id="strip3"></div></div>
+<div><div class="label"><b>Strip 4</b> · 500 × 50</div><div class="strip500" id="strip4"></div></div>
+<div><div class="label"><b>Strip 5</b> · 500 × 50</div><div class="strip500" id="strip5"></div></div>
+<script>
+(function(){
+const OPEN=['Open','Open with…','Show in Finder'],ORG=['Pin','Favourite','Move to space','Duplicate','Tag'];
+const g=(k,i,l,kids,all)=>({k,i,l,kids,all});
+const D={
+img:[g('open','⤴','Open',['Open','Finder'],OPEN),g('copy','⎘','Copy',['Text','Path'],['Copy','Copy as text','Copy as PDF','Copy path']),g('convert','⇄','Convert',['JPG','PNG'],['JPG','PNG','HEIC','WebP','TIFF','GIF','PDF','Compress']),g('spec','✎','Edit',['Crop','Resize'],['Crop','Resize','Rotate','Flip','Markup','Remove background','Strip metadata']),g('und','✦','Understand',['OCR','Ask'],['OCR text','Ask Claude','Describe image','Scan QR code','Pick colour','Find similar']),g('org','★','Organise',['Pin','Move'],ORG)],
+pdf:[g('open','⤴','Open',['Open','Finder'],OPEN),g('copy','⎘','Copy',['Text','Image'],['Copy','Copy as text','Copy as image','Copy path']),g('convert','⇄','Convert',['DOCX','TXT'],['DOCX','TXT','Markdown','HTML','Images','Compress']),g('spec','▤','Pages',['Merge','Split'],['Merge','Split','Cut pages','Extract pages','Rotate pages','Reorder']),g('und','✦','Understand',['Summary','Ask'],['Summarise','Ask Claude','Extract tables','Translate','OCR scanned pages','Find similar']),g('org','★','Organise',['Pin','Move'],ORG)],
+docx:[g('open','⤴','Open',['Open','Finder'],OPEN),g('copy','⎘','Copy',['Text','PDF'],['Copy','Copy as text','Copy as PDF','Copy path']),g('convert','⇄','Convert',['PDF','TXT'],['PDF','TXT','Markdown','HTML','Pages','Compress']),g('spec','⌘','Doc tools',['Words','Images'],['Word count','Extract images','Remove comments','Compare versions']),g('und','✦','Understand',['Summary','Proof'],['Summarise','Ask Claude','Proofread','Translate','Action items','Find similar']),g('org','★','Organise',['Pin','Move'],ORG)],
+html:[g('open','⤴','Open',['Web','Code'],['Open in browser','Open in editor','Open with…','Show in Finder']),g('copy','⎘','Copy',['Source','Text'],['Copy source','Copy visible text','Copy as Markdown','Copy path']),g('convert','⇄','Convert',['PDF','MD'],['PDF','Markdown','TXT','DOCX','PNG screenshot','Minify']),g('spec','◉','Preview',['Phone','Shot'],['Preview in tray','Phone / tablet width','Full-page screenshot']),g('und','✦','Understand',['Summary','Ask'],['Summarise','Ask Claude','Translate','Extract tables']),g('org','★','Organise',['Pin','Move'],ORG)]};
+const MORE=[['Share',['AirDrop','Messages','Mail / Gmail','Send to iPhone','Print']],['Files',['Zip / Unzip','Batch rename','Archive','Group into stack','Add note']],['Safety',['Lock with Touch ID','Secure delete']]];
+const st={t:'img'};
+function mk(id,cls,groups,build){const root=document.getElementById(id);root.classList.add(cls);let menu=null,tt;
+ const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+ function toast(m){let t=root.querySelector('.sxt');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1400)}
+ function render(){const gs=D[st.t];const shown=groups.map(k=>gs.find(x=>x.k===k));const rest=gs.filter(x=>!groups.includes(x.k));
+  root.innerHTML='<div class="sxt"></div>'+build(shown)+menuHtml(gs,rest)}
+ function menuHtml(gs,rest){if(!menu)return '';let body,left=Math.max(0,Math.min(menu.left-8,500-210));
+  if(menu.k==='more')body=rest.map(x=>`<div class="gh">${x.l}</div>`+x.all.map(i=>`<div class="bi" data-i="${esc(i)}">${esc(i)}</div>`).join('')).join('')+MORE.map(([h,v])=>`<div class="gh">${h}</div>`+v.map(i=>`<div class="bi" data-i="${esc(i)}">${esc(i)}</div>`).join('')).join('');
+  else{const x=gs.find(y=>y.k===menu.k);body=`<div class="gh">${x.l}</div>`+x.all.map(i=>`<div class="bi" data-i="${esc(i)}">${esc(i)}</div>`).join('')}
+  return `<div class="sxm" style="left:${left}px">${body}</div>`}
+ root.addEventListener('click',e=>{const k=e.target.closest('[data-k]'),i=e.target.closest('[data-i]'),c=e.target.closest('[data-kid]');
+  if(i){menu=null;render();return toast(i.dataset.i+' · done (mock)')}
+  if(c){menu=null;render();return toast(c.dataset.kid+' · done (mock)')}
+  if(k){const same=menu&&menu.k===k.dataset.k;menu=same?null:{k:k.dataset.k,left:k.offsetLeft+(k.offsetParent===root?0:k.offsetParent.offsetLeft)};render();return}
+  if(e.target.closest('[data-del]')){menu=null;render();return toast('Delete · removed from tray (mock)')}
+  if(menu){menu=null;render()}});
+ root.render=render;return root}
+const A=mk('strip1','sxa',['copy','convert','spec','und'],shown=>shown.map(x=>`<div class="cl"><span class="par" data-k="${x.k}" title="${x.l}">${x.i}</span>${x.kids.map(k=>`<span class="kid" data-kid="${k}">${k}</span>`).join('')}</div>`).join('')+'<span style="flex:1"></span><span class="more" data-k="more" title="More">⋯</span><span class="dl" data-del title="Delete">⌫</span>');
+const B=mk('strip2','sxb',['open','copy','convert','spec','und'],shown=>shown.map(x=>`<div class="col"><div class="ph2" data-k="${x.k}" title="${x.l}"><b>${x.i}</b>${x.l}</div><div class="kids">${x.kids.map(k=>`<span class="kid" data-kid="${k}">${k}</span>`).join('')}</div></div>`).join('')+'<span style="flex:1"></span><div class="col more2"><span class="ph2" data-k="more" style="border:0;font-size:12px;letter-spacing:0">⋯</span></div><span class="dl" data-del title="Delete">⌫</span>');
+function all(){A.render();B.render()}
+document.getElementById('sxseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#sxseg button').forEach(x=>x.classList.toggle('on',x===b));st.t=b.dataset.t;all()});
+all();
+window.__sxcheck=()=>[A,B].map(r=>[r.scrollWidth,r.clientWidth]);
+})();
+</script>
+</body>
+</html>

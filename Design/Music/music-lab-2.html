@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>NotchBox · Music design lab 2 · four concepts</title>
+<style>
+:root{--bg:#121316;--panel:#1b1d21;--ink:#e8eaed;--dim:#8b9098;--line:#2a2d33;--c1:#e9e4d8;--c2:#8f8a7e}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+header{position:sticky;top:0;z-index:50;background:rgba(27,29,33,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:14px 32px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+header h1{font-size:15px;font-weight:650;letter-spacing:-.01em}
+header .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.tracks{display:flex;gap:6px;flex-wrap:wrap}
+.tracks button{background:#2a2d33;border-radius:8px;padding:6px 11px;font-size:12px}
+.tracks button.on{background:var(--ink);color:#111}
+main{padding:36px 32px 80px;display:flex;flex-direction:column;gap:64px;align-items:flex-start}
+.sec{display:flex;flex-direction:column;gap:14px;max-width:100%}
+.sec h2{font-size:20px;font-weight:650;letter-spacing:-.02em}
+.sec h2 em{font-style:normal;color:var(--dim);font-weight:500;margin-right:10px}
+.sec p{color:var(--dim);font-size:13px;max-width:640px}
+.stage{padding:40px;border-radius:24px;display:inline-flex;overflow:auto;max-width:100%}
+.d{position:relative;flex:0 0 auto;user-select:none}
+.ib{width:34px;height:34px;padding:7px;display:inline-flex;border-radius:50%;flex:0 0 auto;transition:transform .12s,opacity .12s}
+.ib:hover{transform:scale(1.12)}.ib:active{transform:scale(.92)}
+.ib svg{width:100%;height:100%;fill:currentColor}
+.pp .i-play{display:none}.paused .pp .i-play{display:block}.paused .pp .i-pause{display:none}
+.spg{width:28px;height:28px;display:block;flex:0 0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.paused .spins{animation-play-state:paused!important}
+[data-seek]{cursor:pointer}
+
+/* ===== 1 · VINYL ===== */
+.stage.s1{background:#2b2420}
+.vinyl{width:640px;height:430px;border-radius:28px;background:#e8dec9;color:#1d1a16;overflow:hidden;box-shadow:0 24px 48px rgba(0,0,0,.4)}
+.vinyl .disc{position:absolute;left:190px;top:20px;width:300px;height:300px;border-radius:50%;
+ background:repeating-radial-gradient(circle,#0f0f10 0 2px,#1b1b1d 2px 3px);animation:spin 2.4s linear infinite}
+.vinyl .disc::before{content:"";position:absolute;inset:50px;border-radius:50%;border:5px solid #0b0b0c}
+.vinyl .lab{position:absolute;left:94px;top:94px;width:112px;height:112px;border-radius:50%;background:var(--c1);display:grid;place-items:center;text-align:center;color:#1d1a16}
+.vinyl .lab b{font-size:11px;letter-spacing:.1em;text-transform:uppercase;line-height:1.25;max-width:80px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vinyl .lab small{position:absolute;font-size:11px;font-weight:700;letter-spacing:.06em}
+.vinyl .lab .top{top:9px}.vinyl .lab .bot{bottom:9px}
+.vinyl .lab i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#e8dec9}
+.vinyl .shine{position:absolute;left:190px;top:20px;width:300px;height:300px;border-radius:50%;pointer-events:none;
+ background:conic-gradient(from 25deg,transparent 0 18%,rgba(255,255,255,.14) 24%,transparent 30% 68%,rgba(255,255,255,.14) 74%,transparent 80%)}
+.vinyl .sleeve{position:absolute;left:24px;top:24px;width:230px;height:230px;border-radius:6px;box-shadow:0 12px 26px rgba(0,0,0,.3);
+ display:grid;place-items:center;font:13px/1.2 Georgia,serif;letter-spacing:.06em;color:rgba(255,255,255,.9);text-align:center;padding:20px}
+.vinyl .sleeve .spg{position:absolute;right:-9px;bottom:-9px;width:34px;height:34px;box-shadow:0 2px 6px rgba(0,0,0,.35);border-radius:50%}
+.vinyl .arm{position:absolute;left:555px;top:8px;width:40px;height:310px;transform-origin:20px 40px;transition:transform .9s cubic-bezier(.4,0,.2,1)}
+.vinyl .info{position:absolute;left:24px;top:342px;width:290px}
+.vinyl .kick{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#5f5340;font-weight:600}
+.vinyl .t{font-size:30px;font-weight:750;letter-spacing:-.03em;line-height:1.1;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vinyl .a{font-size:17px;color:#52483a;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vinyl .foot{position:absolute;left:340px;top:344px;width:276px}
+.vinyl .cnt{display:flex;justify-content:space-between;align-items:baseline;font-variant-numeric:tabular-nums}
+.vinyl .cnt b{font-size:22px;letter-spacing:-.02em}
+.vinyl .cnt span{font-size:13px;color:#52483a}
+.vinyl .vc{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.vinyl .vc .ib{background:#1d1a16;color:#e8dec9;width:42px;height:42px;padding:11px}
+.vinyl .vc .ib.heart{background:none;color:#5f5340}
+.vinyl .vc .ib.heart.on{color:#c9402b}
+.vinyl .vc .pp{width:56px;height:56px;padding:15px}
+.vinyl .hint{position:absolute;left:340px;top:318px;font-size:11px;color:#5f5340}
+
+/* ===== 2 · CASSETTE ===== */
+.stage.s2{background:repeating-linear-gradient(90deg,#6b4a30 0 38px,#62432b 38px 40px),#6b4a30}
+.cas{width:520px;height:330px;border-radius:20px;background:linear-gradient(180deg,#2e2f34,#202125);box-shadow:0 26px 40px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(255,255,255,.08)}
+.cas .scr{position:absolute;width:10px;height:10px;border-radius:50%;background:#101114;box-shadow:inset 0 0 0 2px #4a4c52}
+.cas .label{position:absolute;left:30px;top:22px;width:460px;height:128px;border-radius:8px;background:#f3eddc;color:#23201a;overflow:hidden}
+.cas .label .st{position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(90deg,var(--c1) 0 55%,var(--c2) 55% 80%,#23201a 80%)}
+.cas .label .hw{font-family:"Bradley Hand","Marker Felt","Segoe Print","Comic Sans MS",cursive}
+.cas .label .t{position:absolute;left:20px;top:26px;right:130px;font-size:32px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cas .label .a{position:absolute;left:20px;top:68px;right:130px;font-size:20px;color:#5a5446;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cas .label .ln{position:absolute;left:20px;right:20px;bottom:30px;height:1px;background:#cfc7b0}
+.cas .label .meta{position:absolute;left:20px;right:20px;bottom:8px;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#575141;font-weight:600}
+.cas .label .side{position:absolute;right:18px;top:26px;width:92px;height:92px;border-radius:50%;border:2px solid #23201a;display:grid;place-items:center;text-align:center;transform:rotate(-8deg)}
+.cas .label .side b{font-size:34px;line-height:1}
+.cas .label .side small{display:block;font-size:11px;letter-spacing:.1em;font-weight:700}
+.cas .win{position:absolute;left:30px;top:162px;width:460px;height:96px;border-radius:12px;background:#0e0f12;box-shadow:inset 0 0 0 2px #3b3d43,inset 0 6px 14px rgba(0,0,0,.6);overflow:hidden}
+.cas .win::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.1),transparent 40%);pointer-events:none}
+.cas .pack{position:absolute;top:48px;border-radius:50%;background:radial-gradient(circle,#4a362b 0 60%,#33241c 100%);transform:translate(-50%,-50%);transition:width .5s linear,height .5s linear}
+.cas .hub{position:absolute;top:48px;width:34px;height:34px;margin:-17px;border-radius:50%;background:repeating-conic-gradient(#ececec 0 22deg,#0e0f12 22deg 60deg);animation:spin 1.3s linear infinite}
+.cas .hub::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#0e0f12}
+.cas .strip{position:absolute;left:110px;width:240px;bottom:7px;height:3px;background:#33241c}
+.cas .ctr{position:absolute;left:182px;top:30px;width:96px;height:36px;border-radius:5px;background:#050506;display:flex;justify-content:center;gap:3px;align-items:center;box-shadow:inset 0 0 0 1.5px #3b3d43}
+.cas .ctr span{width:19px;height:26px;border-radius:3px;background:linear-gradient(180deg,#232427,#0b0b0c 50%,#232427);color:#f1f1f1;font:700 19px/26px ui-monospace,Menlo,monospace;text-align:center}
+.cas .win .hintc{position:absolute;left:0;right:0;top:4px;text-align:center;font-size:11px;color:#9a9ea6;letter-spacing:.08em;text-transform:uppercase}
+.cas .vu{position:absolute;top:268px;width:120px;height:54px;border-radius:8px 8px 4px 4px;background:linear-gradient(90deg,#efe3c2 0 68%,#d96a4a 68%);overflow:hidden;box-shadow:inset 0 0 0 2px #151619}
+.cas .vu::before{content:"";position:absolute;left:8px;right:8px;top:8px;height:34px;border-radius:60px 60px 0 0;border:2px solid rgba(35,32,26,.5);border-bottom:0}
+.cas .vu .nd{position:absolute;left:59px;bottom:-3px;width:2px;height:44px;background:#23201a;transform-origin:bottom center;transform:rotate(-40deg);border-radius:2px}
+.cas .vu small{position:absolute;left:8px;bottom:4px;font-size:11px;font-weight:700;color:#23201a}
+.cas .keys{position:absolute;left:158px;top:266px;width:204px;display:flex;gap:6px}
+.cas .key{width:36px;height:50px;border-radius:4px 4px 6px 6px;background:linear-gradient(180deg,#d2d2d6,#9c9da3);box-shadow:0 4px 0 #4d4e54,0 5px 6px rgba(0,0,0,.4);display:grid;place-items:center;color:#1c1d20;transition:transform .08s,box-shadow .08s}
+.cas .key:active,.cas .key.dn{transform:translateY(3px);box-shadow:0 1px 0 #4d4e54}
+.cas .key svg{width:20px;height:20px;fill:currentColor}
+.cas .key.rec{color:#b3261e}.cas .key.rec.on{background:linear-gradient(180deg,#f0b8b3,#cf5c53)}
+.cas .key.sp{background:linear-gradient(180deg,#d2d2d6,#9c9da3)}
+
+/* ===== 3 · ORBIT ===== */
+.stage.s3{background:#07080c}
+.orbit{width:460px;padding:20px 20px 26px;border-radius:32px;background:color-mix(in srgb,var(--c1) 14%,#0b0d13);color:#f3f4f6;display:flex;flex-direction:column;align-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.orbit .ring{position:relative;width:420px;height:420px}
+.orbit .ring svg{position:absolute;inset:0}
+.orbit .art{position:absolute;left:110px;top:110px;width:200px;height:200px;border-radius:50%;display:grid;place-items:center;font:12px/1.2 Georgia,serif;letter-spacing:.06em;color:rgba(255,255,255,.9);text-align:center;padding:30px;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer;overflow:hidden}
+.orbit .art .go{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);opacity:0;transition:opacity .2s}
+.orbit .art:hover .go,.paused .orbit .art .go,.orbit.paused .art .go{opacity:1}
+.orbit .art .go svg{width:54px;height:54px;fill:#fff}
+.orbit .art .go .i-pause{display:none}.orbit .art:hover .go .i-pause{display:block}.orbit .art:hover .go .i-play{display:none}
+.orbit.paused .art:hover .go .i-play{display:block}.orbit.paused .art:hover .go .i-pause{display:none}
+.orbit .t{font-size:30px;font-weight:700;letter-spacing:-.03em;margin-top:2px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orbit .a{font-size:16px;color:rgba(255,255,255,.62);margin-top:2px}
+.orbit .tl{display:flex;gap:14px;align-items:baseline;margin-top:12px;font-size:13px;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums}
+.orbit .tl b{font-size:20px;color:#fff;font-weight:650}
+.orbit .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:18px}
+.orbit .chip{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px}
+.orbit .chip small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.68);font-weight:600}
+.orbit .chip b{display:block;font-size:20px;font-weight:650;margin-top:2px;letter-spacing:-.02em}
+.orbit .chip .en{display:flex;gap:3px;margin-top:8px}
+.orbit .chip .en i{flex:1;height:6px;border-radius:2px;background:rgba(255,255,255,.18)}
+.orbit .chip .en i.on{background:var(--c1)}
+.orbit .oc{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:16px}
+.orbit .oc .ib{color:rgba(255,255,255,.7);width:38px;height:38px}
+.orbit .oc .ib.heart.on{color:var(--c1)}
+.orbit .oc .pp{width:62px;height:62px;padding:17px;background:var(--c1);color:#0b0d13}
+
+/* ===== 4 · SUNSET ===== */
+.stage.s4{background:#0b0c10}
+.sun{width:700px;height:420px;border-radius:32px;overflow:hidden;color:#fff;box-shadow:0 24px 48px rgba(0,0,0,.5)}
+.sun .sky{position:absolute;inset:0}
+.sun .stars{position:absolute;left:0;right:0;top:0;height:300px;opacity:0;
+ background:radial-gradient(1.5px 1.5px at 8% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 19% 62%,#fff,transparent),radial-gradient(2px 2px at 31% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 44% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 56% 18%,#fff,transparent),radial-gradient(2px 2px at 67% 52%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 28%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 64%,#fff,transparent),radial-gradient(1.5px 1.5px at 96% 16%,#fff,transparent)}
+.sun .cloud{position:absolute;height:26px;border-radius:50%;filter:blur(12px);opacity:.55}
+.sun .halo{position:absolute;width:420px;height:420px;margin:-210px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,150,.65),transparent 62%)}
+.sun .orb{position:absolute;width:84px;height:84px;margin:-42px;border-radius:50%}
+.sun .hills{position:absolute;left:0;top:246px;width:700px;height:54px}
+.sun .sea{position:absolute;left:0;right:0;top:300px;bottom:0;overflow:hidden}
+.sun .refl{position:absolute;top:0;width:90px;height:100%;margin-left:-45px;
+ background:repeating-linear-gradient(to bottom,var(--sc) 0 3px,transparent 3px 9px);
+ -webkit-mask-image:linear-gradient(to bottom,#000,transparent 85%);mask-image:linear-gradient(to bottom,#000,transparent 85%)}
+.sun .hz{position:absolute;left:36px;right:36px;top:292px;height:16px}
+.sun .hz::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;border-radius:1px;background:rgba(255,255,255,.3)}
+.sun .hz i{position:absolute;left:0;top:7px;height:2px;border-radius:1px;background:#fff}
+.sun .scrim{position:absolute;left:0;top:0;width:480px;height:200px;background:linear-gradient(90deg,rgba(8,10,30,.32),transparent)}
+.sun .kick{position:absolute;left:36px;top:28px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;opacity:.9}
+.sun .t{position:absolute;left:34px;top:48px;width:470px;font-size:58px;font-weight:200;letter-spacing:-.03em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sun .a{position:absolute;left:36px;top:118px;font-size:18px;letter-spacing:.02em;opacity:.92}
+.sun .pol{position:absolute;right:36px;top:24px;width:132px;padding:8px 8px 28px;background:#f7f3ea;transform:rotate(3deg);box-shadow:0 8px 18px rgba(0,0,0,.35);color:#2b2620}
+.sun .pol .art{width:116px;height:116px;display:grid;place-items:center;font:9px/1.2 Georgia,serif;letter-spacing:.06em;color:rgba(255,255,255,.9);text-align:center;padding:10px}
+.sun .pol span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:14px "Bradley Hand","Marker Felt","Segoe Print",cursive}
+.sun .pill{position:absolute;left:36px;right:36px;bottom:22px;height:58px;border-radius:29px;background:rgba(8,10,34,.38);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);display:flex;align-items:center;padding:0 20px;gap:10px}
+.sun .pill .tm{font-size:13px;font-variant-numeric:tabular-nums;width:130px;opacity:.9}
+.sun .pill .tm.r{text-align:right}
+.sun .pill .mid{flex:1;display:flex;justify-content:center;align-items:center;gap:6px}
+.sun .pill .ib{width:36px;height:36px}
+.sun .pill .ib.heart.on{color:#ffb4a0}
+.sun .pill .pp{width:46px;height:46px;padding:12px;background:#fff;color:#1b1630}
+</style></head>
+<body>
+<header>
+  <h1>Music design lab 2</h1>
+  <span class="lbl">Track</span>
+  <div class="tracks" id="tracks"></div>
+  <span class="lbl" style="margin-left:auto">Everything is interactive: play, seek, like, skip</span>
+</header>
+
+<main>
+  <!-- 1 -->
+  <section class="sec">
+    <h2><em>01</em>Pressing</h2>
+    <p>The card is a record player. The tonearm is the progress bar: it drifts inward from the outer groove as the song plays, and lifts off when paused. Click the grooves to drop the needle anywhere. New data: side, track no., 33⅓ RPM, time left on the side.</p>
+    <div class="stage s1"><div class="d vinyl paused" id="d1">
+      <div class="disc spins" data-seek="vinyl"><div class="lab"><small class="top">A</small><b class="ti"></b><small class="bot">33⅓</small><i></i></div></div>
+      <div class="shine"></div>
+      <div class="sleeve art"><span class="ct"></span><svg class="spg" viewBox="0 0 24 24"><use href="#spot"/></svg></div>
+      <svg class="arm" viewBox="0 0 40 310"><rect x="13" y="6" width="14" height="24" rx="3" fill="#6d665a"/><line x1="20" y1="40" x2="20" y2="286" stroke="#4a463f" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="40" r="16" fill="#b9b2a2"/><circle cx="20" cy="40" r="6" fill="#4a463f"/><path d="M13 282h14l-3 22h-8z" fill="#23201a"/></svg>
+      <div class="info"><div class="kick"><span class="sd"></span></div><div class="t ti"></div><div class="a ar"></div></div>
+      <div class="hint">Click the grooves to drop the needle</div>
+      <div class="foot">
+        <div class="cnt"><b class="cur"></b><span class="remside"></span></div>
+        <div class="vc">
+          <button class="ib heart like" data-act="like" title="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+          <button class="ib" data-act="prev" title="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+          <button class="ib pp" data-act="pp" title="Play / pause"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></button>
+          <button class="ib" data-act="next" title="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+          <svg class="spg" viewBox="0 0 24 24"><use href="#spot"/></svg>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 2 -->
+  <section class="sec">
+    <h2><em>02</em>Mixtape</h2>
+    <p>A cassette with a handwritten label. The tape physically moves from the left reel to the right as the song plays, so progress is how much tape is left. Click the window to scrub. New data: mechanical tape counter, live VU needles, "Side A", C-60 label, depressing transport keys.</p>
+    <div class="stage s2"><div class="d cas paused" id="d2">
+      <i class="scr" style="left:12px;top:12px"></i><i class="scr" style="right:12px;top:12px"></i><i class="scr" style="left:12px;bottom:12px"></i><i class="scr" style="right:12px;bottom:12px"></i>
+      <div class="label"><div class="st"></div>
+        <div class="t hw ti"></div><div class="a hw ar"></div>
+        <div class="side hw"><div><b class="no"></b><small>SIDE A</small></div></div>
+        <div class="ln"></div><div class="meta"><span>C-60 · Type II</span><span><span class="cur"></span> / <span class="tot"></span></span></div>
+      </div>
+      <div class="win" data-seek="x" title="Click to scrub the tape">
+        <div class="hintc">Tape position</div>
+        <div class="strip"></div>
+        <div class="pack" id="pkL" style="left:110px"></div><div class="hub spins" style="left:110px"></div>
+        <div class="pack" id="pkR" style="left:350px"></div><div class="hub spins" style="left:350px"></div>
+        <div class="ctr" id="ctr"></div>
+      </div>
+      <div class="vu" style="left:30px"><div class="nd" id="vuL"></div><small>L</small></div>
+      <div class="vu" style="left:370px"><div class="nd" id="vuR"></div><small>R</small></div>
+      <div class="keys">
+        <button class="key rec like" data-act="like" title="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+        <button class="key" data-act="prev" title="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+        <button class="key pp" data-act="pp" title="Play / pause"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></button>
+        <button class="key" data-act="next" title="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+        <span class="key sp"><svg class="spg" viewBox="0 0 24 24" style="width:24px;height:24px"><use href="#spot"/></svg></span>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="sec">
+    <h2><em>03</em>Orbit</h2>
+    <p>The artwork becomes a planet and the progress bar becomes a ring of audio bars that wrap around it. Bars you've heard are lit in the artwork's colour and everything dances to a live spectrum. Click the ring to seek, click the art to play or pause. New data: BPM, key, energy, and the colour taken from the cover.</p>
+    <div class="stage s3"><div class="d orbit paused" id="d3">
+      <div class="ring" data-seek="ring">
+        <svg viewBox="0 0 420 420" id="bars"></svg>
+        <div class="art" data-act="pp" id="orbArt"><span class="ct"></span><div class="go"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></div></div>
+      </div>
+      <div class="t ti"></div><div class="a ar"></div>
+      <div class="tl"><b class="cur"></b><span>of <span class="tot"></span></span><span>·</span><span>−<span class="rem"></span></span></div>
+      <div class="chips">
+        <div class="chip"><small>BPM</small><b class="bpm"></b></div>
+        <div class="chip"><small>Key</small><b class="key"></b></div>
+        <div class="chip"><small>Energy</small><div class="en" id="en"></div></div>
+      </div>
+      <div class="oc">
+        <button class="ib heart like" data-act="like" title="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+        <button class="ib" data-act="prev" title="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+        <button class="ib pp" data-act="pp" title="Play / pause"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></button>
+        <button class="ib" data-act="next" title="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+        <svg class="spg" viewBox="0 0 24 24"><use href="#spot"/></svg>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="sec">
+    <h2><em>04</em>Golden hour</h2>
+    <p>The song is a day ending. The sun is the playhead: it travels across the sky and sinks into the sea as the track finishes, while the sky shifts from daylight to dusk to stars. The artwork is a polaroid pinned to the scene. Click the horizon to seek. New data: "time until dusk", a sky that is the progress, and a sun that reflects on the water.</p>
+    <div class="stage s4"><div class="d sun paused" id="d4">
+      <div class="sky" id="sky"></div><div class="stars" id="stars"></div>
+      <div class="cloud" style="left:90px;top:170px;width:200px"></div><div class="cloud" style="left:430px;top:120px;width:160px"></div>
+      <div class="halo" id="halo"></div><div class="orb" id="orb"></div>
+      <svg class="hills" viewBox="0 0 700 54" preserveAspectRatio="none"><path id="hills" d="M0 54V30Q60 8 130 24T260 22Q330 6 400 26T540 20Q620 8 700 28V54z"/></svg>
+      <div class="sea" id="sea" data-seek="x"><div class="refl" id="refl"></div></div>
+      <div class="scrim"></div>
+      <div class="hz" data-seek="x" title="Click to move the sun"><i id="hzFill"></i></div>
+      <div class="kick">Now playing · <span id="phase"></span></div>
+      <div class="t ti"></div><div class="a ar"></div>
+      <div class="pol"><div class="art"><span class="ct"></span></div><span class="polc"></span></div>
+      <div class="pill">
+        <span class="tm"><span class="cur"></span> / <span class="tot"></span></span>
+        <div class="mid">
+          <button class="ib heart like" data-act="like" title="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+          <button class="ib" data-act="prev" title="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+          <button class="ib pp" data-act="pp" title="Play / pause"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></button>
+          <button class="ib" data-act="next" title="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+          <svg class="spg" viewBox="0 0 24 24"><use href="#spot"/></svg>
+        </div>
+        <span class="tm r" id="dusk"></span>
+      </div>
+    </div></div>
+  </section>
+</main>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="spot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1ed760"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M5.3 8.5c4.3-1.2 9.2-.8 13.5 1.5" stroke-width="2"/><path d="M6 12.1c3.6-1 7.4-.7 10.9 1.2" stroke-width="1.7"/><path d="M6.6 15.4c2.8-.8 5.6-.5 8.4.9" stroke-width="1.4"/></g></symbol>
+</defs></svg>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const x=hex(a),y=hex(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+
+const TR=[
+ {t:'Sunsetz',a:'Cigarettes After Sex',len:215,bpm:92,key:'F♯ min',en:.38,bg:'#141515',c1:'#e9e4d8',c2:'#8f8a7e',mono:true},
+ {t:'Brothers in Arms',a:'Dire Straits',len:415,bpm:64,key:'B♭ maj',en:.3,bg:'linear-gradient(160deg,#2bb3ff,#1b4b9b 60%,#0b1a3a)',c1:'#4cc2ff',c2:'#1b4b9b'},
+ {t:'Midnight City',a:'M83',len:243,bpm:105,key:'A♭ min',en:.86,bg:'linear-gradient(160deg,#ff7ac6,#a22a8a 55%,#2a0f4a)',c1:'#ff5fb0',c2:'#a22a8a'},
+ {t:'Nights',a:'Frank Ocean',len:307,bpm:90,key:'D min',en:.55,bg:'linear-gradient(160deg,#ffd166,#e07a1f 55%,#5a2a0b)',c1:'#ffb347',c2:'#e07a1f'},
+ {t:'Dreams',a:'Fleetwood Mac',len:257,bpm:120,key:'F maj',en:.62,bg:'linear-gradient(160deg,#a8e063,#2e7d4f 55%,#0e2a22)',c1:'#8be28b',c2:'#2e7d4f'}
+];
+const S={i:0,pos:182,playing:true,liked:true,t0:0};
+const T=()=>TR[S.i];
+
+// track chips
+TR.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.t;b.onclick=()=>{S.i=i;S.pos=i?0:182;render()};b.dataset.i=i;$('#tracks').appendChild(b)});
+
+// build static bits
+$('#ctr').innerHTML='<span></span><span></span><span></span><span></span>';
+const N=96, NS='http://www.w3.org/2000/svg', bars=[];
+for(let i=0;i<N;i++){const l=document.createElementNS(NS,'line');l.setAttribute('stroke-width','3.2');l.setAttribute('stroke-linecap','round');$('#bars').appendChild(l);bars.push(l)}
+const dot=document.createElementNS(NS,'circle');dot.setAttribute('r','5');dot.setAttribute('fill','#fff');$('#bars').appendChild(dot);
+$('#en').innerHTML='<i></i><i></i><i></i><i></i><i></i>';
+
+function seekFrom(el,e){
+  const m=el.dataset.seek, r=el.getBoundingClientRect(); let p;
+  if(m==='ring'){const cx=r.left+r.width/2, cy=r.top+r.height/2; let a=Math.atan2(e.clientY-cy,e.clientX-cx)+Math.PI/2; if(a<0)a+=Math.PI*2; p=a/(Math.PI*2)}
+  else if(m==='vinyl'){const d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2)); p=(150-d)/94}
+  else if(el.classList.contains('hz')||el.id==='sea'){const s=$('#d4').getBoundingClientRect(); p=(e.clientX-s.left-36)/628}
+  else p=(e.clientX-r.left)/r.width;
+  S.pos=clamp(p)*T().len; render();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');
+  if(b){const a=b.dataset.act,n=TR.length;
+    if(a==='pp')S.playing=!S.playing;
+    if(a==='like')S.liked=!S.liked;
+    if(a==='next'){S.i=(S.i+1)%n;S.pos=0}
+    if(a==='prev'){if(S.pos>3)S.pos=0;else{S.i=(S.i+n-1)%n;S.pos=0}}
+    render();return}
+  const sk=e.target.closest('[data-seek]'); if(sk)seekFrom(sk,e);
+});
+setInterval(()=>{if(S.playing){S.pos+=.25;if(S.pos>=T().len){S.i=(S.i+1)%TR.length;S.pos=0}render()}},250);
+
+const set=(sel,txt)=>$$(sel).forEach(e=>e.textContent=txt);
+
+function render(){
+  const t=T(), p=S.pos/t.len, rem=t.len-S.pos;
+  document.documentElement.style.setProperty('--c1',t.c1);
+  document.documentElement.style.setProperty('--c2',t.c2);
+  $$('#tracks button').forEach(b=>b.classList.toggle('on',+b.dataset.i===S.i));
+  $$('.art').forEach(e=>e.style.background=t.bg);
+  set('.ct',t.mono?t.a.toUpperCase():'');
+  set('.ti',t.t);set('.ar',t.a);set('.cur',fmt(S.pos));set('.tot',fmt(t.len));set('.rem',fmt(rem));
+  set('.bpm',t.bpm);set('.key',t.key);set('.no','№'+(S.i+1));
+  $$('.d').forEach(d=>d.classList.toggle('paused',!S.playing));
+  $$('.like').forEach(b=>b.classList.toggle('on',S.liked));
+
+  // 1 · vinyl
+  $('#d1 .arm').style.transform=`rotate(${S.playing?30+18*p:14}deg)`;
+  $('#d1 .lab').style.background=t.c1;
+  $('#d1 .sd').textContent=`Side A · Track ${S.i+1} · 33⅓ RPM`;
+  $('#d1 .remside').textContent=`−${fmt(rem)} left on side`;
+
+  // 2 · cassette
+  const pl=20+24*(1-p), pr=20+24*p;
+  $('#pkL').style.width=$('#pkL').style.height=pl*2+'px';
+  $('#pkR').style.width=$('#pkR').style.height=pr*2+'px';
+  const dg=String(Math.floor(S.pos)).padStart(4,'0');
+  $$('#ctr span').forEach((s,i)=>s.textContent=dg[i]);
+
+  // 3 · orbit colours / chips
+  $$('#en i').forEach((e,i)=>e.classList.toggle('on',i<Math.round(t.en*5)));
+
+  // 4 · sunset
+  const stops=[['#2d5a8e','#d9825b','#f2b66d'],['#5b3a8a','#e0587a','#ff9a5a'],['#080b24','#2a2060','#8a3f6e']];
+  let a,b,u; if(p<.55){a=0;b=1;u=p/.55}else{a=1;b=2;u=(p-.55)/.45}
+  const [top,mid,hor]=[0,1,2].map(k=>mix(stops[a][k],stops[b][k],u));
+  $('#sky').style.background=`linear-gradient(to bottom,${top} 0%,${mid} 55%,${hor} 100%)`;
+  $('#sea').style.background=`linear-gradient(to bottom,${mix(hor,'#0a1030',.45)},${mix(hor,'#0a1030',.88)})`;
+  $('#hills').setAttribute('fill',mix(top,'#05070f',.72));
+  $('#stars').style.opacity=clamp((p-.55)/.35);
+  const sx=36+628*p, sy=175+165*Math.pow(p,1.5), sc=mix('#fff1b8','#ff5a36',clamp(p*1.15));
+  const orb=$('#orb'),halo=$('#halo');
+  orb.style.left=halo.style.left=sx+'px';orb.style.top=halo.style.top=sy+'px';
+  orb.style.background=sc;halo.style.opacity=1-.45*p;
+  const rf=$('#refl');rf.style.left=sx+'px';rf.style.setProperty('--sc',sc);rf.style.opacity=clamp(1-(p-.88)*8);
+  $('#hzFill').style.width=(628+0)*p+'px';
+  $('#phase').textContent=p<.3?'Golden hour':p<.7?'Sunset':p<.92?'Dusk':'Nightfall';
+  $('#dusk').textContent=p<.97?`${fmt(rem)} until dark`:'Night';
+  set('.polc',`№${S.i+1} · ${fmt(t.len)}`);
+}
+
+// animation frame: spectrum + VU
+let lvl=0;
+function frame(ts){
+  const t=ts/1000, p=S.pos/T().len, tr=T();
+  lvl+=((S.playing?1:0)-lvl)*.08;
+  const bass=S.playing?(.5+.5*Math.sin(t*(tr.bpm/60)*Math.PI*2)):0;
+  for(let i=0;i<N;i++){
+    const j=i<N/2?i:N-1-i, env=1-.55*(j/(N/2));
+    const v=(Math.sin(t*2.1+j*.53)+Math.sin(t*3.3-j*.21)+Math.sin(t*1.3+j*.9))/6+.5;
+    const len=5+ (4+36*env*(.35+.65*v)*(.5+.5*tr.en+ .25*bass))*lvl + (1-lvl)*5*(.5+.5*Math.sin(j*.9));
+    const ang=-Math.PI/2+i/N*Math.PI*2, r0=114;
+    const x1=210+Math.cos(ang)*r0,y1=210+Math.sin(ang)*r0,x2=210+Math.cos(ang)*(r0+len),y2=210+Math.sin(ang)*(r0+len);
+    const l=bars[i];l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+    l.setAttribute('stroke',i/N<=p?tr.c1:'rgba(255,255,255,.22)');
+  }
+  const pa=-Math.PI/2+p*Math.PI*2;dot.setAttribute('cx',210+Math.cos(pa)*106);dot.setAttribute('cy',210+Math.sin(pa)*106);
+  $('#orbArt').style.transform=`scale(${1+.025*bass*lvl})`;
+  const vl=.12+lvl*(.28+.45*(.5+.5*Math.sin(t*5.1))*tr.en+.2*bass), vr=.12+lvl*(.28+.45*(.5+.5*Math.sin(t*4.3+1))*tr.en+.2*bass);
+  $('#vuL').style.transform=`rotate(${-42+clamp(vl)*84}deg)`;
+  $('#vuR').style.transform=`rotate(${-42+clamp(vr)*84}deg)`;
+  requestAnimationFrame(frame);
+}
+render();requestAnimationFrame(frame);
+</script>
+</body></html>

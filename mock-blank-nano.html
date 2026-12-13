@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blank Design Lab</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; font: 14px/1.4 -apple-system, "SF Pro Text", system-ui, sans-serif; background: #15151a; color: #eee; padding: 24px; }
+  .bar { display: flex; gap: 8px; align-items: center; margin-bottom: 20px; }
+  .bar h1 { font-size: 15px; font-weight: 600; margin-right: auto; }
+  .bar button { font: inherit; font-size: 12px; padding: 5px 12px; border-radius: 8px; border: 0; background: #2a2a32; color: #eee; cursor: pointer; }
+  .bar button.on { background: #eee; color: #111; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tabs button { font: inherit; font-size: 12px; padding: 5px 12px; border-radius: 8px; border: 0; background: #2a2a32; color: #bbb; cursor: pointer; }
+  .tabs button.on { background: #eee; color: #111; }
+  .page[data-pg]:not([data-pg="Main"]) > .hm.d1 { display: none; }
+  .pgl { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--mut); }
+  .page[data-pg]:not([data-pg="Main"]):not([data-pg="Spotify"]):not([data-pg="Wifi/VPN"]):not([data-pg="AI Usage"]) .pgl { display: flex; }
+  body:has(#page[data-pg="Spotify"]) > #demo,
+  body:has(#page[data-pg="AI Usage"]) > #demo,
+  body:has(#page[data-pg="Wifi/VPN"]) > #demo { display: none !important; }
+  .pgp { display: none; position: absolute; inset: 0; padding: 12px; overflow-x: auto; }
+  .pgp::-webkit-scrollbar { display: none; }
+  .page[data-pg="Spotify"] .pgp { display: flex; gap: 16px; }
+  .pgw { display: none; }
+  .page[data-pg="Wifi/VPN"] .pgw { display: grid; position: absolute; inset: 0; padding: 12px; grid-template-columns: repeat(2, 378.66px); gap: 16px; align-content: start; }
+  .pgw .card { padding: 11px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .pgw .net { display: grid; grid-template-columns: 1.2fr 0.5px 0.8fr; gap: 12px; flex: 1 1 0%; align-items: stretch; }
+  .pgw .net > div { display: flex; flex-direction: column; justify-content: space-between; }
+  .pgp .mus { flex: 0 0 196px; width: 196px; height: 319px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .pga { display: none; }
+  .page[data-pg="AI Usage"] .pga { display: grid; position: absolute; inset: 0; padding: 12px; grid-template-columns: repeat(2, 378.66px); gap: 16px; align-content: start; overflow-y: auto; }
+  .pga .card { padding: 11px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .pga .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1 1 0%; margin-top: 8px; }
+  .pga .pair > div { display: flex; flex-direction: column; justify-content: space-between; }
+
+  /* AI Usage — variant A: session gauge + weekly trend */
+  .pga .aia { padding: 10px 12px; display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 15px; }
+  .pga .aia .rng { position: relative; width: 86px; height: 86px; flex: 0 0 auto; }
+  .pga .aia .rng svg { display: block; width: 86px; height: 86px; }
+  .pga .aia .rt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .pga .aia .rt b { font-size: 24px; font-weight: 650; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .pga .aia .rt b small { font-size: 10.5px; font-weight: 600; color: var(--mut); margin-left: 1px; }
+  .pga .aia .rt em { font-style: normal; font-size: 8px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--mut); }
+  .pga .aia .ac { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 2px 0; }
+  .pga .aia .ah { display: flex; align-items: baseline; justify-content: space-between; }
+  .pga .aia .ah .lb { font-size: 11px; }
+  .pga .aia .ah b { font-size: 15px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .pga .aia .ah b small { font-size: 10px; font-weight: 600; color: var(--mut); }
+  .pga .aia .tr { margin-top: 5px; height: 5px; }
+  .pga .aia .ash { display: flex; justify-content: space-between; font-size: 8.5px; font-weight: 500; color: var(--mut); letter-spacing: 0.02em; }
+  .pga .aia .ash .dim { opacity: 0.75; }
+  .pga .aia .asv { display: block; width: 100%; height: 25px; margin-top: 5px; overflow: visible; }
+  .pga .aia .af { display: flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 500; color: var(--mut); }
+  .pga .aia .af .mk { display: inline-flex; width: 11px; height: 11px; color: var(--cl); }
+  .pga .aia .af .mk svg { width: 100%; height: 100%; }
+  .pga .aia .af .r { margin-left: auto; color: var(--ink); opacity: 0.8; }
+
+  /* AI Usage — variant B: multi-provider limits */
+  .pga .aib { padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 0; }
+  .pga .aib .bh { display: flex; align-items: center; justify-content: space-between; }
+  .pga .aib .bh .lb { font-size: 10px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; }
+  .pga .aib .live { display: inline-flex; align-items: center; gap: 4px; height: 14px; padding: 0 6px; border-radius: 7px; background: var(--track); font-size: 8.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mut); }
+  .pga .aib .live i { width: 5px; height: 5px; border-radius: 50%; background: var(--ok); }
+  .pga .aib .br { display: flex; align-items: center; gap: 8px; height: 21px; }
+  .pga .aib .bi { width: 14px; height: 14px; flex: 0 0 auto; display: inline-flex; color: var(--c); }
+  .pga .aib .bi svg { width: 100%; height: 100%; }
+  .pga .aib .bn { flex: 0 0 96px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; font-size: 11.5px; font-weight: 600; line-height: 11px; white-space: nowrap; }
+  .pga .aib .bn small { font-size: 8.5px; font-weight: 500; line-height: 9px; color: var(--mut); }
+  .pga .aib .bb { flex: 1 1 0; height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+  .pga .aib .bb i { display: block; height: 100%; border-radius: 2px; background: var(--c); }
+  .pga .aib .bv { flex: 0 0 27px; text-align: right; font-size: 11.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .pga .aib .bf { display: flex; justify-content: space-between; font-size: 9px; font-weight: 500; color: var(--mut); }
+  .pga .aib .bf .dim { opacity: 0.75; }
+  .pga .vln { position: absolute; left: 140px; top: 11px; bottom: 11px; width: 0.5px; background: var(--hair); }
+
+  /* ---- Claude usage card studies (Mimo group) — Claude only ---- */
+
+  /* Study 1 · .vdial — radial session gauge + weekly track */
+  .hm .vdial { padding: 11px 12px; display: flex; flex-direction: row; align-items: center; gap: 14px; }
+  .hm .vdial .rng { position: relative; width: 90px; height: 90px; flex: 0 0 auto; }
+  .hm .vdial .rng svg { display: block; width: 90px; height: 90px; overflow: visible; }
+  .hm .vdial .ctr { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .hm .vdial .ctr b { font-size: 27px; font-weight: 650; letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .hm .vdial .ctr b small { font-size: 11px; font-weight: 600; color: var(--mut); margin-left: 1px; }
+  .hm .vdial .ctr em { font-style: normal; font-size: 8px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mut); }
+  .hm .vdial .col { flex: 1 1 0; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; padding: 3px 0; }
+  .hm .vdial .r1 { display: flex; align-items: baseline; justify-content: space-between; }
+  .hm .vdial .r1 .lb { font-size: 11px; }
+  .hm .vdial .r1 b { font-size: 16px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .hm .vdial .r1 b small { font-size: 10px; font-weight: 600; color: var(--mut); margin-left: 1px; }
+  .hm .vdial .tr { height: 5px; }
+  .hm .vdial .r3 { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 500; color: var(--mut); }
+  .hm .vdial .r3 b { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+  .hm .vdial .ft { display: flex; align-items: center; gap: 5px; font-size: 9.5px; font-weight: 500; color: var(--mut); }
+  .hm .vdial .ft .mk { display: inline-flex; width: 12px; height: 12px; flex: 0 0 auto; color: var(--cl); }
+  .hm .vdial .ft .mk svg { width: 100%; height: 100%; }
+  .hm .vdial .chip { margin-left: auto; display: inline-flex; align-items: center; height: 14px; padding: 0 7px; border-radius: 7px;
+                     background: var(--track); color: var(--mut); font-size: 8px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
+
+  /* Study 2 · .vcols — 7-day column chart with average line */
+  .hm .vcols { padding: 11px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .hm .vcols .vh1 { display: flex; align-items: baseline; gap: 5px; }
+  .hm .vcols .vh1 .mk { display: inline-flex; width: 12px; height: 12px; flex: 0 0 auto; align-self: center; color: var(--cl); }
+  .hm .vcols .vh1 .mk svg { width: 100%; height: 100%; }
+  .hm .vcols .vh1 .pn { font-size: 11.5px; font-weight: 650; letter-spacing: -0.01em; }
+  .hm .vcols .vh1 .rt { margin-left: auto; display: flex; align-items: baseline; gap: 7px; }
+  .hm .vcols .vh1 .tag { font-size: 8px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); }
+  .hm .vcols .vh1 .val { font-size: 17px; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .hm .vcols .vh1 .val small { font-size: 9.5px; font-weight: 600; color: var(--mut); margin-left: 2px; letter-spacing: 0; }
+  .hm .vcols .chart { position: relative; display: flex; align-items: flex-end; gap: 30px; height: 34px; border-bottom: 1px solid var(--hair); }
+  .hm .vcols .chart i { position: relative; z-index: 1; flex: 1 1 0; height: var(--h); border-radius: 6px 6px 2px 2px; background: var(--cl); opacity: var(--o, 0.42); }
+  .hm .vcols .chart i.on { opacity: 1; box-shadow: 0 4px 12px -4px var(--cl); }
+  .hm .vcols .chart .avg { position: absolute; left: 0; right: 0; bottom: var(--a); z-index: 0; border-top: 1px dashed var(--mut); opacity: 0.5; }
+  .hm .vcols .days { display: flex; gap: 30px; margin-top: 4px; }
+  .hm .vcols .days span { flex: 1 1 0; text-align: center; font-size: 8.5px; font-weight: 600; color: var(--mut); }
+  .hm .vcols .days span.on { color: var(--ink); font-weight: 700; }
+  .hm .vcols .vf { display: flex; gap: 18px; }
+  .hm .vcols .vf .fs { flex: 1 1 0; min-width: 0; }
+  .hm .vcols .vf .fl { display: flex; align-items: baseline; justify-content: space-between; font-size: 8.5px; font-weight: 700;
+                       letter-spacing: 0.07em; text-transform: uppercase; color: var(--mut); }
+  .hm .vcols .vf .fl b { color: var(--ink); font-size: 9.5px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .hm .vcols .vf .fb { margin-top: 4px; height: 3px; border-radius: 2px; background: var(--track); overflow: hidden; }
+  .hm .vcols .vf .fb i { display: block; height: 100%; border-radius: 2px; background: var(--cl); }
+
+  /* Study 3 · .vheat — monthly heat tape + hero total */
+  .hm .vheat { padding: 11px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .hm .vheat .hh { display: flex; align-items: center; gap: 5px; }
+  .hm .vheat .hh .mk { display: inline-flex; width: 12px; height: 12px; flex: 0 0 auto; color: var(--cl); }
+  .hm .vheat .hh .mk svg { width: 100%; height: 100%; }
+  .hm .vheat .hh .pn { font-size: 11.5px; font-weight: 650; letter-spacing: -0.01em; }
+  .hm .vheat .pill { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; height: 14px; padding: 0 7px; border-radius: 7px;
+                     background: var(--track); color: var(--mut); font-size: 8px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
+  .hm .vheat .pill i { width: 5px; height: 5px; border-radius: 50%; background: var(--ok); }
+  .hm .vheat .hr { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .hm .vheat .hero b { font-size: 31px; font-weight: 650; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .hm .vheat .hero b small { font-size: 13px; font-weight: 600; color: var(--mut); margin-left: 1px; letter-spacing: -0.02em; }
+  .hm .vheat .hero em { display: block; font-style: normal; margin-top: 4px; font-size: 9px; font-weight: 500; color: var(--mut); letter-spacing: 0.02em; }
+  .hm .vheat .mini { display: flex; flex-direction: column; gap: 4px; }
+  .hm .vheat .mini .m { display: flex; align-items: baseline; justify-content: flex-end; gap: 7px; }
+  .hm .vheat .mini .m span { font-size: 8px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--mut); }
+  .hm .vheat .mini .m b { font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; min-width: 31px; text-align: right; }
+  .hm .vheat .tape { display: flex; gap: 3px; }
+  .hm .vheat .tape i { flex: 1 1 0; height: 14px; border-radius: 3px; background: var(--cl); opacity: var(--o, 0.3); }
+  .hm .vheat .tape i.fut { background: var(--track); opacity: 1; }
+  .hm .vheat .tape i.now { opacity: 1; box-shadow: 0 0 0 1.5px var(--card-edge), 0 3px 10px -3px var(--cl); }
+  .hm .vheat .hf { display: flex; justify-content: space-between; font-size: 8.5px; font-weight: 500; color: var(--mut); letter-spacing: 0.02em; }
+
+  /* Wallpaper behind the glass, so translucency has something to show */
+  .desk { position: relative; width: 880px; padding: 40px; border-radius: 16px; overflow: hidden;
+          background: radial-gradient(circle at 20% 20%, #ff9a76 0, transparent 45%), radial-gradient(circle at 80% 70%, #4a49d6 0, transparent 50%), #2b2b3a; }
+  .desk.photo { background: #888 center/cover; }
+
+  /* Notch strip (32pt) + box, matching the app: 800x376 total */
+  .notch { width: 186px; height: 32px; margin: 0 auto; background: #000; border-radius: 0 0 14px 14px; }
+  .box { position: relative; width: 800px; height: 344px; border-radius: 0 0 22px 22px; overflow: hidden;
+         background: rgba(255,255,255,.18); backdrop-filter: blur(30px) saturate(1.6); box-shadow: 0 0 0 .5px rgba(255,255,255,.4), 0 20px 50px rgba(0,0,0,.35); }
+  .box.dark { background: rgba(20,20,24,.55); }
+
+  /* Page area: same 800x343 as the app's web view */
+  .page { position: absolute; inset: 0; height: 343px; font: 14px/1.4 -apple-system, "SF Pro Text", system-ui, sans-serif; -webkit-user-select: none; }
+
+  /* Theme variables copied from HomeHTML.swift */
+  body.v5 .page { --card:rgba(255,255,255,.52); --ink:rgba(15,25,35,.92); --mut:rgba(15,25,35,.58); --track:rgba(15,25,35,.16); --card-edge:rgba(255,255,255,.5); --hair:rgba(15,25,35,.12); --ok:#1a8f3c; --wn:#b85c00; --bad:#d32f2f; --sb:#007aff; color: var(--ink); }
+  body.v6 .page { --card:rgba(255,255,255,.14); --ink:#fff; --mut:rgba(255,255,255,.62); --track:rgba(255,255,255,.22); --card-edge:rgba(255,255,255,.12); --hair:rgba(255,255,255,.14); --ok:#30d158; --wn:#ffb340; --bad:#ff6961; --sb:#0a84ff; color: var(--ink); }
+
+  /* ---- Home page CSS ---- */
+
+* { box-sizing: border-box; margin: 0px; }
+.c1 { position: absolute; inset: 0px; background: linear-gradient(105deg, rgba(255, 154, 118, 0.55) 0%, rgba(201, 75, 109, 0.18) 38%, transparent 70%); }
+.c2 { position: absolute; inset: 0px; display: flex; gap: 18px; padding: 16px 20px; }
+.c2 .row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; margin-top: 6px; }
+.hm { position: absolute; inset: 0px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.hm * { min-width: 0px; }
+.hm .card { position: relative; background: var(--card); border-radius: 14px; box-shadow: 0 0 0 .5px var(--card-edge); overflow: hidden; }
+.hm .lb { display: flex; align-items: center; gap: 5px; height: 13px; font-size: 11px; font-weight: 500; line-height: 13px; color: var(--mut); white-space: nowrap; }
+.hm .lb svg { width: 12px; height: 12px; flex: 0 0 auto; }
+.hm .nm { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 24px; white-space: nowrap; }
+.hm .nm small, .hm .sm { font-size: 11px; font-weight: 500; letter-spacing: 0px; color: var(--mut); }
+.hm .nm small { margin-left: 3px; }
+.hm .sm { line-height: 13px; white-space: nowrap; }
+.hm .t { font-size: 14px; font-weight: 650; letter-spacing: -0.01em; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm .a { font-size: 12px; line-height: 15px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm .tm { display: flex; justify-content: space-between; font-size: 10.5px; line-height: 12px; color: var(--mut); margin-top: 3px; }
+.hm .tr { position: relative; height: 4px; border-radius: 2px; background: var(--track); }
+.hm .tr i { display: block; height: 100%; border-radius: 2px; background: var(--c, var(--ink)); }
+.hm .tr b { position: absolute; top: -2px; bottom: -2px; width: 1.5px; margin-left: -0.75px; background: var(--mut); opacity: 0.75; }
+.hm .tr.seg { display: flex; gap: 1.5px; background: none; }
+.hm .tr.seg i { flex: 0 0 auto; border-radius: 0px; background: var(--c); }
+.hm .tr.seg i:first-child { border-radius: 2px 0px 0px 2px; }
+.hm .tr.seg i:last-child { border-radius: 0px 2px 2px 0px; }
+.hm .cv { display: block; flex: 0 0 auto; box-shadow: rgba(0, 0, 0, 0.3) 0px 1px 4px; }
+.hm .gl { width: 16px; height: 16px; flex: 0 0 auto; display: block; }
+.hm .ib { width: 24px; height: 24px; padding: 5px; display: inline-flex; flex: 0 0 auto; color: var(--mut); }
+.hm .ib svg { width: 100%; height: 100%; fill: currentcolor; }
+.hm .ib.ink { color: var(--ink); }
+.hm .ib.on { color: var(--ok); }
+.hm .pp { width: 30px; height: 30px; border-radius: 50%; padding: 7px; background: var(--playbg); color: var(--playfg); display: inline-flex; flex: 0 0 auto; }
+.hm .pp svg { width: 100%; height: 100%; fill: currentcolor; }
+.hm .ctl { display: flex; align-items: center; justify-content: space-between; margin: 0px -5px; }
+.hm .ctl .gl { margin-right: 5px; }
+.hm .hi { width: 14px; height: 14px; flex: 0 0 auto; fill: none; stroke: currentcolor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hm .hi.f { fill: currentcolor; stroke: none; }
+.hm .bt { position: relative; display: inline-block; flex: 0 0 auto; width: 21px; height: 10px; padding: 1.5px; border-radius: 3.5px; box-shadow: inset 0 0 0 1px var(--mut); }
+.hm .bt::after { content: ""; position: absolute; right: -3px; top: 3px; width: 1.5px; height: 4px; border-radius: 0px 1px 1px 0px; background: var(--mut); }
+.hm .bt i { display: block; height: 100%; border-radius: 1.5px; background: var(--c, var(--ok)); }
+.hm .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex: 0 0 auto; }
+.hm .dot.off { background: var(--bad); }
+.hm .vh { width: 0.5px; align-self: stretch; background: var(--hair); flex: 0 0 auto; }
+.hm .dn { color: var(--nord); }
+.hm .cl { color: var(--cl); }
+.hm .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hm .v { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.hm .v small { font-weight: 500; color: var(--mut); font-size: 11px; margin-left: 2px; }
+.hm .ar { display: inline-flex; width: 10px; height: 10px; }
+.hm .ar svg { width: 100%; height: 100%; fill: none; stroke: currentcolor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hm .up svg { transform: rotate(180deg); }
+.d1 { padding: 12px; display: grid; grid-template-columns: 196px repeat(3, 1fr); grid-template-rows: 1.3fr 1fr 1fr; gap: 8px; }
+.d1 .mus { grid-row: 1 / 4; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; }
+.d1 .c2 { grid-column: 2 / 4; }
+.d1 .c1 { grid-column: 4; }
+.d1 .card:not(.mus) { padding: 11px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+.d1 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1 1 0%; margin-top: 8px; }
+.d1 .pair > div { display: flex; flex-direction: column; justify-content: space-between; }
+.d1 .stk { display: flex; flex-direction: column; justify-content: space-between; flex: 1 1 0%; margin-top: 6px; }
+.d1 .stk > div { display: flex; flex-direction: column; gap: 4px; }
+.d1 .net { display: grid; grid-template-columns: 1.2fr 0.5px 0.8fr; gap: 12px; flex: 1 1 0%; align-items: stretch; }
+.d1 .net > div { display: flex; flex-direction: column; justify-content: space-between; }
+.d1 .devs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex: 1 1 0%; margin-top: 6px; }
+.d1 .devs > div { display: flex; flex-direction: column; justify-content: space-between; }
+.d1 .srv { display: flex; flex-direction: column; justify-content: space-between; flex: 1 1 0%; margin-top: 6px; font-size: 11.5px; }
+.d1 .srv .row span:first-child { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.d1 .srv .row span:last-child { color: var(--mut); font-size: 11px; }
+body.v5 { --ph:rgba(255,255,255,.24); --card:rgba(255,255,255,.52); --ink:rgba(15,25,35,.92); --mut:rgba(15,25,35,.58); --track:rgba(15,25,35,.16); --fill:rgba(15,25,35,.9); --playbg:rgba(15,25,35,.92); --playfg:#fff; --card-edge:rgba(255,255,255,.5); --sb:#007aff; --hair:rgba(15,25,35,.12); --cl:#c2491d; --cx:#4a49d6; --ok:#1a8f3c; --wn:#b85c00; --bad:#d32f2f; --nord:#2f6bff; }
+body.v6 { --ph:rgba(255,255,255,.07); --card:rgba(255,255,255,.14); --ink:#fff; --mut:rgba(255,255,255,.62); --track:rgba(255,255,255,.22); --fill:#1ed760; --playbg:#fff; --playfg:#111; --card-edge:rgba(255,255,255,.12); --sb:#0a84ff; --hair:rgba(255,255,255,.14); --cl:#ff9d78; --cx:#a9aaff; --ok:#30d158; --wn:#ffb340; --bad:#ff6961; --nord:#6f9bff; }
+*,*::before,*::after{cursor:default!important}
+#cp{position:absolute;right:12px;top:54px;bottom:12px;width:286px;z-index:30;display:none;flex-direction:column;padding:10px 6px 6px;border-radius:14px;background:var(--pop);box-shadow:0 0 0 .5px var(--card-edge),0 10px 30px rgba(0,0,0,.28)}
+body.v5{--pop:rgba(244,247,250,.98)}body.v6{--pop:rgba(44,44,48,.98)}
+.cph{display:flex;justify-content:space-between;align-items:center;padding:0 8px 6px;font-size:12px;font-weight:600}.cpx{font-size:16px;line-height:14px;color:var(--mut);cursor:pointer;padding:0 2px}
+#cprc{display:none;justify-content:space-between;padding:0 6px 8px;margin-bottom:4px;border-bottom:.5px solid var(--track)}#cprc .ch{flex:1 1 0;height:30px;line-height:30px;text-align:center;border-radius:8px;font-size:19px;cursor:pointer}#cprc .ch:hover{background:var(--track)}#cprc .ch.on{background:var(--track)}
+#cpl{flex:1 1 0;overflow-y:auto;overscroll-behavior:contain}#cpl::-webkit-scrollbar{width:0}
+#cpl .cr{display:flex;align-items:center;gap:8px;height:26px;padding:0 8px;border-radius:7px;font-size:12.5px;cursor:pointer}#cpl .cr:hover{background:var(--track)}
+#cpl .cr .fl{font-size:14px;width:20px;text-align:center}#cpl .cr .ck{margin-left:auto;width:6px;height:6px;border-radius:3px;background:#34c759}
+#cpl .em{padding:14px 8px;font-size:11.5px;color:var(--mut)}
+#nCountry.pk{cursor:pointer}#nCountry.pk::after{content:"";display:inline-block;width:5px;height:5px;margin:0 0 3px 6px;border:solid var(--mut);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.vbtn{height:16px;line-height:16px;padding:0 8px;border-radius:8px;background:var(--track);color:var(--ink);font-size:10.5px;font-weight:600;cursor:pointer}.vbtn.run{opacity:.55;cursor:default}.hm .ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.spd{display:flex;flex-direction:column;gap:5px}
+.spd .r{display:flex;align-items:center;gap:5px;font-size:16px;font-weight:600;letter-spacing:-.02em;line-height:20px;white-space:nowrap}
+.spd b{font-weight:600}
+.spd small{font-size:11px;font-weight:500;color:var(--mut);letter-spacing:0;margin-left:-1px}
+.spd .k{width:36px;font-size:10.5px;font-weight:500;color:var(--mut);letter-spacing:0;flex:none}
+.spd .btn{height:18px;line-height:18px;border-radius:9px;text-align:center;background:var(--track);color:var(--ink);font-weight:600;cursor:pointer}
+.spd .btn.run{opacity:.6;cursor:default}
+.spd .dim{opacity:.45}
+.devs .dn1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hm .none{font-size:11.5px;color:var(--mut)}#pp,#prev,#next,#seek{cursor:pointer}.off1{opacity:.45}
+</style>
+</head>
+<body class="v5">
+
+<div class="bar">
+  <h1>Blank Design Lab</h1>
+  <button id="th" class="on">Light glass (v5)</button>
+  <button id="bg">Wallpaper</button>
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="on">Main</button>
+  <button>Spotify</button>
+  <button>AI Usage</button>
+  <button>Wifi/VPN</button>
+  <button>Telemetry + Storage</button>
+  <button>Devices</button>
+  <button>Dev Servers</button>
+</div>
+
+<div class="desk" id="desk">
+  <div class="notch"></div>
+  <div class="box" id="box">
+    <div class="page" id="page" data-pg="Main">
+      <div class="pgl" id="pgl">Main</div>
+      <div class="hm d1">
+      <div class="card mus"><img class="cv" id="cover" src="brothers-in-arms.png" alt="Brothers in Arms cover" style="width:172px;height:172px;border-radius:9px">
+        <div><div class="t" id="trk">Brothers in Arms</div><div class="a" id="art">Dire Straits</div></div>
+        <div><div class="tr" id="seek" style="--c:var(--ink)"><i id="prog" style="width:40.5%"></i></div><div class="tm"><span id="tcur">2:48</span><span id="tdur">6:55</span></div></div>
+        <div class="ctl"><span class="ib on"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg></span><span class="ib ink" id="prev"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"></path></svg></span><span class="pp" id="pp"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg></span><span class="ib ink" id="next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"></path></svg></span><svg class="gl" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1ed760"></circle><g fill="none" stroke="#000" stroke-linecap="round"><path d="M5.3 8.5c4.3-1.2 9.2-.8 13.5 1.5" stroke-width="2"></path><path d="M6 12.1c3.6-1 7.4-.7 10.9 1.2" stroke-width="1.7"></path><path d="M6.6 15.4c2.8-.8 5.6-.5 8.4.9" stroke-width="1.4"></path></g></svg></div></div>
+      <div class="card c2"><div class="lb cl"><svg class="hi" viewBox="0 0 24 24" style="stroke-width:2.4"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"></path></svg><span style="color:var(--mut)">Claude</span></div>
+        <div class="pair">
+          <div><div class="lb">5-hour</div><div class="nm"><span id="c5v">&ndash;</span><small>%</small></div><div class="tr" style="--c:var(--cl)"><i id="c5b" style="width:0%"></i><b id="c5t" style="left:0%"></b></div><div class="sm" id="c5r">Reading usage&hellip;</div></div>
+          <div><div class="lb">Weekly</div><div class="nm"><span id="cwv">&ndash;</span><small>%</small></div><div class="tr" style="--c:var(--cl)"><i id="cwb" style="width:0%"></i><b id="cwt" style="left:0%"></b></div><div class="sm" id="cwr">&nbsp;</div></div>
+        </div></div>
+      <div class="card c1"><div class="stk">
+          <div><div class="row"><span class="lb">CPU</span><span class="v" id="cpuV">38%</span></div><div class="tr" style="--c:var(--sb)"><i id="cpuB" style="width:38%"></i></div></div>
+          <div><div class="row"><span class="lb">Memory</span><span class="v"><span id="memU">9.8</span><small id="memT">of 16 GB</small></span></div><div class="tr" style="--c:var(--sb)"><i id="memB" style="width:61%"></i></div></div>
+          <div><div class="row"><span class="lb">Battery</span><span class="v" id="batV">71%</span></div><div class="tr" style="--c:var(--ok)" id="batT"><i id="batB" style="width:71%"></i></div></div>
+        </div></div>
+      <div class="card c2"><div class="net">
+          <div><div class="lb"><span style="display:inline-flex"><svg class="hi" viewBox="0 0 24 24"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"></path><circle class="f" cx="12" cy="19.6" r=".9" fill="currentColor"></circle></svg></span><span id="wifiN" class="ell">Home 5G</span></div><div class="spd"><div class="r"><span class="k">Now</span><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b id="netD">0.0</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b id="netU">0.0</b><small>Mb/s</small></div><div class="r"><span class="k btn" id="stest" title="Run a speed test">Test</span><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b id="tD">&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b id="tU">&ndash;</b><small>Mb/s</small></div></div></div>
+          <span class="vh"></span>
+          <div><div class="lb"><span class="dn" style="display:inline-flex"><svg class="hi f" viewBox="0 0 24 24"><path d="M1.5 20L9.4 5.6l3.6 6.9 2.4-3.6L22.5 20z"></path></svg></span>NordVPN<span class="vbtn" id="nBtn" style="margin-left:auto">&hellip;</span></div><div class="row"><span class="nm ell" id="nCountry" style="font-size:15px">&ndash;</span></div><div class="sm" style="display:flex;align-items:center;gap:5px"><span class="dot off" id="nDot"></span><span class="ell" id="nText">Checking&hellip;</span></div></div>
+        </div></div>
+      <div class="card c1"><div class="lb">Storage</div><div class="nm"><span id="stF">212</span><small>GB free</small></div><div class="tr seg" style="--c:var(--ink)"><i id="stB" style="width:57.6%;background:var(--ink)"></i><i style="flex:1;background:var(--track)"></i></div><div class="sm" id="stT">288 of 500 GB used</div></div>
+      <div class="card c2"><div class="lb">Devices</div><div class="devs" id="devs"></div></div>
+      <div class="card c1"><div class="lb">Dev servers</div><div class="srv" id="srv"></div></div>
+      <div id="cp"><div class="cph"><span id="cpt">Connect to</span><span class="cpx" id="cpx">&times;</span></div><div id="cprc"></div><div id="cpl"></div></div>
+    </div>
+      <div class="hm pgp">
+      <div class="card mus"><img class="cv" id="cover" src="brothers-in-arms.png" alt="Brothers in Arms cover" style="width:172px;height:172px;border-radius:9px">
+        <div><div class="t" id="trk">Brothers in Arms</div><div class="a" id="art">Dire Straits</div></div>
+        <div><div class="tr" id="seek" style="--c:var(--ink)"><i id="prog" style="width:40.5%"></i></div><div class="tm"><span id="tcur">2:48</span><span id="tdur">6:55</span></div></div>
+        <div class="ctl"><span class="ib on"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg></span><span class="ib ink" id="prev"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"></path></svg></span><span class="pp" id="pp"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg></span><span class="ib ink" id="next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"></path></svg></span><svg class="gl" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1ed760"></circle><g fill="none" stroke="#000" stroke-linecap="round"><path d="M5.3 8.5c4.3-1.2 9.2-.8 13.5 1.5" stroke-width="2"></path><path d="M6 12.1c3.6-1 7.4-.7 10.9 1.2" stroke-width="1.7"></path><path d="M6.6 15.4c2.8-.8 5.6-.5 8.4.9" stroke-width="1.4"></path></g></svg></div></div>
+      <div class="card mus"></div>
+      <div class="card mus"></div>
+      <div class="card mus"></div>
+      <div class="card mus"></div>
+      </div>
+      <div class="hm pgw">
+        <div class="card" style="width:378.66px;height:91.82px"><div class="net">
+          <div><div class="lb"><span style="display:inline-flex"><svg class="hi" viewBox="0 0 24 24"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"></path><circle class="f" cx="12" cy="19.6" r=".9" fill="currentColor"></circle></svg></span><span class="ell">Home 5G</span></div><div class="spd"><div class="r"><span class="k">Now</span><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.0</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.0</b><small>Mb/s</small></div><div class="r"><span class="k btn" title="Run a speed test">Test</span><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><small>Mb/s</small></div></div></div>
+          <span class="vh"></span>
+          <div><div class="lb"><span class="dn" style="display:inline-flex"><svg class="hi f" viewBox="0 0 24 24"><path d="M1.5 20L9.4 5.6l3.6 6.9 2.4-3.6L22.5 20z"></path></svg></span>NordVPN<span class="vbtn" style="margin-left:auto">&hellip;</span></div><div class="row"><span class="nm ell" style="font-size:15px">&ndash;</span></div><div class="sm" style="display:flex;align-items:center;gap:5px"><span class="dot off"></span><span class="ell">Checking&hellip;</span></div></div>
+        </div></div>
+        <div class="card" style="width:378.66px;height:91.82px"></div>
+        <div class="card" style="width:378.66px;height:91.82px"></div>
+        <div class="card" style="width:378.66px;height:91.82px"></div>
+        <div class="card" style="width:378.66px;height:91.82px"></div>
+      </div>
+      <div class="hm pga">
+        <div class="card" style="width:378.66px;height:119.36px"><div class="lb cl"><svg class="hi" viewBox="0 0 24 24" style="stroke-width:2.4"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"></path></svg><span style="color:var(--mut)">Claude</span></div>
+          <div class="pair">
+            <div><div class="lb">5-hour</div><div class="nm"><span>&ndash;</span><small>%</small></div><div class="tr" style="--c:var(--cl)"><i style="width:0%"></i><b style="left:0%"></b></div><div class="sm">Reading usage&hellip;</div></div>
+            <div><div class="lb">Weekly</div><div class="nm"><span>&ndash;</span><small>%</small></div><div class="tr" style="--c:var(--cl)"><i style="width:0%"></i><b style="left:0%"></b></div><div class="sm">&nbsp;</div></div>
+          </div></div>
+        <div class="card aia" style="width:378.66px;height:119.36px">
+          <div class="rng">
+            <svg viewBox="0 0 86 86">
+              <defs><linearGradient id="aig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--cl)"></stop><stop offset="1" stop-color="var(--cx)"></stop></linearGradient></defs>
+              <circle cx="43" cy="43" r="35" fill="none" stroke="var(--track)" stroke-width="7"></circle>
+              <circle cx="43" cy="43" r="35" fill="none" stroke="url(#aig)" stroke-width="7" stroke-linecap="round" stroke-dasharray="136.3 219.9" transform="rotate(-90 43 43)"></circle>
+            </svg>
+            <div class="rt"><b>62<small>%</small></b><em>5-hour</em></div>
+          </div>
+          <div class="ac">
+            <div>
+              <div class="ah"><span class="lb">Weekly</span><b>38<small>%</small></b></div>
+              <div class="tr" style="--c:linear-gradient(90deg,var(--cl),var(--cx))"><i style="width:38%"></i><b style="left:71%"></b></div>
+            </div>
+            <div class="asp">
+              <div class="ash"><span>Last 7 days</span><span class="dim">2.4M tokens</span></div>
+              <svg class="asv" viewBox="0 0 224 40" preserveAspectRatio="none">
+                <defs><linearGradient id="aia2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cl)" stop-opacity=".45"></stop><stop offset="1" stop-color="var(--cl)" stop-opacity="0"></stop></linearGradient></defs>
+                <path d="M0 33L20 27L40 30L60 21L80 25L100 17L120 23L140 13L160 19L180 9L200 15L220 5L220 40L0 40Z" fill="url(#aia2)"></path>
+                <path d="M0 33L20 27L40 30L60 21L80 25L100 17L120 23L140 13L160 19L180 9L200 15L220 5" fill="none" stroke="var(--cl)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+                <circle cx="220" cy="5" r="2.4" fill="var(--cl)"></circle>
+              </svg>
+            </div>
+            <div class="af"><span class="mk"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3.2v17.6M3.2 12h17.6M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"></path></g></svg></span>Claude Pro<span class="r">Resets 6:40 PM</span></div>
+          </div>
+        </div>
+        <div class="card aib" style="width:378.66px;height:119.36px">
+          <div class="bh"><span class="lb">AI usage</span><span class="live"><i></i>Live</span></div>
+          <div class="br" style="--c:var(--cl)">
+            <span class="bi"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3.2v17.6M3.2 12h17.6M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"></path></g></svg></span>
+            <span class="bn">Anthropic<small>Claude Pro</small></span>
+            <span class="bb"><i style="width:62%"></i></span>
+            <span class="bv">62%</span>
+          </div>
+          <div class="br" style="--c:#5b8def">
+            <span class="bi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8c.5 5.6 4.6 9.7 10.2 10.2-5.6.5-9.7 4.6-10.2 10.2C11.5 16.6 7.4 12.5 1.8 12 7.4 11.5 11.5 7.4 12 1.8z"></path></svg></span>
+            <span class="bn">Google<small>Gemini Advanced</small></span>
+            <span class="bb"><i style="width:41%"></i></span>
+            <span class="bv">41%</span>
+          </div>
+          <div class="br" style="--c:var(--wn)">
+            <span class="bi"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="3.1" rx="1"></rect><rect x="3" y="9" width="12" height="3.1" rx="1"></rect><rect x="9" y="14" width="12" height="3.1" rx="1"></rect><rect x="3" y="19" width="6" height="3.1" rx="1"></rect></svg></span>
+            <span class="bn">Mistral<small>Le Chat Pro</small></span>
+            <span class="bb"><i style="width:24%"></i></span>
+            <span class="bv">24%</span>
+          </div>
+          <div class="bf"><span>3 accounts &middot; $60/mo</span><span class="dim">Updated 2m ago</span></div>
+        </div>
+        <div class="card" style="width:378.66px;height:119.36px;position:relative"><span class="vln"></span></div>
+        <div class="card" style="width:378.66px;height:119.36px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hm d1" id="demo" style="position:relative;inset:auto;display:grid;grid-template-columns:repeat(3,185.33px);gap:40px;width:fit-content;padding:0;margin-top:24px">
+  <div class="card" style="width:185.33px;height:119.36px"></div>
+  <div class="card" style="width:185.33px;height:119.36px"></div>
+  <div class="card" style="width:185.33px;height:119.36px"></div>
+  <div class="card" style="width:185.33px;height:119.36px"></div>
+  <div class="card" style="width:185.33px;height:119.36px"><div class="stk">
+    <div><div class="row"><span class="lb">CPU</span><span class="v">38%</span></div><div class="tr" style="--c:var(--sb)"><i style="width:38%"></i></div></div>
+    <div><div class="row"><span class="lb">Memory</span><span class="v"><span>9.8</span><small>of 16 GB</small></span></div><div class="tr" style="--c:var(--sb)"><i style="width:61%"></i></div></div>
+    <div><div class="row"><span class="lb">Battery</span><span class="v">71%</span></div><div class="tr" style="--c:var(--ok)"><i style="width:71%"></i></div></div>
+  </div></div>
+</div>
+
+<div id="devgrp">
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="device-mac" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="11.5" rx="1.5"></rect><path d="M2.5 18.5h19l-1.5-2.5H4z"></path></symbol>
+    <symbol id="device-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="3"></rect><path d="M10.5 5h3"></path></symbol>
+    <symbol id="device-airpods" viewBox="0 0 24 24"><path d="M8.1 3.5a3.5 3.5 0 0 0-3.6 3.6c0 1.9 1 3 2.6 3.4v7.7a1.7 1.7 0 0 0 3.4 0V7.1a3.2 3.2 0 0 0-2.4-3.6ZM15.9 3.5a3.5 3.5 0 0 1 3.6 3.6c0 1.9-1 3-2.6 3.4v7.7a1.7 1.7 0 0 1-3.4 0V7.1a3.2 3.2 0 0 1 2.4-3.6Z"></path></symbol>
+    <symbol id="device-case" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="12" rx="4"></rect><path d="M3.7 11.5h16.6M12 15h.01"></path></symbol>
+  </svg>
+  <h2>Deepseek</h2>
+  <div class="hm wifi-group" data-dim-height="91.81">
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+  </div>
+  <h2>GLM</h2>
+  <div class="hm wifi-group" data-dim-height="91.81">
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+  </div>
+  <h2>Mimo</h2>
+  <div class="hm wifi-group" data-dim-height="91.81">
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+  </div>
+  <h2>Codex</h2>
+  <div class="hm wifi-group" data-dim-height="91.81">
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+  </div>
+  <h2>Gemini</h2>
+  <div class="hm wifi-group" data-dim-height="91.81">
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+  </div>
+  <h2>Other</h2>
+  <div class="hm wifi-group" data-dim-height="91.81">
+    <div class="card device-study device-essential" style="width:378.66px;height:91.81px">
+      <div class="device-heading"><span>Devices</span><span>Battery</span></div>
+      <div class="de-grid">
+        <div class="de-device">
+          <div class="de-name"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#device-mac"></use></svg>Mac</div>
+          <div class="de-value">84<small>%</small></div><div class="de-track"><i style="width:84%"></i></div>
+        </div>
+        <div class="de-device">
+          <div class="de-name"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#device-phone"></use></svg>iPhone</div>
+          <div class="de-value">71<small>%</small></div><div class="de-track"><i style="width:71%"></i></div>
+        </div>
+        <div class="de-device">
+          <div class="de-name"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#device-airpods"></use></svg>AirPods</div>
+          <div class="de-value">62<small>%</small></div><div class="de-track"><i style="width:62%"></i></div>
+        </div>
+        <div class="de-device low">
+          <div class="de-name"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#device-case"></use></svg>Case</div>
+          <div class="de-value">18<small>%</small></div><div class="de-track"><i style="width:18%"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="card device-study device-orbit" style="width:378.66px;height:91.81px">
+      <div class="device-heading"><span>Devices</span><span>Battery</span></div>
+      <div class="do-grid">
+        <div class="do-device">
+          <div class="do-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="do-track" cx="20" cy="20" r="17"></circle><circle class="do-meter" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="84 100" transform="rotate(-90 20 20)"></circle></svg><span>84<small>%</small></span></div>
+          <div class="do-name"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#device-mac"></use></svg>Mac</div>
+        </div>
+        <div class="do-device">
+          <div class="do-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="do-track" cx="20" cy="20" r="17"></circle><circle class="do-meter" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="71 100" transform="rotate(-90 20 20)"></circle></svg><span>71<small>%</small></span></div>
+          <div class="do-name"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#device-phone"></use></svg>iPhone</div>
+        </div>
+        <div class="do-device">
+          <div class="do-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="do-track" cx="20" cy="20" r="17"></circle><circle class="do-meter" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="62 100" transform="rotate(-90 20 20)"></circle></svg><span>62<small>%</small></span></div>
+          <div class="do-name"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#device-airpods"></use></svg>AirPods</div>
+        </div>
+        <div class="do-device low">
+          <div class="do-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="do-track" cx="20" cy="20" r="17"></circle><circle class="do-meter" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="18 100" transform="rotate(-90 20 20)"></circle></svg><span>18<small>%</small></span></div>
+          <div class="do-name"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#device-case"></use></svg>Case</div>
+        </div>
+      </div>
+    </div>
+    <div class="card device-study device-tiles" style="width:378.66px;height:91.81px">
+      <div class="dt-grid">
+        <div class="dt-device"><span class="dt-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#device-mac"></use></svg></span><div class="dt-info"><span>Mac</span><div class="dt-track"><i style="width:84%"></i></div></div><strong>84<small>%</small></strong></div>
+        <div class="dt-device"><span class="dt-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#device-phone"></use></svg></span><div class="dt-info"><span>iPhone</span><div class="dt-track"><i style="width:71%"></i></div></div><strong>71<small>%</small></strong></div>
+        <div class="dt-device"><span class="dt-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#device-airpods"></use></svg></span><div class="dt-info"><span>AirPods</span><div class="dt-track"><i style="width:62%"></i></div></div><strong>62<small>%</small></strong></div>
+        <div class="dt-device low"><span class="dt-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#device-case"></use></svg></span><div class="dt-info"><span>AirPods Case</span><div class="dt-track"><i style="width:18%"></i></div></div><strong>18<small>%</small></strong></div>
+      </div>
+    </div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+  </div>
+</div>
+
+<style>
+#wifigrp,#devgrp{display:none;margin-top:24px}
+body:has(#page[data-pg="Wifi/VPN"]) > #wifigrp{display:block}
+body:has(#page[data-pg="Devices"]) > #devgrp{display:block}
+:is(#wifigrp,#devgrp) h2{font-size:13px;font-weight:600;color:#bbb;margin:0 0 12px}
+:is(#wifigrp,#devgrp) .wifi-group{position:relative;inset:auto;display:grid;grid-template-columns:repeat(2,378.66px);gap:16px;margin-bottom:36px}
+:is(#wifigrp,#devgrp) .wifi-study{padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:0}
+:is(#wifigrp,#devgrp) .wifi-study .ws-head{display:flex;align-items:center;justify-content:space-between}
+:is(#wifigrp,#devgrp) .wifi-study .ws-brand{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:650;letter-spacing:-.01em}
+:is(#wifigrp,#devgrp) .wifi-study .ws-brand svg{width:13px;height:13px;display:block}
+:is(#wifigrp,#devgrp) .wifi-study .ws-state{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:650;color:var(--ok)}
+:is(#wifigrp,#devgrp) .wifi-study .ws-state i{width:5px;height:5px;border-radius:50%;background:var(--ok)}
+:is(#wifigrp,#devgrp) .wifi-study .ws-name{font-size:17px;font-weight:650;letter-spacing:-.025em;line-height:1}
+:is(#wifigrp,#devgrp) .wifi-study .ws-sub{font-size:9px;font-weight:500;color:var(--mut)}
+:is(#wifigrp,#devgrp) .wifi-study .ws-metrics{display:flex;align-items:baseline;gap:12px}
+:is(#wifigrp,#devgrp) .wifi-study .ws-metric b{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+:is(#wifigrp,#devgrp) .wifi-study .ws-metric span{font-size:8px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+:is(#wifigrp,#devgrp) .wifi-study .ws-foot{display:flex;align-items:center;justify-content:space-between;font-size:8.5px;color:var(--mut)}
+:is(#wifigrp,#devgrp) .wifi-study .ws-foot b{color:var(--ink);font-weight:650}
+:is(#wifigrp,#devgrp) .wifi-study .ws-vpn{display:flex;align-items:center;gap:5px;color:var(--ink);font-size:9px;font-weight:600}
+:is(#wifigrp,#devgrp) .wifi-study .ws-vpn svg{width:12px;height:12px;color:var(--dn)}
+:is(#wifigrp,#devgrp) .wifi-study .ws-divider{position:absolute;left:226px;top:11px;bottom:11px;width:.5px;background:var(--hair)}
+:is(#wifigrp,#devgrp) .wifi-study .ws-split{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+:is(#wifigrp,#devgrp) .wifi-study .ws-split>div+div{position:relative}
+:is(#wifigrp,#devgrp) .wifi-study .ws-split>div+div:before{content:"";position:absolute;left:-9px;top:0;bottom:0;width:.5px;background:var(--hair)}
+:is(#wifigrp,#devgrp) .wifi-study .ws-vpn-name{font-size:13px;font-weight:650;line-height:1}
+:is(#wifigrp,#devgrp) .wifi-study .ws-vpn-place{font-size:8.5px;color:var(--mut);margin-top:3px}
+:is(#wifigrp,#devgrp) .wifi-study .ws-button{height:17px;line-height:17px;padding:0 8px;border-radius:9px;background:var(--track);font-size:8.5px;font-weight:650;color:var(--ink)}
+:is(#wifigrp,#devgrp) .wifi-study .ws-radar{position:relative;display:grid;grid-template-columns:74px 1fr;align-items:center;gap:12px}
+:is(#wifigrp,#devgrp) .wifi-study .ws-radar svg{width:74px;height:48px;display:block}
+:is(#wifigrp,#devgrp) .wifi-study .ws-radar .ws-radar-copy{display:flex;flex-direction:column;gap:3px}
+:is(#wifigrp,#devgrp) .wifi-study .ws-radar-copy strong{font-size:16px;letter-spacing:-.025em;font-weight:700;font-variant-numeric:tabular-nums}
+:is(#wifigrp,#devgrp) .wifi-study .ws-radar-copy strong small{font-size:9px;color:var(--mut);font-weight:600}
+:is(#wifigrp,#devgrp) .wifi-study .ws-radar-copy span{font-size:8.5px;color:var(--mut)}
+#devgrp .device-study{--level:var(--ok);font-variant-numeric:tabular-nums}
+#devgrp .device-study .low{--level:var(--wn)}
+#devgrp .device-study svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#devgrp .device-heading{display:flex;align-items:center;justify-content:space-between;line-height:13px}
+#devgrp .device-heading span:first-child{font-size:11px;font-weight:650;color:var(--ink)}
+#devgrp .device-heading span:last-child{font-size:9px;font-weight:600;color:var(--mut)}
+#devgrp .device-essential{padding:9px 12px 11px;display:flex;flex-direction:column;justify-content:space-between}
+#devgrp .de-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#devgrp .de-name{display:flex;align-items:center;gap:4px;height:14px;font-size:10px;font-weight:550;color:var(--mut);white-space:nowrap}
+#devgrp .de-name svg{width:13px;height:13px;flex:none;color:var(--ink)}
+#devgrp .de-value{margin-top:4px;font-size:19px;font-weight:650;letter-spacing:-.035em;line-height:20px;color:var(--ink)}
+#devgrp .de-value small{font-size:10px;font-weight:600;color:var(--mut);margin-left:1px;letter-spacing:0}
+#devgrp .de-track,#devgrp .dt-track{height:3px;border-radius:3px;background:var(--track);overflow:hidden}
+#devgrp .de-track{margin-top:6px}
+#devgrp .de-track i,#devgrp .dt-track i{display:block;height:100%;border-radius:inherit;background:var(--level)}
+#devgrp .device-orbit{padding:8px 12px 9px;display:flex;flex-direction:column;justify-content:space-between}
+#devgrp .do-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#devgrp .do-device{display:flex;flex-direction:column;align-items:center;gap:3px}
+#devgrp .do-ring{position:relative;width:39px;height:39px}
+#devgrp .do-ring svg{display:block;width:100%;height:100%;stroke-width:3}
+#devgrp .do-ring .do-track{stroke:var(--track)}
+#devgrp .do-ring .do-meter{stroke:var(--level)}
+#devgrp .do-ring>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;letter-spacing:-.035em;color:var(--ink)}
+#devgrp .do-ring small{font-size:8px;font-weight:600;letter-spacing:0;color:var(--mut);margin-left:1px}
+#devgrp .do-name{display:flex;align-items:center;gap:3px;line-height:13px;font-size:9.5px;font-weight:550;color:var(--mut);white-space:nowrap}
+#devgrp .do-name svg{width:12px;height:12px;color:var(--ink)}
+#devgrp .device-tiles{padding:9px 10px}
+#devgrp .dt-grid{height:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}
+#devgrp .dt-device{display:flex;align-items:center;gap:7px;min-width:0;padding:4px 7px;border-radius:8px;background:var(--ph)}
+#devgrp .dt-icon{display:flex;align-items:center;justify-content:center;width:23px;height:23px;flex:none;border-radius:7px;background:var(--track);color:var(--ink)}
+#devgrp .dt-icon svg{width:15px;height:15px}
+#devgrp .dt-info{flex:1;min-width:0;font-size:10px;font-weight:600;color:var(--mut);line-height:12px;white-space:nowrap}
+#devgrp .dt-track{margin-top:4px}
+#devgrp .dt-device strong{font-size:14px;font-weight:650;letter-spacing:-.03em;white-space:nowrap;color:var(--ink)}
+#devgrp .dt-device strong small{font-size:9px;font-weight:600;color:var(--mut);letter-spacing:0;margin-left:1px}
+</style>
+<div id="wifigrp">
+  <h2>Deepseek</h2>
+  <div class="hm wifi-group" data-dim-height="91.81">
+    <div class="card wifi-study" style="width:378.66px;height:91.81px">
+      <div class="ws-head"><span class="ws-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"></path><circle cx="12" cy="19.6" r=".9" fill="currentColor"></circle></svg>Home 5G <span class="ws-sub">WiFi 6</span></span><span class="ws-state"><i></i>Connected</span></div>
+      <div><div class="ws-name">Fast and protected</div><div class="ws-sub">NordVPN · London · WireGuard</div></div>
+      <div class="ws-metrics"><div class="ws-metric"><b>142</b> <span>↓ Mb/s</span></div><div class="ws-metric"><b>24</b> <span>↑ Mb/s</span></div><div class="ws-metric"><b>18</b> <span>ms ping</span></div></div>
+      <div class="ws-foot"><span>82.14.xxx.xxx · Bath, UK</span><span class="ws-vpn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1.5 20L9.4 5.6l3.6 6.9 2.4-3.6L22.5 20z"></path></svg>Secured</span></div>
+    </div>
+    <div class="card wifi-study" style="width:378.66px;height:91.81px">
+      <span class="ws-divider"></span>
+      <div class="ws-split">
+        <div><div class="ws-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"></path><circle cx="12" cy="19.6" r=".9" fill="currentColor"></circle></svg>Home 5G</div><div class="ws-sub">WiFi 6 · Strong signal</div></div>
+        <div><div class="ws-brand"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1.5 20L9.4 5.6l3.6 6.9 2.4-3.6L22.5 20z"></path></svg>NordVPN</div><div class="ws-vpn-place">London · UK</div></div>
+      </div>
+      <div class="ws-metrics"><div class="ws-metric"><b>142</b> <span>↓ Mb/s</span></div><div class="ws-metric"><b>24</b> <span>↑ Mb/s</span></div><div class="ws-metric"><b>18</b> <span>ms</span></div><span class="ws-button">Disconnect</span></div>
+      <div class="ws-foot"><span>82.14.xxx.xxx · Bath, UK</span><span class="ws-state"><i></i>Secured</span></div>
+    </div>
+    <div class="card wifi-study" style="width:378.66px;height:91.81px">
+      <div class="ws-head"><span class="ws-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"></path><circle cx="12" cy="19.6" r=".9" fill="currentColor"></circle></svg>Network cockpit</span><span class="ws-sub">Updated 2m ago</span></div>
+      <div class="ws-radar"><svg viewBox="0 0 74 48" fill="none"><path d="M4 38h66" stroke="var(--hair)"></path><path d="M7 30C14 30 14 16 21 16s7 18 14 18 7-25 14-25 7 16 18 16" stroke="var(--cl)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="67" cy="25" r="3" fill="var(--cl)"></circle></svg><div class="ws-radar-copy"><strong>142 <small>Mb/s down</small></strong><span>18 ms latency · 0.2% loss</span></div></div>
+      <div class="ws-foot"><span>58.4 MB today · 12 min uptime</span><span class="ws-button">Speed test</span></div>
+    </div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+  </div>
+  <h2>GLM</h2>
+  <div class="hm wifi-group" data-dim-height="91.81">
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+  </div>
+  <h2>Mimo</h2>
+  <div class="hm wifi-group" data-dim-height="91.81">
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+  </div>
+  <h2>Codex</h2>
+  <div class="hm wifi-group" data-dim-height="91.81">
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+  </div>
+  <h2>Gemini</h2>
+  <div class="hm wifi-group" data-dim-height="91.81">
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+  </div>
+  <h2>Other</h2>
+  <div class="hm wifi-group" data-dim-height="91.81">
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+    <div class="card" style="width:378.66px;height:91.81px"></div>
+  </div>
+</div>
+
+<style>
+#aigrp{display:none;margin-top:24px}
+body:has(#page[data-pg="AI Usage"]) > #aigrp{display:block}
+#aigrp h2{font-size:13px;font-weight:600;color:#bbb;margin:0 0 12px}
+/* Claude usage variants (GLM group) */
+#aigrp .au{padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between}
+#aigrp .au .hd{display:flex;align-items:center;justify-content:space-between}
+#aigrp .au .brand{display:flex;align-items:center;gap:5px;color:var(--cl)}
+#aigrp .au .brand svg{width:13px;height:13px;display:block}
+#aigrp .au .brand b{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:12.5px;font-weight:600;letter-spacing:.01em;color:var(--ink)}
+#aigrp .au .pill{height:16px;line-height:16px;padding:0 8px;border-radius:8px;background:var(--track);font-size:9.5px;font-weight:650;letter-spacing:.03em;color:var(--mut)}
+#aigrp .au .ft{display:flex;align-items:center;justify-content:space-between;font-size:9.5px;font-weight:500;color:var(--mut)}
+/* variant 1 — month of tokens */
+#aigrp .au-m .hero{display:flex;align-items:flex-end;gap:16px;flex:1 1 0;min-height:0}
+#aigrp .au-m .big{font-size:27px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+#aigrp .au-m .big small{font-size:14px;font-weight:650;color:var(--mut);margin-left:1px}
+#aigrp .au-m .cap{font-size:10px;font-weight:500;color:var(--mut);margin-top:5px;white-space:nowrap}
+#aigrp .au-m .bars{position:relative;flex:1 1 0;height:56px;display:flex;align-items:flex-end;gap:2px;min-width:0}
+#aigrp .au-m .bars i{flex:1 1 0;border-radius:1.5px 1.5px 0 0;background:var(--cl);opacity:.3}
+#aigrp .au-m .bars i.on{opacity:1}
+#aigrp .au-m .bars i.off{background:var(--track);opacity:1}
+#aigrp .au-m .bars::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--hair)}
+#aigrp .au-m .avg{position:absolute;left:0;right:0;border-top:1px dashed var(--mut);opacity:.35}
+/* variant 2 — session countdown */
+#aigrp .au-t .hero{display:flex;align-items:center;justify-content:space-between;flex:1 1 0;min-height:0;padding:0 2px}
+#aigrp .au-t .big{font-size:34px;font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+#aigrp .au-t .big small{display:block;font-size:11px;font-weight:500;letter-spacing:0;color:var(--mut);margin-top:7px}
+#aigrp .au-t .wk{display:flex;flex-direction:column;align-items:center;gap:4px}
+#aigrp .au-t .wr{position:relative;width:40px;height:40px}
+#aigrp .au-t .wr svg{display:block;width:40px;height:40px}
+#aigrp .au-t .wr b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
+#aigrp .au-t .wkl{font-size:8.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+#aigrp .au-t .win .tr{height:6px;border-radius:3px}
+#aigrp .au-t .win .tr i{background:linear-gradient(90deg,var(--cl),var(--cx))}
+#aigrp .au-t .wlab{display:flex;justify-content:space-between;font-size:8.5px;font-weight:500;color:var(--mut);margin-top:4px}
+/* variant 3 — model mix */
+#aigrp .au-d .hero{display:flex;align-items:flex-end;justify-content:space-between}
+#aigrp .au-d .big{font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+#aigrp .au-d .big small{font-size:11px;font-weight:500;letter-spacing:0;color:var(--mut);margin-left:5px}
+#aigrp .au-d .kpi{text-align:right}
+#aigrp .au-d .kpi b{font-size:19px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#aigrp .au-d .kpi span{display:block;font-size:8px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin-top:3px}
+#aigrp .au-d .stack{display:flex;gap:1.5px;height:8px;border-radius:4px;overflow:hidden}
+#aigrp .au-d .stack i{height:100%}
+#aigrp .au-d .lg{display:flex;justify-content:space-between}
+#aigrp .au-d .lg span{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:650;color:var(--ink)}
+#aigrp .au-d .lg em{font-style:normal;font-weight:500;color:var(--mut)}
+#aigrp .au-d .lg i{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+#aigrp .codex-claude{padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:0}
+#aigrp .codex-claude .cc-head{display:flex;align-items:center;justify-content:space-between}
+#aigrp .codex-claude .cc-brand{display:flex;align-items:center;gap:5px;color:var(--cl);font-size:11.5px;font-weight:650;letter-spacing:-.01em}
+#aigrp .codex-claude .cc-brand svg{width:13px;height:13px;display:block}
+#aigrp .codex-claude .cc-chip{height:15px;line-height:15px;padding:0 7px;border-radius:8px;background:var(--track);color:var(--mut);font-size:8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+#aigrp .codex-claude .cc-caption{font-size:8px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+#aigrp .codex-claude .cc-value{font-size:22px;font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+#aigrp .codex-claude .cc-value small{font-size:10px;font-weight:600;letter-spacing:0;color:var(--mut);margin-left:2px}
+#aigrp .codex-claude .cc-meta{font-size:8.5px;font-weight:500;color:var(--mut);white-space:nowrap}
+#aigrp .codex-claude .cc-meta b{color:var(--ink);font-weight:650}
+#aigrp .codex-claude .cc-split{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#aigrp .codex-claude .cc-split>div+div{position:relative}
+#aigrp .codex-claude .cc-split>div+div:before{content:"";position:absolute;left:-10px;top:1px;bottom:1px;width:.5px;background:var(--hair)}
+#aigrp .codex-claude .cc-foot{display:flex;align-items:center;justify-content:space-between;font-size:8.5px;color:var(--mut)}
+#aigrp .codex-claude .cc-status{display:inline-flex;align-items:center;gap:4px;color:var(--ok);font-weight:650}
+#aigrp .codex-claude .cc-status i{width:5px;height:5px;border-radius:50%;background:var(--ok)}
+#aigrp .codex-claude .cc-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:2px}
+#aigrp .codex-claude .cc-day{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mut);font-size:7.5px;font-weight:650}
+#aigrp .codex-claude .cc-day b{font-size:8px;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
+#aigrp .codex-claude .cc-dot{width:11px;height:11px;border-radius:50%;background:var(--track);box-shadow:inset 0 0 0 1px var(--hair)}
+#aigrp .codex-claude .cc-day.on{color:var(--cl)}
+#aigrp .codex-claude .cc-day.on .cc-dot{background:var(--cl);box-shadow:0 0 0 3px color-mix(in srgb,var(--cl) 18%,transparent)}
+#aigrp .codex-claude .cc-day.hot .cc-dot{background:color-mix(in srgb,var(--cl) 65%,var(--track))}
+#aigrp .codex-claude .cc-runway{display:flex;align-items:baseline;justify-content:space-between}
+#aigrp .codex-claude .cc-runway strong{font-size:15px;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+#aigrp .codex-claude .cc-runway strong small{font-size:9px;font-weight:600;color:var(--mut);letter-spacing:0}
+#aigrp .codex-claude .cc-forecast{font-size:8.5px;font-weight:600;color:var(--ok)}
+</style>
+<div id="aigrp">
+  <h2>Deepseek</h2>
+  <div class="hm" style="position:relative;inset:auto;display:grid;grid-template-columns:repeat(2,378.66px);gap:16px;margin-bottom:36px">
+    <div class="card" style="width:378.66px;height:119.36px"></div>
+    <div class="card" style="width:378.66px;height:119.36px"></div>
+    <div class="card" style="width:378.66px;height:119.36px">
+      <span style="position:absolute;left:140px;top:12px;bottom:12px;width:1px;background:var(--card-edge)"></span>
+      <div style="position:absolute;left:12px;top:11px;width:116px;height:97px;overflow:hidden">
+        <svg viewBox="0 0 116 97" style="position:absolute;inset:0;width:116px;height:97px;overflow:visible">
+          <defs><linearGradient id="cxo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--cl)" stop-opacity=".95"></stop><stop offset="1" stop-color="var(--cx)" stop-opacity=".9"></stop></linearGradient></defs>
+          <circle cx="61" cy="49" r="39" fill="none" stroke="var(--track)" stroke-width="1"></circle>
+          <circle cx="61" cy="49" r="39" fill="none" stroke="url(#cxo)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="152 245" transform="rotate(-52 61 49)"></circle>
+          <circle cx="61" cy="49" r="29" fill="none" stroke="var(--hair)" stroke-width=".7" stroke-dasharray="1 5"></circle>
+          <path d="M61 9v5M61 84v5M21 49h5M96 49h5" stroke="var(--mut)" stroke-width="1" stroke-linecap="round"></path>
+          <g transform="translate(48 36)" fill="none" stroke="var(--cl)" stroke-width="1.8" stroke-linecap="round"><path d="M13 0v26M0 13h26M4 4l18 18M22 4L4 22"></path></g>
+        </svg>
+        <div style="position:absolute;left:3px;top:3px;font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)">Claude</div>
+        <div style="position:absolute;left:34px;top:38px;font-size:21px;font-weight:700;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums">62<span style="font-size:9px;color:var(--mut);letter-spacing:0">%</span></div>
+        <div style="position:absolute;left:38px;top:61px;font-size:8px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)">5-hour</div>
+        <div style="position:absolute;left:3px;bottom:1px;font-size:8px;font-weight:550;color:var(--mut);white-space:nowrap">resets 6:40 PM</div>
+      </div>
+    </div>
+    <div class="card" style="width:378.66px;height:119.36px">
+      <span style="position:absolute;left:140px;top:12px;bottom:12px;width:1px;background:var(--card-edge)"></span>
+      <div style="position:absolute;left:12px;top:11px;width:116px;height:97px;overflow:hidden">
+        <div style="position:absolute;left:2px;top:2px;display:flex;align-items:center;gap:5px;color:var(--cl);font-size:10px;font-weight:650"><svg viewBox="0 0 24 24" style="width:13px;height:13px" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3.2v17.6M3.2 12h17.6M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"></path></svg><span>Claude Pro</span></div>
+        <svg viewBox="0 0 116 63" style="position:absolute;left:0;top:25px;width:116px;height:63px">
+          <defs><linearGradient id="cxw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--cl)"></stop><stop offset="1" stop-color="var(--cx)"></stop></linearGradient></defs>
+          <path d="M9 48V27Q9 17 18 17h14q9 0 9 10v21M43 48V20Q43 8 54 8h8q11 0 11 12v28M77 48V27q0-10 9-10h12q9 0 9 10v21" fill="none" stroke="var(--track)" stroke-width="10" stroke-linecap="round"></path>
+          <path d="M9 48V27Q9 17 18 17h14q9 0 9 10v21M43 48V20Q43 8 54 8h8q11 0 11 12v28M77 48V27q0-10 9-10h12q9 0 9 10v21" fill="none" stroke="url(#cxw)" stroke-width="10" stroke-linecap="round" stroke-dasharray="27 100"></path>
+          <path d="M9 55h88" stroke="var(--hair)" stroke-width="1"></path>
+          <circle cx="43" cy="20" r="3" fill="var(--cl)"></circle>
+        </svg>
+        <div style="position:absolute;left:2px;bottom:1px;font-size:8px;font-weight:550;color:var(--mut);white-space:nowrap">5-hour window</div>
+        <div style="position:absolute;right:1px;bottom:1px;font-size:9px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums">62%</div>
+      </div>
+    </div>
+  </div>
+  <h2>Gemini</h2>
+  <div class="hm" style="position:relative;inset:auto;display:grid;grid-template-columns:repeat(2,378.66px);gap:16px;margin-bottom:36px">
+    <div class="card" style="width:378.66px;height:119.36px">
+      <span style="position:absolute;left:140px;top:12px;bottom:12px;width:1px;background:var(--card-edge)"></span>
+      <div style="position:absolute;left:12px;top:11px;width:116px;height:97px;display:flex;flex-direction:column;justify-content:space-between">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="display:flex;align-items:center;gap:4px;color:var(--cl);font-size:11px;font-weight:650">
+            <svg viewBox="0 0 24 24" style="width:12px;height:12px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3.2v17.6M3.2 12h17.6M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"></path></svg>
+            Claude
+          </span>
+          <span style="font-size:8px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;padding:0 5px;height:13px;line-height:13px;border-radius:6.5px;background:var(--track);color:var(--mut)">Pro</span>
+        </div>
+        <div>
+          <div style="font-size:26px;font-weight:700;letter-spacing:-0.035em;line-height:1;font-variant-numeric:tabular-nums">62<small style="font-size:11px;font-weight:600;color:var(--mut)">%</small></div>
+          <div style="font-size:8.5px;font-weight:600;color:var(--mut);margin-top:2px">Session capacity</div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:8.5px;font-weight:600">
+          <span style="color:var(--mut)">Resets 6:40 PM</span>
+          <span style="display:inline-flex;align-items:center;gap:3px;color:var(--ok)"><i style="width:4px;height:4px;border-radius:50%;background:var(--ok)"></i>Live</span>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="width:378.66px;height:119.36px">
+      <span style="position:absolute;left:140px;top:12px;bottom:12px;width:1px;background:var(--card-edge)"></span>
+      <div style="position:absolute;left:12px;top:11px;width:116px;height:97px;display:flex;flex-direction:column;justify-content:space-between">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="display:flex;align-items:center;gap:4px;color:var(--cl);font-size:11px;font-weight:650">
+            <svg viewBox="0 0 24 24" style="width:12px;height:12px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3.2v17.6M3.2 12h17.6M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"></path></svg>
+            Anthropic
+          </span>
+          <span style="font-size:8px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;padding:0 5px;height:13px;line-height:13px;border-radius:6.5px;background:var(--track);color:var(--cl)">API</span>
+        </div>
+        <div style="display:flex;gap:10px">
+          <div>
+            <div style="font-size:8px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--mut)">Consumed</div>
+            <div style="font-size:15px;font-weight:650;letter-spacing:-0.02em;line-height:1.2;font-variant-numeric:tabular-nums">2.4<small style="font-size:9px;font-weight:600;color:var(--mut)">M</small></div>
+          </div>
+          <div style="width:0.5px;background:var(--hair)"></div>
+          <div>
+            <div style="font-size:8px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--mut)">Remaining</div>
+            <div style="font-size:15px;font-weight:650;letter-spacing:-0.02em;line-height:1.2;font-variant-numeric:tabular-nums">3<small style="font-size:9px;font-weight:600;color:var(--mut)">h</small> 12<small style="font-size:9px;font-weight:600;color:var(--mut)">m</small></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:8.5px;font-weight:500;color:var(--mut)">
+          <span>Peak 214k Thu</span>
+          <span style="color:var(--ink);font-weight:650">62% used</span>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="width:378.66px;height:119.36px"></div>
+    <div class="card" style="width:378.66px;height:119.36px"></div>
+    <div class="card" style="width:378.66px;height:119.36px"></div>
+  </div>
+  <h2>Codex</h2>
+  <div class="hm" style="position:relative;inset:auto;display:grid;grid-template-columns:repeat(2,378.66px);gap:16px;margin-bottom:36px">
+    <div class="card codex-claude" style="width:378.66px;height:119.36px">
+      <div class="cc-head">
+        <span class="cc-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3.2v17.6M3.2 12h17.6M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"></path></svg>Claude</span>
+        <span class="cc-chip">Pro</span>
+      </div>
+      <div class="cc-split">
+        <div><div class="cc-caption">5-hour window</div><div class="cc-value">62<small>% used</small></div><div class="cc-meta">Resets <b>6:40 PM</b></div></div>
+        <div><div class="cc-caption">Weekly window</div><div class="cc-value">38<small>% used</small></div><div class="cc-meta">Resets <b>Sat 9:00 AM</b></div></div>
+      </div>
+      <div class="cc-foot"><span>Claude Pro limits</span><span class="cc-status"><i></i>Within pace</span></div>
+    </div>
+    <div class="card codex-claude" style="width:378.66px;height:119.36px">
+      <div class="cc-head">
+        <span class="cc-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3.2v17.6M3.2 12h17.6M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"></path></svg>Claude</span>
+        <span class="cc-chip">7 days</span>
+      </div>
+      <div class="cc-week">
+        <div class="cc-day"><span>M</span><i class="cc-dot" style="height:7px;width:7px"></i><b>18%</b></div>
+        <div class="cc-day"><span>T</span><i class="cc-dot" style="height:9px;width:9px"></i><b>31%</b></div>
+        <div class="cc-day hot"><span>W</span><i class="cc-dot" style="height:12px;width:12px"></i><b>54%</b></div>
+        <div class="cc-day"><span>T</span><i class="cc-dot" style="height:8px;width:8px"></i><b>27%</b></div>
+        <div class="cc-day"><span>F</span><i class="cc-dot" style="height:10px;width:10px"></i><b>42%</b></div>
+        <div class="cc-day"><span>S</span><i class="cc-dot" style="height:6px;width:6px"></i><b>12%</b></div>
+        <div class="cc-day on"><span>S</span><i class="cc-dot" style="height:11px;width:11px"></i><b>38%</b></div>
+      </div>
+      <div class="cc-runway"><span class="cc-caption">Weekly average</span><strong>32<small>% / day</small></strong></div>
+      <div class="cc-foot"><span>Resets Sat 9:00 AM</span><span class="cc-forecast">On track to reset with room</span></div>
+    </div>
+    <div class="card" style="width:378.66px;height:119.36px">
+      <span style="position:absolute;left:140px;top:12px;bottom:12px;width:1px;background:var(--card-edge)"></span>
+      <div style="position:absolute;left:12px;top:11px;width:116px;height:97px;overflow:hidden">
+        <svg viewBox="0 0 116 97" style="position:absolute;inset:0;width:116px;height:97px;overflow:visible">
+          <defs><linearGradient id="cxo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--cl)" stop-opacity=".95"></stop><stop offset="1" stop-color="var(--cx)" stop-opacity=".9"></stop></linearGradient></defs>
+          <circle cx="61" cy="49" r="39" fill="none" stroke="var(--track)" stroke-width="1"></circle>
+          <circle cx="61" cy="49" r="39" fill="none" stroke="url(#cxo)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="152 245" transform="rotate(-52 61 49)"></circle>
+          <circle cx="61" cy="49" r="29" fill="none" stroke="var(--hair)" stroke-width=".7" stroke-dasharray="1 5"></circle>
+          <path d="M61 9v5M61 84v5M21 49h5M96 49h5" stroke="var(--mut)" stroke-width="1" stroke-linecap="round"></path>
+          <g transform="translate(48 36)" fill="none" stroke="var(--cl)" stroke-width="1.8" stroke-linecap="round"><path d="M13 0v26M0 13h26M4 4l18 18M22 4L4 22"></path></g>
+        </svg>
+        <div style="position:absolute;left:3px;top:3px;font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)">Claude</div>
+        <div style="position:absolute;left:34px;top:38px;font-size:21px;font-weight:700;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums">62<span style="font-size:9px;color:var(--mut);letter-spacing:0">%</span></div>
+        <div style="position:absolute;left:38px;top:61px;font-size:8px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)">5-hour</div>
+        <div style="position:absolute;left:3px;bottom:1px;font-size:8px;font-weight:550;color:var(--mut);white-space:nowrap">resets 6:40 PM</div>
+      </div>
+    </div>
+    <div class="card" style="width:378.66px;height:119.36px">
+      <span style="position:absolute;left:140px;top:12px;bottom:12px;width:1px;background:var(--card-edge)"></span>
+      <div style="position:absolute;left:12px;top:11px;width:116px;height:97px;overflow:hidden">
+        <div style="position:absolute;left:2px;top:2px;display:flex;align-items:center;gap:5px;color:var(--cl);font-size:10px;font-weight:650"><svg viewBox="0 0 24 24" style="width:13px;height:13px" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3.2v17.6M3.2 12h17.6M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"></path></svg><span>Claude Pro</span></div>
+        <svg viewBox="0 0 116 63" style="position:absolute;left:0;top:25px;width:116px;height:63px">
+          <defs><linearGradient id="cxw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--cl)"></stop><stop offset="1" stop-color="var(--cx)"></stop></linearGradient></defs>
+          <path d="M9 48V27Q9 17 18 17h14q9 0 9 10v21M43 48V20Q43 8 54 8h8q11 0 11 12v28M77 48V27q0-10 9-10h12q9 0 9 10v21" fill="none" stroke="var(--track)" stroke-width="10" stroke-linecap="round"></path>
+          <path d="M9 48V27Q9 17 18 17h14q9 0 9 10v21M43 48V20Q43 8 54 8h8q11 0 11 12v28M77 48V27q0-10 9-10h12q9 0 9 10v21" fill="none" stroke="url(#cxw)" stroke-width="10" stroke-linecap="round" stroke-dasharray="27 100"></path>
+          <path d="M9 55h88" stroke="var(--hair)" stroke-width="1"></path>
+          <circle cx="43" cy="20" r="3" fill="var(--cl)"></circle>
+        </svg>
+        <div style="position:absolute;left:2px;bottom:1px;font-size:8px;font-weight:550;color:var(--mut);white-space:nowrap">5-hour window</div>
+        <div style="position:absolute;right:1px;bottom:1px;font-size:9px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums">62%</div>
+      </div>
+    </div>
+  </div>
+  <h2>Other</h2>
+  <div class="hm" style="position:relative;inset:auto;display:grid;grid-template-columns:repeat(2,378.66px);gap:16px;margin-bottom:36px">
+    <div class="card" style="width:378.66px;height:119.36px"></div>
+    <div class="card" style="width:378.66px;height:119.36px"></div>
+    <div class="card" style="width:378.66px;height:119.36px"></div>
+    <div class="card" style="width:378.66px;height:119.36px"></div>
+    <div class="card" style="width:378.66px;height:119.36px"></div>
+  </div>
+  <h2>GLM</h2>
+  <div class="hm" style="position:relative;inset:auto;display:grid;grid-template-columns:repeat(2,378.66px);gap:16px;margin-bottom:36px">
+    <div class="card au au-m" style="width:378.66px;height:119.36px">
+      <div class="hd"><span class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M14.4 12h6.8M14.08 13.2l3.64 2.1M13.2 14.08l3.4 5.89M12 14.4v4.2M10.8 14.08l-3.4 5.89M9.92 13.2l-3.64 2.1M9.6 12H2.8M9.92 10.8L6.28 8.7M10.8 9.92L7.4 4.03M12 9.6V5.4M13.2 9.92l3.4-5.89M14.08 10.8l3.64-2.1"/></svg><b>Claude</b></span><span class="pill">November</span></div>
+      <div class="hero">
+        <div><div class="big">2.4<small>M</small></div><div class="cap">tokens this month</div></div>
+        <div class="bars"><i style="height:24.7px"></i><i style="height:38.2px"></i><i style="height:19.5px"></i><i style="height:41.9px"></i><i style="height:34.5px"></i><i style="height:8.6px"></i><i style="height:11.9px"></i><i style="height:36.2px"></i><i style="height:43.2px"></i><i style="height:27.1px"></i><i style="height:38.6px"></i><i style="height:44px"></i><i style="height:19.7px"></i><i style="height:9.9px"></i><i style="height:22.6px"></i><i class="on" style="height:28.4px"></i><i class="off" style="height:4px"></i><i class="off" style="height:4px"></i><i class="off" style="height:4px"></i><i class="off" style="height:4px"></i><i class="off" style="height:4px"></i><i class="off" style="height:4px"></i><i class="off" style="height:4px"></i><i class="off" style="height:4px"></i><i class="off" style="height:4px"></i><i class="off" style="height:4px"></i><i class="off" style="height:4px"></i><i class="off" style="height:4px"></i><i class="off" style="height:4px"></i><i class="off" style="height:4px"></i><span class="avg" style="bottom:16.4px"></span></div>
+      </div>
+      <div class="ft"><span>Avg 80k/day &middot; Peak 214k Thu</span><span>14 days left</span></div>
+    </div>
+    <div class="card au au-t" style="width:378.66px;height:119.36px">
+      <div class="hd"><span class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M14.4 12h6.8M14.08 13.2l3.64 2.1M13.2 14.08l3.4 5.89M12 14.4v4.2M10.8 14.08l-3.4 5.89M9.92 13.2l-3.64 2.1M9.6 12H2.8M9.92 10.8L6.28 8.7M10.8 9.92L7.4 4.03M12 9.6V5.4M13.2 9.92l3.4-5.89M14.08 10.8l3.64-2.1"/></svg><b>Claude</b></span><span class="pill">Pro</span></div>
+      <div class="hero">
+        <div class="big">3h 12m<small>until limits reset</small></div>
+        <div class="wk"><div class="wr"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15.5" fill="none" stroke="var(--track)" stroke-width="4.5"></circle><circle cx="20" cy="20" r="15.5" fill="none" stroke="var(--cl)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="37 60.4" transform="rotate(-90 20 20)"></circle></svg><b>38%</b></div><span class="wkl">Weekly</span></div>
+      </div>
+      <div class="win">
+        <div class="tr" style="--c:var(--cl)"><i style="width:36%"></i><b style="left:36%"></b></div>
+        <div class="wlab"><span>Started 1:40 PM</span><span>Resets 6:40 PM</span></div>
+      </div>
+    </div>
+    <div class="card au au-d" style="width:378.66px;height:119.36px">
+      <div class="hd"><span class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M14.4 12h6.8M14.08 13.2l3.64 2.1M13.2 14.08l3.4 5.89M12 14.4v4.2M10.8 14.08l-3.4 5.89M9.92 13.2l-3.64 2.1M9.6 12H2.8M9.92 10.8L6.28 8.7M10.8 9.92L7.4 4.03M12 9.6V5.4M13.2 9.92l3.4-5.89M14.08 10.8l3.64-2.1"/></svg><b>Claude</b></span><span class="pill">Pro</span></div>
+      <div class="hero">
+        <div class="big">1.8M<small>tokens &middot; last 7 days</small></div>
+        <div class="kpi"><b>38%</b><span>of weekly limit</span></div>
+      </div>
+      <div class="stack"><i style="width:22%;background:var(--cx)"></i><i style="width:61%;background:var(--cl)"></i><i style="width:17%;background:var(--sb)"></i></div>
+      <div class="lg">
+        <span><i style="background:var(--cx)"></i>Opus <em>409k &middot; 22%</em></span>
+        <span><i style="background:var(--cl)"></i>Sonnet <em>1.09M &middot; 61%</em></span>
+        <span><i style="background:var(--sb)"></i>Haiku <em>301k &middot; 17%</em></span>
+      </div>
+      <div class="ft"><span style="color:var(--ok);font-weight:600">&darr; 12% vs last week</span><span>Peak Tue &middot; 412k</span></div>
+    </div>
+    <div class="card" style="width:378.66px;height:119.36px"></div>
+    <div class="card" style="width:378.66px;height:119.36px"></div>
+  </div>
+  <h2>Mimo</h2>
+  <div class="hm" style="position:relative;inset:auto;display:grid;grid-template-columns:repeat(2,378.66px);gap:16px;margin-bottom:36px">
+    <div class="card vdial" style="width:378.66px;height:119.36px">
+      <div class="rng">
+        <svg viewBox="0 0 90 90">
+          <defs><linearGradient id="vd1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--cl)"></stop><stop offset="1" stop-color="var(--cx)"></stop></linearGradient></defs>
+          <circle cx="45" cy="45" r="37" fill="none" stroke="var(--track)" stroke-width="8"></circle>
+          <circle cx="45" cy="45" r="37" fill="none" stroke="url(#vd1)" stroke-width="8" stroke-linecap="round" stroke-dasharray="144.1 88.4" transform="rotate(-90 45 45)"></circle>
+        </svg>
+        <div class="ctr"><b>62<small>%</small></b><em>5-hour</em></div>
+      </div>
+      <div class="col">
+        <div class="r1"><span class="lb">Weekly</span><b>38<small>%</small></b></div>
+        <div class="tr" style="--c:linear-gradient(90deg,var(--cl),var(--cx))"><i style="width:38%"></i><b style="left:71%"></b></div>
+        <div class="r3"><span>Resets Sat 9:00 AM</span><span><b>2.4M</b> tokens</span></div>
+        <div class="ft"><span class="mk"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M14.6 12L22 12M14.25 13.3L19.1 16.1M13.3 14.25L17 20.6M12 14.6L12 20.2M10.7 14.25L7 20.6M9.75 13.3L4.9 16.1M9.4 12L2 12M9.75 10.7L4.9 7.9M10.7 9.75L7 3.4M12 9.4L12 3.8M13.3 9.75L17 3.4M14.25 10.7L19.1 7.9"></path></g></svg></span>Anthropic<span class="chip">Claude Pro</span></div>
+      </div>
+    </div>
+    <div class="card vcols" style="width:378.66px;height:119.36px">
+      <div class="vh1">
+        <span class="mk"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M14.6 12L22 12M14.25 13.3L19.1 16.1M13.3 14.25L17 20.6M12 14.6L12 20.2M10.7 14.25L7 20.6M9.75 13.3L4.9 16.1M9.4 12L2 12M9.75 10.7L4.9 7.9M10.7 9.75L7 3.4M12 9.4L12 3.8M13.3 9.75L17 3.4M14.25 10.7L19.1 7.9"></path></g></svg></span>
+        <span class="pn">Claude Pro</span>
+        <span class="rt"><span class="tag">Last 7 days</span><span class="val">2.4<small>M tokens</small></span></span>
+      </div>
+      <div class="chart">
+        <i style="--h:46%;--o:.42"></i>
+        <i style="--h:68%;--o:.55"></i>
+        <i style="--h:52%;--o:.46"></i>
+        <i style="--h:92%;--o:.78"></i>
+        <i style="--h:74%;--o:.62"></i>
+        <i style="--h:28%;--o:.30"></i>
+        <i class="on" style="--h:60%"></i>
+        <span class="avg" style="--a:57%"></span>
+      </div>
+      <div class="days"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span class="on">S</span></div>
+      <div class="vf">
+        <div class="fs"><span class="fl">5-hour <b>62%</b></span><span class="fb"><i style="width:62%"></i></span></div>
+        <div class="fs"><span class="fl">Weekly <b>38%</b></span><span class="fb"><i style="width:38%"></i></span></div>
+      </div>
+    </div>
+    <div class="card vheat" style="width:378.66px;height:119.36px">
+      <div class="hh">
+        <span class="mk"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M14.6 12L22 12M14.25 13.3L19.1 16.1M13.3 14.25L17 20.6M12 14.6L12 20.2M10.7 14.25L7 20.6M9.75 13.3L4.9 16.1M9.4 12L2 12M9.75 10.7L4.9 7.9M10.7 9.75L7 3.4M12 9.4L12 3.8M13.3 9.75L17 3.4M14.25 10.7L19.1 7.9"></path></g></svg></span>
+        <span class="pn">Claude Pro</span>
+        <span class="pill"><i></i>Live</span>
+      </div>
+      <div class="hr">
+        <div class="hero"><b>2.4<small>M</small></b><em>tokens this month</em></div>
+        <div class="mini">
+          <div class="m"><span>5-hour</span><b>62%</b></div>
+          <div class="m"><span>Weekly</span><b>38%</b></div>
+        </div>
+      </div>
+      <div class="tape"><i style="--o:.14"></i><i style="--o:.30"></i><i style="--o:.52"></i><i style="--o:.38"></i><i style="--o:.66"></i><i style="--o:.88"></i><i style="--o:.34"></i><i style="--o:.24"></i><i style="--o:.58"></i><i style="--o:.46"></i><i style="--o:.82"></i><i style="--o:.36"></i><i style="--o:.70"></i><i style="--o:.94"></i><i style="--o:.50"></i><i class="now"></i><i class="fut"></i><i class="fut"></i><i class="fut"></i><i class="fut"></i><i class="fut"></i><i class="fut"></i><i class="fut"></i><i class="fut"></i><i class="fut"></i><i class="fut"></i><i class="fut"></i><i class="fut"></i><i class="fut"></i><i class="fut"></i></div>
+      <div class="hf"><span>Nov 1 &rarr; Nov 30</span><span>Peak Nov 14</span></div>
+    </div>
+    <div class="card" style="width:378.66px;height:119.36px"></div>
+    <div class="card" style="width:378.66px;height:119.36px"></div>
+  </div>
+</div>
+
+<script>
+  const $ = i => document.getElementById(i);
+  // Stub for the native bridge so pasted app code doesn't throw
+  window.webkit = { messageHandlers: { cmd: { postMessage: m => console.log('cmd', m) } } };
+
+  $('th').onclick = () => {
+    const dark = document.body.classList.toggle('v6');
+    document.body.classList.toggle('v5', !dark);
+    $('box').classList.toggle('dark', dark);
+    $('th').textContent = dark ? 'Dark (v6)' : 'Light glass (v5)';
+  };
+  $('bg').onclick = () => {
+    const d = $('desk'); const alt = d.dataset.alt = d.dataset.alt === '1' ? '' : '1';
+    d.style.background = alt ? 'linear-gradient(135deg,#0f2027,#2c5364)' : '';
+  };
+  const SLUG = { 'Main':'main', 'Spotify':'spotify', 'AI Usage':'ai-usage', 'Wifi/VPN':'wifi-vpn', 'Telemetry + Storage':'telemetry-storage', 'Devices':'devices', 'Dev Servers':'dev-servers' };
+  const NAME = Object.fromEntries(Object.entries(SLUG).map(([n, s]) => [s, n]));
+  const tabs = [...document.querySelectorAll('#tabs button')];
+  const base = location.href.split(/[?#]/)[0];
+  function setTab(name, mode) {
+    const b = tabs.find(x => x.textContent === name) || tabs[0];
+    tabs.forEach(x => x.classList.toggle('on', x === b));
+    $('page').dataset.pg = b.textContent;
+    $('pgl').textContent = b.textContent;
+    try { history[mode || 'replaceState'](null, '', base + '?page=' + SLUG[b.textContent]); } catch (e) {}
+  }
+  tabs.forEach(b => b.onclick = () => setTab(b.textContent, 'pushState'));
+  addEventListener('popstate', () => setTab(NAME[new URLSearchParams(location.search).get('page')] || 'Main'));
+  setTab(NAME[new URLSearchParams(location.search).get('page')] || 'Main');
+
+</script>
+<script>(function(){
+const ICON={pods:`<svg class="hi" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="4.2"></circle><path d="M13.7 9.5v8.2a2.2 2.2 0 0 1-4.4 0"></path></svg>`,phone:`<svg class="hi" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="3"></rect><path d="M10.5 18.5h3"></path></svg>`,mouse:`<svg class="hi" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="5.5"></rect><path d="M12 2.8v6"></path></svg>`,keys:`<svg class="hi" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="3"></rect><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"></path></svg>`};
+const $=i=>document.getElementById(i);
+const post=m=>window.webkit.messageHandlers.cmd.postMessage(m);
+$('stest').onclick=()=>{if(!$('stest').classList.contains('run'))post('speedtest')};
+
+const FAV=[['US','United States'],['GB','United Kingdom'],['FR','France'],['DE','Germany'],['AU','Australia'],['CA','Canada'],['NL','Netherlands'],['JP','Japan']];
+let nBusy=false,cpSig=-1,CP=[],RC=[],curC='';
+const flag=c=>String.fromCodePoint(...[...c.toUpperCase()].map(x=>127397+x.charCodeAt(0)));
+const cpClose=()=>{$('cp').style.display='none'}; window.cpClose=cpClose;
+function cpMark(){document.querySelectorAll('#cprc .ch').forEach(r=>r.classList.toggle('on',(CP.find(c=>c.c===r.dataset.c)||{}).n===curC));document.querySelectorAll('#cpl .cr').forEach(r=>{const on=r.dataset.n===curC;r.lastChild.style.display=on?'block':'none'})}
+function cpBuild(){
+  $('cpl').innerHTML=CP.length?CP.map(c=>`<div class="cr" data-c="${c.c}" data-n="${c.n}"><span class="fl">${flag(c.c)}</span><span>${c.n}</span><span class="ck" style="display:none"></span></div>`).join(''):'<div class="em">Couldn\u2019t load the country list. Check your connection.</div>';
+  const rc=FAV.map(([code,label])=>CP.find(c=>c.c===code)&&[code,label]).filter(Boolean);
+  $('cprc').style.display=rc.length?'flex':'none';
+  $('cprc').innerHTML=rc.map(([code,label])=>`<span class="ch" data-c="${code}" data-l="${label}">${flag(code)}</span>`).join('');
+  cpMark();}
+$('nCountry').onclick=()=>{ if(nBusy)return; const p=$('cp'); if(p.style.display==='flex'){cpClose();return} p.style.display='flex'; cpMark(); const cur=document.querySelector('#cpl .cr[data-n="'+curC+'"]'); $('cpl').scrollTop=cur?Math.max(0,cur.offsetTop-$('cpl').offsetTop):0; };
+$('cpx').onclick=cpClose;
+$('cprc').onmouseover=e=>{const t=e.target.closest('.ch');$('cpt').textContent=t?'Connect to '+t.dataset.l:'Connect to'};
+$('cprc').onmouseleave=()=>{$('cpt').textContent='Connect to'};
+$('cp').onclick=e=>{const t=e.target.closest('[data-c]'); if(t){cpClose();post('country:'+t.dataset.c)}};
+document.addEventListener('click',e=>{if($('cp').style.display==='flex'&&!e.target.closest('#cp')&&e.target.id!=='nCountry')cpClose()});
+$('nBtn').onclick=()=>{if(!$('nBtn').classList.contains('run'))post('vpn')};
+$('seek').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();const f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));mset(f*MC.dur,MC.playing);post('seek:'+f)};
+const mmss=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+// Music clock: the page keeps time itself between Spotify updates, so the bar glides and buttons answer instantly.
+const MC={pos:0,dur:0,playing:false,t:performance.now(),hold:0,key:''};
+const mpos=()=>MC.playing?Math.min(MC.dur||1e9,MC.pos+(performance.now()-MC.t)/1000):MC.pos;
+const mset=(pos,playing)=>{MC.pos=pos;MC.t=performance.now();MC.playing=playing;MC.hold=MC.t+900};
+(function paint(){const p=mpos();$('tcur').textContent=mmss(Math.floor(p));$('prog').style.width=(MC.dur>0?Math.min(100,p/MC.dur*100):0)+'%';requestAnimationFrame(paint)})();
+$('pp').onclick=()=>{mset(mpos(),!MC.playing);$('pp').innerHTML=MC.playing?PAUSE:PLAY;post('playpause')};
+$('prev').onclick=()=>{mset(0,MC.playing);post('prev')}; $('next').onclick=()=>{mset(0,MC.playing);post('next')};
+const rate=v=>v>=100?String(Math.round(v)):v.toFixed(1);
+const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+window.up=function(d){
+  if(d.music){const m=d.music;
+    $('trk').textContent=m.name; $('art').textContent=m.artist;
+    $('tdur').textContent=mmss(m.dur); MC.dur=m.dur;
+    const now=performance.now(), key=m.name+'|'+m.artist, real=m.pos+(m.playing?Math.max(0,Date.now()/1000-(m.at||Date.now()/1000)):0);
+    // ignore updates that arrive right after a click (they may still show the old state), and tiny differences (keeps the bar from jittering)
+    if(now>MC.hold&&(key!==MC.key||m.playing!==MC.playing||Math.abs(mpos()-real)>0.6)){MC.pos=real;MC.t=now;MC.playing=m.playing;$('pp').innerHTML=m.playing?PAUSE:PLAY;}
+    if(key!==MC.key){MC.key=key;if(now>MC.hold){MC.pos=real;MC.t=now}}
+    if(m.art&&$('cover').dataset.u!==m.art){$('cover').dataset.u=m.art;const im=new Image();im.onload=()=>{if($('cover').dataset.u===m.art)$('cover').src=m.art};im.src=m.art;}
+  } else if(d.music===null){ $('trk').textContent='Spotify not running'; $('art').textContent=''; $('pp').innerHTML=PLAY; $('tdur').textContent='0:00'; MC.pos=0;MC.dur=0;MC.playing=false;MC.key=''; }
+  if(d.cpu!=null){$('cpuV').textContent=Math.round(d.cpu)+'%';$('cpuB').style.width=Math.min(100,d.cpu)+'%';}
+  if(d.mem){$('memU').textContent=d.mem.used.toFixed(1);$('memT').textContent='of '+Math.round(d.mem.total)+' GB';$('memB').style.width=Math.min(100,d.mem.used/d.mem.total*100)+'%';}
+  if(d.batt){const b=d.batt;$('batV').textContent=Math.round(b.pct)+'%'+(b.charging?' \u26a1':'');$('batB').style.width=b.pct+'%';$('batT').style.setProperty('--c',b.pct<20?'var(--wn)':'var(--ok)');}
+  if(d.test){const t=d.test,b=$('stest');
+    if(t.phase==='running'){b.textContent='Testing';b.classList.add('run');$('tD').classList.add('dim');$('tU').classList.add('dim');}
+    else{b.classList.remove('run');$('tD').classList.remove('dim');$('tU').classList.remove('dim');
+      if(t.phase==='done'){b.textContent='Test';$('tD').textContent=rate(t.dl);$('tU').textContent=rate(t.ul);}
+      else{b.textContent='Retry';$('tD').innerHTML='&ndash;';$('tU').innerHTML='&ndash;';}}}
+  if(d.claude){const c=d.claude;
+    if(c.err){$('c5r').textContent=c.err;$('cwr').innerHTML='&nbsp;';}
+    else{const fill=(v,b,t,r,span,fmt)=>{ $(v).textContent=Math.round(c[span].pct); $(b).style.width=Math.min(100,c[span].pct)+'%';
+        const start=new Date(c[span].reset).getTime()-c[span].len*1000, el=(Date.now()-start)/(c[span].len*1000); $(t).style.left=Math.max(0,Math.min(100,el*100))+'%';
+        $(r).textContent='Resets '+fmt(new Date(Math.round(new Date(c[span].reset).getTime()/60000)*60000)); };
+      const tm=x=>x.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true}).replace(/^0/,'').toLowerCase();
+      fill('c5v','c5b','c5t','c5r','five',tm);
+      fill('cwv','cwb','cwt','cwr','week',x=>x.toLocaleDateString('en-GB',{weekday:'short'})+' '+tm(x));}}
+  if(d.nord){const n=d.nord;
+    $('nCountry').textContent=n.country||'\u2013';
+    $('nDot').className='dot'+(n.on?'':' off');
+    $('nText').textContent=(n.on?'Secured':'Not secured')+(n.on&&n.city?' \u00b7 '+n.city:'');
+    nBusy=!!n.busy; curC=n.country||''; $('nCountry').classList.toggle('pk',!n.busy); if(n.busy)cpClose(); else if($('cp').style.display==='flex')cpMark();
+    const b=$('nBtn'); b.classList.toggle('run',!!n.busy); b.textContent=n.busy?(n.label||'Connecting'):(n.on?'Disconnect':'Connect');
+    if(n.err){$('nText').textContent=n.err;}
+  }
+  if(d.wifi!=null){$('wifiN').textContent=d.wifi;}
+  if(d.net){$('netD').textContent=rate(d.net.down);$('netU').textContent=rate(d.net.up);}
+  if(d.disk){const f=d.disk.free,t=d.disk.total;$('stF').textContent=f<100?f.toFixed(1):Math.round(f);$('stB').style.width=((t-f)/t*100)+'%';$('stT').textContent=Math.round(t-f)+' of '+Math.round(t)+' GB used';}
+  if(d.devs){$('devs').style.gridTemplateColumns='repeat('+Math.max(1,d.devs.length)+',1fr)';$('devs').innerHTML=d.devs.length?d.devs.map(v=>`<div><span style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mut)"><span style="display:inline-flex">${ICON[v.type]||ICON.pods}</span><span class="dn1">${esc(v.name)}</span></span><span style="display:flex;align-items:center;gap:6px"><span class="v" style="font-size:15px;${v.pct<20?'color:var(--wn)':''}">${v.pct}%</span><span class="bt" style="--c:${v.pct<20?'var(--wn)':'var(--ok)'}"><i style="width:${v.pct}%"></i></span></span></div>`).join(''):'<div class="none">No connected devices with a battery</div>';}
+  if(d.cver!==undefined&&d.cver!==cpSig){cpSig=d.cver;CP=d.countries||[];RC=d.recents||[];cpBuild();}
+  if(d.servers){$('srv').innerHTML=d.servers.length?d.servers.map(v=>`<div class="row"><span><span class="dot"></span>:${v.port}</span><span>${esc(v.name)}</span></div>`).join(''):'<div class="none">None running</div>';}
+};
+})();</script>
+<style>
+.dimx{position:absolute;z-index:50;pointer-events:none;color:#ff3b30;font:600 9px/1 ui-monospace,Menlo,monospace}
+.dimx i{position:absolute;background:#ff3b30}
+.dimx b{position:absolute;padding:1px 3px;border-radius:3px;background:rgba(255,255,255,.85);font-weight:600;white-space:nowrap}
+body.nodim .dimx{display:none}
+</style>
+<script>
+// dimLines(el): thin red dimension lines (left = height, below = width) with end ticks and a px label.
+function dimLines(el){
+  const hm=el.closest('.hm'),R=hm.getBoundingClientRect(),r=el.getBoundingClientRect(),g=4;
+  const x=r.left-R.left,y=r.top-R.top,w=r.width,h=r.height;
+  const css=getComputedStyle(el),labelW=parseFloat(css.width),labelH=parseFloat(hm.dataset.dimHeight||css.height),f=n=>n.toFixed(2);
+  const d=document.createElement('div');d.className='dimx';d.style.cssText='left:0;top:0';
+  d.innerHTML=
+   `<i style="left:${x-g}px;top:${y}px;width:1px;height:${h}px"></i>`+
+   `<i style="left:${x-g-3}px;top:${y}px;width:7px;height:1px"></i><i style="left:${x-g-3}px;top:${y+h-1}px;width:7px;height:1px"></i>`+
+    `<b style="left:${x-g+8}px;top:${y+h/2}px;transform:translate(-50%,-50%) rotate(-90deg)">${f(labelH)}</b>`+
+   `<i style="left:${x}px;top:${y+h+g}px;width:${w}px;height:1px"></i>`+
+   `<i style="left:${x}px;top:${y+h+g-3}px;width:1px;height:7px"></i><i style="left:${x+w-1}px;top:${y+h+g-3}px;width:1px;height:7px"></i>`+
+    `<b style="left:${x+w/2}px;top:${y+h+g-7}px;transform:translate(-50%,-100%)">${f(labelW)}</b>`;
+  hm.appendChild(d);
+}
+function measureAll(){
+  document.querySelectorAll('.dimx').forEach(d=>d.remove());
+  if(document.body.classList.contains('nodim'))return;
+  document.querySelectorAll('.hm .card').forEach(c=>{if(c.offsetParent)dimLines(c)});
+}
+const tb=document.createElement('button');tb.textContent='Dimensions';tb.className='on';
+tb.onclick=()=>{tb.classList.toggle('on',!document.body.classList.toggle('nodim'));measureAll()};
+new MutationObserver(measureAll).observe(document.getElementById('page'),{attributes:true,attributeFilter:['data-pg']});
+addEventListener('resize',measureAll);
+measureAll();
+document.querySelector('.bar').appendChild(tb);
+</script>
+<script>
+addEventListener('load',()=>{const c=document.querySelector('.hm.d1 > .card.mus');if(!c)return;
+ c.style.cssText+=';background:none;box-shadow:none;border:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none;outline:1px dashed rgba(255,255,255,.7);overflow:hidden';
+ c.innerHTML='<iframe src="Design/Music/mock-nano-only.html?page=ipod-nano-5-v2" style="width:196px;height:319px;border:0;background:transparent" scrolling="no"></iframe>';});
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quadrant Box</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; font: 14px/1.4 -apple-system, "SF Pro Text", system-ui, sans-serif; background: #15151a; color: #eee; padding: 24px; display: flex; justify-content: center; align-items: center; }
+
+  /* Wallpaper & notch glass container */
+  .desk { position: relative; width: 880px; padding: 40px; border-radius: 16px; overflow: hidden;
+          background: radial-gradient(circle at 20% 20%, #ff9a76 0, transparent 45%), radial-gradient(circle at 80% 70%, #4a49d6 0, transparent 50%), #2b2b3a; }
+  .notch { width: 186px; height: 32px; margin: 0 auto; background: #000; border-radius: 0 0 14px 14px; }
+  .box { position: relative; width: 800px; height: 172px; border-radius: 0 0 22px 22px; overflow: hidden;
+         background: rgba(255,255,255,.18); backdrop-filter: blur(30px) saturate(1.6); box-shadow: 0 0 0 .5px rgba(255,255,255,.4), 0 20px 50px rgba(0,0,0,.35); }
+  .box.dark { background: rgba(20,20,24,.55); }
+
+  /* Theme variables */
+  body.v5 { --card:rgba(255,255,255,.52); --card-edge:rgba(255,255,255,.5); }
+  body.v6 { --card:rgba(255,255,255,.14); --card-edge:rgba(255,255,255,.12); }
+
+  /* Lab Grid Container */
+  .hm { position: relative; inset: 0; height: 171px; padding: 12px; display: flex; gap: 16px; }
+
+  /* The Card */
+  .card { 
+    position: relative; 
+    width: 378.66px; 
+    height: 91.76px; 
+    background: var(--card); 
+    border-radius: 14px; 
+    box-shadow: 0 0 0 .5px var(--card-edge); 
+    overflow: hidden; 
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  /* Quadrant Container */
+  .quad {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+    padding: 10px; /* Keeps images from touching the edges/red lines */
+  }
+
+  /* Image constraints */
+  .quad img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain; /* Prevents stretching */
+    filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.15));
+  }
+
+  /* The Red Lines */
+  .red-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0.5px;
+    background-color: #ff3b30;
+    z-index: 10;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body class="v5">
+
+<div class="desk" id="desk">
+  <div class="notch"></div>
+  <div class="box" id="box">
+    <div class="hm">
+      
+      <!-- The Box -->
+      <div class="card">
+        
+        <!-- Quadrant 1: Mac -->
+        <div class="quad">
+          <img src="MacBookAir2_Normal@2x 2.png" alt="Mac">
+        </div>
+
+        <!-- Quadrant 2: iPhone -->
+        <div class="quad">
+          <img src="iPhone16Pro_Normal@2x 2.png" alt="iPhone">
+        </div>
+
+        <!-- Quadrant 3: AirPods Case -->
+        <div class="quad">
+          <img src="B788_ProxCard_case-closed-charged_Normal@2x.png" alt="AirPods Case">
+        </div>
+
+        <!-- Quadrant 4: AirPods -->
+        <div class="quad">
+          <img src="ZZZZPackedAsset-2.0_Normal@2x.png" alt="AirPods">
+        </div>
+
+        <!-- Thin Vertical Red Lines at the borders -->
+        <div class="red-line" style="left: 25%;"></div>
+        <div class="red-line" style="left: 50%;"></div>
+        <div class="red-line" style="left: 75%;"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Toggle dark mode by pressing 'd'
+  addEventListener('keydown', (e) => {
+    if (e.key === 'd') {
+      document.body.classList.toggle('v6');
+      document.getElementById('box').classList.toggle('dark');
+    }
+  });
+</script>
+</body>
+</html>

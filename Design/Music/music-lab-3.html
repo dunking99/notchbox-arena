@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>NotchBox · Music design lab 3 · Orbit, reworked</title>
+<style>
+:root{--bg:#121316;--panel:#1b1d21;--ink:#e8eaed;--dim:#8b9098;--line:#2a2d33;--c1:#e9e4d8;--c2:#8f8a7e}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+header{position:sticky;top:0;z-index:50;background:rgba(27,29,33,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:14px 32px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+header h1{font-size:15px;font-weight:650;letter-spacing:-.01em}
+header .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.tracks{display:flex;gap:6px;flex-wrap:wrap}
+.tracks button{background:#2a2d33;border-radius:8px;padding:6px 11px;font-size:12px}
+.tracks button.on{background:var(--ink);color:#111}
+main{padding:36px 32px 80px;display:flex;flex-wrap:wrap;gap:56px 40px;align-items:flex-start}
+.sec{display:flex;flex-direction:column;gap:14px;flex:0 0 540px;max-width:100%}
+.sec h2{font-size:20px;font-weight:650;letter-spacing:-.02em}
+.sec h2 em{font-style:normal;color:var(--dim);font-weight:500;margin-right:10px}
+.sec p{color:var(--dim);font-size:13px}
+.stage{padding:40px 40px;border-radius:24px;background:#0a0b0d;display:flex;justify-content:center}
+.d{position:relative;flex:0 0 auto;user-select:none;width:460px;border-radius:32px;color:#f3f4f6;background:color-mix(in srgb,var(--c1) 14%,#0b0d13);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.ib{width:40px;height:40px;padding:9px;display:inline-flex;border-radius:50%;flex:0 0 auto;color:rgba(255,255,255,.78);transition:transform .12s,opacity .12s}
+.ib:hover{transform:scale(1.1)}.ib:active{transform:scale(.92)}
+.ib svg{width:100%;height:100%;fill:currentColor}
+.ib.heart.on{color:var(--c1)}
+.pp{background:var(--c1);color:#0b0d13}
+.pp .i-play{display:none}.paused .pp .i-play{display:block}.paused .pp .i-pause{display:none}
+.spg{width:26px;height:26px;display:block;flex:0 0 auto}
+[data-seek]{cursor:pointer}
+.t{font-size:30px;font-weight:700;letter-spacing:-.03em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a{font-size:16px;color:rgba(255,255,255,.7)}
+.art{position:absolute;border-radius:50%;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer;overflow:hidden}
+.art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.18),transparent 55%);pointer-events:none}
+.art .ct{position:absolute;left:0;right:0;bottom:36px;text-align:center;font:11px/1.2 Georgia,serif;letter-spacing:.14em;color:rgba(255,255,255,.88);padding:0 24px;z-index:1}
+.art .go{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);opacity:0;transition:opacity .2s;z-index:2}
+.art .go svg{width:48px;height:48px;fill:#fff}
+.art .go .i-play{display:none}.paused .art .go .i-play{display:block}.paused .art .go .i-pause{display:none}
+.art:hover .go,.paused .art .go{opacity:1}
+
+/* A · Halo */
+.halo{padding:24px 0 28px}
+.halo .ring{position:relative;width:360px;height:360px}
+.halo .ring svg{position:absolute;inset:0}
+.halo .art{left:64px;top:64px;width:232px;height:232px}
+.halo .t{margin-top:2px;padding:0 28px}
+.halo .a{margin-top:2px}
+.halo .ctl{display:flex;align-items:center;gap:30px;margin-top:20px}
+.halo .pp{width:64px;height:64px;padding:18px}
+.halo .corner{position:absolute;top:20px}
+.halo .corner.l{left:20px}.halo .corner.r{right:26px;top:26px}
+.halo text{font:600 13px -apple-system,system-ui,sans-serif;fill:rgba(255,255,255,.78);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+
+/* B · Pulse */
+.pulse{padding:30px 0 30px}
+.pulse .ring{position:relative;width:380px;height:380px}
+.pulse .ring svg{position:absolute;inset:0}
+.pulse .art{left:102px;top:102px;width:176px;height:176px}
+.pulse .art .ct{bottom:30px}
+.pulse .t{margin-top:6px;padding:0 28px}
+.pulse .a{margin-top:2px}
+.pulse .tm{display:flex;justify-content:space-between;width:300px;margin-top:14px;font-size:13px;color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums}
+.pulse .ctl{display:flex;align-items:center;gap:16px;margin-top:16px}
+.pulse .ctl .ib.small{width:34px;height:34px;padding:8px;color:rgba(255,255,255,.62)}
+.pulse .ctl .ib.small.heart.on{color:var(--c1)}
+.pulse .ctl .spg{opacity:.75;margin:0 4px}
+.pulse .pp{width:60px;height:60px;padding:17px;margin:0 6px}
+
+/* C · Dial */
+.dial{padding:26px 24px 24px;align-items:stretch}
+.dial .bk{position:absolute;inset:-60px;filter:blur(38px);opacity:.7;z-index:0}
+.dial::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,12,.35),rgba(8,9,12,.78));z-index:1}
+.dial>*:not(.bk){position:relative;z-index:2}
+.dial .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.dial .hd>div{min-width:0}
+.dial .t{font-size:30px}
+.dial .a{margin-top:2px}
+.dial .knob{position:relative;width:320px;height:320px;margin:18px auto 0;touch-action:none;cursor:grab}
+.dial .knob>svg{position:absolute;inset:0;pointer-events:none}
+.dial .face{position:absolute;left:42px;top:42px;width:236px;height:236px;border-radius:50%;background:rgba(0,0,0,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.dial .face .cur{font-size:56px;font-weight:650;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.dial .face .remm{font-size:14px;color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums}
+.dial .face .st{width:22px;height:22px;fill:var(--c1);margin-bottom:8px}
+.dial .face .st .i-play{display:none}
+.dial.paused .face .st .i-play{display:block}.dial.paused .face .st .i-pause{display:none}
+.dial .pill{align-self:center;display:flex;align-items:center;gap:10px;margin-top:20px;padding:8px 14px;border-radius:40px;background:rgba(255,255,255,.1);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.dial .pill .pp{width:48px;height:48px;padding:13px}
+</style></head><body>
+<header>
+  <h1>Music · lab 3 · Orbit, reworked</h1>
+  <span class="lbl">Track</span><div class="tracks" id="tracks"></div>
+</header>
+<main>
+
+<section class="sec">
+  <h2><em>A</em>Halo</h2>
+  <p>Calm and tight. A fine ring of bars hugs the cover and fills as the song plays, with the times written along its bottom curve. Heart and Spotify move out to the corners so the transport stays three buttons.</p>
+  <div class="stage"><div class="d halo paused" id="dA">
+    <button class="ib heart like corner l" data-act="like" title="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+    <svg class="spg corner r" viewBox="0 0 24 24"><use href="#spot"/></svg>
+    <div class="ring" data-seek="ring">
+      <svg viewBox="0 0 360 360" id="hb">
+        <defs><path id="hp" d="M 14 180 A 166 166 0 0 0 346 180"/></defs>
+        <text><textPath href="#hp" startOffset="19%" text-anchor="middle" class="cur"></textPath></text>
+        <text><textPath href="#hp" startOffset="81%" text-anchor="middle" class="remm"></textPath></text>
+      </svg>
+      <div class="art" data-act="pp"><span class="ct"></span><div class="go"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></div></div>
+    </div>
+    <div class="t ti"></div><div class="a ar"></div>
+    <div class="ctl">
+      <button class="ib" data-act="prev" title="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+      <button class="ib pp" data-act="pp" title="Play / pause"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></button>
+      <button class="ib" data-act="next" title="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+    </div>
+  </div></div>
+</section>
+
+<section class="sec">
+  <h2><em>B</em>Pulse</h2>
+  <p>The bars are the music, not the progress. They move with the song, while a thin white arc just inside them tracks time (click it to seek). The cover breathes with the beat. One quiet time line, and the controls rank: play first, then skip, then like and Spotify.</p>
+  <div class="stage"><div class="d pulse paused" id="dB">
+    <div class="ring" data-seek="ring">
+      <svg viewBox="0 0 380 380" id="pb">
+        <circle cx="190" cy="190" r="102" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3"/>
+        <circle id="parc" cx="190" cy="190" r="102" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" transform="rotate(-90 190 190)"/>
+      </svg>
+      <div class="art" data-act="pp" id="pArt"><span class="ct"></span><div class="go"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></div></div>
+    </div>
+    <div class="t ti"></div><div class="a ar"></div>
+    <div class="tm"><span class="cur"></span><span class="remm"></span></div>
+    <div class="ctl">
+      <button class="ib small heart like" data-act="like" title="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+      <button class="ib" data-act="prev" title="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+      <button class="ib pp" data-act="pp" title="Play / pause"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></button>
+      <button class="ib" data-act="next" title="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+      <svg class="spg" viewBox="0 0 24 24"><use href="#spot"/></svg>
+    </div>
+  </div></div>
+</section>
+
+<section class="sec">
+  <h2><em>C</em>Dial</h2>
+  <p>A scrub knob. The cover colours wash the whole card, so there's no empty black. Drag around the dial to scrub; tap the centre to play or pause. Elapsed time is the hero, and everything else sits at the edges.</p>
+  <div class="stage"><div class="d dial paused" id="dC">
+    <div class="bk"></div>
+    <div class="hd">
+      <div><div class="t ti"></div><div class="a ar"></div></div>
+      <svg class="spg" viewBox="0 0 24 24"><use href="#spot"/></svg>
+    </div>
+    <div class="knob" data-seek="ring">
+      <svg viewBox="0 0 320 320" id="dt"></svg>
+      <div class="face" data-act="pp" title="Play / pause">
+        <svg class="st" viewBox="0 0 24 24"><use class="i-pause" href="#pause"/><use class="i-play" href="#play"/></svg>
+        <div class="cur"></div><div class="remm"></div>
+      </div>
+    </div>
+    <div class="pill">
+      <button class="ib heart like" data-act="like" title="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+      <button class="ib" data-act="prev" title="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+      <button class="ib pp" data-act="pp" title="Play / pause"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></button>
+      <button class="ib" data-act="next" title="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+    </div>
+  </div></div>
+</section>
+
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="spot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1ed760"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M5.3 8.5c4.3-1.2 9.2-.8 13.5 1.5" stroke-width="2"/><path d="M6 12.1c3.6-1 7.4-.7 10.9 1.2" stroke-width="1.7"/><path d="M6.6 15.4c2.8-.8 5.6-.5 8.4.9" stroke-width="1.4"/></g></symbol>
+</svg>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const NS='http://www.w3.org/2000/svg';
+
+const TR=[
+ {t:'Sunsetz',a:'Cigarettes After Sex',len:215,bg:'#141515',c1:'#e9e4d8',c2:'#8f8a7e',mono:true},
+ {t:'Brothers in Arms',a:'Dire Straits',len:415,bg:'linear-gradient(160deg,#2bb3ff,#1b4b9b 60%,#0b1a3a)',c1:'#4cc2ff',c2:'#1b4b9b'},
+ {t:'Midnight City',a:'M83',len:243,bg:'linear-gradient(160deg,#ff7ac6,#a22a8a 55%,#2a0f4a)',c1:'#ff5fb0',c2:'#a22a8a'},
+ {t:'Nights',a:'Frank Ocean',len:307,bg:'linear-gradient(160deg,#ffd166,#e07a1f 55%,#5a2a0b)',c1:'#ffb347',c2:'#e07a1f'},
+ {t:'Dreams',a:'Fleetwood Mac',len:257,bg:'linear-gradient(160deg,#a8e063,#2e7d4f 55%,#0e2a22)',c1:'#8be28b',c2:'#2e7d4f'}
+];
+const S={i:0,pos:182,playing:true,liked:true};
+const T=()=>TR[S.i];
+
+TR.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.t;b.onclick=()=>{S.i=i;S.pos=i?0:182;render()};b.dataset.i=i;$('#tracks').appendChild(b)});
+
+function lines(svg,n,sw,prepend){
+  const a=[];
+  for(let i=0;i<n;i++){const l=document.createElementNS(NS,'line');l.setAttribute('stroke-width',sw);l.setAttribute('stroke-linecap','round');svg.appendChild(l);a.push(l)}
+  return a;
+}
+function polar(c,r,ang){return [c+Math.cos(ang)*r,c+Math.sin(ang)*r]}
+function setLine(l,c,r0,r1,ang){const [x1,y1]=polar(c,r0,ang),[x2,y2]=polar(c,r1,ang);l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2)}
+
+// A · halo bars
+const NA=72, hBars=lines($('#hb'),NA,2.4);
+hBars.forEach((l,i)=>setLine(l,180,128,i%6===0?148:142,-Math.PI/2+i/NA*Math.PI*2));
+const hDot=document.createElementNS(NS,'circle');hDot.setAttribute('r','5');hDot.setAttribute('fill','#fff');$('#hb').appendChild(hDot);
+
+// B · pulse bars
+const NB=64, pBars=lines($('#pb'),NB,4);
+const ARC=2*Math.PI*102;
+
+// C · dial ticks
+const NC=120, dTicks=lines($('#dt'),NC,2);
+dTicks.forEach((l,i)=>{const maj=i%10===0;l.setAttribute('stroke-width',maj?3:2);setLine(l,160,maj?134:138,150,-Math.PI/2+i/NC*Math.PI*2)});
+const dDot=document.createElementNS(NS,'circle');dDot.setAttribute('r','6');dDot.setAttribute('fill','#fff');$('#dt').appendChild(dDot);
+
+function seekFrom(el,e){
+  const r=el.getBoundingClientRect();
+  const cx=r.left+r.width/2, cy=r.top+r.height/2;
+  let a=Math.atan2(e.clientY-cy,e.clientX-cx)+Math.PI/2; if(a<0)a+=Math.PI*2;
+  S.pos=clamp(a/(Math.PI*2))*T().len; render();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');
+  if(b){const a=b.dataset.act,n=TR.length;
+    if(a==='pp')S.playing=!S.playing;
+    if(a==='like')S.liked=!S.liked;
+    if(a==='next'){S.i=(S.i+1)%n;S.pos=0}
+    if(a==='prev'){if(S.pos>3)S.pos=0;else{S.i=(S.i+n-1)%n;S.pos=0}}
+    render();return}
+  const sk=e.target.closest('[data-seek]'); if(sk)seekFrom(sk,e);
+});
+// drag-to-scrub on the dial
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+  const k=e.target.closest('.dial .knob');
+  if(k&&!e.target.closest('[data-act]')){drag=k;k.setPointerCapture(e.pointerId);k.style.cursor='grabbing';seekFrom(k,e)}
+});
+document.addEventListener('pointermove',e=>{if(drag)seekFrom(drag,e)});
+document.addEventListener('pointerup',()=>{if(drag){drag.style.cursor='';drag=null}});
+
+setInterval(()=>{if(S.playing){S.pos+=.25;if(S.pos>=T().len){S.i=(S.i+1)%TR.length;S.pos=0}render()}},250);
+
+const set=(sel,txt)=>$$(sel).forEach(e=>e.textContent=txt);
+
+function render(){
+  const t=T(), p=S.pos/t.len, rem=t.len-S.pos;
+  document.documentElement.style.setProperty('--c1',t.c1);
+  document.documentElement.style.setProperty('--c2',t.c2);
+  $$('#tracks button').forEach(b=>b.classList.toggle('on',+b.dataset.i===S.i));
+  $$('.art').forEach(e=>e.style.background=t.bg);
+  $('#dC .bk').style.background=t.mono?`radial-gradient(circle at 70% 25%,${t.c2},transparent 65%),${t.bg}`:t.bg;
+  set('.ct',t.mono?t.a.toUpperCase():'');
+  set('.ti',t.t);set('.ar',t.a);set('.cur',fmt(S.pos));set('.remm','−'+fmt(rem));
+  $$('.d').forEach(d=>d.classList.toggle('paused',!S.playing));
+  $$('.like').forEach(b=>b.classList.toggle('on',S.liked));
+
+  // A
+  hBars.forEach((l,i)=>l.setAttribute('stroke',i/NA<=p?t.c1:'rgba(255,255,255,.24)'));
+  const [hx,hy]=polar(180,135,-Math.PI/2+p*Math.PI*2);hDot.setAttribute('cx',hx);hDot.setAttribute('cy',hy);
+  // B
+  $('#parc').setAttribute('stroke-dasharray',`${p*ARC} ${ARC}`);
+  // C
+  dTicks.forEach((l,i)=>l.setAttribute('stroke',i/NC<=p?t.c1:'rgba(255,255,255,.28)'));
+  const [dx,dy]=polar(160,124,-Math.PI/2+p*Math.PI*2);dDot.setAttribute('cx',dx);dDot.setAttribute('cy',dy);
+}
+
+// B · live visualiser (decorative, not data)
+let lvl=0;
+function frame(ts){
+  const t=ts/1000, tr=T();
+  lvl+=((S.playing?1:0)-lvl)*.08;
+  const beat=S.playing?(.5+.5*Math.sin(t*1.6*Math.PI*2)):0;
+  for(let i=0;i<NB;i++){
+    const j=i<NB/2?i:NB-1-i, env=1-.5*(j/(NB/2));
+    const v=(Math.sin(t*2.1+j*.53)+Math.sin(t*3.3-j*.21)+Math.sin(t*1.3+j*.9))/6+.5;
+    const len=4+(40*env*(.3+.7*v)*(.7+.3*beat))*lvl;
+    setLine(pBars[i],190,114,114+len,-Math.PI/2+i/NB*Math.PI*2);
+    pBars[i].setAttribute('stroke',tr.c1);
+    pBars[i].setAttribute('stroke-opacity',(.4+.6*clamp(len/44)).toFixed(2));
+  }
+  $('#pArt').style.transform=`scale(${1+.03*beat*lvl})`;
+  requestAnimationFrame(frame);
+}
+render();requestAnimationFrame(frame);
+</script>
+</body></html>

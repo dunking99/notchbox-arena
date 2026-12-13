@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Devices Card Lab (378.66 × 91.76)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; font: 14px/1.4 -apple-system, "SF Pro Text", system-ui, sans-serif; background: #15151a; color: #eee; padding: 24px; }
+  .bar { display: flex; gap: 8px; align-items: center; margin-bottom: 20px; }
+  .bar h1 { font-size: 15px; font-weight: 600; margin-right: auto; }
+  .bar button { font: inherit; font-size: 12px; padding: 5px 12px; border-radius: 8px; border: 0; background: #2a2a32; color: #eee; cursor: pointer; }
+  .bar button.on { background: #eee; color: #111; }
+
+  /* Wallpaper & notch glass container */
+  .desk { position: relative; width: 880px; padding: 40px; border-radius: 16px; overflow: hidden;
+          background: radial-gradient(circle at 20% 20%, #ff9a76 0, transparent 45%), radial-gradient(circle at 80% 70%, #4a49d6 0, transparent 50%), #2b2b3a; }
+  .notch { width: 186px; height: 32px; margin: 0 auto; background: #000; border-radius: 0 0 14px 14px; }
+  .box { position: relative; width: 800px; height: 240px; border-radius: 0 0 22px 22px; overflow: hidden;
+         background: rgba(255,255,255,.18); backdrop-filter: blur(30px) saturate(1.6); box-shadow: 0 0 0 .5px rgba(255,255,255,.4), 0 20px 50px rgba(0,0,0,.35); }
+  .box.dark { background: rgba(20,20,24,.55); }
+
+  /* Theme variables */
+  body.v5 { --card:rgba(255,255,255,.52); --ink:rgba(15,25,35,.92); --mut:rgba(15,25,35,.58); --track:rgba(15,25,35,.12); --card-edge:rgba(255,255,255,.5); --hair:rgba(15,25,35,.12); --pill:rgba(15,25,35,.06); --ok:#1a8f3c; --wn:#b85c00; --bad:#d32f2f; --sb:#007aff; }
+  body.v6 { --card:rgba(255,255,255,.14); --ink:#fff; --mut:rgba(255,255,255,.62); --track:rgba(255,255,255,.22); --card-edge:rgba(255,255,255,.12); --hair:rgba(255,255,255,.14); --pill:rgba(255,255,255,.08); --ok:#30d158; --wn:#ffb340; --bad:#ff6961; --sb:#0a84ff; }
+
+  /* Base Grid & Card Geometry (378.66 x 91.76) */
+  .hm { position: relative; inset: 0; height: 239px; padding: 12px; color: var(--ink); font-variant-numeric: tabular-nums; -webkit-user-select: none; }
+  .pgw { display: grid; grid-template-columns: repeat(2, 378.66px); gap: 16px; align-content: start; }
+  
+  /* 12px padding enforces the top/bottom/right gap equality */
+  .hm .card { position: relative; width: 378.66px; height: 91.76px; padding: 12px; background: var(--card); border-radius: 14px; box-shadow: 0 0 0 .5px var(--card-edge); overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+
+  /* Shared UI Primitives */
+  .vh { width: 0.5px; align-self: stretch; background: var(--hair); flex: 0 0 auto; margin: 0 2px; }
+  .tr { position: relative; height: 3px; border-radius: 1.5px; background: var(--track); width: 100%; margin-top: 4px; }
+  .tr i { display: block; height: 100%; border-radius: 1.5px; background: var(--c, var(--ok)); }
+  .bolt { color: var(--ok); font-size: 10px; line-height: 1; margin-left: 2px; }
+  
+  /* 3D Render Adjustments */
+  .d-img { 
+    object-fit: contain; 
+    filter: drop-shadow(0px 3px 6px rgba(0,0,0,0.15)); 
+    flex-shrink: 0;
+  }
+
+  /* =========================================================
+     DESIGN 1: Symmetrical Ledger (UPDATED)
+     ========================================================= */
+  .d1-wrap { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+  
+  /* Narrow fixed widths for Mac & iPhone */
+  .d1-zone { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; height: 100%; }
+  .d1-zone.mac { width: 85px; flex-shrink: 0; }
+  .d1-zone.iphone { width: 55px; flex-shrink: 0; }
+  
+  .d1-row { display: flex; align-items: center; justify-content: center; width: 100%; }
+  .d1-pct { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; line-height: 16px; }
+  
+  /* Widen the pill. The height:100% pushes it to top and bottom exactly */
+  .d1-group { 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-evenly; 
+    height: 100%; 
+    flex: 1; 
+    background: var(--pill); 
+    border-radius: 10px; 
+    box-shadow: inset 0 0 0 0.5px var(--hair); 
+    padding: 0 6px;
+    margin-left: 8px;
+  }
+  
+  .d1-item { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+
+  /* =========================================================
+     DESIGN 2: Dynamic Bento (Unchanged)
+     ========================================================= */
+  .d2-wrap { display: grid; grid-template-columns: 1.1fr 0.5px 0.9fr; gap: 14px; height: 100%; align-items: center; }
+  .d2-hero { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 100%; }
+  .d2-hero-img { display: flex; align-items: center; justify-content: center; width: 85px; height: 100%; }
+  .d2-hero-img img { width: 100%; max-height: 50px; }
+  .d2-hero-info { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; flex: 1; }
+  .d2-hero-pct { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; line-height: 24px; }
+  .d2-hero-lbl { font-size: 10px; font-weight: 500; color: var(--mut); display: flex; align-items: center; }
+  .d2-stack { display: flex; flex-direction: column; justify-content: space-evenly; height: 100%; }
+  .d2-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .d2-icon-group { display: flex; align-items: center; gap: 4px; width: 60px; justify-content: flex-start; }
+  .d2-row-info { display: flex; flex-direction: column; align-items: flex-end; flex: 1; }
+  .d2-row-pct { font-size: 13px; font-weight: 600; line-height: 14px; }
+  .d2-row-lbl { font-size: 9px; font-weight: 500; color: var(--mut); line-height: 11px; margin-top: 1px; }
+
+  /* Dimension overlay */
+  .dimx { position: absolute; z-index: 50; pointer-events: none; color: #ff3b30; font: 600 9px/1 ui-monospace, Menlo, monospace; }
+  .dimx i { position: absolute; background: #ff3b30; }
+  .dimx b { position: absolute; padding: 1px 3px; border-radius: 3px; background: rgba(255,255,255,.85); font-weight: 600; white-space: nowrap; }
+  body.nodim .dimx { display: none; }
+</style>
+</head>
+<body class="v5">
+
+<div class="bar">
+  <h1>Devices Card Lab (378.66 × 91.76)</h1>
+  <button id="th" class="on">Light glass (v5)</button>
+  <button id="bg">Wallpaper</button>
+  <button id="dm" class="on">Dimensions</button>
+</div>
+
+<div class="desk" id="desk">
+  <div class="notch"></div>
+  <div class="box" id="box">
+    <div class="hm pgw">
+
+      <!-- =====================================================
+           DESIGN 1: Symmetrical Ledger (UPDATED)
+           ===================================================== -->
+      <div class="card" style="width:378.66px;height:91.76px">
+        <div class="d1-wrap">
+          
+          <!-- Mac (Narrower) -->
+          <div class="d1-zone mac">
+            <img class="d-img" style="width: 75px; max-height: 45px;" src="MacBookAir2_Normal@2x 2.png" alt="Mac">
+            <div class="d1-row" style="margin-top:2px;">
+              <span class="d1-pct">84<span style="font-size:10px;color:var(--mut)">%</span><span class="bolt">⚡</span></span>
+            </div>
+            <div class="tr" style="--c:var(--ok); width: 60px;"><i style="width:84%"></i></div>
+          </div>
+
+          <span class="vh"></span>
+
+          <!-- iPhone (Narrower) -->
+          <div class="d1-zone iphone">
+            <img class="d-img" style="height: 45px; width: auto;" src="iPhone16Pro_Normal@2x 2.png" alt="iPhone">
+            <div class="d1-row" style="margin-top:2px;">
+              <span class="d1-pct">62<span style="font-size:10px;color:var(--mut)">%</span></span>
+            </div>
+            <div class="tr" style="--c:var(--ok); width: 40px;"><i style="width:62%"></i></div>
+          </div>
+
+          <!-- AirPods Pill (Wider, Taller, Flush Right) -->
+          <div class="d1-group">
+            
+            <!-- 1. Case -->
+            <div class="d1-item">
+              <img class="d-img" style="height: 28px; width: auto;" src="B788_ProxCard_case-closed-charged_Normal@2x.png" alt="Case">
+              <div class="d1-row" style="margin-top:2px;">
+                <span class="d1-pct" style="font-size:12px; color:var(--wn);">18<span style="font-size:9px;color:var(--mut)">%</span></span>
+              </div>
+              <div class="tr" style="--c:var(--wn); width: 32px; height:2.5px;"><i style="width:18%"></i></div>
+            </div>
+
+            <!-- 2. AirPods -->
+            <div class="d1-item">
+              <img class="d-img" style="height: 28px; width: auto;" src="ZZZZPackedAsset-2.0_Normal@2x.png" alt="AirPods">
+              <div class="d1-row" style="margin-top:2px;">
+                <span class="d1-pct" style="font-size:12px;">91<span style="font-size:9px;color:var(--mut)">%</span></span>
+              </div>
+              <div class="tr" style="--c:var(--ok); width: 32px; height:2.5px;"><i style="width:91%"></i></div>
+            </div>
+
+            <!-- 3. AirPods Max -->
+            <div class="d1-item">
+              <img class="d-img" style="height: 32px; width: auto;" src="ProxCard_status_Normal@2x.png" alt="AirPods Max">
+              <div class="d1-row" style="margin-top:2px;">
+                <span class="d1-pct" style="font-size:12px;">45<span style="font-size:9px;color:var(--mut)">%</span></span>
+              </div>
+              <div class="tr" style="--c:var(--ok); width: 32px; height:2.5px;"><i style="width:45%"></i></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================
+           DESIGN 2: Dynamic Bento (Unchanged)
+           ===================================================== -->
+      <div class="card" style="width:378.66px;height:91.76px">
+        <div class="d2-wrap">
+          
+          <div class="d2-hero">
+            <div class="d2-hero-img">
+              <img class="d-img" src="MacBookAir2_Normal@2x 2.png" alt="Mac">
+            </div>
+            <div class="d2-hero-info">
+              <div class="d2-hero-pct">84<span style="font-size:14px; color:var(--mut)">%</span></div>
+              <div class="d2-hero-lbl">Mac <span class="bolt">⚡</span></div>
+            </div>
+          </div>
+
+          <span class="vh"></span>
+
+          <div class="d2-stack">
+            <!-- iPhone Row -->
+            <div class="d2-row">
+              <div class="d2-icon-group">
+                <img class="d-img" style="height:26px; width:auto;" src="iPhone16Pro_Normal@2x 2.png" alt="iPhone">
+              </div>
+              <div class="d2-row-info">
+                <div class="d2-row-pct">62%</div>
+                <div class="d2-row-lbl">iPhone</div>
+              </div>
+            </div>
+
+            <span class="vh" style="width:100%; height:0.5px; align-self:auto; opacity:0.5;"></span>
+
+            <!-- Audio Devices Row -->
+            <div class="d2-row">
+              <div class="d2-icon-group" style="width: 70px;">
+                <img class="d-img" style="height:24px; width:auto;" src="B788_ProxCard_case-closed-charged_Normal@2x.png" alt="Case">
+                <img class="d-img" style="height:26px; width:auto;" src="ZZZZPackedAsset-2.0_Normal@2x.png" alt="Pods">
+                <img class="d-img" style="height:28px; width:auto;" src="ProxCard_status_Normal@2x.png" alt="Max">
+              </div>
+              <div class="d2-row-info">
+                <div class="d2-row-pct">
+                  91<span style="font-size:10px;color:var(--mut)">%</span> 
+                  <span style="color:var(--wn);margin-left:2px;">18<span style="font-size:10px;">%</span></span>
+                </div>
+                <div class="d2-row-lbl">Audio</div>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = i => document.getElementById(i);
+  $('th').onclick = () => {
+    const dark = document.body.classList.toggle('v6');
+    document.body.classList.toggle('v5', !dark);
+    $('box').classList.toggle('dark', dark);
+    $('th').textContent = dark ? 'Dark (v6)' : 'Light glass (v5)';
+  };
+  $('bg').onclick = () => {
+    const d = $('desk');
+    const alt = d.dataset.alt = d.dataset.alt === '1' ? '' : '1';
+    d.style.background = alt ? 'linear-gradient(135deg,#0f2027,#2c5364)' : '';
+  };
+
+  function dimLines(el) {
+    const hm = el.closest('.hm'), R = hm.getBoundingClientRect(), r = el.getBoundingClientRect(), g = 4;
+    const x = r.left - R.left, y = r.top - R.top, w = r.width, h = r.height, f = n => +n.toFixed(2);
+    const d = document.createElement('div');
+    d.className = 'dimx';
+    d.style.cssText = 'left:0;top:0';
+    d.innerHTML =
+      `<i style="left:${x-g}px;top:${y}px;width:1px;height:${h}px"></i>` +
+      `<i style="left:${x-g-3}px;top:${y}px;width:7px;height:1px"></i><i style="left:${x-g-3}px;top:${y+h-1}px;width:7px;height:1px"></i>` +
+      `<b style="left:${x-g+8}px;top:${y+h/2}px;transform:translate(-50%,-50%) rotate(-90deg)">${f(h)}</b>` +
+      `<i style="left:${x}px;top:${y+h+g}px;width:${w}px;height:1px"></i>` +
+      `<i style="left:${x}px;top:${y+h+g-3}px;width:1px;height:7px"></i><i style="left:${x+w-1}px;top:${y+h+g-3}px;width:1px;height:7px"></i>` +
+      `<b style="left:${x+w/2}px;top:${y+h+g-7}px;transform:translate(-50%,-100%)">${f(w)}</b>`;
+    hm.appendChild(d);
+  }
+  function measureAll() {
+    document.querySelectorAll('.dimx').forEach(d => d.remove());
+    if (document.body.classList.contains('nodim')) return;
+    document.querySelectorAll('.hm .card').forEach(c => { if (c.offsetParent) dimLines(c); });
+  }
+  $('dm').onclick = () => {
+    $('dm').classList.toggle('on', !document.body.classList.toggle('nodim'));
+    measureAll();
+  };
+  addEventListener('resize', measureAll);
+  measureAll();
+</script>
+</body>
+</html>

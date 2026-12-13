@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NotchBox · Music design lab 6 · iPod classic</title>
+<style>
+/* ===== Copied from music-lab-5.html: theme tokens, lab chrome, and the Window 14 screen (Spotify now playing, lyrics, queue). ===== */
+/* Panel tokens from Sources/HomeHTML.swift (body.v5 light / body.v6 dark). Lab-only vars: --wall, --fab, --ipod, --wh, --hub, --wg, --inner, --shell. */
+body.v5{--card:rgba(255,255,255,.52);--card-edge:rgba(255,255,255,.5);--ink:rgba(15,25,35,.92);--mut:rgba(15,25,35,.7);--track:rgba(15,25,35,.16);--playbg:rgba(15,25,35,.92);--playfg:#fff;--hair:rgba(15,25,35,.12);
+ --lab:#e7eaf1;
+ --wall:radial-gradient(60% 80% at 14% 8%,#c9ddf6,transparent 62%),radial-gradient(52% 70% at 92% 92%,#f6d3cc,transparent 62%),linear-gradient(135deg,#dde5f2,#efe3ee);
+ --fab:#e6e7eb;--ipod:linear-gradient(160deg,#fdfdfe,#d5d7dd);--wh:#eceef2;--hub:#fafafb;--wg:#5a5b61;--inner:#f4f4f6;--shell:linear-gradient(172deg,#fcfcfd,#d9dbe0)}
+body.v6{--card:rgba(255,255,255,.14);--card-edge:rgba(255,255,255,.12);--ink:#fff;--mut:rgba(255,255,255,.72);--track:rgba(255,255,255,.22);--playbg:#fff;--playfg:#111;--hair:rgba(255,255,255,.14);
+ --lab:#0b0c10;
+ --wall:radial-gradient(60% 80% at 14% 8%,#3a2a66,transparent 62%),radial-gradient(52% 70% at 92% 92%,#6b2f4e,transparent 62%),linear-gradient(135deg,#171a33,#2a1b36);
+ --fab:#2b2c31;--ipod:linear-gradient(160deg,#37383d,#0f1012);--wh:#1d1e22;--hub:#2d2e33;--wg:#b9bac0;--inner:#232428;--shell:linear-gradient(172deg,#3b3c41,#16171a)}
+:root{--acc:#8fb7da;--c2:#f0a58f;--c3:#dbe8f3;--ease:cubic-bezier(.34,1.2,.64,1);--out:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--lab);color:var(--ink);font:14px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif;min-height:100vh;font-variant-numeric:tabular-nums;transition:background .4s}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid #0a84ff;outline-offset:2px;border-radius:10px}
+::selection{background:color-mix(in srgb,var(--acc) 55%,transparent)}
+header{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:12px 32px;background:var(--card);backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 .5px 0 var(--hair)}
+header h1{font-size:15px;font-weight:650}
+.seg{display:flex;gap:2px;padding:2px;border-radius:10px;background:var(--track)}
+.seg button{padding:5px 12px;border-radius:8px;font-size:12px;font-weight:500;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--playbg);color:var(--playfg)}
+.sp{flex:1}
+main{padding:36px 32px 72px;display:flex;flex-wrap:wrap;gap:56px 44px;align-items:flex-start}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sec h2{font-size:20px;font-weight:650;letter-spacing:-.02em}
+.sec p{color:var(--mut);font-size:13px;max-width:46ch}
+.stage{position:relative;border-radius:28px;background:var(--wall);box-shadow:0 0 0 .5px var(--card-edge);display:grid;place-items:center;transition:background .4s}
+.note{flex:0 0 100%;color:var(--mut);font-size:12px;max-width:90ch}
+.cv{position:relative;overflow:hidden;container-type:inline-size;flex:0 0 auto}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cv span{position:absolute;left:0;right:0;bottom:9cqw;text-align:center;font:600 5.4cqw/1.2 Georgia,serif;letter-spacing:.14em;color:rgba(255,255,255,.9)}
+/* colour bar */
+.cbar{display:flex;gap:9px;align-items:center;height:28px}
+.cbar-ph{visibility:hidden}
+.csw{width:22px;height:22px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 1px 2px rgba(0,0,0,.25);transition:transform .15s var(--out),box-shadow .15s}
+.csw:hover{transform:scale(1.14)}
+.csw[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 0 0 2px var(--lab),0 0 0 3.5px var(--ink)}
+.slab{font-size:12px;color:var(--mut)}
+.ssz button{padding:5px 8px}
+.mbtn{margin-left:auto;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:500;background:var(--track);color:var(--mut)}
+.mbtn[aria-pressed=true]{background:var(--playbg);color:var(--playfg)}
+.sec p.mnote{font-size:12px}
+.cl.ui{user-select:none;-webkit-user-select:none}
+.cl.ui .nwheel{cursor:pointer;touch-action:none}.cl.ui .nwheel.drag{cursor:grabbing}
+.cl.ui .nwheel:focus-visible,.cl.ui .nhub:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.cl.ui .nhub{border:0;padding:0;cursor:pointer;appearance:none;-webkit-appearance:none;transition:filter .12s,transform .12s}
+.cl.ui .nhub:active{filter:brightness(.86);transform:scale(.975)}
+.nhub .hg{position:absolute;left:50%;top:50%;width:34%;height:34%;margin:-17% 0 0 -17%;fill:rgba(255,255,255,.94);opacity:0;pointer-events:none}
+.nhub.flash .hg{animation:hubf .6s var(--out) forwards}
+@keyframes hubf{0%{opacity:.95;transform:scale(.8)}100%{opacity:0;transform:scale(1.15)}}
+.cl.ui .nl{transition:opacity .12s,color .15s}.cl.ui .nl.pr{opacity:.4}
+.nx-spot.kr:has(.pill) .nx-strip{gap:calc(var(--W)*.008);padding-bottom:calc(var(--W)*.014)}
+.nx-spot.kr .nx-strip>.pill{flex:0 0 auto;margin-top:auto;height:calc(var(--W)*.09);border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 1px 3px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.nx-spot.kr .nx-strip>.pill[data-k]{height:calc(var(--W)*.15);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--W)*.02);position:relative;overflow:hidden}
+.pill .pb{display:grid;place-items:center;width:calc(var(--W)*.105);height:calc(var(--W)*.105);border-radius:50%;flex:0 0 auto;color:rgba(255,255,255,.62);position:relative;z-index:1;transition:transform .15s var(--out),color .2s,background .2s}
+.pill .pb svg{width:calc(var(--W)*.062);height:calc(var(--W)*.062);fill:currentColor;display:block;overflow:visible}
+.pill .pb:hover{color:#fff}.pill .pb:active{transform:scale(.88)}
+.pill .pb:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.pill .pb .one{opacity:0;transition:opacity .2s}.pill .pb[data-s=one] .one{opacity:1}
+.pill .pb.sp{width:calc(var(--W)*.09);height:calc(var(--W)*.09)}.pill .pb.sp svg{width:calc(var(--W)*.066);height:calc(var(--W)*.066)}
+.pill:is([data-k=l],[data-k=s],[data-k=x],[data-k=y]) .pb.sp{width:calc(var(--W)*var(--ls,16)/210);height:calc(var(--W)*var(--ls,16)/210)}.pill:is([data-k=l],[data-k=s],[data-k=x],[data-k=y]) .pb.sp svg{width:100%;height:100%}
+.pill:is([data-k=s],[data-k=x],[data-k=y]){padding:0 calc(var(--W)*.03)!important}
+.pill:is([data-k=s],[data-k=x],[data-k=y]) .pb:not(.sp) svg{width:calc(var(--W)*.068);height:calc(var(--W)*.068)}
+/* S, X and Y: anything selected (shuffle, repeat, lyrics, queue) turns Spotify green. No dots. */
+.pill:is([data-k=s],[data-k=x],[data-k=y]) :is(.tg,.vw)[aria-pressed=true]{color:#1ed760}
+.pill .pb[aria-pressed=true]{color:#fff}
+/* Dock layout (Windows 13, 14): no bezel bar. Bottom to top: gap, buttons, gap, divider line, timing ticks. Line-to-box gap = box-to-window-bottom gap = --dg. */
+.nx{--dg:calc(var(--W)*.03)}
+.nx-spot.dockon .nx-bot{display:none}
+.nx-spot.kr.dockon .nx-strip{gap:0;padding-bottom:var(--dg)}
+.nx-spot.kr.dockon .nx-strip>.pill[data-k]{height:calc(var(--W)*.105);margin-top:var(--dg)}
+.dk{margin-top:auto;padding-top:calc(var(--W)*.014);display:flex;flex-direction:column;gap:calc(var(--W)*.02);font-variant-numeric:tabular-nums}
+.dk-t{display:flex;align-items:center;gap:calc(var(--W)*.03);height:calc(var(--W)*.06);font:500 max(11px,calc(var(--W)*.052))/1 -apple-system,"SF Pro Text",system-ui,sans-serif;color:rgba(255,255,255,.66)}
+.dk-t>span{min-width:2.7em;white-space:nowrap}.dk-t>span:last-child{text-align:right}
+.dk-tk{flex:1;align-self:stretch;display:flex;align-items:center;gap:1.5px;cursor:pointer;touch-action:none;outline-offset:2px;border-radius:4px}
+.dk-tk i{flex:1;border-radius:2px;height:var(--h);background:rgba(255,255,255,.26);transition:background .15s}
+.dk-tk i.on{background:#1ed760}
+.dk-tk i.hd{background:#fff;height:100%;box-shadow:0 0 6px rgba(30,215,96,.55)}
+.dk-ln{display:block;height:1px;border-radius:1px;background:rgba(255,255,255,.18)}
+.nx-spot.kr.dockon.nobox .nx-strip>.pill[data-k]{transform:translateY(calc(var(--ry,0)*1px)) scale(var(--rs,1));transform-origin:50% 50%}
+/* Window 14: every glyph drawn 10 px tall at the 210 px lab size (icon box = .068W x measured-height factor) */
+.nx.nobox .pill>.pb:nth-child(1) svg{width:calc(var(--W)*.068*0.9606);height:calc(var(--W)*.068*0.9606)}
+.nx.nobox .pill>.pb:nth-child(2) svg{width:calc(var(--W)*.068*1.0256);height:calc(var(--W)*.068*1.0256)}
+.nx.nobox .pill>.pb:nth-child(4) svg{width:calc(var(--W)*.068*1.0132);height:calc(var(--W)*.068*1.0132)}
+.nx.nobox .pill>.pb:nth-child(5) svg{width:calc(var(--W)*.068*1.0504);height:calc(var(--W)*.068*1.0504)}
+/* Window 14: equal visible gaps between the four neighbouring glyphs: only shuffle and repeat shift outward from the disc */
+.nx.nobox .pill>.pb:nth-child(2){translate:calc(var(--W)*-.0131) 0}
+.nx.nobox .pill>.pb:nth-child(4){translate:calc(var(--W)*.0129) 0}
+/* Window 14: timing bar and divider shift down together; the shift is set in JS so divider-to-Spotify-disc equals disc-to-window-bottom */
+.nx.nobox .dk{transform:translateY(var(--dks,0px))}
+.nx.nobox .nx-meta{transform:translateY(var(--mts,0px))}
+.nx.nobox:not(.tl) .nx-ti{font-size:max(14px,calc(var(--W)*.0667))} /* Window 14 Compact title: 14px at the 210px lab size (was 13) */
+/* Queue view (Windows 19, 20): opens from the queue button. Replaces the cover and title only. Demo tracks (the other tracks in the lab), not real queue data. */
+.qu{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;padding:var(--g) var(--g) var(--lyb,80px);opacity:0;pointer-events:none;transition:opacity .25s;overflow:hidden;font-family:-apple-system,"SF Pro Display",system-ui,sans-serif}
+.nx.quon .qu{opacity:1;pointer-events:auto}
+.nx.quon .nx-cv,.nx.quon .nx-meta{visibility:hidden}
+.nx.quon .nx-strip{pointer-events:none}.nx.quon .nx-strip .dk,.nx.quon .nx-strip .pill{pointer-events:auto}
+.qu button{all:unset;box-sizing:border-box;cursor:pointer}
+.qc{flex:0 0 auto;display:block;width:calc(var(--W)*.16);height:calc(var(--W)*.16);border-radius:calc(var(--W)*.03);background:#444 center/cover;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.qc img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.qt{min-width:0;display:flex;flex-direction:column;gap:1px}
+.qt b{font-weight:700;font-size:max(14px,calc(var(--W)*.066));line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qt em{font-style:normal;font-weight:500;font-size:max(12px,calc(var(--W)*.056));line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* A List: same colour as the lyrics view; the current track first in white, the next ones softer; a hairline between; the last row fades out */
+.qu-a{background:color-mix(in srgb,var(--lyacc,#8fb7da) 52%,#000)}
+.qu-a .ql{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--W)*.04);-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);mask-image:linear-gradient(180deg,#000 72%,transparent)}
+.qu-a .qr{display:flex;align-items:center;gap:calc(var(--W)*.045);border-radius:calc(var(--W)*.03);transition:background .15s}
+.qu-a .qc{width:calc(var(--W)*.105);height:calc(var(--W)*.105);border-radius:calc(var(--W)*.02);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.qu-a .qr{gap:calc(var(--W)*.035)}
+.qu-a .ql{gap:calc(var(--W)*.028)}
+.qu-a .qt b{font-weight:var(--qtw,700);font-size:var(--qts,12px);line-height:1.15}
+.qu-a .qt em{font-weight:var(--qaw,500);font-size:var(--qas,11px);line-height:1.15}
+.qu-a .qc{width:calc(var(--W)*.125);height:calc(var(--W)*.125)}
+.qu-a .qt{justify-content:center;gap:1px}
+.qu-a .qt b,.qu-a .qt em{line-height:1.05}
+.qu-a .ql{gap:calc(var(--W)*.036)}
+/* the current-track row is the header: same size as the lyrics header (cover, title, artist) */
+.qu-a .qr.qnow{align-items:flex-start;gap:calc(var(--W)*.045)}
+.qu-a .qr.qnow .qc{width:calc(var(--W)*.16);height:calc(var(--W)*.16);border-radius:calc(var(--W)*.03);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.qu-a .qr.qnow .qt{height:calc(var(--W)*.16);justify-content:center;gap:1px}
+.qu-a .qr.qnow .qt b{font-size:max(14px,calc(var(--W)*.068));font-weight:700;line-height:1.2;color:#fff}
+.qu-a .qr.qnow .qt em{font-size:max(12px,calc(var(--W)*.058));font-weight:500;line-height:1.25;color:rgba(255,255,255,.72)}
+.qu-a .qr:hover{background:rgba(255,255,255,.08)}
+.qu-a .qr b{color:rgba(255,255,255,.74)}.qu-a .qr em{color:rgba(255,255,255,.5)}
+.qu-a .qr.qnow b{color:#fff}.qu-a .qr.qnow em{color:rgba(255,255,255,.74)}
+.qu-a .qd{display:block;height:1px;background:rgba(255,255,255,.18);flex:0 0 auto;margin:calc(var(--W)*-.005) 0}
+/* Lyrics view (Windows 17, 18): opens from the speech-bubble button. It replaces the cover and title only; the timing bar, divider and open buttons stay put. Placeholder lines, not real lyrics. */
+.ly{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;padding:var(--g) var(--g) var(--lyb,80px);opacity:0;pointer-events:none;transition:opacity .25s;overflow:hidden;font-family:-apple-system,"SF Pro Display",system-ui,sans-serif}
+.nx.lyon .ly{opacity:1}
+.nx.lyon .nx-cv,.nx.lyon .nx-meta{visibility:hidden}
+.ly p{margin:0}
+/* A Spotify: modelled on the Spotify phone lyrics page. Solid colour taken from the cover, every line the same size, left-aligned, heavy and tight; sung lines white, the current line white, lines to come dark. The list scrolls so the current line sits in the upper third. */
+.ly-a{background:color-mix(in srgb,var(--lyacc,#8fb7da) 52%,#000);padding:var(--g) var(--g) var(--lyb,80px)}
+.ly-a .lyh{display:flex;align-items:flex-start;gap:calc(var(--W)*.045);flex:0 0 auto;padding-bottom:calc(var(--W)*.035);border-bottom:1px solid rgba(255,255,255,.18)}
+.ly-a .lyc{flex:0 0 auto;width:calc(var(--W)*.16);height:calc(var(--W)*.16);border-radius:calc(var(--W)*.03);background:#8fb7da center/cover;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.ly-a .lyt{min-width:0;display:flex;flex-direction:column;gap:1px}
+.ly-a .lyti{font-weight:700;font-size:max(14px,calc(var(--W)*.068));color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ly-a .lyar{font-weight:500;font-size:max(12px,calc(var(--W)*.058));color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ly-a .lyv{margin:0 calc(var(--W)*var(--lyi,0)/210);flex:1;min-height:0;position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 5%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 5%,#000 70%,transparent)}
+.ly-a .lyl2{position:absolute;left:0;right:0;top:calc(var(--W)*.05);display:flex;flex-direction:column;gap:calc(var(--W)*.05);text-align:left;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.ly-a .lyl2 p{font-weight:700;font-size:max(15px,calc(var(--W)*.078));line-height:1.14;letter-spacing:-.012em;color:rgba(0,0,0,.66);transition:color .35s}
+.ly-a .lyl2 p.past{color:rgba(255,255,255,.62)}
+.ly-a .lyl2 p.c{color:#fff}
+/* Window 14: Spotify-style timing bar. White fill; on hover it turns green, the knob appears, the stretch between progress and pointer goes pale, and a time tip shows where a click would land. */
+.nx.nobox .dk-tk{position:relative}
+.nx.nobox .dk-t{gap:calc(var(--W)*.018);transform:translateY(calc(var(--W)*-.0095))}.nx.nobox .dk-t>span{min-width:2.1em} /* tighter time slots: the bar gets the room */
+.sp-r,.sp-h,.sp-f{position:absolute;display:block;height:calc(var(--W)*.019);border-radius:99px;top:50%;margin-top:calc(var(--W)*-.0095)}
+.sp-r{left:0;right:0;background:rgba(255,255,255,.3)}
+.sp-f{left:0;width:var(--p,0%);background:#fff;transition:background .12s}
+.sp-h{left:var(--hl,0);width:var(--hw,0);background:rgba(255,255,255,.72);opacity:0}
+.sp-k{position:absolute;display:block;left:var(--p,0%);top:50%;width:calc(var(--W)*.043);height:calc(var(--W)*.043);margin:calc(var(--W)*-.0215) 0 0 calc(var(--W)*-.0215);border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.5);opacity:0;transition:opacity .12s}
+.sp-tip{position:absolute;display:block;left:var(--hx,0);bottom:calc(50% + var(--W)*.03);transform:translateX(-50%);padding:calc(var(--W)*.014) calc(var(--W)*.03);border-radius:5px;background:#282828;color:#fff;font:600 max(11px,calc(var(--W)*.052))/1 -apple-system,"SF Pro Text",system-ui,sans-serif;font-style:normal;white-space:nowrap;pointer-events:none;opacity:0;box-shadow:0 2px 8px rgba(0,0,0,.45);z-index:7}
+.nx.nobox .dk-tk:hover .sp-f{background:#1ed760}
+.nx.nobox .dk-tk:hover .sp-h,.nx.nobox .dk-tk:hover .sp-k,.nx.nobox .dk-tk:hover .sp-tip{opacity:1}
+.nx-spot.kr.dockon.nobox .nx-strip>.pill[data-k]{background:none;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* the screen */
+.nx{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;color:#fff;font:500 max(11px,calc(var(--W)*.054))/1.25 -apple-system,"SF Pro Text",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.nx-ti{font-weight:600;font-size:max(12px,calc(var(--W)*.062));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-ar{color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-meta{display:flex;flex-direction:column;gap:1px;min-width:0}
+.nx-trk{height:max(4px,calc(var(--W)*.02));border-radius:99px;background:rgba(255,255,255,.24);overflow:hidden}
+.nx-trk i{display:block;height:100%;background:#fff;border-radius:inherit}
+.nx-toast{position:absolute;top:calc(var(--W)*.04);left:50%;transform:translate(-50%,-6px);padding:3px 10px;border-radius:99px;background:rgba(18,20,24,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s var(--out);z-index:4}
+.nx-toast.show{opacity:1;transform:translate(-50%,0)}
+.cl.paused .nx-cv,.cl.paused .nx-bg{filter:saturate(.55) brightness(.78)}
+.nx-cv{transition:filter .3s}
+.nx-spot{background:#0d0f12}
+.nx-bg{position:absolute;inset:0;overflow:hidden;background:#0d0f12}
+.nx-bg img{position:absolute;inset:-25%;width:150%;height:150%;object-fit:cover;filter:blur(18px) saturate(1.5) brightness(.8)}
+.nx-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,14,.05),rgba(8,10,14,.45))}
+.nx-spot .nx-cv{position:relative;z-index:1;flex:0 0 auto;width:100%;aspect-ratio:1;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+/* inset gap: --gv is in px at the lab's 210px body width (default 7) and scales with --W */
+.nx-spot{--tg:calc(var(--W)*var(--tv,14)/210)} /* --tg = space between the cover and the title, its own slider (px at 210 body width, default 14) */
+.nx-spot{--g:calc(var(--W)*.05)} /* --g = the gap that text and bar align to: the cover's edge gap when inset, a fixed margin when the cover fills */
+.nx-spot.inset{--g:calc(var(--W)*var(--gv,7)/210)}
+.nx-spot.inset .nx-cv{width:calc(100% - 2*var(--g));margin:var(--g) auto 0;border-radius:calc(var(--W)*.02)}
+.gap{display:inline-flex;align-items:center;gap:8px;margin-left:6px;font-size:12px;color:var(--mut)}
+.gap input{width:92px;accent-color:var(--ink)}
+.gap output{min-width:34px;font-variant-numeric:tabular-nums}
+.gap.off{opacity:.4}
+.nx-spot .nx-cv{transition:width .25s var(--out),margin .25s var(--out),border-radius .25s var(--out)}
+.nx-strip{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;gap:calc(var(--W)*.03);padding:var(--tg) var(--g) calc(var(--W)*.035)}
+.nx-bot{display:flex;flex-direction:column;gap:calc(var(--W)*.04)}
+.nx-spot.ctr .nx-meta{text-align:center}
+/* title style Large: heavier, bigger title over a smaller muted artist with air between them */
+.nx-spot.tl .nx-meta{gap:calc(var(--W)*.022)}
+.nx-spot.tl .nx-ti{font-weight:700;font-size:max(14px,calc(var(--W)*.075));letter-spacing:-.012em;line-height:1.12}
+.nx-spot.tl .nx-ar{font-weight:500;color:rgba(255,255,255,.62)}
+/* the Spotify mark sits under the bar and times, pinned to the bottom and centred */
+.nx-strip>svg{margin-top:auto;align-self:center;width:calc(var(--W)*.075);height:calc(var(--W)*.075);flex:0 0 auto}
+/* progress bar + times, same markup as the app's b-pr / b-tm. Thin = bar 1.4 and Thick = bar 2.0 (the two sampled designs), times off by default */
+.nx-spot .b-pr{height:calc(var(--W)*.0152);border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.nx-spot.thick .b-pr{height:calc(var(--W)*.0219);background:rgba(255,255,255,.2)}
+.b-pr i{display:block;height:100%;border-radius:inherit;background:#fff}
+.nx-spot .b-tm{display:none;justify-content:space-between;margin-top:calc(var(--W)*-.012);font-size:max(11px,calc(var(--W)*.052));color:rgba(255,255,255,.62)}
+.nx-spot.tm-on .b-tm{display:flex}
+.nx-big{position:absolute;z-index:2;left:50%;top:33%;transform:translate(-50%,-50%) scale(.94);display:flex;flex-direction:column;align-items:center;padding:calc(var(--W)*.03) calc(var(--W)*.07);border-radius:calc(var(--W)*.05);background:rgba(14,16,20,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s var(--out)}
+.nx-big b{font:600 calc(var(--W)*.15)/1.05 -apple-system,"SF Pro Display",system-ui,sans-serif}
+.nx.scrub .nx-big{opacity:1;transform:translate(-50%,-50%)}
+.nx-pz{position:absolute;z-index:2;left:50%;top:33%;width:calc(var(--W)*.2);height:calc(var(--W)*.2);margin:calc(var(--W)*-.1) 0 0 calc(var(--W)*-.1);border-radius:50%;background:rgba(14,16,20,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.nx-pz svg{width:46%;height:46%;fill:#fff}
+.cl.paused .nx-pz{opacity:1}
+.cl.paused .nx.scrub .nx-pz{opacity:0}
+
+/* ===== iPod classic, 6th gen (N25 2007; N25B 2008-09). =====
+   The shell is sized from --CW, the body width (61.8 mm). Body 103.5 x 61.8 mm and the 2.5" 320x240 screen are Apple's specs;
+   the screen window, wheel, centre button and wheel labels are ratios measured from a front-on photo of a 120 GB model
+   (Wikimedia Commons, "iPod Classic 6th Generation 120 GB - front.jpg", Michal Sulik, CC BY 3.0) and checked against Wikipedia's 6G render.
+   --k scales the whole device. The screen inside keeps the lab's 210 px unit (--W), so at --k:1 every glyph and font is the same size as on the nano 5 (same px per mm). */
+.cl{--k:1;--CW:calc(335px*var(--k));--W:calc(210px*var(--k));
+ position:relative;flex:0 0 auto;width:var(--CW);height:calc(var(--CW)*1.6748);border-radius:calc(var(--CW)*.074);
+ /* the polished stainless back, seen as a thin ring round the faceplate */
+ background:linear-gradient(90deg,#55585e 0%,#c3c6cb 1.4%,#f4f5f7 2.6%,#a3a6ac 6%,#dcdee2 30%,#eef0f2 50%,#cfd2d6 72%,#9ea1a7 94%,#eff0f2 97.4%,#bfc2c7 98.6%,#4f5258 100%);
+ box-shadow:0 0 0 .5px rgba(0,0,0,.4),0 calc(var(--CW)*.09) calc(var(--CW)*.1) calc(var(--CW)*-.035) rgba(0,0,0,.42),0 calc(var(--CW)*.02) calc(var(--CW)*.035) rgba(0,0,0,.16)}
+.cl::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 1.4%,transparent 98.4%,rgba(0,0,0,.35))}
+/* the anodised aluminium faceplate */
+.cl-face{position:absolute;inset:calc(var(--CW)*.0105);border-radius:calc(var(--CW)*.065);
+ background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  linear-gradient(104deg,transparent 18%,rgba(255,255,255,var(--sheen,.07)) 42%,transparent 66%),
+  linear-gradient(90deg,rgba(0,0,0,.14),transparent 5%,transparent 95%,rgba(0,0,0,.14)),
+  linear-gradient(180deg,var(--f1),var(--f2) 42%,var(--f3));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,var(--lip,.35)),inset 0 -1px 0 rgba(0,0,0,.28),inset 0 0 calc(var(--CW)*.022) rgba(0,0,0,.2)}
+/* the screen window: black glass, with the LCD (320x240, 50.8 x 38.1 mm) inside it */
+.cl-win{position:absolute;left:calc(var(--CW)*.073);top:calc(var(--CW)*.073);width:calc(var(--CW)*.854);height:calc(var(--CW)*.657);border-radius:calc(var(--CW)*.017);
+ background:linear-gradient(180deg,#0c0c0e,#040405);z-index:1;
+ box-shadow:0 0 0 .5px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,var(--lip,.35)),inset 0 1px 1px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.035)}
+.cl-win::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
+ background:linear-gradient(118deg,rgba(255,255,255,var(--glare,.075)) 0,rgba(255,255,255,calc(var(--glare,.075)*.45)) 41%,transparent 41.3%),
+  linear-gradient(180deg,rgba(255,255,255,.05),transparent 9%)}
+.cl .nscreen{position:absolute;left:calc(var(--CW)*.016);top:calc(var(--CW)*.0205);width:calc(var(--CW)*.822);height:calc(var(--CW)*.6165);overflow:hidden;z-index:1;border-radius:calc(var(--CW)*.003);
+ background:radial-gradient(120% 90% at 30% 20%,#17181b,#0b0c0e 70%)}
+/* the click wheel: matte plastic, set a hair below the face */
+.cl .nwheel{position:absolute;left:calc(var(--CW)*.194);top:calc(var(--CW)*.894);width:calc(var(--CW)*.612);height:calc(var(--CW)*.612);border-radius:50%;z-index:1;
+ background:radial-gradient(circle at 50% 30%,var(--w1),var(--w2) 60%,var(--w3));
+ box-shadow:0 0 0 .7px rgba(0,0,0,.34),0 1px 0 .7px rgba(255,255,255,var(--lip,.35)),inset 0 calc(var(--CW)*.004) calc(var(--CW)*.008) rgba(0,0,0,.2),inset 0 -1px 0 rgba(255,255,255,.3)}
+/* centre button: the same anodised metal as the face, slightly dished (lit from the bottom) */
+.cl .nhub{position:absolute;left:50%;top:50%;width:36.6%;height:36.6%;margin:-18.3% 0 0 -18.3%;border-radius:50%;
+ background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  radial-gradient(120% 120% at 50% 92%,var(--h1),var(--h2) 52%,var(--h3));
+ box-shadow:0 0 0 .7px rgba(0,0,0,.36),inset 0 calc(var(--CW)*.005) calc(var(--CW)*.009) rgba(0,0,0,.28),inset 0 -1px 0 rgba(255,255,255,.22)}
+/* wheel labels: centres measured from the photo (fractions of the wheel); sizes as fractions of the body width */
+.cl .nl{position:absolute;color:var(--lab);fill:currentColor;translate:-50% -50%}
+.cl .nm{left:50%;top:8.8%;font:700 calc(var(--CW)*.0385)/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.035em;padding-left:.035em}
+.cl .nw{left:10.2%;top:50%;width:calc(var(--CW)*.0526)}
+.cl .ne{left:89.8%;top:50%;width:calc(var(--CW)*.0526)}
+.cl .ns{left:50%;top:91.8%;width:calc(var(--CW)*.0705)}
+/* the heart that takes the play/pause label's place (Now Playing page): outline, filled and green when liked */
+.cl .nl.sq{width:calc(var(--CW)*.05);height:calc(var(--CW)*.05);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cl .nl.sq.nh.on{fill:currentColor;color:var(--like)}
+
+/* ===== the four colourways (face f, wheel w, centre button h, label, liked green, sheen). Sampled from Apple's iPodN25 and N25B renders, then matched to photos. ===== */
+.cl[data-c=n25k]{--f1:#2b2b2e;--f2:#19191b;--f3:#101011;--w1:#232326;--w2:#171719;--w3:#0d0d0e;--h1:#2c2c2f;--h2:#1c1c1e;--h3:#121213;--lab:#a3a3a8;--hg:rgba(255,255,255,.92);--like:#1ed760;--sheen:.055;--lip:.12;--glare:.07}
+.cl[data-c=n25s]{--f1:#c1c2c6;--f2:#adaeb3;--f3:#9b9ca1;--w1:#d9dadd;--w2:#cbccd0;--w3:#b7b8bc;--h1:#cbcccf;--h2:#b4b5b9;--h3:#a2a3a8;--lab:#7c7d82;--hg:rgba(0,0,0,.55);--like:#119c46;--sheen:.09;--lip:.4;--glare:.075}
+.cl[data-c=n25bk]{--f1:#66676b;--f2:#4d4e51;--f3:#3a3b3e;--w1:#262628;--w2:#19191b;--w3:#0f0f10;--h1:#6a6b6e;--h2:#535457;--h3:#414245;--lab:#d2d2d6;--hg:rgba(255,255,255,.92);--like:#1ed760;--sheen:.07;--lip:.22;--glare:.07}
+.cl[data-c=n25bs]{--f1:#dcdde0;--f2:#cbccd0;--f3:#b8b9bd;--w1:#ffffff;--w2:#f7f7f8;--w3:#e3e4e6;--h1:#d8d9dc;--h2:#c4c5c9;--h3:#b2b3b7;--lab:#8a8b90;--hg:rgba(0,0,0,.55);--like:#119c46;--sheen:.1;--lip:.45;--glare:.075}
+.cl .nhub .hg{fill:var(--hg)}
+
+.sCl{width:440px;height:680px}
+.sec.cs{max-width:440px}
+.spec{flex:0 0 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px 28px;max-width:1100px;padding:18px 22px;border-radius:18px;background:var(--card);box-shadow:0 0 0 .5px var(--card-edge);font-size:13px;color:var(--mut)}
+.spec h3{grid-column:1/-1;font-size:15px;font-weight:650;color:var(--ink)}
+.spec b{color:var(--ink);font-weight:600}
+.spec p{grid-column:1/-1;font-size:12px}
+.spec a{color:inherit}
+
+/* ===== Window 14 on the landscape screen. Same parts, same sizes; only the layout changes:
+   the cover moves to the left (the largest square above the timing row), title + artist sit beside it, centred on it;
+   timing row, divider and open buttons keep their full-width place at the bottom. ===== */
+.cl .nx-spot{--cvx:var(--g);--cvy:var(--g)}
+.cl .nx-spot:not(.inset){--cvx:0px;--cvy:0px}
+.cl .nx-spot .nx-cv,.cl .nx-spot.inset .nx-cv{width:var(--cvs,140px);height:var(--cvs,140px);aspect-ratio:auto;margin:var(--cvy) 0 0 var(--cvx)}
+.cl .nx-strip{position:absolute;inset:0}
+.cl .nx-meta{position:absolute;left:calc(var(--cvx) + var(--cvs,140px) + var(--tg));right:var(--g);top:var(--cvy);height:var(--cvs,140px);justify-content:center}
+.cl .nx.nx-spot .nx-ti{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;text-wrap:balance}
+.cl .nx-big,.cl .nx-pz{left:calc(var(--cvx) + var(--cvs,140px)/2);top:calc(var(--cvy) + var(--cvs,140px)/2)}
+/* the button row keeps the nano's reach: after the Width scale its outer buttons sit as close to the screen edges as they did on the nano */
+.cl .nx-spot.kr.dockon.nobox .nx-strip>.pill[data-k]{align-self:center;width:calc((100% + 2*var(--g))/var(--rs,1) + 2*var(--W)*.03 - 2px/var(--rs,1))}
+.cl.ui .nx-spot{cursor:default}
+
+/* ===== Pages ===== */
+main.page[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+/* shell page: four in a row */
+#p-shell .cl{--k:.75}
+#p-shell .sCl{width:320px;height:510px}
+#p-shell .sec.cs{max-width:320px}
+#p-shell .sec.cs p{min-height:5.6em}
+/* live screens: keep the glass, but quieter, so it never washes over the UI */
+.cl.ui .cl-win{--glare:.03}
+
+</style></head>
+<body class="v5">
+<header>
+  <h1>Music · lab 6 · iPod classic</h1>
+  <div class="seg" id="pages" role="group" aria-label="Page">
+    <button data-p="p-shell" aria-pressed="true">Shell</button><button data-p="p-np" aria-pressed="false">Now Playing</button>
+  </div>
+  <span class="sp"></span>
+  <div class="seg" id="theme" role="group" aria-label="Appearance">
+    <button data-th="v5" aria-pressed="true">Light</button><button data-th="v6" aria-pressed="false">Dark</button>
+  </div>
+  <button class="mbtn" id="reset" style="margin-left:0" title="Forget all saved settings and reload">Reset</button>
+</header>
+
+<main id="p-shell" class="page"></main>
+<main id="p-np" class="page" hidden></main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="spot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1ed760"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M5.3 8.5c4.3-1.2 9.2-.8 13.5 1.5" stroke-width="2"/><path d="M6 12.1c3.6-1 7.4-.7 10.9 1.2" stroke-width="1.7"/><path d="M6.6 15.4c2.8-.8 5.6-.5 8.4.9" stroke-width="1.4"/></g></symbol>
+</svg>
+
+<script>
+// ===== Copied from music-lab-5.html (helpers, tracks, theme) =====
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+// Settings survive a refresh: one localStorage entry, keyed per control group ('ui' for the theme, 'cl-np' / 'cl-ly' / 'cl-qu' for each iPod).
+const LSK='notchbox-lab6';
+const store={
+  get:id=>{try{return(JSON.parse(localStorage.getItem(LSK))||{})[id]||{}}catch{return{}}},
+  put:(id,patch)=>{if(!id)return;try{const a=JSON.parse(localStorage.getItem(LSK))||{};a[id]=Object.assign(a[id]||{},patch);localStorage.setItem(LSK,JSON.stringify(a))}catch{}}
+};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const TR=[
+ {t:'Brothers in Arms',a:'Dire Straits',len:415,img:'../../brothers-in-arms.png',plate:'#8fb7da',acc:'#8fb7da',c2:'#f0a58f',c3:'#dbe8f3'},
+ {t:'Sunsetz',a:'Cigarettes After Sex',len:215,img:'../../Art/sunsetz.jpg',plate:'#141515',word:'CIGARETTES AFTER SEX',acc:'#d8d2c4',c2:'#8a8678',c3:'#4a4740'},
+ {t:'Midnight City',a:'M83',len:243,img:'../../Art/midnight-city.jpg',plate:'radial-gradient(circle at 50% 40%,#ff9ad0 0 15%,transparent 16%),linear-gradient(180deg,#24093f,#8f2a8c 60%,#ff7ac6)',acc:'#ff7ac6',c2:'#7a2fd0',c3:'#2fd6e0'},
+ {t:'Nights',a:'Frank Ocean',len:307,img:'../../Art/nights.jpg',plate:'linear-gradient(180deg,#f6c26b 0 50%,#140c06 50%)',acc:'#f6b94f',c2:'#c9742a',c3:'#ffd98a'},
+ {t:'Dreams',a:'Fleetwood Mac',len:257,img:'../../Art/dreams.jpg',plate:'radial-gradient(circle at 30% 72%,rgba(230,194,122,.55),transparent 46%),linear-gradient(160deg,#1f3330,#0d1517)',acc:'#e6c27a',c2:'#2e7d6a',c3:'#8a5a2b'}
+];
+const N=TR.length, S={i:0,pos:168,playing:true,liked:true};
+$('#reset').onclick=()=>{try{localStorage.removeItem(LSK)}catch{}location.reload()};
+const setTheme=th=>{document.body.className=th;$$('#theme button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th===th))};
+$$('#theme button').forEach(b=>b.onclick=()=>{setTheme(b.dataset.th);store.put('ui',{theme:b.dataset.th})});
+{const th=store.get('ui').theme;if(th==='v5'||th==='v6')setTheme(th)}
+const cover=(t,big)=>`<img alt="" src="${t.img}" onerror="this.remove()">${t.word&&big?`<span>${t.word}</span>`:''}`;
+const HEART='<path d="M12 20.5s-7.8-4.7-9.7-9.6C.9 7.5 3.2 4 6.7 4c2 0 3.7 1.1 5.3 3.1C13.6 5.1 15.3 4 17.3 4c3.5 0 5.8 3.5 4.4 6.9-1.9 4.9-9.7 9.6-9.7 9.6z"/>';
+const SHUF='<path d="M3 7h3.5c2 0 3.2.8 4.4 2.6l2.2 3.8c1.2 1.8 2.4 2.6 4.4 2.6H21M3 17h3.5c1.4 0 2.4-.4 3.2-1.2M13.6 8.2c.8-.9 1.8-1.4 3.4-1.4H21M18.5 4.3 21 6.8l-2.5 2.5M18.5 14.7 21 17.2l-2.5 2.5"/>';
+const SPK='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7"/></svg>';
+// ===== Copied from music-lab-5.html: the live screen + wheel (makeNano), the open buttons (fillPill), timing row (addDock, re-centred for a landscape screen), lyrics and queue =====
+function makeNano(sec,mode,id,defs){
+  const n=sec.querySelector('.cl'),q=s=>n.querySelector(s),wh=q('.nwheel'),hub=q('.nhub'),scr=q('.nx');
+  const st={i:0,pos:168,playing:true,liked:true,vol:.62,shuffle:false};
+  const L={t:q('.nm'),b:q('.ns'),l:q('.nw'),r:q('.ne')};
+  const mw=n.classList.contains('mw'),ZA={t:mode==='classic'||mw?'menu':'like',b:mode==='classic'||mw?'like':'shuffle',l:'prev',r:'next'};
+  let last=-1,drag=false,aLast=0,moved=0,zone=null,tVol=0,tBig=0,tToast=0;
+  const T=()=>TR[st.i];
+  const next=()=>{if(st.shuffle&&N>1){let j;do j=Math.floor(Math.random()*N);while(j===st.i);st.i=j}else st.i=(st.i+1)%N;st.pos=0};
+  const prev=()=>{if(st.pos>3)st.pos=0;else{st.i=(st.i+N-1)%N;st.pos=0}};
+  const toast=m=>{const e=q('.nx-toast');e.textContent=m;e.classList.add('show');clearTimeout(tToast);tToast=setTimeout(()=>e.classList.remove('show'),1400)};
+  const flash=()=>{hub.querySelector('use').setAttribute('href',st.playing?'#play':'#pause');hub.classList.remove('flash');void hub.offsetWidth;hub.classList.add('flash')};
+  const showVol=()=>{scr.classList.add('vol-on');clearTimeout(tVol);tVol=setTimeout(()=>scr.classList.remove('vol-on'),1200)};
+  const showBig=()=>{scr.classList.add('scrub');clearTimeout(tBig);tBig=setTimeout(()=>scr.classList.remove('scrub'),900)};
+  function act(a){
+    if(a==='pp'){st.playing=!st.playing;flash()}
+    if(a==='next')next();
+    if(a==='prev')prev();
+    if(a==='like'){st.liked=!st.liked;toast(st.liked?'Added to Liked Songs':'Removed from Liked Songs')}
+    if(a==='shuffle'){st.shuffle=!st.shuffle;toast(st.shuffle?'Shuffle on':'Shuffle off')}
+    if(a==='menu')toast('Opening Spotify…');
+    draw();
+  }
+  n.act=act;n.st=st; // the pill buttons on the Window Lab page drive the same player
+  function turn(d){ // d = radians turned (clockwise positive)
+    if(mode==='classic'){st.vol=clamp(st.vol+d/(2*Math.PI)*2);showVol()}
+    else{st.pos=clamp(st.pos+d/(2*Math.PI)*45,0,T().len);showBig()}
+    draw();
+  }
+  function draw(){
+    const t=T(),p=st.pos/t.len;
+    if(last!==st.i){const cv=q('.nx-cv');cv.style.background=t.plate;cv.innerHTML=cover(t,true);const bg=q('.nx-bg');if(bg){bg.style.background=t.plate;bg.innerHTML=cover(t,false)}last=st.i}
+    q('.nx-ti').textContent=t.t;q('.nx-ar').textContent=t.a;
+    q('.nx-pf').style.width=p*100+'%';
+    n.classList.toggle('paused',!st.playing);
+    if(mode==='classic'){
+      q('.nx-cur').textContent=fmt(st.pos);q('.nx-rem').textContent='−'+fmt(t.len-st.pos);
+      q('.nx-vf').style.width=st.vol*100+'%';
+      q('.nx-st use').setAttribute('href',st.playing?'#play':'#pause');
+    }else{
+      q('.nx-bt').textContent=fmt(st.pos);q('.nx-br').textContent='−'+fmt(t.len-st.pos);
+      q('.el').textContent=fmt(st.pos);q('.rm').textContent='-'+fmt(t.len-st.pos);
+    }
+    for(const k of ['t','b']){
+      if(ZA[k]==='like')L[k].classList.toggle('on',st.liked);
+      if(ZA[k]==='shuffle')L[k].classList.toggle('on',st.shuffle);
+    }
+  }
+  const mark=(k,on)=>{if(k)L[k].classList.toggle('pr',on)};
+  const zoneOf=e=>{const r=wh.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+    return Math.abs(dy)>=Math.abs(dx)?(dy<0?'t':'b'):(dx<0?'l':'r')};
+  const ang=e=>{const r=wh.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
+  hub.addEventListener('click',()=>act('pp'));
+  wh.addEventListener('pointerdown',e=>{
+    if(e.target.closest('.nhub'))return;
+    drag=true;moved=0;aLast=ang(e);zone=zoneOf(e);mark(zone,true);wh.classList.add('drag');wh.setPointerCapture(e.pointerId);
+  });
+  wh.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const a=ang(e);let d=a-aLast;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;aLast=a;
+    const before=moved;moved+=Math.abs(d);
+    if(moved>.12){mark(zone,false);turn(before>.12?d:Math.sign(d)*(moved-.12))} // a click wobbles a little; only real turning counts
+  });
+  const end=ok=>{if(!drag)return;drag=false;wh.classList.remove('drag');mark(zone,false);if(ok&&moved<=.12)act(ZA[zone])};
+  wh.addEventListener('pointerup',()=>end(true));wh.addEventListener('pointercancel',()=>end(false));
+  wh.addEventListener('keydown',e=>{
+    const k=e.key;
+    if(k==='ArrowRight'){e.preventDefault();act('next')}
+    else if(k==='ArrowLeft'){e.preventDefault();act('prev')}
+    else if(k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();turn((k==='ArrowUp'?1:-1)*(mode==='classic'?.0785:.7))}
+  });
+  if(mode==='spot'){
+    if(n.classList.contains('win'))scr.addEventListener('click',()=>act('pp'));
+    else scr.addEventListener('dblclick',()=>toast('Opening Spotify…'));
+    // Cover fit toggle: Fill = the sleeve touches the screen edges, Inset = a small gap all round
+    const row=document.createElement('div');row.className='cbar';
+    row.innerHTML='<span class="slab">Cover</span><div class="seg" role="group" aria-label="Cover fit"><button data-f="fill" aria-pressed="true">Fill</button><button data-f="inset" aria-pressed="false">Inset</button></div><label class="gap off">Gap<input type="range" min="0" max="40" step="1" value="7" disabled aria-label="Inset gap in pixels"><output>7 px</output></label>';
+    // Progress bar: Thin / Thick switches the two bar designs; the Times button adds or removes the elapsed / remaining line
+    const row2=document.createElement('div');row2.className='cbar';
+    row2.innerHTML='<span class="slab">Bar</span><div class="seg" role="group" aria-label="Progress bar style"><button data-b="thin" aria-pressed="true">Thin</button><button data-b="thick" aria-pressed="false">Thick</button></div><button class="mbtn" aria-pressed="false" title="Show or hide elapsed and remaining time">Times</button>';
+    const row3=document.createElement('div');row3.className='cbar';
+    row3.innerHTML='<span class="slab">Text</span><div class="seg" role="group" aria-label="Title and artist alignment"><button data-a="left" aria-pressed="true">Left</button><button data-a="ctr" aria-pressed="false">Centre</button></div><label class="gap" title="Space between the cover and the title">Gap<input type="range" min="0" max="40" step="1" value="14" aria-label="Gap between cover and title in pixels"><output>14 px</output></label>';
+    const row4=document.createElement('div');row4.className='cbar';
+    row4.innerHTML='<span class="slab">Title</span><div class="seg" role="group" aria-label="Title style"><button data-t="compact" aria-pressed="true">Compact</button><button data-t="large" aria-pressed="false">Large</button></div>';
+    const tgRow=row3.querySelector('.gap'),tgIn=tgRow.querySelector('input');
+    const stage=sec.querySelector('.stage');stage.before(row);stage.before(row2);stage.before(row3);stage.before(row4);
+    row3.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      scr.classList.toggle('ctr',b.dataset.a==='ctr');store.put(id,{txt:b.dataset.a});
+      row3.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    });
+    tgIn.oninput=()=>{store.put(id,{tg:+tgIn.value});scr.style.setProperty('--tv',tgIn.value);tgRow.querySelector('output').textContent=tgIn.value+' px'};
+    row4.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      scr.classList.toggle('tl',b.dataset.t==='large');store.put(id,{ts:b.dataset.t});
+      row4.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    });
+    const gapRow=row.querySelector('.gap'),gapIn=gapRow.querySelector('input');
+    row.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const on=b.dataset.f==='inset';scr.classList.toggle('inset',on);store.put(id,{fit:b.dataset.f});
+      gapRow.classList.toggle('off',!on);gapIn.disabled=!on;
+      row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    });
+    gapIn.oninput=()=>{store.put(id,{gap:+gapIn.value});scr.style.setProperty('--gv',gapIn.value);gapRow.querySelector('output').textContent=gapIn.value+' px'};
+    row2.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
+      scr.classList.toggle('thick',b.dataset.b==='thick');store.put(id,{bar:b.dataset.b});
+      row2.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    });
+    const tb=row2.querySelector('.mbtn');const sv0=Object.assign({},defs,store.get(id)); /* saved settings win over the defaults */
+    tb.onclick=()=>{const on=!scr.classList.contains('tm-on');store.put(id,{times:on});scr.classList.toggle('tm-on',on);tb.setAttribute('aria-pressed',on)};
+    // restore what was saved before the refresh (clicking the controls re-saves the same values, harmlessly)
+    if(sv0.fit==='inset')row.querySelector('[data-f="inset"]').click();
+    if(sv0.gap!=null){gapIn.value=sv0.gap;gapIn.oninput()}
+    if(sv0.bar==='thick')row2.querySelector('[data-b="thick"]').click();
+    if(sv0.times)tb.click();
+    if(sv0.txt==='ctr')row3.querySelector('[data-a="ctr"]').click();
+    if(sv0.tg!=null){tgIn.value=sv0.tg;tgIn.oninput()}
+    if(sv0.ts==='large')row4.querySelector('[data-t="large"]').click();
+  }
+  setInterval(()=>{if(st.playing){st.pos+=.25;if(st.pos>=T().len)next();draw()}},250);
+  draw();
+}
+// ===== Pill controls: four designs of the same box. The buttons are shuffle, repeat, lyrics, queue and the Spotify mark. Glyphs are solid shapes in the music-lab-4 style (filled, no outline). =====
+const PG={
+ shuffle:'<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c2 0 3.2.9 4.4 2.7l2.2 3.8c1.2 1.8 2.4 2.7 4.4 2.7H17M3 17h3.5c1.3 0 2.3-.4 3.1-1.1M13.9 8.3c.8-.9 1.8-1.5 3.2-1.5H17"/></g><path d="M16.5 3.6 21.5 7l-5 3.4zM16.5 13.6l5 3.4-5 3.4z"/>',
+ repeat:'<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11v-1a3 3 0 0 1 3-3h8M19 13v1a3 3 0 0 1-3 3H8"/></g><path d="M16 4l5 3-5 3zM8 14l-5 3 5 3z"/><path class="one" d="M10.9 10.7l1.5-1.1v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+ lyrics:'<path fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4 4.5V16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 7h10v1.8H7zm0 3.6h6v1.8H7z"/>',
+ queue:'<path d="M3 5h13v2H3zM3 10h13v2H3zM3 15h7v2H3zM14 14v7l6.5-3.5z"/>'};
+const PGS={s:{lyrics:'<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(45 12 12)"><ellipse cx="12" cy="6" rx="3.7" ry="4.3"/><path d="M8.5 9.4h7M10.4 11.2h3.2l-.55 7.9a1.05 1.05 0 0 1-2.1 0z"/></g></g>',shuffle:'<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c2 0 3.2.9 4.4 2.7l2.2 3.8c1.2 1.8 2.4 2.7 4.4 2.7h2.7M3 17h3.5c1.3 0 2.3-.4 3.1-1.1M13.9 8.3c.8-.9 1.8-1.5 3.2-1.5h3.1M17.8 4.6l2.6 2.4-2.6 2.4M17.8 14.6l2.6 2.4-2.6 2.4"/></g>',repeat:'<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v-1a3 3 0 0 1 3-3h13M19 13v1a3 3 0 0 1-3 3H4M17.6 4.5 20 7l-2.4 2.5M6.4 14.5 4 17l2.4 2.5"/><path class="one" d="M10.8 10.9l1.4-1v4.4"/></g>',queue:'<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.8" width="16" height="4.6" rx="2.3"/></g><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 13h14.4M4.8 18h14.4"/></g>'},y:{lyrics:'<g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18.2v3"/></g>',shuffle:'<g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c2 0 3.2.9 4.4 2.7l2.2 3.8c1.2 1.8 2.4 2.7 4.4 2.7h2.7M3 17h3.5c1.3 0 2.3-.4 3.1-1.1M13.9 8.3c.8-.9 1.8-1.5 3.2-1.5h3.1M17.8 4.6l2.6 2.4-2.6 2.4M17.8 14.6l2.6 2.4-2.6 2.4"/></g>',repeat:'<g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-13.6 5.7M4 12a8 8 0 0 1 13.6-5.7M18 3.3v3.4h-3.4M6 20.7v-3.4h3.4"/><path class="one" d="M10.7 10.9l1.5-1.1v4.8" stroke-width="1.7"/></g>',queue:'<g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></g>'}};
+PGS.s.lyrics=PG.lyrics;PGS.s.queue=PG.queue; // Window 10 uses Window 11's speech bubble and list-with-triangle
+function fillPill(pl,n,k){
+  pl.dataset.k=k;pl.setAttribute('role','toolbar');pl.setAttribute('aria-label','Playback options');
+  const L={shuffle:'Shuffle',repeat:'Repeat',lyrics:'Lyrics',queue:'Queue'};
+  const IC=PGS[k]||PG; // 's' Spotify lookalikes, 'x' solid, 'y' bold outline; the other kinds use the solid set
+  const B=a=>`<button class="pb ${a==='shuffle'||a==='repeat'?'tg':'vw'}" data-a="${a}" aria-pressed="false" aria-label="${L[a]}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[a]}</svg></button>`;
+  const sp=`<button class="pb sp" data-a="spotify" aria-label="Open Spotify"><svg viewBox="0 0 24 24"><use href="#spot"/></svg></button>`;
+  if(k==='l'){pl.innerHTML=sp;pl.style.justifyContent='center';pl.querySelector('.pb').onclick=e=>{e.stopPropagation();n.act('menu')};pl.onclick=e=>e.stopPropagation();return}
+  pl.innerHTML=k==='s'||k==='x'||k==='y'?B('lyrics')+B('shuffle')+sp+B('repeat')+B('queue'):(k==='d'?'<i class="pf"></i>':'')+B('shuffle')+B('repeat')+B('lyrics')+B('queue')+sp;
+  const b=a=>pl.querySelector(`[data-a="${a}"]`),set=(a,on,v)=>{const e=b(a);e.setAttribute('aria-pressed',on);if(v!==undefined)e.dataset.s=v};
+  const wire=()=>{pl.onclick=e=>e.stopPropagation();pl.querySelectorAll('.pb').forEach(e=>{
+    e.ondblclick=ev=>ev.stopPropagation();if(e.dataset.a==='spotify')return;
+    e.onclick=ev=>{ev.stopPropagation();const a=e.dataset.a,on=e.getAttribute('aria-pressed')==='true';
+      if(a==='shuffle'){set('shuffle',!on);n.st.shuffle=!on}
+      else if(a==='repeat'){const v=!on?'all':e.dataset.s==='all'?'one':'off';set('repeat',v!=='off',v)}
+      else if(a==='lyrics'||a==='queue'){set('lyrics',false);set('queue',false);if(!on)set(a,true)}}})};
+  wire();pl.querySelector('.sp').onclick=e=>{e.stopPropagation();n.act('menu')};
+  const sync=()=>{const st=n.st,t=TR[st.i];pl.style.setProperty('--p',(st.pos/t.len*100)+'%')};
+  sync();setInterval(sync,250);
+}
+function addDock(s,n,nobox,id,dd){dd=dd||{};
+  const nx=s.querySelector('.nx'),strip=nx.querySelector('.nx-strip'),pl=strip.querySelector('.pill');nx.classList.add('dockon');if(nobox)nx.classList.add('nobox');
+  const bar0=[...s.querySelectorAll('.cbar')].find(r=>r.querySelector('.slab')?.textContent==='Bar');if(bar0)bar0.style.display='none';
+  const N=28,dk=document.createElement('div');dk.className='dk';
+  dk.innerHTML='<div class="dk-t"><span class="dk-el">0:00</span><div class="dk-tk" role="slider" tabindex="0" aria-label="Track position">'+(nobox?'<b class="sp-r"></b><b class="sp-h"></b><b class="sp-f"></b><b class="sp-k"></b><em class="sp-tip">0:00</em>':'')+Array.from({length:nobox?0:N},(_,k)=>`<i style="--h:${Math.round(34+34*Math.abs(Math.sin(k*1.9)*.6+Math.sin(k*.55+1)*.4))}%"></i>`).join('')+'</div><span class="dk-rm">−0:00</span></div><i class="dk-ln"></i>';
+  strip.insertBefore(dk,pl);
+  const tk=dk.querySelector('.dk-tk'),ticks=nobox?[]:[...tk.children],el=dk.querySelector('.dk-el'),rm=dk.querySelector('.dk-rm');let drag=false;
+  const seek=e=>{const r=tk.getBoundingClientRect();n.st.pos=clamp((e.clientX-r.left)/r.width)*(TR[n.st.i].len-1)};
+  tk.onpointerdown=e=>{e.stopPropagation();tk.setPointerCapture(e.pointerId);drag=true;seek(e)};tk.onpointermove=e=>{if(drag)seek(e)};tk.onpointerup=tk.onpointercancel=()=>{drag=false};
+  tk.onclick=e=>e.stopPropagation();tk.ondblclick=e=>e.stopPropagation();
+  tk.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();n.st.pos=clamp(n.st.pos+(e.key==='ArrowRight'?10:-10),0,TR[n.st.i].len-1)}};
+  let hov=null; // hovered fraction (Spotify-style bar)
+  const tip=tk.querySelector('.sp-tip'),hint=()=>{const f=n.st.pos/TR[n.st.i].len;if(hov==null)return;const w=tk.getBoundingClientRect().width;
+    tk.style.setProperty('--hl',Math.min(hov,f)*100+'%');tk.style.setProperty('--hw',Math.abs(hov-f)*100+'%');tk.style.setProperty('--hx',Math.max(20,Math.min(w-20,hov*w))+'px');tip.textContent=fmt(hov*TR[n.st.i].len)};
+  if(nobox){tk.addEventListener('pointermove',e=>{const r=tk.getBoundingClientRect();hov=clamp((e.clientX-r.left)/r.width);hint()});tk.addEventListener('pointerleave',()=>{hov=null});}
+  const sync=()=>{const st=n.st,t=TR[st.i],f=st.pos/t.len,h=Math.min(N-1,Math.floor(f*N));
+    if(nobox){tk.style.setProperty('--p',f*100+'%');hint();el.textContent=fmt(st.pos);rm.textContent=fmt(t.len)}
+    else{ticks.forEach((b,k)=>{b.classList.toggle('on',k<h);b.classList.toggle('hd',k===h)});el.textContent=fmt(st.pos);rm.textContent='−'+fmt(t.len-st.pos)}
+    tk.setAttribute('aria-valuenow',Math.round(st.pos))};
+  if(nobox){ // two sliders: Width (scales the row and its icons together, 100% = as it was) and Position (pixels lower/higher)
+    const mk=(label,aria,min,max,def,unit,key,apply)=>{const row=document.createElement('div');row.className='cbar';
+      row.innerHTML=`<span class="slab">${label}</span><label class="gap"><input type="range" min="${min}" max="${max}" step="1" value="${def}" aria-label="${aria}"><output></output></label>`;
+      const inp=row.querySelector('input'),out=row.querySelector('output'),sv=store.get(id)[key];if(sv!=null)inp.value=sv;
+      const go=()=>{out.textContent=(+inp.value>0&&unit==='px'?'+':'')+inp.value+(unit==='px'?' px':'%');apply(+inp.value)};go();
+      inp.oninput=()=>{store.put(id,{[key]:+inp.value});go()};s.querySelector('.stage').before(row)};
+    mk('Width','Button row width',60,115,dd.rw??100,'%','rw',v=>nx.style.setProperty('--rs',v/100));
+    mk('Position','Button row vertical position',-10,8,dd.ry??0,'px','ry',v=>nx.style.setProperty('--ry',v));
+  }
+  if(nobox){ // landscape: divider-to-disc gap = disc-to-window-bottom gap (as on the nano); then the cover grows to fill the height above the timing row, and title + artist centre on the cover
+    const eq=()=>{const disc=pl.querySelector('.sp svg')||pl.querySelector('.sp'),ln=dk.querySelector('.dk-ln');if(!disc)return;
+      nx.style.setProperty('--dks','0px');const d=disc.getBoundingClientRect(),l=ln.getBoundingClientRect(),b=nx.getBoundingClientRect();if(!d.height)return;
+      nx.style.setProperty('--dks',((d.top-l.bottom)-(b.bottom-d.bottom)).toFixed(2)+'px')};
+    const cx=document.createElement('canvas').getContext('2d');
+    const ink=el2=>{const cs=getComputedStyle(el2),r=el2.getBoundingClientRect();cx.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const m=cx.measureText(el2.textContent),fa=m.fontBoundingBoxAscent,fd=m.fontBoundingBoxDescent;
+      const base=r.top+(r.height-(fa+fd))/2+fa;return {top:base-m.actualBoundingBoxAscent,bottom:base+m.actualBoundingBoxDescent}};
+    const inkTop=el2=>{const cs=getComputedStyle(el2),r=el2.getBoundingClientRect();cx.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const m=cx.measureText(el2.textContent),fa=m.fontBoundingBoxAscent,fd=m.fontBoundingBoxDescent,lh=parseFloat(cs.lineHeight)||r.height;
+      return r.top+(lh-(fa+fd))/2+fa-m.actualBoundingBoxAscent}; // first line only: the title may wrap to two lines here
+    const fit=()=>{ // cover = the largest square from its top gap down to 8 px (at the 210 px scale) above the timer digits
+      const cv=nx.querySelector('.nx-cv'),b=nx.getBoundingClientRect();if(!cv||!b.height)return;
+      const u=nx.offsetWidth/(.822*335/210); // the screen's --W in px
+      nx.style.setProperty('--cvs',Math.max(40,ink(el).top-cv.getBoundingClientRect().top-u*8/210).toFixed(2)+'px')};
+    const mid=()=>{ // centre the visible letters of title + artist on the cover's middle
+      const ti=nx.querySelector('.nx-ti'),ar=nx.querySelector('.nx-ar'),cv=nx.querySelector('.nx-cv');if(!ti||!ar||!cv)return;
+      nx.style.setProperty('--mts','0px');const c=cv.getBoundingClientRect();if(!c.height)return;
+      nx.style.setProperty('--mts',((c.top+c.bottom)/2-(inkTop(ti)+ink(ar).bottom)/2).toFixed(2)+'px')};
+    const both=()=>{eq();fit();mid()};both();setInterval(both,250);requestAnimationFrame(both);
+    // Re-centre the moment the window gets its size (its page was hidden while building) or the fonts arrive, before the first paint.
+    new ResizeObserver(both).observe(nx);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(both);
+  }
+  sync();setInterval(sync,250);
+}
+// Lyrics view for the dock windows: opens with the speech-bubble button (aria-pressed on it), closes when pressed again. Placeholder text.
+const LY_LINES=['Lyrics appear here, line by line','The line being sung is the bright one','Lines before and after fade back','Each line moves up as it ends','This is placeholder text, not real lyrics','Spotify would supply the real words','Tap the speech bubble to close this','Then the cover and title come back'];
+function addLyrics(s,n,variant,open,id){
+  const nx=s.querySelector('.nx'),pl=nx.querySelector('.pill'),dk=nx.querySelector('.dk'),btn=pl.querySelector('[data-a="lyrics"]');
+  const ly=document.createElement('div');ly.className='ly ly-'+variant;
+  ly.innerHTML='<div class="lyv"><div class="lyl2">'+LY_LINES.map(t=>`<p>${t}</p>`).join('')+'</div></div>';
+  if(variant==='b')ly.innerHTML='<span class="lyp"></span>'+ly.innerHTML;
+  else ly.insertAdjacentHTML('afterbegin','<div class="lyh"><i class="lyc"></i><div class="lyt"><b class="lyti"></b><span class="lyar"></span></div></div>');
+  nx.insertBefore(ly,nx.querySelector('.nx-strip'));
+  const L=ly.querySelector('.lyl2'),ps=[...L.children];let lastTr=-1;
+  const sync=()=>{const st=n.st,t=TR[st.i],i=Math.floor(st.pos/7)%LY_LINES.length;
+    const top=dk.getBoundingClientRect().top,b=nx.getBoundingClientRect().bottom;if(top)nx.style.setProperty('--lyb',(b-top+3)+'px'); // keep the lines clear of the timing row
+    if(lastTr!==st.i){ly.style.setProperty('--lyimg',`url("${t.img}")`);ly.style.setProperty('--lyacc',t.acc||t.plate);const pill=ly.querySelector('.lyp');if(pill)pill.textContent=t.t+' \u00b7 '+t.a;const lc=ly.querySelector('.lyc');if(lc){lc.style.backgroundImage=`url("${t.img}")`;ly.querySelector('.lyti').textContent=t.t;ly.querySelector('.lyar').textContent=t.a}lastTr=st.i}
+    ps.forEach((p,k)=>{p.className=variant==='b'?(k===i?'c':Math.abs(k-i)===1?'d1':''):(k===i?'c':k<i?'past':'')});
+    const h=L.parentElement.clientHeight,c=ps[i];if(c){const y=h*(variant==='b'?.5:.28)-(c.offsetTop+c.offsetHeight/2);L.style.transform=`translateY(${(variant==='b'?y:Math.min(0,y)).toFixed(1)}px)`} /* A: the list never scrolls below its first line, so the first line starts at the top instead of leaving a gap */};
+  if(variant==='a'){ // slider: indent the lyric lines (0 = flush with the cover; negative runs into the screen border, positive pulls both sides in)
+    const row=document.createElement('div');row.className='cbar';
+    row.innerHTML='<span class="slab">Lyrics</span><label class="gap">Indent<input type="range" min="-4" max="16" step="1" value="5" aria-label="Lyrics indent in pixels"><output>5 px</output></label>';
+    const inp=row.querySelector('input'),out=row.querySelector('output'),sv=store.get(id).lyi;if(sv!=null)inp.value=sv;
+    const go=()=>{nx.style.setProperty('--lyi',inp.value);out.textContent=(+inp.value>0?'+':'')+inp.value+' px'};go();
+    inp.oninput=()=>{store.put(id,{lyi:+inp.value});go()};s.querySelector('.stage').before(row);
+  }
+  new MutationObserver(()=>nx.classList.toggle('lyon',btn.getAttribute('aria-pressed')==='true')).observe(btn,{attributes:true,attributeFilter:['aria-pressed']});
+  sync();setInterval(sync,250);requestAnimationFrame(()=>{if(open)btn.click();sync()}); // open from the start only where asked; otherwise the speech bubble opens it
+}
+// Queue view for the dock windows: opens with the queue button, closes when pressed again. Demo tracks.
+function addQueue(s,n,variant,open,id,qd){
+  const nx=s.querySelector('.nx'),pl=nx.querySelector('.pill'),dk=nx.querySelector('.dk'),btn=pl.querySelector('[data-a="queue"]');
+  const qu=document.createElement('div');qu.className='qu qu-'+variant;nx.insertBefore(qu,nx.querySelector('.nx-strip'));
+  const row=(j,cls)=>`<button class="qr ${cls||''}" data-i="${j}" aria-label="Play ${TR[j].t}"><i class="qc" style="background:${TR[j].plate}"><img src="${TR[j].img}" alt="" onerror="this.remove()"></i><span class="qt"><b>${TR[j].t}</b><em>${TR[j].a}</em></span></button>`;
+  let last=-1;
+  const sync=()=>{const st=n.st,t=TR[st.i],M=TR.length,id=k=>(st.i+k)%M;
+    const top=dk.getBoundingClientRect().top,b=nx.getBoundingClientRect().bottom;if(top)nx.style.setProperty('--lyb',(b-top+3)+'px');
+    if(last!==st.i){qu.style.setProperty('--lyacc',t.acc||t.plate);qu.style.setProperty('--lyimg',`url("${t.img}")`);
+      qu.innerHTML=variant==='a'
+        ?'<div class="ql">'+row(id(0),'qnow')+'<i class="qd"></i>'+[1,2,3,4,5].map(k=>row(id(k))).join('')+'</div>'
+        :`<div class="qcur"><i class="qc" style="background:${t.plate}"><img src="${t.img}" alt="" onerror="this.remove()"></i><span class="qt"><b>${t.t}</b><em>${t.a}</em></span><span class="qeq" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="qs">`+[1,2,3].map(k=>row(id(k))).join('')+'</div>';
+      qu.querySelectorAll('.qr:not(.qnow)').forEach(r=>r.onclick=e=>{e.stopPropagation();n.st.i=+r.dataset.i;n.st.pos=0});
+      last=st.i}};
+  if(variant==='a'){ // sliders: title and artist font sizes
+    const row=document.createElement('div');row.className='cbar';
+    row.innerHTML='<span class="slab">Queue</span><label class="gap">Title<input type="range" min="4" max="20" step="0.5" value="12" aria-label="Queue title size in pixels"><output></output></label><label class="gap">Artist<input type="range" min="4" max="20" step="0.5" value="11" aria-label="Queue artist size in pixels"><output></output></label><label class="gap">Title weight<input type="range" min="300" max="800" step="100" value="700" aria-label="Queue title weight"><output></output></label><label class="gap">Artist weight<input type="range" min="300" max="800" step="100" value="500" aria-label="Queue artist weight"><output></output></label>';
+    const [ti,ar,tw,aw]=row.querySelectorAll('input'),sv=store.get(id);if(qd){ti.value=qd.ts;ar.value=qd.as;tw.value=qd.tw;aw.value=qd.aw}if(sv.qts!=null)ti.value=sv.qts;if(sv.qas!=null)ar.value=sv.qas;if(sv.qtw!=null)tw.value=sv.qtw;if(sv.qaw!=null)aw.value=sv.qaw;
+    const go=()=>{nx.style.setProperty('--qts',ti.value+'px');nx.style.setProperty('--qas',ar.value+'px');ti.nextElementSibling.textContent=ti.value+' px';ar.nextElementSibling.textContent=ar.value+' px';nx.style.setProperty('--qtw',tw.value);nx.style.setProperty('--qaw',aw.value);tw.nextElementSibling.textContent=tw.value;aw.nextElementSibling.textContent=aw.value};go();
+    ti.oninput=()=>{store.put(id,{qts:+ti.value});go()};ar.oninput=()=>{store.put(id,{qas:+ar.value});go()};tw.oninput=()=>{store.put(id,{qtw:+tw.value});go()};aw.oninput=()=>{store.put(id,{qaw:+aw.value});go()};s.querySelector('.stage').before(row);
+  }
+  qu.onclick=e=>e.stopPropagation();qu.ondblclick=e=>e.stopPropagation();
+  new MutationObserver(()=>nx.classList.toggle('quon',btn.getAttribute('aria-pressed')==='true')).observe(btn,{attributes:true,attributeFilter:['aria-pressed']});
+  sync();setInterval(sync,250);requestAnimationFrame(()=>{if(open)btn.click();sync()});
+}
+
+// ===== iPod classic 6th gen: shell markup =====
+// Wheel glyphs as on the device: MENU, |◀◀, ▶▶|, ▶ II (bar-and-triangles drawn to the photo's proportions).
+const CL_PREV='<svg class="nl nw" viewBox="0 0 19 10" aria-hidden="true"><path d="M0 0h2.6v10H0zM11 0 3.2 5 11 10zM19 0 11.2 5 19 10z"/></svg>';
+const CL_NEXT='<svg class="nl ne" viewBox="0 0 19 10" aria-hidden="true"><path d="M0 0 7.8 5 0 10zM8 0 15.8 5 8 10zM16.4 0H19v10h-2.6z"/></svg>';
+const CL_PP='<svg class="nl ns" viewBox="0 0 24.4 10" aria-hidden="true"><path d="M0 0 10.6 5 0 10zM15.2 0h3.2v10h-3.2zM21.2 0h3.2v10h-3.2z"/></svg>';
+const CL={
+  n25k: {name:'N25 · Black',  model:'iPod classic, 6th gen · 80 GB / 160 GB · September 2007',
+         note:'Black anodised face, black click wheel, black centre button, grey labels.', sw:'linear-gradient(135deg,#3a3a3d,#121213)'},
+  n25s: {name:'N25 · Silver', model:'iPod classic, 6th gen · 80 GB / 160 GB · September 2007',
+         note:'The first silver: a darker, greyer aluminium, with a light grey wheel close to the face colour.', sw:'linear-gradient(135deg,#d0d1d5,#9b9ca1)'},
+  n25bk:{name:'N25B · Black', model:'iPod classic · 120 GB (2008) / 160 GB thin (2009)',
+         note:'The later black: a lighter graphite face, a black wheel with near-white labels, a graphite centre button.', sw:'linear-gradient(135deg,#76777b,#3a3b3e)'},
+  n25bs:{name:'N25B · Silver',model:'iPod classic · 120 GB (2008) / 160 GB thin (2009)',
+         note:'The later silver: a brighter aluminium with a white click wheel.', sw:'linear-gradient(135deg,#f1f1f3,#b8b9bd)'}
+};
+const CL_SCREEN=`<div class="nx nx-spot">
+   <div class="nx-bg"></div>
+   <div class="cv nx-cv"></div>
+   <div class="nx-pz"><svg viewBox="0 0 24 24"><use href="#pause"/></svg></div>
+   <div class="nx-big"><b class="nx-bt"></b><span class="nx-br"></span></div>
+   <div class="nx-strip"><div class="nx-meta"><span class="nx-ti"></span><span class="nx-ar"></span></div><div class="nx-bot"><div class="b-pr"><i class="fill nx-pf"></i></div><div class="b-tm"><span class="el"></span><span class="rm"></span></div></div><svg viewBox="0 0 24 24"><use href="#spot"/></svg></div>
+   <div class="nx-toast"></div>
+ </div>`;
+const HEART_L=`<svg class="nl ns sq nh" viewBox="0 0 24 24" aria-hidden="true">${HEART}</svg>`;
+const clHTML=(c,live)=>`<div class="cl${live?' ui':''}" data-c="${c}" ${live?'role="group" aria-label="iPod classic, Spotify now playing"':`role="img" aria-label="iPod classic, ${CL[c].name}"`}>
+  <div class="cl-face"></div>
+  <div class="cl-win"><div class="nscreen">${live?CL_SCREEN:''}</div></div>
+  <div class="nwheel"${live?' tabindex="0" role="group" aria-label="Click wheel. Arrow keys turn it, left and right skip."':''}>
+    <span class="nl nm">MENU</span>${CL_PREV}${CL_NEXT}${live?HEART_L:CL_PP}
+    ${live?'<button class="nhub" aria-label="Play or pause"><svg class="hg" viewBox="0 0 24 24"><use href="#play"/></svg></button>':'<div class="nhub"></div>'}
+  </div>
+</div>`;
+
+// ===== Shell page: the four colourways, screen off =====
+Object.keys(CL).forEach(c=>{
+  const s=document.createElement('section');s.className='sec cs';
+  s.innerHTML=`<h2>${CL[c].name}</h2><p>${CL[c].model}. ${CL[c].note}</p><div class="stage sCl">${clHTML(c,false)}</div>`;
+  $('#p-shell').appendChild(s);
+});
+$('#p-shell').insertAdjacentHTML('beforeend',`<div class="spec">
+  <h3>Measurements</h3>
+  <div><b>Body</b> 103.5 × 61.8 mm (10.5 mm deep; 13.5 mm for the 2007 160 GB)</div>
+  <div><b>Screen</b> 2.5" LCD, 320 × 240 at 163 ppi, about 50.8 × 38.1 mm</div>
+  <div><b>Screen window</b> about 52.8 × 40.6 mm, 4.5 mm from the top and sides</div>
+  <div><b>Click wheel</b> about 37.8 mm across, centre 74.2 mm from the top</div>
+  <div><b>Centre button</b> about 13.8 mm across (36.6% of the wheel)</div>
+  <div><b>Corners</b> about 4.6 mm radius</div>
+  <p>Body and screen sizes are Apple's published specs. The window, wheel, button and label positions are measured from a front-on photo of a 120 GB model (Wikimedia Commons, Michal Sulik, CC BY 3.0) and agree with Wikipedia's 6th-gen render to about 1%. Colours are sampled from Apple's N25 / N25B icons in <code>Art/Sorted</code>.</p>
+</div>`);
+
+// ===== Now Playing page: Window 14 (from the nano 5 v2 page) on the classic. Three independent iPods: one per view. =====
+const CL_DEFS={fit:'inset',gap:4,bar:'thin',times:false,txt:'ctr',tg:8,ts:'compact'};
+function buildClassic(o){
+  const sv=store.get(o.id),col=CL[sv.c]?sv.c:o.c;
+  const s=document.createElement('section');s.className='sec';
+  const bar='<div class="cbar" role="group" aria-label="Colour"><span class="slab">Colour</span>'+Object.keys(CL).map(k=>`<button class="csw" data-c="${k}" aria-label="${CL[k].name}" title="${CL[k].name}" aria-pressed="${k===col}" style="--sw:${CL[k].sw}"></button>`).join('')+'<span class="slab cname"></span></div>';
+  s.innerHTML=`<h2>${o.h}</h2><p>${o.p}</p>${bar}<div class="stage sCl">${clHTML(col,true)}</div>`;
+  const n=s.querySelector('.cl');
+  n.classList.add('mw'); // wheel as on the nano design: MENU on top, heart at the bottom (in the play/pause label's place)
+  const nm=s.querySelector('.cname'),setC=k=>{n.dataset.c=k;nm.textContent=CL[k].name;s.querySelectorAll('.csw').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===k))};setC(col);
+  s.querySelectorAll('.csw').forEach(b=>b.onclick=()=>{setC(b.dataset.c);store.put(o.id,{c:b.dataset.c})});
+  makeNano(s,'spot',o.id,CL_DEFS);
+  if(o.pill){const st=s.querySelector('.nx-strip');st.querySelector(':scope>svg')?.remove();s.querySelector('.nx').classList.add('kr');const pl=document.createElement('div');pl.className='pill';st.appendChild(pl);if(typeof o.pill==='string')fillPill(pl,n,o.pill);
+    if(['l','s','x','y'].includes(o.pill)){const row=document.createElement('div');row.className='cbar';row.innerHTML='<span class="slab">Logo</span><label class="gap">Size<input type="range" min="8" max="40" step="1" value="'+(o.ls||16)+'" aria-label="Spotify logo size in pixels"><output>'+(o.ls||16)+' px</output></label>';
+      const inp=row.querySelector('input'),out=row.querySelector('output');const sv=store.get(o.id).ls;
+      const apply=v=>{pl.style.setProperty('--ls',v);out.textContent=v+' px'};
+      if(sv!=null){inp.value=sv}apply(inp.value);inp.oninput=()=>{store.put(o.id,{ls:+inp.value});apply(inp.value)};
+      s.querySelector('.stage').before(row)}}
+
+  addDock(s,n,true,o.id,o.dd);
+  addLyrics(s,n,'a',o.lyOpen,o.id);
+  addQueue(s,n,'a',o.quOpen,o.id,o.qd);
+  if(o.nobz){/* alignment guide (from lab 5, hidden by default): 1px line at the vertical midpoint of the Spotify logo. Delete this block to remove. */
+    const nx=s.querySelector('.nx'),g=document.createElement('div');g.className='sp-guide';
+    g.style.cssText='position:absolute;left:0;right:0;height:1px;background:#ff1744;z-index:50;pointer-events:none';nx.appendChild(g);
+    // The red line is closed-loop: it measures its own centre and corrects until it sits exactly on the Spotify disc's centre (the disc fills its 24x24 box).
+    const logoMid=()=>{const l=nx.querySelector('.pb.sp svg');if(!l)return null;const r=l.getBoundingClientRect();return r.height?r.top+r.height/2:null};
+    const upd=()=>{const t=logoMid();if(t==null)return;const k=nx.getBoundingClientRect().height/nx.offsetHeight||1;const e=t-(g.getBoundingClientRect().top+g.getBoundingClientRect().height/2);if(Math.abs(e)>.005)g.style.top=((parseFloat(g.style.top)||0)+e/k)+'px'};
+    upd();(function loop(){upd();requestAnimationFrame(loop)})();
+    /* Each icon is centred on the line automatically (vertical only; sideways positions are left as they are). The midpoint of the speech bubble is the middle of its box (tail ignored) and of the queue is the middle of its three bars (play triangle ignored). The boxes below are extra nudges in px, 0 = exactly centred. */
+    const row=document.createElement('div');row.className='cbar';row.innerHTML='<span class="slab">Nudge</span>';
+    const BODY={lyrics:(3+16)/2,queue:(5+17)/2},sv=store.get(o.id).al2||{},inps={};
+    const mid=(b,k)=>{const svg=b.querySelector('svg'),r=svg.getBoundingClientRect(),u=r.height/24;let c=BODY[k];if(c==null){let t=1e9,m=-1e9;svg.querySelectorAll('path').forEach(p=>{const bb=p.getBBox();t=Math.min(t,bb.y);m=Math.max(m,bb.y+bb.height)});c=(t+m)/2}return r.top+c*u};
+    const place=()=>{const T=logoMid();if(T==null)return;
+      for(const k of Object.keys(inps)){const b=nx.querySelector('.pb[data-a="'+k+'"]');if(!b)continue;const nud=parseFloat(inps[k].value)||0;
+        b.style.translate='0 0px';let cur=0;const ratio=(b.getBoundingClientRect().height/b.offsetHeight)||1;
+        for(let n2=0;n2<3;n2++){const e=T+nud-mid(b,k);if(Math.abs(e)<.004)break;cur+=e/ratio;b.style.translate='0 '+cur+'px'}}};
+    ['lyrics','shuffle','repeat','queue'].forEach(k=>{const lab=document.createElement('label');lab.className='gap';lab.textContent=k[0].toUpperCase()+k.slice(1)+' ';
+      const inp=document.createElement('input');inp.type='number';inp.step='0.1';inp.style.width='64px';inp.value=(sv[k]!=null?sv[k]:0).toFixed(1);inps[k]=inp;
+      inp.oninput=()=>{place();const m=Object.assign({},store.get(o.id).al2||{});m[k]=parseFloat(inp.value)||0;store.put(o.id,{al2:m})};
+      lab.appendChild(inp);row.appendChild(lab)});
+    place();setTimeout(place,0);setTimeout(place,400);setInterval(place,500);
+    const gb=document.createElement('button');gb.className='mbtn';gb.textContent='Red line';gb.title='Show or hide the red alignment line';
+    const gOn=store.get(o.id).guide===true;const gSet=on=>{g.style.display=on?'':'none';gb.setAttribute('aria-pressed',on)};gSet(gOn);
+    gb.onclick=()=>{const on=gb.getAttribute('aria-pressed')!=='true';gSet(on);store.put(o.id,{guide:on})};row.appendChild(gb);
+    s.querySelector('.stage').before(row)}
+
+  return s;
+}
+const W14={pill:'s',ls:15,nobz:1,dd:{rw:111,ry:4},qd:{ts:9.5,as:8.5,tw:500,aw:400}};
+[
+ {id:'cl-np',c:'n25k', h:'Now Playing',p:'Window 14 from the nano 5 v2 page, fitted to the 320 × 240 screen. Wheel: centre play/pause, MENU opens Spotify, bottom likes, turn to scrub, left and right skip.'},
+ {id:'cl-ly',c:'n25bs',h:'Lyrics',     p:'The same iPod with the lyrics view open (the speech bubble). Placeholder lines, not real lyrics.',lyOpen:1},
+ {id:'cl-qu',c:'n25bk',h:'Queue',      p:'The same iPod with the queue open (the list button). Click a row to jump to it. Demo tracks.',quOpen:1}
+].forEach(o=>$('#p-np').appendChild(buildClassic({...W14,...o})));
+
+// ===== Pages (?page=shell / ?page=now-playing) =====
+const PAGE_ID={'shell':'p-shell','now-playing':'p-np'};
+const pageFromURL=()=>PAGE_ID[new URLSearchParams(location.search).get('page')]||'p-shell';
+function showPage(id){
+  if(!$('#'+id))id='p-shell';
+  $$('main.page').forEach(m=>m.hidden=m.id!==id);
+  $$('button[data-p]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===id));
+}
+$$('button[data-p]').forEach(b=>b.onclick=()=>{
+  showPage(b.dataset.p);
+  const u=new URL(location.href),k=Object.keys(PAGE_ID).find(x=>PAGE_ID[x]===b.dataset.p);
+  k&&k!=='shell'?u.searchParams.set('page',k):u.searchParams.delete('page');
+  try{history.pushState(null,'',u)}catch(e){}
+});
+addEventListener('popstate',()=>showPage(pageFromURL()));
+showPage(pageFromURL());
+
+</script>
+</body></html>

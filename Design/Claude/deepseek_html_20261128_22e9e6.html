@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Usage — Week &amp; Day · Four Concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   BASE
+   ============================================================ */
+:root{
+  --paper:#FAF9F5;
+  --paper-2:#F1ECE2;
+  --ink:#26231F;
+  --ink-2:#3B362E;
+  --ink-3:#6E675C;
+  --muted:#A2988A;
+  --line:#E2DCD0;
+  --coral:#D97757;
+  --coral-deep:#C4603E;
+  --sage:#7E9A85;
+  --sand:#C9B79A;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#E7E3D9;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  padding:44px 28px 90px;
+}
+
+.page-head{max-width:1060px;margin:0 auto 40px}
+.page-head h1{
+  font-family:Newsreader,Georgia,serif;
+  font-weight:400;font-size:27px;letter-spacing:-.01em;margin:0 0 8px;
+}
+.page-head p{
+  margin:0;font-size:12.5px;line-height:1.6;color:#7A7367;max-width:600px;
+}
+.page-head .tag{
+  display:inline-block;font:500 9px/1 'JetBrains Mono',monospace;
+  letter-spacing:.14em;text-transform:uppercase;color:#A79D8D;
+  border:1px solid #D6CFC1;border-radius:999px;padding:5px 10px;margin-bottom:14px;
+}
+
+/* ---------------- tile wrappers ---------------- */
+.tile{max-width:1060px;margin:0 auto 52px}
+.tile-head{display:flex;align-items:baseline;gap:12px;margin:0 0 13px 3px;flex-wrap:wrap}
+.tile-num{font:500 10px/1 'JetBrains Mono',monospace;color:#B3AA99;letter-spacing:.1em}
+.tile-head h2{font-family:Newsreader,Georgia,serif;font-weight:500;font-size:17px;margin:0;letter-spacing:-.005em}
+.tile-head .desc{font-size:11.5px;color:#8E877A}
+
+/* ---------------- the 630×300 capsule card ---------------- */
+.stage{
+  position:relative;width:630px;height:300px;
+  background:var(--paper);
+  border-radius:22px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    0 0 0 1px rgba(38,35,31,.055),
+    0 26px 46px -30px rgba(60,48,30,.55);
+  overflow:hidden;
+  color:var(--ink);
+  font-family:Inter,system-ui,sans-serif;
+}
+.screen{
+  position:absolute;inset:0;
+  padding:18px 20px;
+  display:flex;flex-direction:column;
+  opacity:0;transform:translateY(9px);
+  transition:opacity .36s ease, transform .48s cubic-bezier(.2,.85,.3,1);
+  pointer-events:none;
+}
+.screen.on{opacity:1;transform:none;pointer-events:auto}
+
+.lbl{
+  font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:#A79D8D;font-weight:600;
+}
+
+/* floating back control */
+.back{
+  position:absolute;top:8px;right:8px;z-index:20;
+  width:22px;height:22px;padding:0;border-radius:50%;
+  border:1px solid var(--line);background:var(--paper);
+  color:#9A9386;font-size:11px;line-height:1;cursor:pointer;
+  display:grid;place-items:center;
+  opacity:0;transition:opacity .22s ease,color .18s ease,transform .18s ease;
+  box-shadow:0 2px 6px rgba(60,48,30,.09);
+}
+.stage:hover .back{opacity:.8}
+.back:hover{opacity:1;color:var(--ink);transform:scale(1.06)}
+
+/* ============================================================
+   SHARED MATRIX HOME (identical in all four cards)
+   ============================================================ */
+.matrix{justify-content:center}
+.mx-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:15px}
+.mx-sub{font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:#A79D8D;font-weight:600}
+.mx-title{font-family:Newsreader,Georgia,serif;font-size:16px;margin-top:2px}
+.mx-grid{display:flex;flex-direction:column;gap:7px}
+.mx-row{display:flex;align-items:center;gap:7px}
+.mx-head{margin-bottom:-1px}
+.mx-head span{width:34px;text-align:center;font-size:8.5px;color:#B3AA99;font-weight:500}
+.mx-head span:first-child{width:34px}
+.mx-head span:last-child{flex:1}
+.mx-wk{width:34px;font:400 9.5px/1 'JetBrains Mono',monospace;color:#A2988A;letter-spacing:.04em}
+.mq{
+  position:relative;width:34px;height:34px;padding:0;border:0;border-radius:11px;
+  background:#EDE7DB;overflow:hidden;cursor:pointer;
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.mq i{
+  position:absolute;left:0;right:0;bottom:0;display:block;height:var(--f);
+  background:linear-gradient(180deg,#E28B69,#CE6B47);
+  border-radius:6px 6px 0 0;
+  transition:filter .18s ease;
+}
+.mq:hover{transform:translateY(-2px);box-shadow:0 6px 12px -6px rgba(196,96,62,.6)}
+.mq:hover i{filter:brightness(1.05)}
+.mpill{
+  margin-left:5px;height:26px;padding:0 12px;border:0;border-radius:999px;
+  background:#F0EADF;color:var(--ink-2);cursor:pointer;
+  display:flex;align-items:center;gap:1px;
+  font:500 11px/1 Inter,sans-serif;
+  transition:background .18s ease,transform .18s ease;
+}
+.mpill b{font-weight:600}
+.mpill span{font-size:9px;color:#A2988A}
+.mpill::before{
+  content:'';width:6px;height:6px;border-radius:50%;
+  background:var(--coral);margin-right:7px;
+}
+.mpill:hover{background:#EAE1D2;transform:translateY(-1px)}
+.mx-hint{
+  margin-top:16px;font-size:9.5px;color:#B8AF9F;letter-spacing:.01em;
+}
+
+/* ============================================================
+   01 — LEDGER  (editorial hairlines, serif numerals)
+   ============================================================ */
+.c1{padding:18px 20px 16px}
+.c1-head{display:flex;justify-content:space-between;align-items:flex-end;padding-right:26px}
+.c1-title{font-family:Newsreader,Georgia,serif;font-size:16px;margin-top:3px;letter-spacing:-.005em}
+.c1-hr{text-align:right;padding-bottom:1px}
+.c1-big{font-family:Newsreader,Georgia,serif;font-size:25px;line-height:1;letter-spacing:-.02em}
+.c1-big span{font-size:13px;color:var(--muted);margin-left:1px}
+.c1-bar{height:2px;background:#E6DECD;margin-top:12px;position:relative;border-radius:2px}
+.c1-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--coral);border-radius:2px}
+
+.c1-main{display:flex;gap:26px;flex:1;margin-top:14px;min-height:0}
+.c1-chart{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+.c1-towers{position:relative;display:flex;align-items:flex-end;gap:14px;height:132px}
+.c1-pace{
+  position:absolute;left:0;right:0;bottom:94px;height:0;
+  border-top:1px dashed #D3C9B6;
+}
+.c1-pace em{
+  position:absolute;right:0;top:-13px;font:400 8.5px/1 'JetBrains Mono',monospace;
+  color:#B0A695;font-style:normal;background:var(--paper);padding-left:7px;letter-spacing:.03em;
+}
+.c1-tower{flex:1;display:flex;align-items:flex-end}
+.c1-tower i{
+  display:block;width:100%;border-radius:2px 2px 0 0;background:var(--ink-2);
+  transition:filter .2s ease;
+}
+.c1-tower:hover i{filter:brightness(1.15)}
+.c1-days{display:flex;gap:14px;margin-top:9px}
+.c1-days span{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:9.5px;color:#9A9386;font-weight:500;
+}
+.c1-days em{font:400 9px/1 'JetBrains Mono',monospace;font-style:normal;color:var(--ink)}
+.c1-days span.over em{color:var(--coral-deep)}
+
+.c1-side{width:206px;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:2px}
+.c1-blk{display:flex;flex-direction:column}
+.c1-mix{display:flex;height:7px;border-radius:4px;overflow:hidden;margin-top:7px}
+.c1-mix i{display:block;height:100%}
+.c1-leg{display:flex;gap:9px;margin-top:7px;font-size:9px;color:var(--ink-3)}
+.c1-leg span{display:flex;align-items:center;gap:4px}
+.c1-leg b{width:5px;height:5px;border-radius:50%;display:block}
+
+.c1-pj{display:grid;grid-template-columns:1fr 54px 26px;align-items:center;gap:9px;font-size:10px;margin-top:7px}
+.c1-pj span{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c1-pj i{display:block;height:2px;background:#E6DECD;position:relative;border-radius:2px}
+.c1-pj i b{display:block;height:2px;background:var(--ink-2);border-radius:2px}
+.c1-pj em{font:400 9px/1 'JetBrains Mono',monospace;font-style:normal;color:var(--muted);text-align:right}
+
+.c1-pips{display:flex;gap:3px;margin-top:8px;align-items:center}
+.c1-pips i{width:5px;height:5px;border-radius:50%;background:#E6DECD;display:block}
+.c1-pips i.on{background:var(--coral)}
+.c1-pips em{font:400 8.5px/1 'JetBrains Mono',monospace;font-style:normal;color:var(--muted);margin-left:5px}
+
+/* ledger day */
+.c1d-body{display:flex;gap:26px;flex:1;margin-top:12px;min-height:0}
+.c1d-left{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+.c1d-bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:16px}
+.c1d-bar{
+  flex:1;background:#CFC6B4;border-radius:2px 2px 0 0;position:relative;
+  transition:background .2s ease;
+}
+.c1d-bar.pk{background:var(--coral)}
+.c1d-bar:hover{background:var(--ink-2)}
+.c1d-bar.pk::after{
+  content:'16:00';position:absolute;bottom:calc(100% + 5px);left:50%;
+  transform:translateX(-50%);font:400 8px/1 'JetBrains Mono',monospace;
+  color:var(--coral-deep);white-space:nowrap;letter-spacing:.02em;
+}
+.c1d-wins{position:relative;height:26px;margin-top:8px}
+.c1d-win{position:absolute;top:0;height:0;border-top:1px solid rgba(217,119,87,.5)}
+.c1d-win::before,.c1d-win::after{
+  content:'';position:absolute;top:-3px;width:1px;height:6px;background:rgba(217,119,87,.5);
+}
+.c1d-win::before{left:0}
+.c1d-win::after{right:0}
+.c1d-win span,.c1d-win em{
+  position:absolute;top:6px;font:400 8px/1 'JetBrains Mono',monospace;
+  color:#B0A695;font-style:normal;letter-spacing:.02em;
+}
+.c1d-win span{left:0}
+.c1d-win em{right:0}
+.c1d-ticks{display:flex;justify-content:space-between;margin-top:6px;
+  font:400 8px/1 'JetBrains Mono',monospace;color:#B8AF9F}
+.c1d-right{width:196px;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:2px}
+
+/* ============================================================
+   02 — CAPSULE  (rings, pills, soft radii)
+   ============================================================ */
+.c2-head{display:flex;justify-content:space-between;align-items:flex-end;padding-right:26px}
+.c2-title{font-family:Newsreader,Georgia,serif;font-size:16px;margin-top:3px}
+.c2-body{display:flex;gap:24px;flex:1;margin-top:12px;min-height:0}
+.c2-left{width:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+.c2-ringwrap{position:relative;width:132px;height:132px;flex:none}
+.c2-ringwrap svg{display:block}
+.c2-ringc{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;
+}
+.c2-ringc b{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:18px;letter-spacing:-.02em}
+.c2-ringc span{font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;color:#A79D8D;font-weight:600}
+
+.c2-mix{width:132px;display:flex;height:8px;border-radius:999px;overflow:hidden}
+.c2-mix i{display:block;height:100%}
+.c2-mixleg{display:flex;gap:8px;font:400 8px/1 'JetBrains Mono',monospace;color:var(--muted)}
+
+.c2-right{flex:1;position:relative;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.c2-rows{position:relative;display:flex;flex-direction:column;gap:5px;width:100%}
+.c2-rows::before{
+  content:'';position:absolute;top:-5px;bottom:-5px;width:0;
+  border-left:1px dashed #D3C9B6;
+  left:calc((100% - 78px) * .715 + 32px);
+}
+.c2-row{display:grid;grid-template-columns:22px 1fr 36px;align-items:center;gap:10px}
+.c2-d{font-size:9.5px;color:#9A9386;font-weight:500}
+.c2-track{height:16px;border-radius:999px;background:#EFE9DD;overflow:hidden;position:relative}
+.c2-fill{
+  height:100%;border-radius:999px;
+  background:linear-gradient(90deg,#332F28,#4A443A);
+  transition:filter .2s ease;
+}
+.c2-row.over .c2-fill{background:linear-gradient(90deg,#DC8262,#C4603E)}
+.c2-row:hover .c2-fill{filter:brightness(1.15)}
+.c2-v{font:400 9.5px/1 'JetBrains Mono',monospace;color:var(--muted);text-align:right}
+.c2-row.over .c2-v{color:var(--coral-deep)}
+
+.c2-foot{display:flex;align-items:center;gap:16px;margin-top:12px;padding-top:11px;border-top:1px solid #ECE6DA}
+.c2-pj{flex:1;display:grid;grid-template-columns:auto 1fr auto;gap:7px;align-items:center;font-size:9.5px;color:var(--ink-2)}
+.c2-pj i{display:block;height:4px;border-radius:999px;background:#EFE9DD;overflow:hidden}
+.c2-pj i b{display:block;height:4px;border-radius:999px;background:var(--coral)}
+.c2-pj em{font:400 9px/1 'JetBrains Mono',monospace;font-style:normal;color:var(--muted)}
+.c2-wins{display:flex;align-items:center;gap:4px;flex:none}
+.c2-wins i{width:4px;height:4px;border-radius:50%;background:var(--coral);display:block}
+.c2-wins i.off{background:#E0D8C9}
+
+/* capsule day — radial clock */
+.c2d-body{display:flex;gap:22px;flex:1;margin-top:8px;min-height:0;align-items:center}
+.c2d-clock{position:relative;width:206px;height:206px;flex:none}
+.c2d-clock svg{display:block;width:206px;height:206px}
+.c2d-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;pointer-events:none;
+}
+.c2d-center b{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:20px;letter-spacing:-.02em}
+.c2d-center span{font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;color:#A79D8D;font-weight:600}
+.c2d-right{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.c2d-chips{display:flex;gap:7px;flex-wrap:wrap}
+.c2d-chip{
+  display:flex;align-items:center;gap:6px;height:22px;padding:0 11px;border-radius:999px;
+  background:#F2EDE3;font-size:9.5px;color:var(--ink-3);
+}
+.c2d-chip b{font-weight:600;color:var(--ink)}
+.c2d-chip i{width:5px;height:5px;border-radius:50%;background:var(--coral);display:block}
+
+/* ============================================================
+   03 — INSTRUMENT  (mono, LED cells, hairline precision)
+   ============================================================ */
+.c3{font-feature-settings:"tnum"}
+.c3-head{display:flex;justify-content:space-between;padding-right:26px;padding-bottom:9px;border-bottom:1px solid #EAE4D7}
+.c3-mono{font:400 8.5px/1 'JetBrains Mono',monospace;letter-spacing:.12em;color:#948B7C;text-transform:uppercase}
+.c3-main{display:flex;gap:26px;flex:1;margin-top:12px;min-height:0}
+
+.c3-matrix{position:relative;width:250px;display:flex;flex-direction:column;justify-content:flex-end;padding-top:6px}
+.c3-cols{display:flex;gap:14px;align-items:flex-end}
+.c3-col{flex:1;display:flex;flex-direction:column-reverse;gap:2px;height:126px}
+.c3-cell{display:block;height:6px;border-radius:2px;background:#E9E3D6}
+.c3-cell.on{background:#3B362E}
+.c3-cell.over{background:var(--coral)}
+.c3-pace{
+  position:absolute;left:0;right:0;bottom:88px;height:0;border-top:1px dashed #D3C9B6;
+}
+.c3-pace span{
+  position:absolute;right:0;top:-11px;font:400 7.5px/1 'JetBrains Mono',monospace;
+  color:#B0A695;background:var(--paper);padding-left:6px;letter-spacing:.06em;
+}
+.c3-labels{display:flex;gap:14px;margin-top:7px}
+.c3-labels span{
+  flex:1;text-align:center;font:400 8.5px/1 'JetBrains Mono',monospace;color:#A2988A;
+}
+.c3-labels span.over{color:var(--coral-deep)}
+
+.c3-meters{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:2px}
+.c3-mrow{display:flex;flex-direction:column;gap:6px}
+.c3-mtop{display:flex;justify-content:space-between;align-items:baseline}
+.c3-mv{font:500 12px/1 'JetBrains Mono',monospace;letter-spacing:-.01em}
+.c3-mv small{font-size:8.5px;color:var(--muted);letter-spacing:.04em;margin-left:3px}
+.c3-seg{display:flex;gap:2px;height:9px}
+.c3-seg i{flex:1;display:block;border-radius:1px;background:#E9E3D6}
+.c3-seg i.on{background:#3B362E}
+.c3-seg i.c1c{background:var(--coral)}
+.c3-seg i.c2c{background:var(--sage)}
+.c3-seg i.c3c{background:var(--sand)}
+.c3-pips{display:flex;gap:3px;flex-wrap:wrap}
+.c3-pips i{width:6px;height:6px;border-radius:1px;background:#E9E3D6;display:block}
+.c3-pips i.on{background:var(--coral)}
+.c3-foot{display:flex;gap:18px;margin-top:12px;padding-top:10px;border-top:1px solid #EAE4D7}
+.c3-fpj{flex:1;display:flex;flex-direction:column;gap:5px}
+.c3-fpj .n{display:flex;justify-content:space-between;font:400 9px/1 'JetBrains Mono',monospace;color:var(--ink-3)}
+.c3-fpj .b{height:2px;background:#E9E3D6;position:relative}
+.c3-fpj .b b{position:absolute;left:0;top:0;bottom:0;background:#3B362E}
+.c3-fpj:first-child .b b{background:var(--coral)}
+
+/* instrument day — trace */
+.c3d-body{display:flex;gap:24px;flex:1;margin-top:12px;min-height:0}
+.c3d-left{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+.c3d-grid{position:relative}
+.c3-trace{display:block;width:100%;height:118px}
+.c3d-wins{position:relative;height:22px;margin-top:6px}
+.c3d-win{position:absolute;top:0;height:0;border-top:1px solid rgba(217,119,87,.5)}
+.c3d-win::before,.c3d-win::after{content:'';position:absolute;top:-3px;width:1px;height:6px;background:rgba(217,119,87,.5)}
+.c3d-win::before{left:0}
+.c3d-win::after{right:0}
+.c3d-win span{
+  position:absolute;top:5px;left:0;font:400 7.5px/1 'JetBrains Mono',monospace;color:#B0A695;
+}
+.c3d-ticks{display:flex;justify-content:space-between;margin-top:4px;font:400 7.5px/1 'JetBrains Mono',monospace;color:#B8AF9F}
+.c3d-right{width:190px;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:2px}
+
+/* ============================================================
+   04 — VESSEL  (liquid fills, soft gradients, flowing curve)
+   ============================================================ */
+.c4-head{display:flex;justify-content:space-between;align-items:flex-end;padding-right:26px}
+.c4-title{font-family:Newsreader,Georgia,serif;font-size:16px;margin-top:3px}
+.c4-vessels{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  gap:18px;margin-top:14px;position:relative;padding:0 4px;
+}
+.c4-vessels::before{
+  content:'';position:absolute;left:0;right:0;bottom:84px;height:0;
+  border-top:1px dashed #D9CFBD;
+}
+.c4-vw{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px}
+.c4-v{
+  position:relative;width:100%;height:118px;border-radius:20px;
+  background:#EFE9DE;overflow:hidden;
+  transition:transform .2s ease;
+}
+.c4-vw:hover .c4-v{transform:translateY(-3px)}
+.c4-v i{
+  position:absolute;left:0;right:0;bottom:0;display:block;
+  border-radius:14px 14px 18px 18px;
+  background:linear-gradient(180deg,#93AB97,#7E9A85);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.4);
+}
+.c4-vw.over .c4-v i{background:linear-gradient(180deg,#E59170,#D2714C);box-shadow:inset 0 3px 0 rgba(255,255,255,.42)}
+.c4-vw span{font:400 9px/1 'JetBrains Mono',monospace;color:#A2988A}
+.c4-vw.over span{color:var(--coral-deep)}
+.c4-vw em{font-size:9.5px;font-style:normal;color:#9A9386;font-weight:500;margin-top:-4px}
+
+.c4-foot{display:flex;gap:26px;margin-top:auto;padding-top:12px}
+.c4-mixwrap{width:230px;flex:none}
+.c4-strata{display:flex;height:14px;border-radius:999px;overflow:hidden;margin-top:7px}
+.c4-strata i{display:block;height:100%}
+.c4-leg{display:flex;gap:10px;margin-top:7px;font-size:9px;color:var(--ink-3)}
+.c4-leg span{display:flex;align-items:center;gap:4px}
+.c4-leg b{width:5px;height:5px;border-radius:50%;display:block}
+.c4-projs{flex:1;display:flex;flex-direction:column;gap:6px}
+.c4-pj{display:grid;grid-template-columns:1fr 72px 26px;gap:9px;align-items:center;font-size:9.5px;color:var(--ink-2)}
+.c4-pj i{display:block;height:6px;border-radius:999px;background:#EFE9DE;overflow:hidden}
+.c4-pj i b{display:block;height:6px;border-radius:999px;background:linear-gradient(90deg,#93AB97,#7E9A85)}
+.c4-pj em{font:400 9px/1 'JetBrains Mono',monospace;font-style:normal;color:var(--muted);text-align:right}
+
+/* vessel day — stream */
+.c4d-body{flex:1;display:flex;flex-direction:column;margin-top:6px;min-height:0}
+.c4d-chart{position:relative;margin-top:2px}
+.c4-stream{display:block;width:100%;height:126px}
+.c4d-wins{position:relative;height:24px;margin-top:4px}
+.c4d-win{
+  position:absolute;top:0;height:16px;border-radius:999px;
+  background:rgba(217,119,87,.13);
+  display:flex;align-items:center;justify-content:center;
+  font:400 7.5px/1 'JetBrains Mono',monospace;color:#C4603E;letter-spacing:.04em;
+}
+.c4d-foot{display:flex;gap:24px;align-items:flex-start;padding-top:10px}
+.c4d-foot .c4-mixwrap{width:196px}
+.c4d-foot .c4-projs{max-width:330px}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <div class="tag">Claude Usage Tile · 2.10 × 1 · 630 × 300</div>
+  <h1>Week &amp; Day — four concepts</h1>
+  <p>Four identical capsule cards. In each, a day square opens the detailed day view and the week pill at the end of a row opens the weekly view. Hover a card for the back control.</p>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     CONCEPT 01 — LEDGER
+     ══════════════════════════════════════════════════════════ -->
+<section class="tile">
+  <div class="tile-head">
+    <span class="tile-num">01</span>
+    <h2>Ledger</h2>
+    <span class="desc">Editorial hairlines · serif numerals · the page as a printed record</span>
+  </div>
+
+  <div class="stage">
+
+    <!-- ── matrix ── -->
+    <div class="screen matrix on" data-screen="matrix"></div>
+
+    <!-- ── week ── -->
+    <div class="screen c1" data-screen="week">
+      <button class="back" data-go="matrix" title="Back">←</button>
+
+      <div class="c1-head">
+        <div>
+          <div class="lbl">Week 07</div>
+          <div class="c1-title">9 – 15 February</div>
+        </div>
+        <div class="c1-hr">
+          <div class="c1-big">69.5<span>%</span></div>
+          <div class="lbl">of allowance</div>
+        </div>
+      </div>
+      <div class="c1-bar"><i style="width:69.5%"></i></div>
+
+      <div class="c1-main">
+        <div class="c1-chart">
+          <div class="c1-towers">
+            <span class="c1-pace"><em>pace 14.3%</em></span>
+            <div class="c1-tower"><i style="height:61px"></i></div>
+            <div class="c1-tower"><i style="height:86px"></i></div>
+            <div class="c1-tower"><i style="height:37px"></i></div>
+            <div class="c1-tower"><i style="height:115px;background:linear-gradient(to top,#3B362E 0 94px,#D97757 94px)"></i></div>
+            <div class="c1-tower"><i style="height:84px"></i></div>
+            <div class="c1-tower"><i style="height:27px"></i></div>
+            <div class="c1-tower"><i style="height:48px"></i></div>
+          </div>
+          <div class="c1-days">
+            <span>M<em>9.2</em></span>
+            <span>T<em>13.1</em></span>
+            <span>W<em>5.6</em></span>
+            <span class="over">T<em>17.4</em></span>
+            <span>F<em>12.8</em></span>
+            <span>S<em>4.1</em></span>
+            <span>S<em>7.3</em></span>
+          </div>
+        </div>
+
+        <div class="c1-side">
+          <div class="c1-blk">
+            <div class="lbl">Model mix</div>
+            <div class="c1-mix">
+              <i style="width:58%;background:#D97757"></i>
+              <i style="width:35%;background:#7E9A85"></i>
+              <i style="width:7%;background:#C9B79A"></i>
+            </div>
+            <div class="c1-leg">
+              <span><b style="background:#D97757"></b>Opus 58</span>
+              <span><b style="background:#7E9A85"></b>Sonnet 35</span>
+              <span><b style="background:#C9B79A"></b>Haiku 7</span>
+            </div>
+          </div>
+
+          <div class="c1-blk">
+            <div class="lbl">Top projects</div>
+            <div class="c1-pj"><span>NotchBox</span><i><b style="width:100%"></b></i><em>31%</em></div>
+            <div class="c1-pj"><span>Design Lab</span><i><b style="width:71%"></b></i><em>22%</em></div>
+            <div class="c1-pj"><span>Thesis</span><i><b style="width:45%"></b></i><em>14%</em></div>
+          </div>
+
+          <div class="c1-blk">
+            <div class="lbl">5-hour windows</div>
+            <div class="c1-pips">
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              <i class="on"></i><i></i><i></i><i></i>
+              <em>16 · 13 used</em>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── day ── -->
+    <div class="screen c1" data-screen="day">
+      <button class="back" data-go="week" title="Back">←</button>
+
+      <div class="c1-head">
+        <div>
+          <div class="lbl">Thursday</div>
+          <div class="c1-title">12 February</div>
+        </div>
+        <div class="c1-hr">
+          <div class="c1-big">1.14<span>M</span></div>
+          <div class="lbl">tokens</div>
+        </div>
+      </div>
+      <div class="c1-bar"><i style="width:17.4%"></i></div>
+
+      <div class="c1d-body">
+        <div class="c1d-left">
+          <div class="c1d-bars">
+            <div class="c1d-bar" style="height:0px"></div>
+            <div class="c1d-bar" style="height:0px"></div>
+            <div class="c1d-bar" style="height:0px"></div>
+            <div class="c1d-bar" style="height:0px"></div>
+            <div class="c1d-bar" style="height:0px"></div>
+            <div class="c1d-bar" style="height:0px"></div>
+            <div class="c1d-bar" style="height:3px"></div>
+            <div class="c1d-bar" style="height:12px"></div>
+            <div class="c1d-bar" style="height:23px"></div>
+            <div class="c1d-bar" style="height:54px"></div>
+            <div class="c1d-bar" style="height:49px"></div>
+            <div class="c1d-bar" style="height:63px"></div>
+            <div class="c1d-bar" style="height:36px"></div>
+            <div class="c1d-bar" style="height:39px"></div>
+            <div class="c1d-bar" style="height:33px"></div>
+            <div class="c1d-bar" style="height:70px"></div>
+            <div class="c1d-bar pk" style="height:104px"></div>
+            <div class="c1d-bar" style="height:85px"></div>
+            <div class="c1d-bar" style="height:54px"></div>
+            <div class="c1d-bar" style="height:25px"></div>
+            <div class="c1d-bar" style="height:35px"></div>
+            <div class="c1d-bar" style="height:33px"></div>
+            <div class="c1d-bar" style="height:17px"></div>
+            <div class="c1d-bar" style="height:7px"></div>
+          </div>
+
+          <div class="c1d-wins">
+            <div class="c1d-win" style="left:32.6%;width:20.83%">
+              <span>07:50</span><em>12:50</em>
+            </div>
+            <div class="c1d-win" style="left:55.6%;width:20.83%">
+              <span>13:20</span><em>18:20</em>
+            </div>
+            <div class="c1d-win" style="left:78.5%;width:20.83%">
+              <span>18:50</span><em>23:50</em>
+            </div>
+          </div>
+
+          <div class="c1d-ticks">
+            <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+          </div>
+        </div>
+
+        <div class="c1d-right">
+          <div class="c1-blk">
+            <div class="lbl">Model mix</div>
+            <div class="c1-mix">
+              <i style="width:72%;background:#D97757"></i>
+              <i style="width:24%;background:#7E9A85"></i>
+              <i style="width:4%;background:#C9B79A"></i>
+            </div>
+            <div class="c1-leg">
+              <span><b style="background:#D97757"></b>Opus 72</span>
+              <span><b style="background:#7E9A85"></b>Sonnet 24</span>
+              <span><b style="background:#C9B79A"></b>Haiku 4</span>
+            </div>
+          </div>
+
+          <div class="c1-blk">
+            <div class="lbl">Top projects</div>
+            <div class="c1-pj"><span>NotchBox</span><i><b style="width:100%"></b></i><em>46%</em></div>
+            <div class="c1-pj"><span>Design Lab</span><i><b style="width:67%"></b></i><em>31%</em></div>
+            <div class="c1-pj"><span>Reading</span><i><b style="width:26%"></b></i><em>12%</em></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     CONCEPT 02 — CAPSULE
+     ══════════════════════════════════════════════════════════ -->
+<section class="tile">
+  <div class="tile-head">
+    <span class="tile-num">02</span>
+    <h2>Capsule</h2>
+    <span class="desc">Rings and pills · the day as a 24-hour dial · soft radii throughout</span>
+  </div>
+
+  <div class="stage">
+
+    <div class="screen matrix on" data-screen="matrix"></div>
+
+    <!-- ── week ── -->
+    <div class="screen c2" data-screen="week">
+      <button class="back" data-go="matrix" title="Back">←</button>
+
+      <div class="c2-head">
+        <div>
+          <div class="lbl">Week 07</div>
+          <div class="c2-title">9 – 15 February</div>
+        </div>
+        <div class="lbl">69.5% used</div>
+      </div>
+
+      <div class="c2-body">
+        <div class="c2-left">
+          <div class="c2-ringwrap">
+            <svg width="132" height="132" viewBox="0 0 132 132">
+              <circle cx="66" cy="66" r="53" fill="none" stroke="#EDE7DB" stroke-width="13"/>
+              <circle cx="66" cy="66" r="53" fill="none" stroke="#D97757" stroke-width="13"
+                      stroke-linecap="round" stroke-dasharray="231.5 333"
+                      transform="rotate(-90 66 66)"/>
+            </svg>
+            <div class="c2-ringc">
+              <b>4.46M</b>
+              <span>tokens</span>
+            </div>
+          </div>
+          <div class="c2-mix">
+            <i style="width:58%;background:#D97757"></i>
+            <i style="width:35%;background:#7E9A85"></i>
+            <i style="width:7%;background:#C9B79A"></i>
+          </div>
+          <div class="c2-mixleg">
+            <span>58</span><span>35</span><span>7</span>
+          </div>
+        </div>
+
+        <div class="c2-right">
+          <div class="c2-rows">
+            <div class="c2-row"><span class="c2-d">M</span><div class="c2-track"><div class="c2-fill" style="width:46%"></div></div><span class="c2-v">9.2</span></div>
+            <div class="c2-row"><span class="c2-d">T</span><div class="c2-track"><div class="c2-fill" style="width:65.5%"></div></div><span class="c2-v">13.1</span></div>
+            <div class="c2-row"><span class="c2-d">W</span><div class="c2-track"><div class="c2-fill" style="width:28%"></div></div><span class="c2-v">5.6</span></div>
+            <div class="c2-row over"><span class="c2-d">T</span><div class="c2-track"><div class="c2-fill" style="width:87%"></div></div><span class="c2-v">17.4</span></div>
+            <div class="c2-row"><span class="c2-d">F</span><div class="c2-track"><div class="c2-fill" style="width:64%"></div></div><span class="c2-v">12.8</span></div>
+            <div class="c2-row"><span class="c2-d">S</span><div class="c2-track"><div class="c2-fill" style="width:20.5%"></div></div><span class="c2-v">4.1</span></div>
+            <div class="c2-row"><span class="c2-d">S</span><div class="c2-track"><div class="c2-fill" style="width:36.5%"></div></div><span class="c2-v">7.3</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="c2-foot">
+        <div class="c2-pj"><span>NotchBox</span><i><b style="width:100%"></b></i><em>31</em></div>
+        <div class="c2-pj"><span>Design Lab</span><i><b style="width:71%"></b></i><em>22</em></div>
+        <div class="c2-pj"><span>Thesis</span><i><b style="width:45%"></b></i><em>14</em></div>
+        <div class="c2-wins">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── day ── -->
+    <div class="screen c2" data-screen="day">
+      <button class="back" data-go="week" title="Back">←</button>
+
+      <div class="c2-head">
+        <div>
+          <div class="lbl">Thursday</div>
+          <div class="c2-title">12 February</div>
+        </div>
+        <div class="lbl">17.4% of week</div>
+      </div>
+
+      <div class="c2d-body">
+        <div class="c2d-clock">
+          <svg id="clock-2" viewBox="0 0 200 200"></svg>
+          <div class="c2d-center">
+            <b>1.14M</b>
+            <span>tokens</span>
+          </div>
+        </div>
+
+        <div class="c2d-right">
+          <div class="c2-blk">
+            <div class="lbl">Model mix</div>
+            <div class="c2-mix" style="width:100%;margin-top:8px;height:10px">
+              <i style="width:72%;background:#D97757"></i>
+              <i style="width:24%;background:#7E9A85"></i>
+              <i style="width:4%;background:#C9B79A"></i>
+            </div>
+            <div class="c1-leg" style="margin-top:8px">
+              <span><b style="background:#D97757"></b>Opus 72</span>
+              <span><b style="background:#7E9A85"></b>Sonnet 24</span>
+              <span><b style="background:#C9B79A"></b>Haiku 4</span>
+            </div>
+          </div>
+
+          <div class="c2-blk">
+            <div class="lbl">Top projects</div>
+            <div class="c2-pj" style="margin-top:8px"><span>NotchBox</span><i><b style="width:100%"></b></i><em>46</em></div>
+            <div class="c2-pj" style="margin-top:6px"><span>Design Lab</span><i><b style="width:67%"></b></i><em>31</em></div>
+            <div class="c2-pj" style="margin-top:6px"><span>Reading</span><i><b style="width:26%"></b></i><em>12</em></div>
+          </div>
+
+          <div class="c2d-chips">
+            <div class="c2d-chip"><i></i>Peak <b>16:00</b></div>
+            <div class="c2d-chip"><i style="background:#7E9A85"></i><b>3</b> windows</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     CONCEPT 03 — INSTRUMENT
+     ══════════════════════════════════════════════════════════ -->
+<section class="tile">
+  <div class="tile-head">
+    <span class="tile-num">03</span>
+    <h2>Instrument</h2>
+    <span class="desc">Mono type · LED cell columns · a stepped trace instead of bars</span>
+  </div>
+
+  <div class="stage">
+
+    <div class="screen matrix on" data-screen="matrix"></div>
+
+    <!-- ── week ── -->
+    <div class="screen c3" data-screen="week">
+      <button class="back" data-go="matrix" title="Back">←</button>
+
+      <div class="c3-head">
+        <div class="c3-mono">WEEK_07 · 09–15 FEB</div>
+        <div class="c3-mono">ALLOWANCE 69.5%</div>
+      </div>
+
+      <div class="c3-main">
+        <div class="c3-matrix">
+          <span class="c3-pace"><span>PACE 14.3</span></span>
+          <div class="c3-cols">
+            <div class="c3-col" data-v="9.2"></div>
+            <div class="c3-col" data-v="13.1"></div>
+            <div class="c3-col" data-v="5.6"></div>
+            <div class="c3-col" data-v="17.4"></div>
+            <div class="c3-col" data-v="12.8"></div>
+            <div class="c3-col" data-v="4.1"></div>
+            <div class="c3-col" data-v="7.3"></div>
+          </div>
+          <div class="c3-labels">
+            <span>M</span><span>T</span><span>W</span>
+            <span class="over">T</span><span>F</span><span>S</span><span>S</span>
+          </div>
+        </div>
+
+        <div class="c3-meters">
+          <div class="c3-mrow">
+            <div class="c3-mtop">
+              <span class="c3-mono">TOKENS</span>
+              <span class="c3-mv">4.46<small>M</small></span>
+            </div>
+            <div class="c3-seg" data-n="24" data-on="18"></div>
+          </div>
+
+          <div class="c3-mrow">
+            <div class="c3-mtop">
+              <span class="c3-mono">MODELS</span>
+              <span class="c3-mv" style="font-size:9px;letter-spacing:.02em">
+                <span style="color:#D97757">58</span> /
+                <span style="color:#7E9A85">35</span> /
+                <span style="color:#C9B79A">7</span>
+              </span>
+            </div>
+            <div class="c3-seg" data-mix="58,35,7" data-n="24"></div>
+          </div>
+
+          <div class="c3-mrow">
+            <div class="c3-mtop">
+              <span class="c3-mono">5H WINDOWS</span>
+              <span class="c3-mv">13<small>/16 USED</small></span>
+            </div>
+            <div class="c3-pips">
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              <i class="on"></i><i></i><i></i><i></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="c3-foot">
+        <div class="c3-fpj">
+          <span class="n"><span>NOTCHBOX</span><span>31%</span></span>
+          <span class="b"><b style="width:100%"></b></span>
+        </div>
+        <div class="c3-fpj">
+          <span class="n"><span>DESIGN LAB</span><span>22%</span></span>
+          <span class="b"><b style="width:71%"></b></span>
+        </div>
+        <div class="c3-fpj">
+          <span class="n"><span>THESIS</span><span>14%</span></span>
+          <span class="b"><b style="width:45%"></b></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── day ── -->
+    <div class="screen c3" data-screen="day">
+      <button class="back" data-go="week" title="Back">←</button>
+
+      <div class="c3-head">
+        <div class="c3-mono">THU 12 FEB · DAY_04</div>
+        <div class="c3-mono">1.14M · 17.4%</div>
+      </div>
+
+      <div class="c3d-body">
+        <div class="c3d-left">
+          <svg class="c3-trace" id="trace-3" viewBox="0 0 380 118" preserveAspectRatio="none"></svg>
+          <div class="c3d-wins">
+            <div class="c3d-win" style="left:32.6%;width:20.83%"><span>07:50 → 12:50</span></div>
+            <div class="c3d-win" style="left:55.6%;width:20.83%"><span>13:20 → 18:20</span></div>
+            <div class="c3d-win" style="left:78.5%;width:20.83%"><span>18:50 → 23:50</span></div>
+          </div>
+          <div class="c3d-ticks">
+            <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+          </div>
+        </div>
+
+        <div class="c3d-right">
+          <div class="c3-mrow">
+            <div class="c3-mtop">
+              <span class="c3-mono">MODELS</span>
+              <span class="c3-mv" style="font-size:9px">
+                <span style="color:#D97757">72</span> /
+                <span style="color:#7E9A85">24</span> /
+                <span style="color:#C9B79A">4</span>
+              </span>
+            </div>
+            <div class="c3-seg" data-mix="72,24,4" data-n="24"></div>
+          </div>
+
+          <div class="c3-mrow">
+            <div class="c3-mtop">
+              <span class="c3-mono">PEAK</span>
+              <span class="c3-mv">16:00</span>
+            </div>
+            <div class="c3-seg" data-n="24" data-on="0"></div>
+          </div>
+
+          <div class="c3-mrow">
+            <div class="c3-mtop">
+              <span class="c3-mono">PROJECTS</span>
+              <span class="c3-mv">3</span>
+            </div>
+            <div class="c3-fpj">
+              <span class="n"><span>NOTCHBOX</span><span>46%</span></span>
+              <span class="b"><b style="width:100%"></b></span>
+            </div>
+            <div class="c3-fpj" style="margin-top:6px">
+              <span class="n"><span>DESIGN LAB</span><span>31%</span></span>
+              <span class="b"><b style="width:67%"></b></span>
+            </div>
+            <div class="c3-fpj" style="margin-top:6px">
+              <span class="n"><span>READING</span><span>12%</span></span>
+              <span class="b"><b style="width:26%"></b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     CONCEPT 04 — VESSEL
+     ══════════════════════════════════════════════════════════ -->
+<section class="tile">
+  <div class="tile-head">
+    <span class="tile-num">04</span>
+    <h2>Vessel</h2>
+    <span class="desc">Liquid fills and a flowing stream · capacity read as a level, not a number</span>
+  </div>
+
+  <div class="stage">
+
+    <div class="screen matrix on" data-screen="matrix"></div>
+
+    <!-- ── week ── -->
+    <div class="screen c4" data-screen="week">
+      <button class="back" data-go="matrix" title="Back">←</button>
+
+      <div class="c4-head">
+        <div>
+          <div class="lbl">Week 07</div>
+          <div class="c4-title">9 – 15 February</div>
+        </div>
+        <div class="lbl">69.5% of allowance · 4.46M tokens</div>
+      </div>
+
+      <div class="c4-vessels">
+        <div class="c4-vw"><div class="c4-v"><i style="height:54px"></i></div><span>9.2</span><em>M</em></div>
+        <div class="c4-vw"><div class="c4-v"><i style="height:77px"></i></div><span>13.1</span><em>T</em></div>
+        <div class="c4-vw"><div class="c4-v"><i style="height:33px"></i></div><span>5.6</span><em>W</em></div>
+        <div class="c4-vw over"><div class="c4-v"><i style="height:103px"></i></div><span>17.4</span><em>T</em></div>
+        <div class="c4-vw"><div class="c4-v"><i style="height:76px"></i></div><span>12.8</span><em>F</em></div>
+        <div class="c4-vw"><div class="c4-v"><i style="height:24px"></i></div><span>4.1</span><em>S</em></div>
+        <div class="c4-vw"><div class="c4-v"><i style="height:43px"></i></div><span>7.3</span><em>S</em></div>
+      </div>
+
+      <div class="c4-foot">
+        <div class="c4-mixwrap">
+          <div class="lbl">Model mix</div>
+          <div class="c4-strata">
+            <i style="width:58%;background:linear-gradient(180deg,#E59170,#D2714C)"></i>
+            <i style="width:35%;background:linear-gradient(180deg,#93AB97,#7E9A85)"></i>
+            <i style="width:7%;background:linear-gradient(180deg,#D5C4A6,#C9B79A)"></i>
+          </div>
+          <div class="c4-leg">
+            <span><b style="background:#D97757"></b>Opus 58</span>
+            <span><b style="background:#7E9A85"></b>Sonnet 35</span>
+            <span><b style="background:#C9B79A"></b>Haiku 7</span>
+          </div>
+        </div>
+
+        <div class="c4-projs">
+          <div class="c4-pj"><span>NotchBox</span><i><b style="width:100%"></b></i><em>31%</em></div>
+          <div class="c4-pj"><span>Design Lab</span><i><b style="width:71%"></b></i><em>22%</em></div>
+          <div class="c4-pj"><span>Thesis</span><i><b style="width:45%"></b></i><em>14%</em></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── day ── -->
+    <div class="screen c4" data-screen="day">
+      <button class="back" data-go="week" title="Back">←</button>
+
+      <div class="c4-head">
+        <div>
+          <div class="lbl">Thursday</div>
+          <div class="c4-title">12 February</div>
+        </div>
+        <div class="lbl">1.14M tokens · 17.4% of week</div>
+      </div>
+
+      <div class="c4d-body">
+        <div class="c4d-chart">
+          <svg class="c4-stream" id="stream-4" viewBox="0 0 590 126" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="c4d-wins">
+          <div class="c4d-win" style="left:32.6%;width:20.8%">07:50 – 12:50</div>
+          <div class="c4d-win" style="left:55.6%;width:20.8%">13:20 – 18:20</div>
+          <div class="c4d-win" style="left:78.5%;width:20.8%">18:50 – 23:50</div>
+        </div>
+
+        <div class="c4d-foot">
+          <div class="c4-mixwrap">
+            <div class="lbl">Model mix</div>
+            <div class="c4-strata">
+              <i style="width:72%;background:linear-gradient(180deg,#E59170,#D2714C)"></i>
+              <i style="width:24%;background:linear-gradient(180deg,#93AB97,#7E9A85)"></i>
+              <i style="width:4%;background:linear-gradient(180deg,#D5C4A6,#C9B79A)"></i>
+            </div>
+            <div class="c4-leg">
+              <span><b style="background:#D97757"></b>72</span>
+              <span><b style="background:#7E9A85"></b>24</span>
+              <span><b style="background:#C9B79A"></b>4</span>
+            </div>
+          </div>
+
+          <div class="c4-projs">
+            <div class="c4-pj"><span>NotchBox</span><i><b style="width:100%"></b></i><em>46%</em></div>
+            <div class="c4-pj"><span>Design Lab</span><i><b style="width:67%"></b></i><em>31%</em></div>
+            <div class="c4-pj"><span>Reading</span><i><b style="width:26%"></b></i><em>12%</em></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ============================================================
+   SHARED MATRIX  — injected into every card (4 identical copies)
+   ============================================================ */
+(function(){
+  const weeks = [
+    { w:'W05', f:[62,71,44,88,55,30,48], t:'58.4' },
+    { w:'W06', f:[70,52,66,91,47,22,39], t:'64.1' },
+    { w:'W07', f:[46,66,28,100,64,21,37], t:'69.5' }
+  ];
+
+  let html = `
+    <div class="mx-top">
+      <div>
+        <div class="mx-sub">Claude</div>
+        <div class="mx-title">Usage</div>
+      </div>
+      <div class="mx-sub">Week 07 · 9–15 Feb</div>
+    </div>
+    <div class="mx-grid">
+      <div class="mx-row mx-head">
+        <span></span><span>M</span><span>T</span><span>W</span>
+        <span>T</span><span>F</span><span>S</span><span>S</span><span></span>
+      </div>`;
+
+  weeks.forEach(w => {
+    html += `<div class="mx-row"><span class="mx-wk">${w.w}</span>`;
+    w.f.forEach(f => {
+      html += `<button class="mq" data-go="day" aria-label="open day"><i style="--f:${f}%"></i></button>`;
+    });
+    html += `<button class="mpill" data-go="week"><b>${w.t}</b><span>%</span></button></div>`;
+  });
+
+  html += `</div>
+    <div class="mx-hint">Click a day square for the day view · a week pill for the week view</div>`;
+
+  document.querySelectorAll('.matrix').forEach(el => { el.innerHTML = html; });
+})();
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+document.addEventListener('click', function (e) {
+  const btn = e.target.closest('[data-go]');
+  if (!btn) return;
+  const stage = btn.closest('.stage');
+  if (!stage) return;
+  const target = stage.querySelector('.screen[data-screen="' + btn.dataset.go + '"]');
+  if (!target) return;
+  stage.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s === target));
+});
+
+/* ============================================================
+   SHARED HOURLY SHAPE (tokens per hour, index 0–23, max 96)
+   ============================================================ */
+const HOURS = [0,0,0,0,0,0,3,11,21,50,45,58,33,36,30,64,96,78,50,23,32,30,15,6];
+
+/* ============================================================
+   02 — radial day clock
+   ============================================================ */
+(function () {
+  const svg = document.getElementById('clock-2');
+  if (!svg) return;
+
+  const cx = 100, cy = 100, max = 96;
+  const R0 = 40, RMAX = 26;
+  let out = '';
+
+  // hour ticks
+  for (let h = 0; h < 24; h++) {
+    const a = (-90 + h * 15) * Math.PI / 180;
+    const r1 = 88, r2 = (h % 3 === 0) ? 94 : 91;
+    out += `<line x1="${cx + Math.cos(a) * r1}" y1="${cy + Math.sin(a) * r1}"
+                  x2="${cx + Math.cos(a) * r2}" y2="${cy + Math.sin(a) * r2}"
+                  stroke="#DAD2C2" stroke-width="1" stroke-linecap="round"/>`;
+  }
+
+  // 5-hour window arcs
+  const wins = [[7.83, 12.83], [13.33, 18.33], [18.83, 23.83]];
+  wins.forEach(w => {
+    const a1 = (-90 + w[0] * 15) * Math.PI / 180;
+    const a2 = (-90 + w[1] * 15) * Math.PI / 180;
+    const r = 80;
+    const x1 = cx + Math.cos(a1) * r, y1 = cy + Math.sin(a1) * r;
+    const x2 = cx + Math.cos(a2) * r, y2 = cy + Math.sin(a2) * r;
+    out += `<path d="M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}"
+                  fill="none" stroke="#D97757" stroke-width="4"
+                  stroke-linecap="round" opacity=".42"/>`;
+  });
+
+  // radial bars
+  HOURS.forEach((v, i) => {
+    const a = (-90 + (i + 0.5) * 15) * Math.PI / 180;
+    const len = 4 + (v / max) * RMAX;
+    const x1 = cx + Math.cos(a) * R0, y1 = cy + Math.sin(a) * R0;
+    const x2 = cx + Math.cos(a) * (R0 + len), y2 = cy + Math.sin(a) * (R0 + len);
+    const peak = (v === max);
+    out += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+                  stroke="${peak ? '#D97757' : '#C7BCA7'}"
+                  stroke-width="7" stroke-linecap="round"/>`;
+  });
+
+  svg.innerHTML = out;
+})();
+
+/* ============================================================
+   03 — LED cells, segmented meters, stepped trace
+   ============================================================ */
+(function () {
+  // LED columns
+  document.querySelectorAll('.c3-col').forEach(col => {
+    const v = parseFloat(col.dataset.v);
+    const n = 16, unit = 1.25;
+    const filled = Math.min(n, Math.round(v / unit));
+    const pace = Math.round(14.3 / unit);   // 11
+    let h = '';
+    for (let i = 0; i < n; i++) {
+      let cls = 'c3-cell';
+      if (i < filled) cls += (i >= pace ? ' over' : ' on');
+      h += `<span class="${cls}"></span>`;
+    }
+    col.innerHTML = h;
+  });
+
+  // segmented meters
+  document.querySelectorAll('.c3-seg').forEach(el => {
+    const n = parseInt(el.dataset.n || 24, 10);
+    let h = '';
+    if (el.dataset.mix) {
+      const parts = el.dataset.mix.split(',').map(Number);
+      const cls = ['c1c', 'c2c', 'c3c'];
+      let acc = 0;
+      parts.forEach((p, k) => {
+        const count = Math.round(p / 100 * n);
+        for (let i = 0; i < count && acc < n; i++, acc++) {
+          h += `<i class="on ${cls[k]}"></i>`;
+        }
+      });
+      while (acc++ < n) h += `<i></i>`;
+    } else {
+      const on = parseInt(el.dataset.on || 0, 10);
+      for (let i = 0; i < n; i++) h += `<i class="${i < on ? 'on' : ''}"></i>`;
+    }
+    el.innerHTML = h;
+  });
+
+  // stepped trace
+  const svg = document.getElementById('trace-3');
+  if (!svg) return;
+
+  const W = 380, Hh = 118, pad = 8, max = 96;
+  const y = v => Hh - pad - (v / max) * (Hh - pad * 2);
+  const step = W / 24;
+  const xc = i => (i + 0.5) * step;
+
+  // horizontal guides
+  let guides = '';
+  [0.25, 0.5, 0.75].forEach(p => {
+    const gy = pad + (Hh - pad * 2) * p;
+    guides += `<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="#EDE7DA" stroke-width="1"/>`;
+  });
+
+  // stepped area
+  let d = `M0 ${Hh - pad} L0 ${y(HOURS[0])}`;
+  for (let i = 1; i < 24; i++) d += ` H${xc(i)} V${y(HOURS[i])}`;
+  d += ` H${W} L${W} ${Hh - pad} Z`;
+
+  // stepped stroke
+  let s = `M0 ${y(HOURS[0])}`;
+  for (let i = 1; i < 24; i++) s += ` H${xc(i)} V${y(HOURS[i])}`;
+  s += ` H${W}`;
+
+  const peakX = xc(16), peakY = y(96);
+
+  svg.innerHTML = `
+    ${guides}
+    <path d="${d}" fill="rgba(217,119,87,.10)"/>
+    <path d="${s}" fill="none" stroke="#C4603E" stroke-width="1.5" stroke-linejoin="round"/>
+    <line x1="${peakX}" y1="${pad}" x2="${peakX}" y2="${Hh - pad}"
+          stroke="#D97757" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/>
+    <circle cx="${peakX}" cy="${peakY}" r="3.4" fill="#FAF9F5" stroke="#C4603E" stroke-width="1.6"/>
+  `;
+})();
+
+/* ============================================================
+   04 — smooth stream
+   ============================================================ */
+(function () {
+  const svg = document.getElementById('stream-4');
+  if (!svg) return;
+
+  const W = 590, Hh = 126, pad = 10, max = 96;
+  const y = v => Hh - pad - (v / max) * (Hh - pad * 2);
+  const step = W / 24;
+
+  const pts = HOURS.map((v, i) => [(i + 0.5) * step, y(v)]);
+
+  function smooth(p) {
+    let d = `M${p[0][0]} ${p[0][1]}`;
+    for (let i = 0; i < p.length - 1; i++) {
+      const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+      const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += ` C${c1x} ${c1y} ${c2x} ${c2y} ${p2[0]} ${p2[1]}`;
+    }
+    return d;
+  }
+
+  const line = smooth(pts);
+  const area = `${line} L${W} ${Hh - pad} L0 ${Hh - pad} Z`;
+  const peak = pts[16];
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="lg4" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#D97757" stop-opacity=".42"/>
+        <stop offset="70%" stop-color="#D97757" stop-opacity=".10"/>
+        <stop offset="100%" stop-color="#D97757" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <line x1="0" y1="${Hh - pad}" x2="${W}" y2="${Hh - pad}" stroke="#E7E0D1" stroke-width="1"/>
+    <path d="${area}" fill="url(#lg4)"/>
+    <path d="${line}" fill="none" stroke="#C4603E" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="${peak[0]}" y1="${peak[1]}" x2="${peak[0]}" y2="${Hh - pad}"
+          stroke="#C4603E" stroke-width="1" stroke-dasharray="2 3" opacity=".45"/>
+    <circle cx="${peak[0]}" cy="${peak[1]}" r="4" fill="#FAF9F5" stroke="#C4603E" stroke-width="2"/>
+    <text x="${peak[0]}" y="${peak[1] - 10}" text-anchor="middle"
+          font-family="'JetBrains Mono',monospace" font-size="8" fill="#C4603E"
+          letter-spacing=".06em">16:00</text>
+  `;
+})();
+</script>
+</body>
+</html>

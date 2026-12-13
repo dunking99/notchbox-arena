@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Usage Tile — Weekly Side Column · 8 Studies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F7F2EA; --paper-hi:#FCF9F3; --paper-lo:#EDE3D4;
+  --ink:#1F1E1D; --muted:#6F665E; --faint:#A2968A;
+  --line:rgba(58,40,28,.10);
+  --clay:#D97757; --clay-deep:#B5502F; --clay-dark:#83331D; --salmon:#E48F6D; --track:#E8DCCD;
+  --sage:#7C8B5A;
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"Newsreader",ui-serif,Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  min-height:100vh; padding:48px 40px 76px;
+  background:radial-gradient(120% 120% at 50% 0%, #E9EDF1 0%, #DDE3E9 52%, #D2D9E1 100%);
+  font-family:var(--sans); color:var(--ink);
+  display:flex; flex-direction:column; align-items:center; gap:34px;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+.pagehead{width:630px;}
+.eyebrow{font:600 8.5px/1 var(--mono); letter-spacing:.22em; text-transform:uppercase; color:var(--clay-deep);}
+.pagehead h1{font:500 34px/1.06 var(--serif); letter-spacing:-.02em; margin-top:9px; color:var(--ink);}
+.pagehead h1 em{font-style:italic; color:var(--clay-deep);}
+.pagehead .sub{font:400 12.5px/1.55 var(--sans); color:var(--muted); margin-top:9px; max-width:540px;}
+.pagehead .meta{display:flex; align-items:center; gap:10px; margin-top:14px; font:500 8px/1 var(--mono); letter-spacing:.08em; color:var(--faint); text-transform:uppercase;}
+.pagehead .meta i{width:3px; height:3px; border-radius:50%; background:var(--faint); display:block;}
+.study{width:630px;}
+.studyhead{display:flex; align-items:flex-start; gap:11px; margin-bottom:9px; padding:0 3px;}
+.sno{font:600 10px/1.3 var(--mono); color:var(--clay-deep); letter-spacing:.04em; padding-top:2px; min-width:18px;}
+.stitle{flex:1; min-width:0;}
+.stitle h2{font:500 18px/1.1 var(--serif); letter-spacing:-.01em; color:var(--ink);}
+.stitle p{font:400 10.5px/1.35 var(--sans); color:var(--muted); margin-top:2px;}
+.tag{font:600 7px/1 var(--mono); letter-spacing:.14em; color:var(--faint); border:1px solid var(--line); border-radius:999px; padding:5px 8px 4px; white-space:nowrap; margin-top:2px;}
+
+.tile{
+  position:relative; width:630px; height:300px; padding:9px;
+  display:grid; grid-template-columns:196px minmax(0,1fr) var(--strip,150px); gap:8px;
+  border-radius:26px; background:#fff; border:1px solid rgba(255,255,255,.8);
+  box-shadow: inset 0 1px 0 #fff, 0 20px 46px -26px rgba(58,38,22,.5), 0 2px 8px rgba(58,38,22,.06);
+  overflow:hidden;
+}
+.tile::after{
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:6; opacity:.032; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+.pane{
+  position:relative; border-radius:19px; overflow:hidden;
+  background:radial-gradient(130% 150% at 0% 0%, var(--paper-hi) 0%, var(--paper) 46%, var(--paper-lo) 100%);
+}
+
+.ringpane{display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:13px 12px;}
+.ring{position:relative; width:152px; height:152px; flex:0 0 auto;}
+.ringsvg{width:100%; height:100%; display:block;}
+.sparkwrap{position:absolute; left:50%; top:50%; width:38px; height:38px; transform:translate(-50%,-50%);}
+.sparkwrap svg{width:100%; height:100%; display:block;}
+.chips{width:100%; display:flex; flex-direction:column; gap:6px;}
+.chip{display:flex; align-items:center; gap:8px; padding:6px 10px 6px 7px; border-radius:11px; color:#fff; box-shadow:0 6px 12px -8px rgba(80,30,10,.5);}
+.chip.w{background:linear-gradient(135deg,#B5502F,#8E3C22);}
+.chip.h{background:linear-gradient(135deg,#E48F6D,#CE6F4B);}
+.hicon{width:26px; height:26px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.16); flex:0 0 auto;}
+.hicon svg{width:14px; height:14px; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;}
+.cinfo{flex:1; min-width:0;}
+.cv{font:600 11.5px/1 var(--sans); letter-spacing:-.01em; font-variant-numeric:tabular-nums;}
+.cs{font:500 7px/1.25 var(--sans); opacity:.92; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.cd{font:500 6.5px/1.2 var(--sans); opacity:.72; white-space:nowrap;}
+
+.weekpane{padding:12px 13px; display:flex; flex-direction:column;}
+.wkhead{display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:9px;}
+.wkbtn{border:0; background:none; padding:2px 4px; border-radius:5px; cursor:pointer; color:var(--muted); font:600 7.5px/1 var(--sans); display:flex; align-items:center; gap:2px;}
+.wkbtn:hover{background:#EADFD2;}
+.wkbtn svg{width:8px; height:8px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+.wkrng{font:600 9.5px/1 var(--sans); letter-spacing:-.01em; color:var(--ink); text-align:center; white-space:nowrap;}
+.wkrng b{font-weight:600; color:var(--clay-deep);}
+.wkrng span{color:var(--faint); font-weight:500; margin-left:4px; font-family:var(--mono); font-size:7px; letter-spacing:.06em;}
+.mgrid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)) 10px; column-gap:4px; row-gap:4px;}
+.mhead{display:contents;}
+.mhead span{height:11px; display:flex; align-items:center; justify-content:center; font:600 7px/1 var(--sans); color:var(--faint); letter-spacing:.02em;}
+.mhead .sun svg{width:9px; height:9px; display:block;}
+.mrow{display:contents;}
+.dpill{height:25px; border-radius:6px; display:flex; align-items:center; justify-content:center; font:600 8.5px/1 var(--sans); color:#fff; text-shadow:0 .5px 1px rgba(60,20,5,.3); font-variant-numeric:tabular-nums;}
+.dpill.lt{color:#6B2E17; text-shadow:none;}
+.dpill.now{outline:1.5px solid rgba(31,30,29,.5); outline-offset:1.5px;}
+.cap{width:10px; height:25px; border-radius:4px; background:#E6DAD0; position:relative; overflow:hidden; align-self:center;}
+.cap i{position:absolute; left:0; right:0; bottom:0; background:var(--clay-dark);}
+
+.strip{display:flex; flex-direction:column;}
+.lbl{font:600 6.2px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--faint);}
+.mono{font-family:var(--mono);}
+.ser{font-family:var(--serif);}
+.rule{height:1px; background:linear-gradient(90deg,var(--line),rgba(58,40,28,.02));}
+.rule.dash{height:0; border-top:1px dashed rgba(58,40,28,.16); background:none;}
+.mixbar{display:flex; height:3px; border-radius:2px; overflow:hidden; background:var(--track);}
+.mixbar i{height:100%;}
+.mixlbl{display:flex; justify-content:space-between; font:500 5.6px/1 var(--mono); color:var(--faint); letter-spacing:.04em;}
+
+.d1{padding:13px 13px 11px; gap:7px;}
+.d1-head{display:flex; align-items:baseline; justify-content:space-between;}
+.d1-no{font:500 13px/1 var(--serif); color:var(--clay-deep); letter-spacing:-.01em;}
+.d1-date{font:500 6.2px/1 var(--mono); letter-spacing:.12em; color:var(--faint);}
+.d1-mix{display:flex; flex-direction:column; gap:6px;}
+.d1-mixrow{display:flex; align-items:stretch; gap:9px;}
+.d1-vbar{width:10px; height:54px; display:flex; flex-direction:column; border-radius:3px; overflow:hidden; flex:0 0 auto;}
+.d1-vbar i{width:100%; display:block;}
+.d1-mixlabels{flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:3px;}
+.d1-mixlabels > div{display:flex; align-items:center; gap:4px;}
+.d1-mixlabels .sw{width:6px; height:6px; border-radius:2px; flex:0 0 auto;}
+.d1-mixlabels b{font:500 7.2px/1 var(--sans); color:var(--ink); flex:1;}
+.d1-mixlabels em{font:500 6.5px/1 var(--mono); font-style:normal; color:var(--muted);}
+.d1-rhythm{display:flex; flex-direction:column; gap:4px;}
+.d1-rbars{display:flex; align-items:flex-end; gap:3px; height:16px;}
+.d1-rbars i{flex:1; background:rgba(181,80,47,.32); border-radius:1.5px; display:block;}
+.d1-rbars i.pk{background:var(--clay-deep);}
+.d1-rfoot{display:flex; justify-content:space-between; font:500 5.4px/1 var(--mono); color:var(--faint); letter-spacing:.03em;}
+.d1-proj{display:flex; flex-direction:column; gap:4px;}
+.d1-prow{display:flex; align-items:baseline; justify-content:space-between;}
+.d1-prow .nm{font:500 7.2px/1 var(--sans); color:var(--ink);}
+.d1-prow .pc{font:500 6.4px/1 var(--mono); color:var(--muted);}
+.d1-pbar{height:3px; border-radius:2px; background:var(--track); overflow:hidden; margin-bottom:2px;}
+.d1-pbar i{display:block; height:100%; background:var(--clay-deep); border-radius:2px;}
+.d1-foot{margin-top:auto; display:flex; flex-direction:column; gap:2px;}
+.d1-tot{display:flex; align-items:baseline; gap:4px;}
+.d1-tot b{font:600 12.5px/1 var(--serif); color:var(--ink); letter-spacing:-.01em;}
+.d1-tot span{font:500 6.2px/1 var(--sans); color:var(--faint); text-transform:uppercase; letter-spacing:.06em;}
+.d1-sub{font:500 6.4px/1.2 var(--sans); color:var(--muted); display:flex; align-items:center; gap:5px;}
+.d1-sub i{font-style:normal; color:var(--sage); font-weight:600;}
+.d1-pace{font:400 6.2px/1.35 var(--sans); color:var(--faint);}
+.d1-pace b{color:var(--clay-deep); font-weight:600;}
+
+.d2{padding:12px 12px 10px; gap:7px; justify-content:space-between;}
+.d2-bottom{display:flex; flex-direction:column; gap:6px;}
+.d2-head{display:flex; align-items:center; justify-content:space-between;}
+.d2-head .mono{font-size:6px; letter-spacing:.1em; color:var(--faint);}
+.d2-gauge{position:relative; height:94px; margin-top:1px;}
+.d2-gauge svg{width:100%; height:100%; display:block; overflow:visible;}
+.d2-gv{position:absolute; left:50%; top:44px; transform:translateX(-50%); display:flex; align-items:baseline; gap:1px;}
+.d2-gv b{font:500 17px/1 var(--serif); color:var(--ink); letter-spacing:-.03em;}
+.d2-gv em{font:500 7px/1 var(--sans); font-style:normal; color:var(--faint);}
+.d2-gl{position:absolute; left:50%; top:63px; transform:translateX(-50%); font:500 5.6px/1 var(--sans); letter-spacing:.1em; text-transform:uppercase; color:var(--faint); white-space:nowrap;}
+.d2-sub{display:flex; align-items:flex-start; justify-content:space-between; gap:6px; margin-top:1px;}
+.d2-mini{display:flex; flex-direction:column; align-items:center; gap:3px; width:50px;}
+.d2-mini svg{width:40px; height:40px; display:block;}
+.d2-mini .ml{font:600 5.4px/1 var(--sans); letter-spacing:.1em; text-transform:uppercase; color:var(--faint);}
+.d2-mini .mv{font:600 7px/1 var(--mono); color:var(--ink);}
+.d2-mix{display:flex; flex-direction:column; gap:3px;}
+.d2-foot{display:flex; justify-content:space-between; font:500 5.6px/1 var(--mono); letter-spacing:.06em; color:var(--faint); text-transform:uppercase;}
+.d2-foot b{color:var(--sage); font-weight:600;}
+
+.d3{padding:12px 12px 10px; gap:8px;}
+.d3-head{display:flex; align-items:baseline; justify-content:space-between;}
+.d3-head .mono{font-size:6px; letter-spacing:.1em; color:var(--faint);}
+.d3-head .ser{font-size:8px; font-style:italic; color:var(--muted);}
+.d3-body{display:flex; gap:8px; flex:1; min-height:0;}
+.d3-river{width:60px; height:206px; flex:0 0 auto;}
+.d3-river svg{width:100%; height:100%; display:block;}
+.d3-labels{flex:1; min-width:0; display:flex; flex-direction:column; justify-content:space-between; padding:2px 0;}
+.d3-model,.d3-top{display:flex; flex-direction:column; gap:4px;}
+.d3-model .mtop,.d3-top .d3-trow{display:flex; align-items:center; gap:3px;}
+.d3-model .dot{width:5px; height:5px; border-radius:50%; flex:0 0 auto;}
+.d3-model b{font:500 6.4px/1 var(--sans); color:var(--ink); flex:1;}
+.d3-model em{font:500 5.8px/1 var(--mono); font-style:normal; color:var(--muted);}
+.d3-top .tick{width:5px; height:1px; background:var(--clay-deep); flex:0 0 auto;}
+.d3-top .nm{font:500 6.4px/1 var(--sans); color:var(--ink); flex:1;}
+.d3-top .pc{font:500 5.8px/1 var(--mono); color:var(--muted);}
+.d3-foot{display:flex; justify-content:space-between; font:500 5.4px/1 var(--mono); letter-spacing:.05em; color:var(--faint); border-top:1px solid var(--line); padding-top:6px;}
+
+.d4{padding:12px 12px 10px; gap:7px;}
+.d4-head{display:flex; align-items:baseline; justify-content:space-between;}
+.d4-head .lbl{font-size:6px;}
+.d4-head .mono{font-size:5.8px; letter-spacing:.08em; color:var(--faint);}
+.d4-total{display:flex; align-items:baseline; gap:4px;}
+.d4-total b{font:500 17px/1 var(--serif); color:var(--ink); letter-spacing:-.02em;}
+.d4-total .u{font:500 6.2px/1 var(--sans); color:var(--faint); text-transform:uppercase; letter-spacing:.06em;}
+.d4-total .delta{margin-left:auto; font:600 6.2px/1 var(--mono); color:var(--sage);}
+.d4-spark{height:14px;}
+.d4-spark svg{width:100%; height:100%; display:block; overflow:visible;}
+.d4-proj{display:flex; flex-direction:column; gap:5px;}
+.d4-prow{display:flex; align-items:baseline; gap:3px;}
+.d4-prow .nm{font:500 6.8px/1 var(--sans); color:var(--ink);}
+.d4-prow .ld{flex:1; border-bottom:1px dotted rgba(58,40,28,.28); height:6px; margin:0 2px;}
+.d4-prow .tk{font:500 5.8px/1 var(--mono); color:var(--muted);}
+.d4-prow .pc{font:500 5.8px/1 var(--mono); color:var(--faint); width:20px; text-align:right;}
+.d4-stats{display:grid; grid-template-columns:1fr 1fr; gap:5px 10px;}
+.d4-stat{display:flex; align-items:baseline; justify-content:space-between; gap:4px; border-bottom:1px solid var(--line); padding-bottom:3px;}
+.d4-stat .k{font:500 5.6px/1 var(--sans); color:var(--faint); text-transform:uppercase; letter-spacing:.06em;}
+.d4-stat .v{font:500 6.4px/1 var(--mono); color:var(--ink);}
+.d4-mix{display:flex; flex-direction:column; gap:3px; margin-top:auto;}
+.d4-stamp{align-self:flex-end; transform:rotate(-4deg); border:1.2px solid rgba(181,80,47,.55); color:var(--clay-deep); font:700 6.4px/1 var(--mono); letter-spacing:.14em; padding:4px 6px 3px; border-radius:4px; background:rgba(252,249,243,.4); margin-top:2px;}
+
+.d5{padding:12px 12px 10px; gap:7px;}
+.d5-head{display:flex; align-items:baseline; justify-content:space-between;}
+.d5-head .mono{font-size:5.8px; letter-spacing:.08em; color:var(--faint);}
+.d5-head .peak{font:600 5.8px/1 var(--mono); letter-spacing:.06em; color:var(--clay-deep);}
+.d5-heat{display:flex; gap:6px; margin-top:2px;}
+.d5-hours{position:relative; width:12px; height:130px; flex:0 0 auto;}
+.d5-hours span{position:absolute; left:0; font:500 4.8px/1 var(--mono); color:var(--faint); transform:translateY(-50%);}
+.d5-grid{flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;}
+.d5-days{display:grid; grid-template-columns:repeat(7,1fr); gap:2px;}
+.d5-days span{font:600 5.4px/1 var(--sans); color:var(--faint); text-align:center;}
+.d5-cells{display:grid; grid-template-columns:repeat(7,1fr); grid-template-rows:repeat(12,8px); grid-auto-flow:column; gap:2px;}
+.d5-cells i{display:block; border-radius:1.5px; background:#EFE2D3;}
+.d5-cells i[data-l="1"]{background:#F0C9B6;}
+.d5-cells i[data-l="2"]{background:#E8A88C;}
+.d5-cells i[data-l="3"]{background:#D97757;}
+.d5-cells i[data-l="4"]{background:#B5502F;}
+.d5-cells i.peak{box-shadow:0 0 0 1.2px rgba(31,30,29,.6);}
+.d5-key{display:flex; align-items:center; gap:3px; margin-top:2px;}
+.d5-key span{font:500 4.8px/1 var(--mono); color:var(--faint); letter-spacing:.06em;}
+.d5-key span:first-child{margin-right:2px;}
+.d5-key span:last-child{margin-left:2px;}
+.d5-key .sq{width:7px; height:7px; border-radius:1.5px; display:block;}
+.d5-foot{display:flex; justify-content:space-between; font:500 5.2px/1 var(--mono); letter-spacing:.04em; color:var(--faint); border-top:1px solid var(--line); padding-top:5px;}
+.d5-mix{display:flex; flex-direction:column; gap:3px; margin-top:auto;}
+
+.d6{padding:12px 12px 10px; gap:6px;}
+.d6-head{display:flex; align-items:baseline; justify-content:space-between;}
+.d6-head .mono{font-size:6px; letter-spacing:.1em; color:var(--faint);}
+.d6-head .ser{font-size:7.6px; font-style:italic; color:var(--muted);}
+.d6-map{flex:1; display:flex; align-items:center; justify-content:center;}
+.d6-map svg{width:100%; height:auto; display:block;}
+.d6-legend{display:flex; align-items:center; justify-content:space-between; gap:4px; border-top:1px solid var(--line); padding-top:5px;}
+.d6-legend span{display:flex; align-items:center; gap:3px; font:500 5.4px/1 var(--mono); color:var(--muted); letter-spacing:.04em;}
+.d6-legend .dot{width:4px; height:4px; border-radius:50%;}
+.d6-foot{display:flex; justify-content:space-between; font:500 5.2px/1 var(--mono); letter-spacing:.04em; color:var(--faint); margin-top:2px;}
+.d6-foot b{color:var(--clay-deep); font-weight:600;}
+
+.d7{padding:12px 12px 10px; gap:7px;}
+.d7-head{display:flex; align-items:center; justify-content:space-between;}
+.d7-head .mono{font-size:5.8px; letter-spacing:.08em; color:var(--faint);}
+.d7-head .st{display:flex; align-items:center; gap:3px; font:600 5.6px/1 var(--mono); letter-spacing:.06em; color:var(--sage);}
+.d7-head .st i{width:4px; height:4px; border-radius:50%; background:var(--sage); display:block;}
+.d7-chart{height:118px;}
+.d7-chart svg{width:100%; height:100%; display:block;}
+.d7-status{display:flex; align-items:flex-end; justify-content:space-between; gap:8px;}
+.d7-status .k{font:500 5.4px/1 var(--sans); color:var(--faint); text-transform:uppercase; letter-spacing:.06em;}
+.d7-status .v{font:500 13px/1 var(--serif); color:var(--ink); letter-spacing:-.02em; margin-top:2px;}
+.d7-status .v em{font:500 6px/1 var(--sans); font-style:normal; color:var(--faint);}
+.d7-status .r{text-align:right;}
+.d7-status .r .v{font:500 9px/1 var(--mono); color:var(--muted);}
+.d7-win{display:flex; flex-direction:column; gap:4px;}
+.d7-win .top{display:flex; justify-content:space-between; font:500 5.2px/1 var(--mono); letter-spacing:.05em; color:var(--faint);}
+.d7-winrow{display:flex; gap:2px; height:9px;}
+.d7-winrow i{flex:1; background:var(--track); border-radius:1.5px; display:flex; align-items:flex-end; overflow:hidden;}
+.d7-winrow b{width:100%; background:var(--clay); border-radius:1.5px; display:block;}
+.d7-winrow b.max{background:var(--clay-dark);}
+.d7-mix{display:flex; flex-direction:column; gap:3px; margin-top:auto;}
+
+.d8{
+  padding:12px 12px 10px; gap:7px;
+  background-image:
+    linear-gradient(rgba(58,40,28,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(58,40,28,.05) 1px, transparent 1px),
+    radial-gradient(130% 150% at 0% 0%, var(--paper-hi) 0%, var(--paper) 46%, var(--paper-lo) 100%);
+  background-size:10px 10px, 10px 10px, auto;
+}
+.d8-head{display:flex; align-items:center; justify-content:space-between;}
+.d8-head .mono{font-size:5.8px; letter-spacing:.08em; color:var(--faint);}
+.d8-head .reg{display:flex; gap:2px;}
+.d8-head .reg i{width:4px; height:4px; border:1px solid var(--faint); display:block;}
+.d8-diagram{position:relative; padding:16px 0 15px; margin-top:2px;}
+.d8-bar{display:flex; height:14px; border-radius:2px; overflow:hidden; background:var(--track);}
+.d8-bar i{height:100%; display:block;}
+.d8-bar i.hatch{background:repeating-linear-gradient(45deg, rgba(181,80,47,.22) 0 1.5px, rgba(181,80,47,.05) 1.5px 4px);}
+.d8-call{position:absolute; top:0; transform:translateX(-50%); font:600 5.2px/1 var(--mono); color:var(--muted);}
+.d8-call::before{content:""; position:absolute; left:50%; top:8px; width:1px; height:8px; background:rgba(58,40,28,.28);}
+.d8-dim{display:flex; align-items:center; justify-content:space-between; margin-top:4px; font:500 4.8px/1 var(--mono); color:var(--faint); letter-spacing:.03em;}
+.d8-dim::before,.d8-dim::after{content:""; flex:1; height:1px; background:rgba(58,40,28,.16);}
+.d8-dim span{padding:0 4px;}
+.d8-legend{display:flex; flex-wrap:wrap; gap:4px 8px;}
+.d8-leg{display:flex; align-items:center; gap:3px; font:500 5.2px/1 var(--mono); color:var(--muted); letter-spacing:.04em;}
+.d8-leg i{width:5px; height:5px; display:block; border-radius:1px;}
+.d8-table{display:flex; flex-direction:column; gap:0; border-top:1px solid var(--line); margin-top:1px;}
+.d8-row{display:flex; align-items:baseline; justify-content:space-between; gap:6px; border-bottom:1px solid var(--line); padding:4px 0 3px;}
+.d8-row .k{font:500 5.6px/1 var(--sans); color:var(--faint); text-transform:uppercase; letter-spacing:.05em;}
+.d8-row .v{font:500 6.2px/1 var(--mono); color:var(--ink);}
+.d8-foot{display:flex; justify-content:space-between; font:500 5px/1 var(--mono); letter-spacing:.06em; color:var(--faint); margin-top:auto; padding-top:4px;}
+.d8-foot b{color:var(--clay-deep); font-weight:600;}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="hatchW" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#8A3820" stroke-width="2.2"/>
+    </pattern>
+    <pattern id="hatchS" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#C56A47" stroke-width="2.2"/>
+    </pattern>
+    <g id="sparkG">
+      <line x1="0" y1="-30" x2="0" y2="30" stroke="#D97757" stroke-width="8.5" stroke-linecap="round"/>
+      <line x1="-26" y1="-15" x2="26" y2="15" stroke="#D97757" stroke-width="8.5" stroke-linecap="round"/>
+      <line x1="-26" y1="15" x2="26" y2="-15" stroke="#D97757" stroke-width="8.5" stroke-linecap="round"/>
+    </g>
+  </defs>
+</svg>
+
+<header class="pagehead">
+  <div class="eyebrow">NotchBox · Design Lab</div>
+  <h1>The weekly <em>side column</em></h1>
+  <p class="sub">Eight studies for the right-hand strip of the Claude Usage tile. Same 630 × 300 card, same ring and matrix — eight different ways to read the week.</p>
+  <div class="meta"><span>W48</span><i></i><span>23–29 Nov 2026</span><i></i><span>78% weekly · 71% 5-hour</span></div>
+</header>
+
+<section class="study" style="--strip:152px">
+  <div class="studyhead">
+    <div class="sno">01</div>
+    <div class="stitle"><h2>Almanac</h2><p>Editorial digest. Serif headline, model ribbon, project ledger.</p></div>
+    <div class="tag">EDITORIAL</div>
+  </div>
+  <div class="tile">
+    <div class="pane ringpane"><div class="ring" data-ring></div><div class="chips" data-chips></div></div>
+    <div class="pane weekpane">
+      <div class="wkhead">
+        <button class="wkbtn" aria-label="Previous week"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+        <div class="wkrng"><b>23–29</b> Nov <span>W48</span></div>
+        <button class="wkbtn" aria-label="Next week"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
+      <div class="mgrid" data-week></div>
+    </div>
+    <div class="pane strip d1">
+      <div class="d1-head"><div class="d1-no">No. 48</div><div class="d1-date">23—29 NOV</div></div>
+      <div class="rule"></div>
+      <div class="d1-mix">
+        <div class="lbl">Model mix</div>
+        <div class="d1-mixrow">
+          <div class="d1-vbar"><i style="height:47%;background:#83331D"></i><i style="height:40%;background:#B5502F"></i><i style="height:13%;background:#E48F6D"></i></div>
+          <div class="d1-mixlabels">
+            <div><span class="sw" style="background:#83331D"></span><b>Opus 5.5</b><em>47%</em></div>
+            <div><span class="sw" style="background:#B5502F"></span><b>Sonnet 5.5</b><em>40%</em></div>
+            <div><span class="sw" style="background:#E48F6D"></span><b>Haiku 4.5</b><em>13%</em></div>
+          </div>
+        </div>
+      </div>
+      <div class="rule"></div>
+      <div class="d1-proj">
+        <div class="lbl">Top work</div>
+        <div class="d1-prow"><span class="nm">NotchBox</span><span class="pc">38%</span></div>
+        <div class="d1-pbar"><i style="width:38%"></i></div>
+        <div class="d1-prow"><span class="nm">Dissertation</span><span class="pc">27%</span></div>
+        <div class="d1-pbar"><i style="width:27%"></i></div>
+        <div class="d1-prow"><span class="nm">graphify</span><span class="pc">16%</span></div>
+        <div class="d1-pbar"><i style="width:16%"></i></div>
+      </div>
+      <div class="d1-rhythm">
+        <div class="d1-rbars"><i style="height:56%"></i><i style="height:75%"></i><i style="height:34%"></i><i class="pk" style="height:100%"></i><i style="height:63%"></i><i style="height:19%"></i><i style="height:9%"></i></div>
+        <div class="d1-rfoot"><span>Peak Thu 15:00</span><span>34 sessions</span></div>
+      </div>
+      <div class="d1-foot">
+        <div class="d1-tot"><b>11.4M</b><span>tokens</span></div>
+        <div class="d1-sub">1.63M / day <i>▲ 12%</i></div>
+        <div class="d1-pace">Proj. <b>82%</b> at reset · 18% headroom</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="study" style="--strip:134px">
+  <div class="studyhead">
+    <div class="sno">02</div>
+    <div class="stitle"><h2>Instrument</h2><p>Precision gauges. Arc dial, mini rings, segmented mix.</p></div>
+    <div class="tag">INSTRUMENT</div>
+  </div>
+  <div class="tile">
+    <div class="pane ringpane"><div class="ring" data-ring></div><div class="chips" data-chips></div></div>
+    <div class="pane weekpane">
+      <div class="wkhead">
+        <button class="wkbtn" aria-label="Previous week"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+        <div class="wkrng"><b>23–29</b> Nov <span>W48</span></div>
+        <button class="wkbtn" aria-label="Next week"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
+      <div class="mgrid" data-week></div>
+    </div>
+    <div class="pane strip d2">
+      <div class="d2-head"><span class="lbl">Instrument</span><span class="mono">W48</span></div>
+      <div class="d2-gauge">
+        <svg viewBox="0 0 112 92">
+          <g transform="rotate(150 56 50)">
+            <circle cx="56" cy="50" r="40" fill="none" stroke="#E8DCCD" stroke-width="7" pathLength="100" stroke-dasharray="66.667 100" stroke-linecap="round"/>
+            <circle cx="56" cy="50" r="40" fill="none" stroke="#E48F6D" stroke-opacity=".45" stroke-width="7" pathLength="100" stroke-dasharray="54.667 100" stroke-linecap="round"/>
+            <circle cx="56" cy="50" r="40" fill="none" stroke="#B5502F" stroke-width="7" pathLength="100" stroke-dasharray="52 100" stroke-linecap="round"/>
+            <circle cx="56" cy="50" r="47" fill="none" stroke="rgba(58,40,28,.16)" stroke-width="1" pathLength="100" stroke-dasharray=".35 6.05"/>
+          </g>
+          <circle cx="92.9" cy="34.5" r="2.4" fill="#1F1E1D"/>
+        </svg>
+        <div class="d2-gv"><b>78</b><em>%</em></div>
+        <div class="d2-gl">weekly limit</div>
+      </div>
+      <div class="d2-sub">
+        <div class="d2-mini">
+          <svg viewBox="0 0 46 46">
+            <circle cx="23" cy="23" r="17" fill="none" stroke="#E8DCCD" stroke-width="4.5"/>
+            <circle cx="23" cy="23" r="17" fill="none" stroke="#E48F6D" stroke-width="4.5" pathLength="100" stroke-dasharray="71 100" transform="rotate(-90 23 23)" stroke-linecap="round"/>
+            <text x="23" y="25.5" text-anchor="middle" font-size="8" font-weight="600" fill="#1F1E1D" font-family="Inter,sans-serif">71</text>
+          </svg>
+          <span class="ml">5-hour</span>
+        </div>
+        <div class="d2-mini">
+          <svg viewBox="0 0 46 46">
+            <g data-ticks="18,13"></g>
+            <text x="23" y="25.5" text-anchor="middle" font-size="7" font-weight="600" fill="#1F1E1D" font-family="Inter,sans-serif">13/18</text>
+          </svg>
+          <span class="ml">windows</span>
+        </div>
+      </div>
+      <div class="d2-bottom">
+        <div class="d2-mix">
+          <div class="mixbar"><i style="width:47%;background:#83331D"></i><i style="width:40%;background:#B5502F"></i><i style="width:13%;background:#E48F6D"></i></div>
+          <div class="mixlbl"><span>OPUS 47</span><span>SONNET 40</span><span>HAIKU 13</span></div>
+        </div>
+        <div class="d2-foot"><span>SESSIONS 34</span><span>PEAK 15:00</span></div>
+        <div class="d2-foot"><b>ON TRACK</b><span>18% HEADROOM</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="study" style="--strip:158px">
+  <div class="studyhead">
+    <div class="sno">03</div>
+    <div class="stitle"><h2>River</h2><p>The week as flow. A streamgraph of models and volume.</p></div>
+    <div class="tag">FLOW</div>
+  </div>
+  <div class="tile">
+    <div class="pane ringpane"><div class="ring" data-ring></div><div class="chips" data-chips></div></div>
+    <div class="pane weekpane">
+      <div class="wkhead">
+        <button class="wkbtn" aria-label="Previous week"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+        <div class="wkrng"><b>23–29</b> Nov <span>W48</span></div>
+        <button class="wkbtn" aria-label="Next week"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
+      <div class="mgrid" data-week></div>
+    </div>
+    <div class="pane strip d3">
+      <div class="d3-head"><span class="mono">W48</span><span class="ser">the week, as flow</span></div>
+      <div class="d3-body">
+        <div class="d3-river">
+          <svg viewBox="0 0 74 210" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="rgA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#83331D"/><stop offset="1" stop-color="#9C4127"/></linearGradient>
+              <linearGradient id="rgB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B5502F"/><stop offset="1" stop-color="#C96745"/></linearGradient>
+              <linearGradient id="rgC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E48F6D"/><stop offset="1" stop-color="#EFAF94"/></linearGradient>
+            </defs>
+            <path id="band0" fill="url(#rgA)"/>
+            <path id="band1" fill="url(#rgB)"/>
+            <path id="band2" fill="url(#rgC)"/>
+            <circle cx="37" cy="190" r="2.2" fill="#1F1E1D"/>
+            <text x="37" y="204" text-anchor="middle" font-size="4" fill="#A2968A" font-family="JetBrains Mono,monospace">SUN 29</text>
+            <text x="37" y="11" text-anchor="middle" font-size="4" fill="#A2968A" font-family="JetBrains Mono,monospace">MON 23</text>
+          </svg>
+        </div>
+        <div class="d3-labels">
+          <div class="d3-model">
+            <div class="lbl">Model</div>
+            <div class="mtop"><span class="dot" style="background:#83331D"></span><b>Opus 5.5</b><em>47%</em></div>
+            <div class="mtop"><span class="dot" style="background:#B5502F"></span><b>Sonnet 5.5</b><em>40%</em></div>
+            <div class="mtop"><span class="dot" style="background:#E48F6D"></span><b>Haiku 4.5</b><em>13%</em></div>
+          </div>
+          <div class="d3-top">
+            <div class="lbl">Top</div>
+            <div class="d3-trow"><span class="tick"></span><span class="nm">NotchBox</span><span class="pc">38%</span></div>
+            <div class="d3-trow"><span class="tick"></span><span class="nm">Dissertation</span><span class="pc">27%</span></div>
+            <div class="d3-trow"><span class="tick"></span><span class="nm">graphify</span><span class="pc">16%</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="d3-foot"><span>11.4M TOK</span><span>1.63M / DAY</span><span>82% AT RESET</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="study" style="--strip:174px">
+  <div class="studyhead">
+    <div class="sno">04</div>
+    <div class="stitle"><h2>Ledger</h2><p>An accounting slip. Type, leaders, tallies, a stamp.</p></div>
+    <div class="tag">LEDGER</div>
+  </div>
+  <div class="tile">
+    <div class="pane ringpane"><div class="ring" data-ring></div><div class="chips" data-chips></div></div>
+    <div class="pane weekpane">
+      <div class="wkhead">
+        <button class="wkbtn" aria-label="Previous week"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+        <div class="wkrng"><b>23–29</b> Nov <span>W48</span></div>
+        <button class="wkbtn" aria-label="Next week"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
+      <div class="mgrid" data-week></div>
+    </div>
+    <div class="pane strip d4">
+      <div class="d4-head"><span class="lbl">Week 48</span><span class="mono">23—29 NOV</span></div>
+      <div class="d4-total"><b>11.4M</b><span class="u">tokens</span><span class="delta">▲ 12%</span></div>
+      <div class="d4-spark"><svg viewBox="0 0 44 14" preserveAspectRatio="none"><path id="spark" fill="none" stroke="#B5502F" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><circle id="sparkpeak" r="1.5" fill="#B5502F"/><circle id="sparkdot" r="1.5" fill="#B5502F"/></svg></div>
+      <div class="rule dash"></div>
+      <div class="d4-proj">
+        <div class="d4-prow"><span class="nm">NotchBox</span><span class="ld"></span><span class="tk">4.3M</span><span class="pc">38%</span></div>
+        <div class="d4-prow"><span class="nm">Dissertation</span><span class="ld"></span><span class="tk">3.1M</span><span class="pc">27%</span></div>
+        <div class="d4-prow"><span class="nm">graphify</span><span class="ld"></span><span class="tk">1.8M</span><span class="pc">16%</span></div>
+        <div class="d4-prow"><span class="nm">Research</span><span class="ld"></span><span class="tk">1.3M</span><span class="pc">11%</span></div>
+        <div class="d4-prow"><span class="nm">Other</span><span class="ld"></span><span class="tk">0.9M</span><span class="pc">8%</span></div>
+      </div>
+      <div class="rule dash"></div>
+      <div class="d4-stats">
+        <div class="d4-stat"><span class="k">Sessions</span><span class="v">34</span></div>
+        <div class="d4-stat"><span class="k">Peak</span><span class="v">15:00</span></div>
+        <div class="d4-stat"><span class="k">Avg / day</span><span class="v">1.63M</span></div>
+        <div class="d4-stat"><span class="k">Windows</span><span class="v">18</span></div>
+        <div class="d4-stat"><span class="k">Tok / sess</span><span class="v">335k</span></div>
+        <div class="d4-stat"><span class="k">Maxed</span><span class="v">4</span></div>
+      </div>
+      <div class="d4-mix">
+        <div class="mixbar"><i style="width:47%;background:#83331D"></i><i style="width:40%;background:#B5502F"></i><i style="width:13%;background:#E48F6D"></i></div>
+        <div class="mixlbl"><span>OPUS 47</span><span>SONNET 40</span><span>HAIKU 13</span></div>
+      </div>
+      <div class="d4-stamp">ON PACE</div>
+    </div>
+  </div>
+</section>
+
+<section class="study" style="--strip:150px">
+  <div class="studyhead">
+    <div class="sno">05</div>
+    <div class="stitle"><h2>Calendar</h2><p>The week as hours. A day × hour heatmap.</p></div>
+    <div class="tag">TEMPORAL</div>
+  </div>
+  <div class="tile">
+    <div class="pane ringpane"><div class="ring" data-ring></div><div class="chips" data-chips></div></div>
+    <div class="pane weekpane">
+      <div class="wkhead">
+        <button class="wkbtn" aria-label="Previous week"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+        <div class="wkrng"><b>23–29</b> Nov <span>W48</span></div>
+        <button class="wkbtn" aria-label="Next week"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
+      <div class="mgrid" data-week></div>
+    </div>
+    <div class="pane strip d5">
+      <div class="d5-head"><span class="mono">W48 / HOURS</span><span class="peak">PEAK 15:00</span></div>
+      <div class="d5-heat">
+        <div class="d5-hours"><span style="top:0">00</span><span style="top:25%">06</span><span style="top:50%">12</span><span style="top:75%">18</span></div>
+        <div class="d5-grid">
+          <div class="d5-days"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+          <div class="d5-cells" data-heat></div>
+        </div>
+      </div>
+      <div class="d5-key"><span>LESS</span><i class="sq" style="background:#F0C9B6"></i><i class="sq" style="background:#E8A88C"></i><i class="sq" style="background:#D97757"></i><i class="sq" style="background:#B5502F"></i><i class="sq" style="background:#83331D"></i><span>MORE</span></div>
+      <div class="d5-foot"><span>34 SESSIONS</span><span>18 WINDOWS</span><span>4 MAXED</span></div>
+      <div class="d5-mix">
+        <div class="mixbar"><i style="width:47%;background:#83331D"></i><i style="width:40%;background:#B5502F"></i><i style="width:13%;background:#E48F6D"></i></div>
+        <div class="mixlbl"><span>OPUS 47</span><span>SONNET 40</span><span>HAIKU 13</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="study" style="--strip:150px">
+  <div class="studyhead">
+    <div class="sno">06</div>
+    <div class="stitle"><h2>Constellation</h2><p>The week as a map. Projects orbiting the total.</p></div>
+    <div class="tag">SPATIAL</div>
+  </div>
+  <div class="tile">
+    <div class="pane ringpane"><div class="ring" data-ring></div><div class="chips" data-chips></div></div>
+    <div class="pane weekpane">
+      <div class="wkhead">
+        <button class="wkbtn" aria-label="Previous week"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+        <div class="wkrng"><b>23–29</b> Nov <span>W48</span></div>
+        <button class="wkbtn" aria-label="Next week"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
+      <div class="mgrid" data-week></div>
+    </div>
+    <div class="pane strip d6">
+      <div class="d6-head"><span class="mono">W48</span><span class="ser">a map of the week</span></div>
+      <div class="d6-map">
+        <svg viewBox="0 0 126 150">
+          <circle cx="63" cy="74" r="58" fill="none" stroke="#E8DCCD" stroke-width="2"/>
+          <circle cx="63" cy="74" r="58" fill="none" stroke="#B5502F" stroke-width="2" pathLength="100" stroke-dasharray="78 100" transform="rotate(-90 63 74)" stroke-linecap="round"/>
+          <circle cx="63" cy="74" r="47" fill="none" stroke="#B5502F" stroke-opacity=".14" stroke-width="1" stroke-dasharray="2 4"/>
+          <g stroke="#B5502F" stroke-opacity=".2" stroke-width=".8">
+            <line x1="63" y1="74" x2="26" y2="44"/>
+            <line x1="63" y1="74" x2="100" y2="56"/>
+            <line x1="63" y1="74" x2="30" y2="116"/>
+            <line x1="63" y1="74" x2="98" y2="112"/>
+            <line x1="63" y1="74" x2="70" y2="20"/>
+          </g>
+          <circle cx="63" cy="74" r="17" fill="#B5502F"/>
+          <text x="63" y="71.5" text-anchor="middle" font-size="6.5" font-weight="600" fill="#fff" font-family="JetBrains Mono,monospace">11.4M</text>
+          <text x="63" y="78.5" text-anchor="middle" font-size="3.8" fill="#F7D9C8" font-family="Inter,sans-serif" letter-spacing=".1em">WEEK</text>
+          <circle cx="26" cy="44" r="13" fill="#83331D" fill-opacity=".95"/>
+          <text x="26" y="46.5" text-anchor="middle" font-size="5" font-weight="600" fill="#fff" font-family="Inter,sans-serif">38</text>
+          <text x="26" y="26" text-anchor="middle" font-size="5" fill="#6F665E" font-family="Inter,sans-serif">NotchBox</text>
+          <circle cx="100" cy="56" r="10" fill="#83331D" fill-opacity=".82"/>
+          <text x="100" y="58.2" text-anchor="middle" font-size="4.6" font-weight="600" fill="#fff" font-family="Inter,sans-serif">27</text>
+          <text x="100" y="40" text-anchor="middle" font-size="5" fill="#6F665E" font-family="Inter,sans-serif">Dissertation</text>
+          <circle cx="30" cy="116" r="7.5" fill="#83331D" fill-opacity=".68"/>
+          <text x="30" y="117.8" text-anchor="middle" font-size="4.2" font-weight="600" fill="#fff" font-family="Inter,sans-serif">16</text>
+          <text x="30" y="129" text-anchor="middle" font-size="5" fill="#6F665E" font-family="Inter,sans-serif">graphify</text>
+          <circle cx="98" cy="112" r="6" fill="#83331D" fill-opacity=".54"/>
+          <text x="98" y="113.6" text-anchor="middle" font-size="3.8" font-weight="600" fill="#fff" font-family="Inter,sans-serif">11</text>
+          <text x="98" y="124" text-anchor="middle" font-size="5" fill="#6F665E" font-family="Inter,sans-serif">Research</text>
+          <circle cx="70" cy="20" r="4.5" fill="#83331D" fill-opacity=".4"/>
+          <text x="70" y="12" text-anchor="middle" font-size="4.6" fill="#6F665E" font-family="Inter,sans-serif">Other 8</text>
+        </svg>
+      </div>
+      <div class="d6-legend">
+        <span><i class="dot" style="background:#83331D"></i>O 47</span>
+        <span><i class="dot" style="background:#B5502F"></i>S 40</span>
+        <span><i class="dot" style="background:#E48F6D"></i>H 13</span>
+      </div>
+      <div class="d6-foot"><span>PROJECTED <b>82%</b></span><span>34 SESSIONS</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="study" style="--strip:158px">
+  <div class="studyhead">
+    <div class="sno">07</div>
+    <div class="stitle"><h2>Forecast</h2><p>The week as a horizon. Budget, projection, windows.</p></div>
+    <div class="tag">FORECAST</div>
+  </div>
+  <div class="tile">
+    <div class="pane ringpane"><div class="ring" data-ring></div><div class="chips" data-chips></div></div>
+    <div class="pane weekpane">
+      <div class="wkhead">
+        <button class="wkbtn" aria-label="Previous week"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+        <div class="wkrng"><b>23–29</b> Nov <span>W48</span></div>
+        <button class="wkbtn" aria-label="Next week"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
+      <div class="mgrid" data-week></div>
+    </div>
+    <div class="pane strip d7">
+      <div class="d7-head"><span class="mono">FORECAST / W48</span><span class="st"><i></i>ON TRACK</span></div>
+      <div class="d7-chart">
+        <svg id="horizon" viewBox="0 0 126 112">
+          <defs>
+            <linearGradient id="areaG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#D97757" stop-opacity=".3"/>
+              <stop offset="1" stop-color="#D97757" stop-opacity=".02"/>
+            </linearGradient>
+          </defs>
+          <path id="h-head" fill="#7C8B5A" opacity=".13"/>
+          <path id="h-area" fill="url(#areaG)"/>
+          <path id="h-budget" fill="none" stroke="#1F1E1D" stroke-opacity=".34" stroke-width=".8" stroke-dasharray="2 2.5"/>
+          <path id="h-actual" fill="none" stroke="#B5502F" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+          <path id="h-proj" fill="none" stroke="#B5502F" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="2 2.5"/>
+          <line id="h-now" y1="8" y2="94" stroke="#1F1E1D" stroke-opacity=".16" stroke-dasharray="1 2"/>
+          <circle id="h-dot" r="2.2" fill="#B5502F" stroke="#FCF9F3" stroke-width="1"/>
+          <g id="h-xlabels" font-family="JetBrains Mono,monospace" font-size="4" fill="#A2968A" text-anchor="middle"></g>
+        </svg>
+      </div>
+      <div class="d7-status">
+        <div><div class="k">Projected at reset</div><div class="v">82<em>%</em></div></div>
+        <div class="r"><div class="k">Headroom</div><div class="v">2.6M</div></div>
+      </div>
+      <div class="d7-win">
+        <div class="top"><span>5H WINDOWS</span><span>18 · 4 MAXED</span></div>
+        <div class="d7-winrow">
+          <i><b style="height:78%"></b></i><i><b style="height:55%"></b></i><i><b style="height:92%"></b></i><i><b class="max" style="height:100%"></b></i><i><b style="height:44%"></b></i><i><b style="height:70%"></b></i><i><b style="height:60%"></b></i><i><b class="max" style="height:100%"></b></i><i><b style="height:38%"></b></i>
+        </div>
+        <div class="d7-winrow">
+          <i><b style="height:66%"></b></i><i><b style="height:84%"></b></i><i><b style="height:52%"></b></i><i><b style="height:74%"></b></i><i><b class="max" style="height:100%"></b></i><i><b style="height:48%"></b></i><i><b style="height:80%"></b></i><i><b class="max" style="height:100%"></b></i><i><b style="height:58%"></b></i>
+        </div>
+      </div>
+      <div class="d7-mix">
+        <div class="mixbar"><i style="width:47%;background:#83331D"></i><i style="width:40%;background:#B5502F"></i><i style="width:13%;background:#E48F6D"></i></div>
+        <div class="mixlbl"><span>OPUS 47</span><span>SONNET 40</span><span>HAIKU 13</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="study" style="--strip:170px">
+  <div class="studyhead">
+    <div class="sno">08</div>
+    <div class="stitle"><h2>Blueprint</h2><p>The week as a schematic. One bar, dimensioned.</p></div>
+    <div class="tag">SCHEMATIC</div>
+  </div>
+  <div class="tile">
+    <div class="pane ringpane"><div class="ring" data-ring></div><div class="chips" data-chips></div></div>
+    <div class="pane weekpane">
+      <div class="wkhead">
+        <button class="wkbtn" aria-label="Previous week"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+        <div class="wkrng"><b>23–29</b> Nov <span>W48</span></div>
+        <button class="wkbtn" aria-label="Next week"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
+      <div class="mgrid" data-week></div>
+    </div>
+    <div class="pane strip d8">
+      <div class="d8-head"><span class="mono">SPEC · W48</span><span class="reg"><i></i><i></i></span></div>
+      <div class="d8-diagram">
+        <div class="d8-call" style="left:18.35%">47</div>
+        <div class="d8-call" style="left:52.3%">40</div>
+        <div class="d8-call" style="left:72.95%">13</div>
+        <div class="d8-call" style="left:89%">22</div>
+        <div class="d8-bar">
+          <i style="width:36.7%;background:#83331D"></i>
+          <i style="width:31.2%;background:#B5502F"></i>
+          <i style="width:10.1%;background:#E48F6D"></i>
+          <i class="hatch" style="width:22%"></i>
+        </div>
+        <div class="d8-dim"><span>0</span><span>11.4M USED · 14.6M LIMIT</span><span>100%</span></div>
+      </div>
+      <div class="d8-legend">
+        <span class="d8-leg"><i style="background:#83331D"></i>OPUS</span>
+        <span class="d8-leg"><i style="background:#B5502F"></i>SONNET</span>
+        <span class="d8-leg"><i style="background:#E48F6D"></i>HAIKU</span>
+        <span class="d8-leg"><i class="hatch" style="background:repeating-linear-gradient(45deg,rgba(181,80,47,.3) 0 1px,rgba(181,80,47,.08) 1px 3px)"></i>HEADROOM</span>
+      </div>
+      <div class="d8-table">
+        <div class="d8-row"><span class="k">Tokens</span><span class="v">11.4M</span></div>
+        <div class="d8-row"><span class="k">Avg / day</span><span class="v">1.63M</span></div>
+        <div class="d8-row"><span class="k">Sessions</span><span class="v">34</span></div>
+        <div class="d8-row"><span class="k">Peak hour</span><span class="v">15:00</span></div>
+        <div class="d8-row"><span class="k">Windows</span><span class="v">18 · 4 max</span></div>
+        <div class="d8-row"><span class="k">Projected</span><span class="v">82% at reset</span></div>
+        <div class="d8-row"><span class="k">Top convo</span><span class="v">Notch dash 1.9M</span></div>
+      </div>
+      <div class="d8-foot"><span>23—29 NOV 2026</span><span>REV <b>A</b></span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  function curve(pts){
+    var d = '';
+    for(var i=0;i<pts.length-1;i++){
+      var p0 = pts[i-1] || pts[i];
+      var p1 = pts[i];
+      var p2 = pts[i+1];
+      var p3 = pts[i+2] || pts[i+1];
+      var c1x = p1[0] + (p2[0]-p0[0])/6;
+      var c1y = p1[1] + (p2[1]-p0[1])/6;
+      var c2x = p2[0] - (p3[0]-p1[0])/6;
+      var c2y = p2[1] - (p3[1]-p1[1])/6;
+      d += ' C ' + c1x.toFixed(2) + ' ' + c1y.toFixed(2) + ', ' + c2x.toFixed(2) + ' ' + c2y.toFixed(2) + ', ' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2);
+    }
+    return d;
+  }
+  function smoothPath(pts){
+    return 'M ' + pts[0][0].toFixed(2) + ' ' + pts[0][1].toFixed(2) + curve(pts);
+  }
+
+  var ring = '<svg class="ringsvg" viewBox="-50 -50 100 100">'
+    + '<g transform="rotate(-90)">'
+    + '<circle r="46" fill="none" stroke="#E8DCCD" stroke-width="8"/>'
+    + '<circle r="46" fill="none" stroke="#D97757" stroke-width="8" pathLength="100" stroke-dasharray="59.64 100" stroke-linecap="round"/>'
+    + '<circle r="46" fill="none" stroke="url(#hatchW)" stroke-width="8" pathLength="100" stroke-dasharray="18.36 100" stroke-dashoffset="-59.64" stroke-linecap="round"/>'
+    + '<circle r="38" fill="none" stroke="#E8DCCD" stroke-width="8"/>'
+    + '<circle r="38" fill="none" stroke="#E48F6D" stroke-width="8" pathLength="100" stroke-dasharray="64 100" stroke-linecap="round"/>'
+    + '<circle r="38" fill="none" stroke="url(#hatchS)" stroke-width="8" pathLength="100" stroke-dasharray="7 100" stroke-dashoffset="-64" stroke-linecap="round"/>'
+    + '</g></svg>'
+    + '<div class="sparkwrap"><svg viewBox="-50 -50 100 100"><use href="#sparkG"/></svg></div>';
+  document.querySelectorAll('[data-ring]').forEach(function(el){ el.innerHTML = ring; });
+
+  var chips = '<div class="chip h">'
+    + '<span class="hicon"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></span>'
+    + '<div class="cinfo"><div class="cv">71%</div><div class="cs">resets 18:40</div><div class="cd">2h 14m</div></div>'
+    + '</div>'
+    + '<div class="chip w">'
+    + '<span class="hicon"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>'
+    + '<div class="cinfo"><div class="cv">78%</div><div class="cs">Mon 09:00</div><div class="cd">30 Nov</div></div>'
+    + '</div>';
+  document.querySelectorAll('[data-chips]').forEach(function(el){ el.innerHTML = chips; });
+
+  var weeks = [
+    [38,52,30,64,45,22,16],
+    [42,58,34,70,50,26,18],
+    [48,62,40,74,55,30,22],
+    [52,68,44,80,60,34,26],
+    [56,72,48,86,66,38,30]
+  ];
+  var capVals = [58,64,70,74,78];
+  var days = ['M','T','W','T','F','S','S'];
+  var mh = '<div class="mhead">';
+  days.forEach(function(d,i){
+    mh += (i===6) ? '<span class="sun"><svg viewBox="-50 -50 100 100"><use href="#sparkG"/></svg></span>' : '<span>'+d+'</span>';
+  });
+  mh += '<span></span></div>';
+  weeks.forEach(function(w,wi){
+    mh += '<div class="mrow">';
+    w.forEach(function(v,di){
+      var o = 0.22 + (v/100)*0.62;
+      var now = (wi===weeks.length-1 && di===6) ? ' now' : '';
+      var lt = (o < 0.37) ? ' lt' : '';
+      mh += '<div class="dpill'+lt+now+'" style="background:rgba(181,80,47,'+o.toFixed(2)+')">'+v+'</div>';
+    });
+    mh += '<div class="cap"><i style="height:'+capVals[wi]+'%"></i></div></div>';
+  });
+  document.querySelectorAll('[data-week]').forEach(function(el){ el.innerHTML = mh; });
+
+  (function stream(){
+    var svg = document.querySelector('#band0');
+    if(!svg) return;
+    var tok = [1.8,2.4,1.1,3.2,2.0,0.6,0.3];
+    var opus = [.50,.44,.40,.52,.46,.38,.42];
+    var son = [.38,.44,.42,.36,.42,.46,.44];
+    var cx = 37, top = 16, bot = 190;
+    var mx = Math.max.apply(null, tok);
+    var ys = tok.map(function(_,i){ return top + (bot-top)*i/(tok.length-1); });
+    var left = [], b1 = [], b2 = [], right = [];
+    tok.forEach(function(t,i){
+      var w = Math.pow(t/mx, 0.62) * 56;
+      var half = w/2;
+      left.push(cx-half);
+      right.push(cx+half);
+      b1.push(cx-half + w*opus[i]);
+      b2.push(cx-half + w*(opus[i]+son[i]));
+    });
+    function band(a,b){
+      var topPts = a.map(function(x,i){ return [x, ys[i]]; });
+      var botPts = b.map(function(x,i){ return [x, ys[i]]; }).reverse();
+      return smoothPath(topPts)
+        + ' L ' + botPts[0][0].toFixed(2) + ' ' + botPts[0][1].toFixed(2)
+        + curve(botPts) + ' Z';
+    }
+    svg.setAttribute('d', band(left,b1));
+    document.querySelector('#band1').setAttribute('d', band(b1,b2));
+    document.querySelector('#band2').setAttribute('d', band(b2,right));
+  })();
+
+  (function spark(){
+    var p = document.querySelector('#spark');
+    if(!p) return;
+    var v = [1.8,2.4,1.1,3.2,2.0,0.6,0.3];
+    var x0 = 1, x1 = 43, yTop = 2, yBot = 12;
+    var xs = v.map(function(_,i){ return x0 + (x1-x0)*i/(v.length-1); });
+    var mn = Math.min.apply(null, v), mx = Math.max.apply(null, v);
+    var ys = v.map(function(t){ return yBot - (t-mn)/(mx-mn)*(yBot-yTop); });
+    p.setAttribute('d', smoothPath(xs.map(function(x,i){ return [x, ys[i]]; })));
+    var peak = document.querySelector('#sparkpeak');
+    var dot = document.querySelector('#sparkdot');
+    var pi = v.indexOf(mx);
+    if(peak){ peak.setAttribute('cx', xs[pi].toFixed(2)); peak.setAttribute('cy', ys[pi].toFixed(2)); }
+    if(dot){ dot.setAttribute('cx', xs[6].toFixed(2)); dot.setAttribute('cy', ys[6].toFixed(2)); }
+  })();
+
+  (function horizon(){
+    var svg = document.querySelector('#horizon');
+    if(!svg) return;
+    var pct = [8,21,33,48,60,70,78];
+    var proj = 82;
+    var n = 8, x0 = 5, x1 = 121, base = 94, top = 8;
+    var xs = [];
+    for(var i=0;i<n;i++){ xs.push(x0 + (x1-x0)*i/(n-1)); }
+    function y(p){ return base - (p/100)*(base-top); }
+    var actual = pct.map(function(p,i){ return [xs[i], y(p)]; });
+    var budget = [];
+    for(var j=0;j<n;j++){ budget.push([xs[j], y(100*j/(n-1))]); }
+    var area = smoothPath(actual) + ' L ' + xs[6].toFixed(2) + ' ' + base + ' L ' + xs[0].toFixed(2) + ' ' + base + ' Z';
+    var head = 'M ' + xs[6].toFixed(2) + ' ' + y(pct[6]).toFixed(2)
+      + ' L ' + xs[7].toFixed(2) + ' ' + y(proj).toFixed(2)
+      + ' L ' + xs[7].toFixed(2) + ' ' + y(100).toFixed(2)
+      + ' L ' + xs[6].toFixed(2) + ' ' + y(100*6/(n-1)).toFixed(2) + ' Z';
+    svg.querySelector('#h-area').setAttribute('d', area);
+    svg.querySelector('#h-actual').setAttribute('d', smoothPath(actual));
+    svg.querySelector('#h-budget').setAttribute('d', 'M ' + budget.map(function(p){ return p[0].toFixed(2)+' '+p[1].toFixed(2); }).join(' L '));
+    svg.querySelector('#h-proj').setAttribute('d', 'M ' + xs[6].toFixed(2) + ' ' + y(pct[6]).toFixed(2) + ' L ' + xs[7].toFixed(2) + ' ' + y(proj).toFixed(2));
+    svg.querySelector('#h-head').setAttribute('d', head);
+    var now = svg.querySelector('#h-now');
+    now.setAttribute('x1', xs[6].toFixed(2));
+    now.setAttribute('x2', xs[6].toFixed(2));
+    var dot = svg.querySelector('#h-dot');
+    dot.setAttribute('cx', xs[6].toFixed(2));
+    dot.setAttribute('cy', y(pct[6]).toFixed(2));
+    var labels = ['M','T','W','T','F','S','S','R'];
+    var g = svg.querySelector('#h-xlabels');
+    g.innerHTML = labels.map(function(l,i){ return '<text x="'+xs[i].toFixed(2)+'" y="107" text-anchor="middle">'+l+'</text>'; }).join('');
+  })();
+
+  (function ticks(){
+    document.querySelectorAll('[data-ticks]').forEach(function(el){
+      var parts = el.getAttribute('data-ticks').split(',');
+      var n = +parts[0], f = +parts[1];
+      var s = '';
+      for(var i=0;i<n;i++){
+        var a = -Math.PI/2 + i*2*Math.PI/n;
+        var x1 = 23 + 13.5*Math.cos(a), y1 = 23 + 13.5*Math.sin(a);
+        var x2 = 23 + 17*Math.cos(a), y2 = 23 + 17*Math.sin(a);
+        s += '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+(i<f?'#B5502F':'#E3D5C6')+'" stroke-width="2.2" stroke-linecap="round"/>';
+      }
+      el.innerHTML = s;
+    });
+  })();
+
+  (function heat(){
+    var el = document.querySelector('[data-heat]');
+    if(!el) return;
+    var dayF = [0.9,1.0,0.8,1.25,0.95,0.5,0.35];
+    var vals = [];
+    for(var d=0; d<7; d++){
+      for(var h=0; h<12; h++){
+        var hour = h*2 + 1;
+        var hf = Math.exp(-Math.pow((hour-15)/4.6,2));
+        var v = dayF[d] * Math.max(0.12, hf);
+        v *= 0.78 + 0.22*Math.abs(Math.sin((d*12+h)*1.7));
+        vals.push(v);
+      }
+    }
+    var mx = Math.max.apply(null, vals);
+    function lvl(v){
+      var r = v/mx;
+      return r>0.78?4 : r>0.56?3 : r>0.34?2 : r>0.16?1 : 0;
+    }
+    el.innerHTML = vals.map(function(v,i){
+      var d = Math.floor(i/12), h = i%12;
+      var peak = (d===3 && h===7) ? ' class="peak"' : '';
+      return '<i data-l="'+lvl(v)+'"'+peak+'></i>';
+    }).join('');
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+#!/bin/zsh
+# Drive the Design window (NotchBox --design-window) without touching the mouse.
+#   scripts/dev start            open the window (loads design-page.html from this folder)
+#   scripts/dev js 'return document.title'
+#   scripts/dev shot /tmp/x.png   screenshot of the page only
+#   scripts/dev reload | refresh | quit
+D=~/Library/Caches/NotchBox/dev; mkdir -p $D
+BIN="$(cd "$(dirname "$0")/.." && pwd)/build/NotchBox.app/Contents/MacOS/NotchBox"
+if [ "$1" = start ]; then pkill -f -- '--design-window' 2>/dev/null; sleep 0.5; rm -f $D/out.txt; nohup "$BIN" --design-window >/dev/null 2>&1 & sleep 1.5; echo started; exit; fi
+rm -f $D/out.txt; printf '%s %s' "$1" "$2" > $D/cmd.txt
+for i in {1..60}; do [ -f $D/out.txt ] && { cat $D/out.txt; echo; exit; }; sleep 0.1; done; echo "no answer (is the window running?)"

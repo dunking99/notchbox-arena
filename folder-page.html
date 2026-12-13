@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NotchBox · Folder</title>
+<!-- Folder tab. Design: "R1-C · Side box · Preview" from HTML Recovery/Group A/Test HTML.html#lab, reshaped from 790x514 to fill
+     NotchBox's 800x343 page area (the 800x376 box minus the native 32pt tab strip and its 1pt guide line).
+     Changes for the fit: the project tabs sit in their own row under the native strip, the search moved up into the header row,
+     buttons are one line, rows are 29px, and the Claude menu shows three recent sessions so it stays inside the box.
+     Data comes from Swift (Sources/FolderHost.swift) over window.webkit.messageHandlers.nbf; opened in a browser it uses sample data. -->
+<style>
+/* ── Base: the design's own rules, extracted from the rendered R1-C card ── */
+:root { --bg: #0a0c12; --ink: #e9ecf4; --mute: #8b93a7; --line: #1d2130; --sans: -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif; --mono: ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace; --serif: "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; }
+* { box-sizing: border-box; margin: 0px; padding: 0px; }
+.pg { background: linear-gradient(160deg, rgba(255, 255, 255, 0.114), rgba(255, 255, 255, 0.043)); backdrop-filter: blur(30px) saturate(1.4); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: rgba(0, 0, 0, 0.533) 0px 24px 60px, rgba(255, 255, 255, 0.173) 0px 1px 0px inset; color: rgb(255, 255, 255); font-family: var(--sans); }
+.pg svg { display: block; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); flex: 0 0 auto; }
+.ph { padding: 44px 20px 40px; text-align: center; color: rgba(255, 255, 255, 0.565); font-size: 13px; line-height: 1.5; }
+.ph b { display: block; color: rgb(255, 255, 255); font-size: 20px; margin-bottom: 6px; letter-spacing: -0.02em; }
+.tl { border-radius: 14px; padding: 9px 11px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.086); min-width: 0px; }
+.it { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 13px; background: rgba(255, 255, 255, 0.063); border-left: 3px solid var(--k); margin-bottom: 5px; }
+.xa, .xb { border-radius: 30px; display: flex; --c: #5aa9ff; font-family: var(--sans); color: rgb(255, 255, 255); position: relative; }
+.xa { width: 600px; padding: 10px; }
+.xa .panel, .xb .panel { display: none; }
+.xa .panel.on, .xb .panel.on { display: block; }
+.xa .main, .xb .main { flex: 1 1 0%; min-width: 0px; }
+.xa .main { padding: 14px 12px 10px; }
+.xa .prow { display: flex; justify-content: space-between; margin-bottom: 2px; }
+.xa .prow .prg { display: flex; gap: 8px; width: calc(50% - 90px); }
+.xa .prow .it { flex: 1 1 0%; min-width: 0px; display: flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0px 10px; border-radius: 99px; font-size: 13px; font-weight: 550; color: rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.05); cursor: pointer; white-space: nowrap; transition: background 0.15s, color 0.15s; }
+.xa .prow .it:hover { background: rgba(255, 255, 255, 0.094); color: rgb(255, 255, 255); }
+.xa .prow .it.on { color: rgb(255, 255, 255); background: color-mix(in srgb,var(--rc) 30%,transparent); }
+.xa .prow .it.on .dot { box-shadow: 0 0 8px var(--rc); }
+.xa .prow .it u { text-decoration: none; font-size: 10px; font-weight: 700; background: rgb(255, 69, 58); color: rgb(255, 255, 255); border-radius: 99px; padding: 1px 6px; }
+.xa .m-cols[data-det] .ra { display: none; gap: 3px; flex: 0 0 auto; margin-left: auto; }
+.xa .m-cols[data-det] .cr.sel .ra, .xa .m-cols[data-det] .cr:hover .ra { display: flex; }
+.xa .m-cols .ra i { width: 23px; height: 23px; border-radius: 7px; background: rgba(255, 255, 255, 0.12); display: grid; place-items: center; cursor: pointer; transition: background 0.12s; }
+.xa .m-cols .ra i:hover { background: rgba(255, 255, 255, 0.25); }
+.xa .m-cols .ra svg { width: 12.5px; height: 12.5px; }
+.xa .m-cols[data-det] .cr.f:hover .rt { display: flex; }
+.xa .m-cols .ag { font-size: 10.5px; color: rgba(255, 255, 255, 0.3); flex: 0 0 auto; margin-left: auto; }
+.xa .m-cols .cr.sel .ag, .xa .m-cols .cr:hover .ag { display: none; }
+.xa .m-cols .side { width: 190px; flex: 0 0 auto; border-radius: 14px; background: rgba(0, 0, 0, 0.15); padding: 11px 10px 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0px; overflow: hidden; animation: 0.2s ease-out 0s 1 normal none running nvIn; }
+.xa .m-cols .sh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 9.5px; letter-spacing: 0.13em; text-transform: uppercase; color: rgba(255, 255, 255, 0.4); font-weight: 650; padding: 0px 2px 4px; white-space: nowrap; }
+.xa .m-cols .sh em { font-style: normal; text-transform: none; letter-spacing: 0px; color: rgba(255, 255, 255, 0.282); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.xa .m-cols .pk pre { margin: 0px; font: 10px/1.65 var(--mono); color: rgba(255, 255, 255, 0.72); white-space: pre; overflow: hidden; mask-image: linear-gradient(rgb(0, 0, 0) 72%, transparent); flex: 1 1 0%; }
+.xa .m-cols .pk .ln { display: inline-block; width: 18px; color: rgba(255, 255, 255, 0.19); }
+.xa .m-cols .pk .pk2 { color: rgb(182, 156, 255); }
+.xa .m-cols .pk .ps { color: rgb(123, 224, 165); }
+.xa .m-cols .pdir { display: flex; flex-direction: column; gap: 2px; }
+.xa .m-cols .pdir div { display: flex; align-items: center; gap: 7px; height: 26px; font-size: 11.5px; color: rgba(255, 255, 255, 0.753); padding: 0px 2px; }
+.xa .m-cols .pdir b { font-weight: 520; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xa .m-cols .pdir small { font-size: 10.5px; color: rgba(255, 255, 255, 0.333); padding: 4px 2px; }
+.xa .m-cols .pimg { flex: 1 1 0%; display: flex; flex-direction: column; gap: 6px; }
+.xa .m-cols .pimg i { flex: 1 1 0%; border-radius: 10px; box-shadow: rgba(255, 255, 255, 0.11) 0px 0px 0px 1px inset; }
+.xa .m-cols .pimg small { font-size: 10.5px; color: rgba(255, 255, 255, 0.4); }
+.xa.rv1 .xnotch { position: absolute; left: 50%; top: -1px; transform: translateX(-50%); z-index: 5; pointer-events: none; }
+.xa.rv1 .prow, .xa.rv2 .prow, .xa.rv3 .prow, .xa.rv4 .prow { margin-bottom: 12px; }
+.rv1 .prg { border-bottom: 1px solid rgba(255, 255, 255, 0.11); gap: 4px; align-items: flex-end; }
+.rv1 .prow .it { height: 38px; border-radius: 12px 12px 0px 0px; background: rgba(255, 255, 255, 0.03); border-top: 2px solid transparent; color: rgba(255, 255, 255, 0.5); margin-bottom: -1px; }
+.rv1 .prow .it:hover { background: rgba(255, 255, 255, 0.07); color: rgb(255, 255, 255); }
+.rv1 .prow .it.on { background: rgba(255, 255, 255, 0.08); color: rgb(255, 255, 255); border-top-color: var(--rc); box-shadow: 0 -6px 14px -8px var(--rc); border-bottom: 1px solid rgb(42, 49, 80); }
+.xa .main h3, .xb .main h3 { font-size: 25px; font-weight: 650; letter-spacing: -0.02em; }
+.xa .ph, .xb .ph { padding: 90px 10px; }
+.hist { display: none; position: absolute; top: calc(100% + 8px); right: 0px; width: 276px; z-index: 20; background: rgba(24, 28, 43, 0.957); backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; padding: 6px; box-shadow: rgba(0, 0, 0, 0.733) 0px 22px 50px; text-align: left; font-weight: 500; color: rgb(255, 255, 255); }
+.open > .hist { display: block; }
+.hist .h { font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.4); font-weight: 650; padding: 9px 10px 4px; }
+.hist .r { display: flex; align-items: center; gap: 9px; padding: 0px 10px; height: 32px; border-radius: 10px; font-size: 12px; }
+.hist .r svg { width: 13px; height: 13px; color: rgba(255, 255, 255, 0.533); flex: 0 0 auto; }
+.hist .r span { flex: 1 1 0%; min-width: 0px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hist .r em { font-style: normal; font-size: 10.5px; color: rgba(255, 255, 255, 0.4); }
+.hist .r.hot { background: rgba(255, 255, 255, 0.08); }
+.hist .r.new svg { color: var(--c); }
+.hist .r.new { font-weight: 600; }
+.hist hr { border-width: 1px 0px 0px; border-style: solid none none; border-color: rgba(255, 255, 255, 0.08) currentcolor currentcolor; border-image: none; margin: 5px 4px; }
+.hist .r.all { color: rgba(255, 255, 255, 0.6); font-size: 11.5px; }
+.xa .acts { display: grid; grid-template-columns: 1.2fr 1fr 2.15fr 1fr; gap: 8px; margin: 14px 0px; }
+.xa .tl, .xa .split { height: 62px; border-radius: 16px; background: rgba(255, 255, 255, 0.094); font-size: 12px; font-weight: 580; white-space: nowrap; }
+.xa .tl, .xa .split > .b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+.xa .tl svg, .xa .split > .b svg { width: 21px; height: 21px; }
+.xa .tl.p { background: var(--c); color: rgb(11, 13, 20); }
+.xa .split { position: relative; display: flex; }
+.xa .split > .b { flex: 1 1 0%; }
+.xa .split > .b + .b { border-left: 1px solid rgba(255, 255, 255, 0.11); }
+.xa .split .cl { flex: 1.15 1 0%; }
+.xa .split .cl span { display: inline-flex; align-items: center; gap: 3px; }
+.xa .split .cl span svg { width: 10px; height: 10px; opacity: 0.7; }
+.xa .split.pri { background: var(--c); color: rgb(11, 13, 20); }
+.xa .split.pri > .b + .b { border-left: 1px solid rgba(11, 13, 20, 0.2); flex: 0.5 1 0%; }
+.xa .split.pri .stop svg { width: 15px; height: 15px; }
+.xa .fa { margin-top: 2px; }
+.xa .srch { display: flex; align-items: center; gap: 8px; height: 34px; border-radius: 12px; background: rgba(0, 0, 0, 0.19); padding: 0px 12px; font-size: 12.5px; color: rgba(255, 255, 255, 0.408); }
+.xa .srch svg { width: 14px; height: 14px; }
+.xa .srch kbd { margin-left: auto; font: 500 10.5px var(--sans); color: rgba(255, 255, 255, 0.333); background: rgba(255, 255, 255, 0.08); border-radius: 5px; padding: 1px 6px; }
+.xa .mb { font-size: 9.5px; font-weight: 700; border-radius: 5px; padding: 1px 5px; flex: 0 0 auto; }
+.xa .mb.m { background: rgba(255, 180, 84, 0.133); color: rgb(255, 180, 84); }
+.xa { width: 790px; }
+.hdr { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.xa .main h3, .xb .main h3 { flex: 0 0 auto; }
+.xa .acts, .xb .acts { margin: 0px 0px 0px auto; display: flex; gap: 6px; }
+.xa .tl, .xa .split { height: 40px; border-radius: 13px; }
+.xa .tl, .xa .split > .b { flex-direction: row; gap: 6px; padding: 0px 10px; }
+.xa .tl svg, .xa .split > .b svg { width: 16px; height: 16px; }
+.xa .split > .b, .xa .split .cl { flex: 0 0 auto; }
+.xa .split .cl span svg { width: 10px; height: 10px; }
+.xa .split.pri > .b + .b { padding: 0px 11px; flex: 0 0 auto; }
+.xa .split.pri .stop svg { width: 13px; height: 13px; }
+.xa .dk { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; flex: 0 0 auto; }
+.xa .dk i { width: 31px; height: 31px; border-radius: 50%; background: rgb(26, 31, 51); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; font-style: normal; }
+.xa .dk b { font-size: 12px; font-weight: 700; letter-spacing: -0.02em; }
+.xa .dk small { font-size: 7.5px; font-weight: 600; color: rgba(255, 255, 255, 0.565); margin-top: 1px; }
+.xa .dkp { display: none; position: absolute; top: calc(100% + 6px); left: 0px; width: 168px; z-index: 30; background: rgba(23, 27, 42, 0.97); backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.157); border-radius: 14px; padding: 7px 8px 6px; box-shadow: rgba(0, 0, 0, 0.733) 0px 18px 40px; }
+.xa .dkr.open .dkp { display: block; }
+.xa .dkr.open .dk { box-shadow: rgba(255, 255, 255, 0.25) 0px 0px 0px 2px; }
+.xa .dkl { display: flex; align-items: center; gap: 8px; height: 24px; padding: 0px 4px; font-size: 11.5px; }
+.xa .dkl { cursor: pointer; border-radius: 8px; padding: 0px 6px; }
+.xa .dkl:hover { background: rgba(255, 255, 255, 0.086); }
+.xa .dkl .sq { width: 8px; height: 8px; border-radius: 2.5px; flex: 0 0 auto; }
+.xa .dkl b { font-weight: 560; }
+.xa .dkl em { margin-left: auto; font-style: normal; color: rgba(255, 255, 255, 0.565); font-size: 11px; }
+.xa .tt { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; }
+.xa .dkr { display: block; position: relative; flex: 0 0 auto; }
+.xa .nv { position: relative; outline: none; margin-top: 2px; min-width: 0px; }
+.xa .nv .srch { transition: box-shadow 0.15s; }
+.xa .nv .wrap { position: relative; height: 318px; margin-top: 8px; }
+.xa .nv .body { position: absolute; inset: 0px; border-radius: 14px; }
+.xa .nv.qs .body { visibility: hidden; }
+.xa .nv .ic { width: 15px; height: 15px; flex: 0 0 auto; }
+.xa .nv .md { width: 6px; height: 6px; border-radius: 50%; background: rgb(255, 180, 84); flex: 0 0 auto; display: inline-block; }
+.xa .nv .pn { width: 11px; height: 11px; flex: 0 0 auto; color: rgba(255, 255, 255, 0.4); }
+.xa .nv .mb { font-size: 9.5px; font-weight: 700; border-radius: 5px; padding: 1px 5px; flex: 0 0 auto; }
+.xa .nv .mb.m { background: rgba(255, 180, 84, 0.133); color: rgb(255, 180, 84); }
+.xa .nv mark { background: none; color: color-mix(in srgb,var(--c) 60%,#fff); font-weight: 700; }
+.xa .nv .res { position: absolute; inset: 0px; display: none; overflow-y: auto; scrollbar-width: none; background: rgba(16, 20, 42, 0.933); border-radius: 14px; padding: 6px; z-index: 6; backdrop-filter: blur(14px); }
+.xa .nv.qs .res { display: block; }
+.xa .nv .rh { font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.376); font-weight: 650; padding: 5px 8px 6px; }
+.xa .nv .rr { display: flex; align-items: center; gap: 9px; height: 38px; padding: 0px 9px; border-radius: 10px; font-size: 12.5px; cursor: pointer; }
+.xa .nv .rr b { font-weight: 560; white-space: nowrap; }
+.xa .nv .rr s { text-decoration: none; color: rgba(255, 255, 255, 0.32); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0px; flex: 1 1 0%; }
+.xa .nv .rr kbd { font: 600 10px var(--sans); color: rgba(255, 255, 255, 0.44); background: rgba(255, 255, 255, 0.08); border-radius: 5px; padding: 1px 6px; visibility: hidden; }
+.xa .nv .rr.hot { background: rgba(255, 255, 255, 0.086); }
+.xa .nv .rr.hot kbd { visibility: visible; }
+.xa .nv .rr:hover { background: rgba(255, 255, 255, 0.07); }
+.xa .nv .none { padding: 46px 10px; text-align: center; color: rgba(255, 255, 255, 0.376); font-size: 12.5px; }
+.xa .nv .toast { position: absolute; left: 50%; bottom: 10px; transform: translate(-50%, 8px); opacity: 0; pointer-events: none; background: rgba(8, 10, 18, 0.94); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 99px; padding: 6px 13px; font-size: 11.5px; font-weight: 560; white-space: nowrap; z-index: 40; transition: 0.18s; }
+.xa .nv .toast.show { opacity: 1; transform: translate(-50%, 0px); }
+.xa .m-cols .body { display: flex; gap: 6px; }
+.xa .m-cols .strip { flex: 1 1 0%; min-width: 0px; display: flex; gap: 4px; }
+.xa .m-cols .spine { width: 28px; flex: 0 0 auto; border-radius: 13px; background: rgba(0, 0, 0, 0.15); display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 11px 0px; cursor: pointer; color: rgba(255, 255, 255, 0.54); transition: background 0.15s, color 0.15s; overflow: hidden; }
+.xa .m-cols .spine:hover { background: rgba(255, 255, 255, 0.11); color: rgb(255, 255, 255); }
+.xa .m-cols .spine svg { width: 13px; height: 13px; color: var(--c); flex: 0 0 auto; }
+.xa .m-cols .spine span { writing-mode: vertical-rl; font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 0px; }
+.xa .m-cols .ncol { position: relative; flex: 1 1 0%; min-width: 0px; background: rgba(0, 0, 0, 0.15); border-radius: 14px; padding: 0px 5px 5px; overflow-y: auto; scrollbar-width: none; }
+.xa .m-cols .ncol::-webkit-scrollbar { display: none; }
+.xa .m-cols .ncap { display: flex; align-items: center; gap: 6px; font-size: 9.5px; letter-spacing: 0.13em; text-transform: uppercase; color: rgba(255, 255, 255, 0.4); font-weight: 650; padding: 9px 6px 6px; white-space: nowrap; }
+.xa .m-cols .ncap em { font-style: normal; letter-spacing: 0px; color: rgba(255, 255, 255, 0.282); font-weight: 600; }
+.xa .m-cols .cr { display: flex; align-items: center; gap: 8px; height: 31px; padding: 0px 6px 0px 7px; border-radius: 9px; font-size: 12.5px; cursor: pointer; position: relative; }
+.xa .m-cols .cr b { font-weight: 540; flex: 1 1 0%; min-width: 0px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xa .m-cols .cr:hover { background: rgba(255, 255, 255, 0.07); }
+.xa .m-cols .cr.trail { background: rgba(255, 255, 255, 0.11); }
+.xa .m-cols .cr.sel { background: color-mix(in srgb,var(--c) 40%,transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent); }
+.xa .m-cols .rt { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.xa .m-cols .arr { width: 11px; height: 11px; opacity: 0.5; transform: rotate(-90deg); flex: 0 0 auto; }
+.xa .m-cols .cr.sel .arr, .xa .m-cols .cr.trail .arr { opacity: 0.9; }
+.xa .m-cols .cr.f:hover .rt { display: none; }
+@keyframes nvIn { 
+  0% { opacity: 0; transform: translateX(12px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes nvDown { 
+  0% { opacity: 0; transform: translateY(-5px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes slF { 
+  0% { opacity: 0; transform: translateX(24px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes slB { 
+  0% { opacity: 0; transform: translateX(-24px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes nvFlash { 
+  0%, 55% { background: color-mix(in srgb,var(--c) 48%,transparent); }
+  100% { background: transparent; }
+}
+
+/* ── Fit: 800x343, no outer card, the page itself is the dark glass ── */
+html,body{width:100%;height:100%;overflow:hidden;background:transparent}
+body{min-height:0;user-select:none;-webkit-user-select:none;cursor:default}
+.xa.fit{width:100vw;height:100vh;padding:0;display:block;border:0;border-radius:0 0 30px 30px;box-shadow:none;backdrop-filter:none;overflow:hidden;
+  background:radial-gradient(70% 95% at 96% 112%,rgba(179,84,30,.42),transparent 70%),radial-gradient(60% 85% at 2% -12%,rgba(29,63,154,.5),transparent 70%),
+             linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02)),rgba(12,16,34,.95)}
+.xa.fit .main{height:100%;padding:8px 12px 10px;display:flex;flex-direction:column}
+.xa.fit .prow{margin-bottom:8px;flex:none;min-height:32px}
+.xa.fit .prow .prg{width:calc(50% - var(--nw,186px)/2)}
+.xa.fit.rv1 .prow .it{height:32px;font-size:12.5px}
+.xa.fit .prow .it span.nm{overflow:hidden;text-overflow:ellipsis}
+.xa.fit .prow .it u{cursor:help}
+.xa.fit .panel.on{display:flex;flex-direction:column;flex:1;min-height:0}
+.xa.fit .hdr{gap:10px;margin-bottom:8px;height:38px;flex:none}
+.xa.fit .tt{gap:10px;flex:0 1 auto;min-width:0}
+.xa.fit .dk{width:38px;height:38px}
+.xa.fit .dk i{width:28px;height:28px}
+.xa.fit .dk b{font-size:11px}
+.xa.fit .dk small{font-size:7px}
+.xa.fit .main h3{font-size:21px;flex:0 1 auto;min-width:0;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xa.fit .hdr .srch{flex:1;min-width:110px;height:34px;transition:box-shadow .15s}
+.xa.fit .srch:focus-within{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 65%,transparent)}
+.xa.fit .srch input{all:unset;flex:1;min-width:0;font-size:12.5px;color:#fff;cursor:text}
+.xa.fit .srch input::placeholder{color:rgba(255,255,255,.41)}
+.xa.fit .srch input:disabled{cursor:default}
+.xa.fit .acts{margin:0;flex:none;gap:6px}
+.xa.fit .tl,.xa.fit .split{height:34px;border-radius:11px;font-size:12px}
+.xa.fit .tl,.xa.fit .split>.b{padding:0 10px;gap:6px}
+.xa.fit .tl svg,.xa.fit .split>.b svg{width:15px;height:15px}
+.xa.fit .tl:hover,.xa.fit .split>.b:hover{background:rgba(255,255,255,.07)}
+.xa.fit .tl{transition:background .12s,filter .12s}
+.xa.fit .tl.p:hover{background:var(--c);filter:brightness(1.08)}
+.xa.fit .split>.b:first-child{border-radius:11px 0 0 11px}
+.xa.fit .split>.b:last-of-type{border-radius:0 11px 11px 0}
+.xa.fit .off{opacity:.4;pointer-events:none}
+/* Claude menu, sized so it ends inside the box */
+.xa.fit .hist{top:calc(100% + 6px);width:270px}
+.xa.fit .hist .r{height:28px;cursor:pointer}
+.xa.fit .hist .r:hover{background:rgba(255,255,255,.08)}
+.xa.fit .hist .r.none{cursor:default;color:rgba(255,255,255,.4)}
+.xa.fit .hist .r.none:hover{background:none}
+.xa.fit .hist .h{padding:7px 10px 3px}
+.xa.fit .hist .h span{text-transform:none;letter-spacing:0}
+/* Storage ring popover */
+.xa.fit .dkp{width:220px}
+.xa.fit .dkp .dh{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.4);font-weight:650;padding:4px 6px 5px;display:flex;justify-content:space-between}
+.xa.fit .dkp .dh em{font-style:normal;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.55)}
+.xa.fit .dkl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.xa.fit .dkl em{flex:none}
+.xa.fit .dkl.ro{cursor:default}
+.xa.fit .dkl.ro:hover{background:none}
+/* File area fills what's left */
+.xa.fit .fa{flex:1;min-height:0;margin:0;display:flex;flex-direction:column}
+.xa.fit .nv .wrap{height:auto;flex:1;min-height:0;margin-top:0}
+.xa.fit .m-cols .ncap{padding:8px 6px 5px}
+.xa.fit .m-cols .ncap .cn{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.xa.fit .m-cols .side{animation:none}
+.xa.fit .prow .it span.nm{min-width:0}
+.xa.fit .m-cols .cr{height:29px}
+.xa.fit .m-cols .side{width:206px;padding:10px 10px 10px}
+.xa.fit .m-cols .ncol.new{animation:nvIn .2s ease-out}
+.xa.fit .m-cols .spine span{max-height:100%}
+.xa.fit .ld{padding:6px 8px;font-size:11.5px;color:rgba(255,255,255,.36)}
+.xa.fit .mb.a,.xa.fit .mb.u{background:rgba(123,224,165,.14);color:#7be0a5}
+.xa.fit .mb.d{background:rgba(255,122,122,.14);color:#ff8a80}
+.xa.fit .mb.c{background:rgba(255,69,58,.18);color:#ff6b61}
+.xa.fit .m-cols .ra i.ok{background:color-mix(in srgb,var(--c) 45%,transparent)}
+.xa.fit .m-cols .pk .pc{color:rgba(255,255,255,.36)}
+.xa.fit .m-cols .pimg img{flex:1;min-height:0;width:100%;object-fit:contain;border-radius:10px;background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.11)}
+.xa.fit .m-cols .pnone{flex:1;display:grid;place-items:center;text-align:center;font-size:11.5px;color:rgba(255,255,255,.38);padding:10px}
+.xa.fit .m-cols .pmeta{font-size:10.5px;color:rgba(255,255,255,.38);padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.xa.fit .nv .rr s{flex:1}
+.xa.fit .nv .res{padding:6px}
+/* Empty and missing states */
+.xa.fit .ph{position:absolute;inset:0;padding:0 40px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;background:rgba(0,0,0,.15);font-size:12.5px}
+.xa.fit .ph b{font-size:17px;margin-bottom:4px}
+.xa.fit .ph>div{text-align:center;line-height:1.6}
+.xa.fit .ph code{font:11.5px var(--mono);color:rgba(255,255,255,.75);background:rgba(255,255,255,.07);border-radius:6px;padding:1px 6px}
+.xa.fit .ph .btn{margin-top:14px;height:32px;padding:0 14px;border-radius:10px;background:var(--c);color:#0b0d14;font-weight:600;font-size:12px;display:inline-flex;align-items:center;cursor:pointer}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="folder-l" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 8.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<symbol id="doc-l" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6z M14 3.5v4h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="term" viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M12 18h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ext" viewBox="0 0 24 24"><path d="M8 16 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5v-2a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.5 8.5V7a2.5 2.5 0 0 0-2.5-2.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z" fill="currentColor"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="srch" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15 15 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="xa pg tabbed rv1 fit" id="app">
+  <div class="main">
+    <div class="prow"><div class="prg" id="pl"></div><div class="prg" id="pr"></div></div>
+    <div class="panel on">
+      <div class="hdr">
+        <div class="tt">
+          <div class="dkr" id="dkr"><div class="dk" id="dk" title="Project size"><i><b>…</b><small></small></i></div><div class="dkp" id="dkp"></div></div>
+          <h3 id="pname">Folder</h3>
+        </div>
+        <label class="srch"><svg><use href="#srch"/></svg><input id="q" type="text" spellcheck="false" autocomplete="off" placeholder="Search"><kbd>⌘K</kbd></label>
+        <div class="acts" id="acts">
+          <div class="tl" data-pact="editor" title="Open the project in your editor"><svg><use href="#code"/></svg>Code</div>
+          <div class="split" id="spl">
+            <div class="b" data-pact="terminal" title="Open a terminal in the project"><svg><use href="#term"/></svg>Terminal</div>
+            <div class="b cl" id="cl" title="Claude sessions"><svg><use href="#spark"/></svg><span>Claude<svg><use href="#chev"/></svg></span></div>
+            <div class="hist" id="hist"></div>
+          </div>
+          <div class="tl" data-pact="finder" title="Show the project in Finder"><svg><use href="#folder-l"/></svg>Finder</div>
+          <div class="tl p" data-pact="start" id="start"><svg><use href="#play"/></svg>Start</div>
+        </div>
+      </div>
+      <div class="fa nv m-cols" id="fa" data-det="peek" tabindex="0">
+        <div class="wrap"><div class="body" id="body"></div><div class="res" id="res"></div></div>
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const I = id => `<svg><use href="#${id}"/></svg>`;
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+/* ═══ Bridge: Swift pushes with NB.push(topic, data); the page calls NB.call(cmd, args) → Promise ═══ */
+const NB = window.NB = {
+  state: {}, subs: {},
+  on(t, fn) { (this.subs[t] ||= []).push(fn); if (t in this.state) fn(this.state[t]); },
+  push(t, d) { this.state[t] = d; (this.subs[t] || []).forEach(fn => { try { fn(d); } catch (e) { console.error(t, e); } }); },
+  call(cmd, args = {}) {
+    const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nbf;
+    if (h) return h.postMessage({ cmd, args }).catch(e => { toast(String(e && e.message || e)); return null; });
+    return new Promise(r => setTimeout(() => r(Mock.call(cmd, args)), 30));
+  }
+};
+
+/* ═══ Formatting ═══ */
+const EXT = { jsx: '#7cc4ff', tsx: '#7cc4ff', ts: '#7cc4ff', js: '#f2d46b', mjs: '#f2d46b', cjs: '#f2d46b', css: '#c58cff', scss: '#c58cff', md: '#c9cfdf', txt: '#c9cfdf',
+  html: '#ffb454', htm: '#ffb454', json: '#7be0a5', sh: '#7be0a5', zsh: '#7be0a5', py: '#f2d46b', swift: '#ff9a6b', sql: '#ff9f8a', sqlite: '#ff9f8a', db: '#ff9f8a',
+  png: '#ff8fc0', jpg: '#ff8fc0', jpeg: '#ff8fc0', gif: '#ff8fc0', webp: '#ff8fc0', svg: '#ff8fc0', heic: '#ff8fc0', icns: '#ff8fc0', pdf: '#ff9f8a', yml: '#c9cfdf', yaml: '#c9cfdf', toml: '#c9cfdf' };
+const extOf = n => { const i = n.name.lastIndexOf('.'); return n.dir || i <= 0 ? '' : n.name.slice(i + 1).toLowerCase(); };
+const colr = n => n.dir ? 'var(--c)' : (EXT[extOf(n)] || '#c9cfdf');
+const ic = n => `<svg class="ic" style="color:${colr(n)}"><use href="#${n.dir ? 'folder-l' : 'doc-l'}"/></svg>`;
+const age = ms => {
+  if (!ms) return '';
+  const m = (Date.now() - ms) / 6e4;
+  if (m < 1) return 'now'; if (m < 60) return Math.floor(m) + 'm';
+  const h = m / 60; if (h < 24) return Math.floor(h) + 'h';
+  const d = h / 24; if (d < 14) return Math.floor(d) + 'd'; if (d < 60) return Math.floor(d / 7) + 'w'; if (d < 365) return Math.floor(d / 30) + 'mo';
+  return Math.floor(d / 365) + 'y';
+};
+const bytes = b => { b = +b || 0; if (b < 1e3) return b + ' B'; if (b < 1e6) return Math.round(b / 1e3) + ' KB'; if (b < 1e9) return (b / 1e6).toFixed(b < 1e7 ? 1 : 0) + ' MB'; return (b / 1e9).toFixed(b < 1e11 ? 1 : 0) + ' GB'; };
+/* Lighten a config colour so it reads on the dark glass (the design's tab colours are pastel). */
+const soften = (hex, k = .38) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#5aa9ff';
+  const v = parseInt(m[1], 16), ch = s => Math.round(((v >> s) & 255) + (255 - ((v >> s) & 255)) * k);
+  return '#' + [16, 8, 0].map(s => ch(s).toString(16).padStart(2, '0')).join('');
+};
+const GIT = { M: 'Modified', A: 'Added', U: 'Untracked', D: 'Deleted', C: 'Conflict' };
+const badge = n => n.git ? (n.git === 'C' ? '<span class="mb c">conflict</span>' : `<span class="mb ${n.git.toLowerCase()}" title="${GIT[n.git] || ''}">${n.git}</span>`) : '';
+const KW = /\b(import|export|default|function|const|let|var|return|from|if|else|for|while|class|def|async|await|func|struct|enum|self|true|false|nil|null|None|new|in|of|try|catch|guard|public|private|static)\b/;
+const hlc = l => esc(l).replace(new RegExp(String.raw`(\/\/.*$|^\s*#(?!!).*$)|('[^']*'|&quot;(?:(?!&quot;).)*&quot;|\x60[^\x60]*\x60)|` + KW.source, 'g'),
+  (m, c, t, k) => c ? `<span class="pc">${c}</span>` : t ? `<span class="ps">${t}</span>` : `<span class="pk2">${k}</span>`);
+
+/* ═══ State ═══ */
+const FULL = 2;              // columns shown in full; earlier ones fold into spines
+const P = { list: [], id: null, root: null, cache: new Map(), wait: new Map(), path: [], sel: null, grew: false, pv: null, pvFor: null, tok: 0, stor: null, sess: null, hits: [], hot: 0, q: '' };
+const proj = () => P.list.find(p => p.id === P.id);
+const cur = () => P.sel || P.path[P.path.length - 1] || null;
+const kidsOf = n => P.cache.get(n.path);
+
+let toastT;
+function toast(m) { if (!m) return; const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); }
+
+function load(path) {
+  if (P.cache.has(path)) return Promise.resolve(P.cache.get(path));
+  if (P.wait.has(path)) return P.wait.get(path);
+  const pr = NB.call('fs.list', { path }).then(r => {
+    const list = (r && r.entries) || [];
+    if (r && r.error) list.err = r.error;
+    P.cache.set(path, list); P.wait.delete(path); return list;
+  });
+  P.wait.set(path, pr); return pr;
+}
+
+/* ═══ Project tabs ═══ */
+function renderTabs() {
+  const half = Math.ceil(P.list.length / 2);
+  const tab = p => `<div class="it${p.id === P.id ? ' on' : ''}" data-pid="${esc(p.id)}" style="--rc:${soften(p.color)}" title="${esc(p.name)} · ${esc(p.shown || p.path)}"><span class="dot" style="--c:${soften(p.color)}"></span><span class="nm">${esc(p.name)}</span>${p.attention ? `<u title="${p.attention} uncommitted change${p.attention === 1 ? '' : 's'}">${p.attention}</u>` : ''}</div>`;
+  $('#pl').innerHTML = P.list.slice(0, half).map(tab).join('');
+  $('#pr').innerHTML = P.list.slice(half).map(tab).join('');
+}
+
+function setProject(id, keep) {
+  const p = P.list.find(x => x.id === id); if (!p) return;
+  const same = keep && P.id === id && P.root && P.root.path === p.path;
+  P.id = id;
+  document.documentElement.style.setProperty('--c', soften(p.color));
+  $('#app').style.setProperty('--c', soften(p.color));
+  renderTabs();
+  $('#pname').textContent = p.name; $('#pname').title = p.shown || p.path;
+  $('#q').placeholder = `Search ${p.name}`; $('#q').disabled = !p.exists;
+  $('#acts').classList.toggle('off', !p.exists);
+  $('#start').title = p.startup ? `Run: ${p.startup}` : 'Set a startup command for this project in config.json';
+  clearSearch();
+  const oldPath = same ? P.path.map(n => n.path) : [], oldSel = same && P.sel ? P.sel.path : null;
+  P.root = { name: p.name, path: p.path, dir: true, isRoot: true };
+  P.cache.clear(); P.wait.clear(); P.path = []; P.sel = null; P.grew = false; P.pv = null; P.pvFor = null;
+  P.stor = null; P.sess = null; renderRing(); renderHist();
+  if (!p.exists) return renderMissing(p);
+  render();
+  load(p.path).then(async () => {
+    if (P.id !== id) return;
+    // Coming back to the same project: walk back to where you were, if it still exists.
+    for (const dp of oldPath) { const parent = P.path.length ? P.path[P.path.length - 1] : P.root, n = ((await load(parent.path)) || []).find(k => k.path === dp); if (!n || P.id !== id) break; P.path.push(n); }
+    if (oldSel) { const parent = P.path.length ? P.path[P.path.length - 1] : P.root, n = ((await load(parent.path)) || []).find(k => k.path === oldSel); if (n) P.sel = n; }
+    if (P.path.length) await load(P.path[P.path.length - 1].path);
+    if (P.id !== id) return;
+    render(); preview();
+  });
+  NB.call('project.storage', { path: p.path }).then(s => { if (P.id === id) { P.stor = s; renderRing(); } });
+  NB.call('sessions.list', { path: p.path, limit: 4 }).then(s => { if (P.id === id) { P.sess = s || []; renderHist(); } });
+}
+
+/* ═══ Storage ring ═══ */
+const RING = ['#8a4fd8', '#3f7fe0', '#d9822b', '#7a84a8'];
+function renderRing() {
+  const s = P.stor, dk = $('#dk');
+  if (!s || !s.total) {
+    dk.style.background = 'conic-gradient(rgba(255,255,255,.14) 0 100%)';
+    dk.querySelector('b').textContent = s ? '0' : (proj() && !proj().exists ? '–' : '…'); dk.querySelector('small').textContent = s ? 'KB' : '';
+    $('#dkp').innerHTML = `<div class="dh">Project size<em>${s ? 'empty' : 'measuring…'}</em></div>`; return;
+  }
+  const top = s.items.slice(0, 3), rest = s.items.slice(3).reduce((a, b) => a + (+b.bytes || 0), 0);
+  const segs = top.map((it, i) => ({ name: it.name, path: it.path, dir: it.dir, bytes: +it.bytes || 0, c: RING[i] }));
+  if (rest > 0) segs.push({ name: 'Other', bytes: rest, c: RING[3], other: true });
+  const gap = segs.length > 1 ? 1.4 : 0; let at = 0; const parts = [];
+  segs.forEach(g => { const w = g.bytes / s.total * 100; if (w <= 0) return; const a = at, b = Math.max(a, at + w - gap); parts.push(`${g.c} ${a.toFixed(2)}% ${b.toFixed(2)}%`, `transparent ${b.toFixed(2)}% ${(at + w).toFixed(2)}%`); at += w; });
+  dk.style.background = `conic-gradient(${parts.join(',')})`;
+  const [num, unit] = bytes(s.total).split(' ');
+  dk.querySelector('b').textContent = num; dk.querySelector('small').textContent = unit;
+  $('#dkp').innerHTML = `<div class="dh">Project size<em>${bytes(s.total)}</em></div>` + segs.map(g => `<div class="dkl${g.other || !g.dir ? ' ro' : ''}" ${g.path && g.dir ? `data-path="${esc(g.path)}"` : ''} title="${esc(g.other ? `${s.items.length - 3} more items` : g.name)}"><span class="sq" style="background:${g.c}"></span><b>${esc(g.name)}</b><em>${bytes(g.bytes)}</em></div>`).join('');
+}
+
+/* ═══ Claude menu ═══ */
+function renderHist() {
+  const p = proj(), s = P.sess;
+  const rows = s === null ? '<div class="r none"><span>Looking for sessions…</span></div>'
+    : s.length ? s.slice(0, 3).map(x => `<div class="r" data-sid="${esc(x.id)}" title="${esc(x.title)}"><svg><use href="#term"/></svg><span>${esc(x.title)}</span><em>${age(x.mtime)}</em></div>`).join('')
+    : '<div class="r none"><span>No Claude sessions in this project yet</span></div>';
+  $('#hist').innerHTML = `<div class="r new hot" data-pact="claude-new"><svg><use href="#spark"/></svg><span>New session</span><em>⏎</em></div>
+    <div class="r" data-pact="claude-resume"><svg><use href="#clock"/></svg><span>Continue last</span><em>${s && s[0] ? age(s[0].mtime) : ''}</em></div><hr>
+    <div class="h">Recent in <span>${esc(p ? p.name : '')}</span></div>${rows}<hr>
+    <div class="r all" data-tab="Sessions"><span>All sessions…</span></div>`;
+}
+
+/* ═══ Columns ═══ */
+const RA = k => `<span class="ra">${k.dir ? `<i data-act="terminal" title="Terminal here">${I('term')}</i>` : ''}<i data-act="editor" title="Open in your editor">${I('code')}</i><i data-act="finder" title="Show in Finder">${I('folder-l')}</i><i data-act="copy" title="Copy path">${I('copy')}</i></span>`;
+function keep(c, e) { if (!e) return; const t = e.offsetTop, b = t + e.offsetHeight; if (t < c.scrollTop + 26) c.scrollTop = Math.max(0, t - 30); else if (b > c.scrollTop + c.clientHeight) c.scrollTop = b - c.clientHeight + 6; }
+function render() {
+  const body = $('#body'); if (!P.root) return;
+  const old = {}; body.querySelectorAll('.ncol').forEach(c => old[c.dataset.p] = c.scrollTop);
+  const cs = [P.root, ...P.path], nC = cs.length, first = Math.max(0, nC - FULL), c0 = cur();
+  let h = '<div class="strip">';
+  cs.forEach((cn, i) => {
+    if (i < first) { h += `<div class="spine" data-i="${i}" title="Back to ${esc(cn.name)}">${I('folder-l')}<span>${esc(cn.name)}</span></div>`; return; }
+    const kids = kidsOf(cn), chosen = i < P.path.length ? P.path[i] : P.sel;
+    h += `<div class="ncol${i === nC - 1 && P.grew ? ' new' : ''}" data-i="${i}" data-p="${esc(cn.path)}"><div class="ncap"><span class="cn">${esc(cn.name)}</span><em>${kids ? kids.length : ''}</em></div>`;
+    if (!kids) h += '<div class="ld">Loading…</div>';
+    else if (kids.err) h += `<div class="ld">${esc(kids.err)}</div>`;
+    else if (!kids.length) h += '<div class="ld">Empty folder</div>';
+    else kids.forEach((k, j) => {
+      const cls = chosen && k.path === chosen.path ? (c0 && k.path === c0.path ? ' sel' : ' trail') : '';
+      h += `<div class="cr rw${k.dir ? '' : ' f'}${cls}" data-i="${i}" data-j="${j}" title="${esc(k.name)}">${ic(k)}<b>${esc(k.name)}</b>${k.dir ? '' : `<span class="ag">${age(k.mtime)}</span>`}${RA(k)}<span class="rt">${badge(k)}${k.dir ? (k.changed ? `<i class="md" title="${k.changed} changed inside"></i>` : '') + I('chev').replace('<svg>', '<svg class="arr">') : ''}</span></div>`;
+    });
+    h += '</div>';
+  });
+  body.innerHTML = h + '</div>' + side();
+  P.grew = false;
+  body.querySelectorAll('.ncol').forEach(c => { c.scrollTop = old[c.dataset.p] || 0; keep(c, c.querySelector('.sel,.trail')); });
+}
+function side() {
+  const n = cur() || P.root;
+  let inner;
+  if (n.dir) {
+    const k = kidsOf(n);
+    inner = !k ? '<div class="pnone">Loading…</div>' : !k.length ? '<div class="pnone">Empty folder</div>'
+      : `<div class="pdir">${k.slice(0, 8).map(c => `<div>${ic(c)}<b>${esc(c.name)}</b></div>`).join('')}${k.length > 8 ? `<small>+${k.length - 8} more</small>` : ''}</div>`;
+  } else {
+    const pv = P.pvFor === n.path ? P.pv : null;
+    if (!pv) inner = '<div class="pnone">Loading…</div>';
+    else if (pv.kind === 'text') { const L = (pv.lines || []).slice(0, 40); while (L.length && !L[L.length - 1].trim()) L.pop(); inner = L.length ? `<pre>${L.map((l, i) => `<span class="ln">${i + 1}</span>${hlc(l.replace(/\t/g, '  ').slice(0, 160))}`).join('\n')}</pre>` : '<div class="pnone">Empty file</div>'; }
+    else if (pv.kind === 'image' && pv.thumb) inner = `<div class="pimg"><img src="${esc(pv.thumb)}" alt=""></div>`;
+    else if (pv.kind === 'missing') inner = '<div class="pnone">This file is gone</div>';
+    else inner = `<div class="pnone">No preview for this kind of file<br>${bytes(n.size)}</div>`;
+  }
+  const meta = n.dir ? '' : `<div class="pmeta">${[bytes(n.size), n.mtime ? (age(n.mtime) === 'now' ? 'edited just now' : 'edited ' + age(n.mtime) + ' ago') : '', n.git ? (GIT[n.git] || '').toLowerCase() : ''].filter(Boolean).join(' · ')}</div>`;
+  return `<div class="side pk"><div class="sh">Preview<em>${n.dir ? (n.isRoot ? 'project' : 'folder') : esc(extOf(n) || 'file')}</em></div>${inner}${meta}</div>`;
+}
+function paintSide() { const s = $('#body .side'); if (s) s.outerHTML = side(); }
+const preview = debounce(async () => {
+  const n = cur(), tok = ++P.tok;
+  if (!n) return paintSide();
+  if (n.dir) { await load(n.path); if (tok === P.tok) paintSide(); return; }
+  if (P.pvFor === n.path) return paintSide();
+  paintSide();
+  const pv = await NB.call('fs.preview', { path: n.path });
+  if (tok !== P.tok) return;
+  P.pv = pv; P.pvFor = n.path; paintSide();
+}, 60);
+function pick(ci, n) {
+  const b = P.path.length;
+  P.path = P.path.slice(0, ci);
+  if (n.dir) { P.path.push(n); P.sel = null; } else P.sel = n;
+  P.grew = P.path.length > b;
+  render(); preview();
+  if (n.dir && !kidsOf(n)) load(n.path).then(() => { if (cur() && cur().path === n.path) render(); });
+}
+async function reveal(t) {
+  const rel = t.path.slice(P.root.path.length + 1).split('/').filter(Boolean), id = P.id;
+  let parent = P.root; const path = []; let sel = null;
+  for (const name of rel) {
+    const n = ((await load(parent.path)) || []).find(k => k.name === name); if (!n) break;
+    if (n.dir) { path.push(n); parent = n; } else sel = n;
+  }
+  await load(parent.path);
+  if (P.id !== id) return;
+  P.path = path; P.sel = sel; P.grew = true; render(); preview(); $('#fa').focus({ preventScroll: true });
+}
+async function act(n, a, el) {
+  const r = await NB.call('fs.open', { path: n.path, target: a });
+  if (a === 'copy' && el) { el.classList.add('ok'); el.innerHTML = I('check'); setTimeout(() => { el.classList.remove('ok'); el.innerHTML = I('copy'); }, 1200); }
+  toast(r && r.message);
+}
+async function pact(target, sessionId) {
+  const p = proj(); if (!p) return;
+  closeMenus();
+  const r = await NB.call('project.open', { id: p.id, path: p.path, target, sessionId });
+  toast(r && r.message);
+}
+function renderMissing(p) {
+  $('#body').innerHTML = `<div class="ph"><b>Can't find this folder</b><div>“${esc(p.name)}” points at <code>${esc(p.shown || p.path)}</code>, which doesn't exist on this Mac.<br>Set its path in config.json, save, then reopen the notch.</div><span class="btn" data-cfg="1">Open config.json</span></div>`;
+}
+function renderEmpty() {
+  P.root = null; renderTabs(); $('#pname').textContent = 'Folder'; $('#q').disabled = true; $('#acts').classList.add('off');
+  $('#dk').style.background = 'conic-gradient(rgba(255,255,255,.14) 0 100%)'; $('#dk').querySelector('b').textContent = '–'; $('#dk').querySelector('small').textContent = '';
+  $('#body').innerHTML = '<div class="ph"><b>No projects yet</b><div>Add your project folders to “projects” in config.json, save, then reopen the notch.</div><span class="btn" data-cfg="1">Open config.json</span></div>';
+}
+
+/* ═══ Search ═══ */
+function clearSearch() { $('#q').value = ''; P.q = ''; P.hits = []; $('#fa').classList.remove('qs'); }
+const hl = (s, q) => { const i = s.toLowerCase().indexOf(q); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length)); };
+function paintHits() {
+  const q = P.q.toLowerCase(), root = P.root;
+  $('#res').innerHTML = P.hits.length ? `<div class="rh">${P.hits.length} match${P.hits.length > 1 ? 'es' : ''}</div>` + P.hits.map((n, i) => {
+    const where = n.path.slice(root.path.length + 1).split('/').slice(0, -1).join(' / ') || root.name;
+    return `<div class="rr${i === P.hot ? ' hot' : ''}" data-h="${i}" title="${esc(n.path)}">${ic(n)}<b>${hl(n.name, q)}</b><s>${esc(where)}</s><kbd>⏎</kbd></div>`;
+  }).join('') : `<div class="none">Nothing called “${esc(P.q)}” in ${esc(root.name)}</div>`;
+  const h = $('#res .rr.hot'); if (h) h.scrollIntoView({ block: 'nearest' });
+}
+const runSearch = debounce(async () => {
+  const q = $('#q').value.trim(); P.q = q;
+  $('#fa').classList.toggle('qs', !!q); if (!q || !P.root) return;
+  const res = await NB.call('fs.search', { root: P.root.path, query: q });
+  if (q !== P.q) return;
+  P.hits = res || []; P.hot = 0; paintHits();
+}, 120);
+function goHit(n) { clearSearch(); $('#q').blur(); reveal(n); }
+
+/* ═══ Menus ═══ */
+function closeMenus() { $$('.split.open,.dkr.open').forEach(x => x.classList.remove('open')); }
+
+/* ═══ Events ═══ */
+$('#pl').parentElement.addEventListener('click', e => { const t = e.target.closest('[data-pid]'); if (t && t.dataset.pid !== P.id) setProject(t.dataset.pid); });
+$('#cl').addEventListener('click', e => { e.stopPropagation(); const s = $('#spl'), was = s.classList.contains('open'); closeMenus(); if (!was) s.classList.add('open'); });
+$('#dk').addEventListener('click', e => { e.stopPropagation(); const r = $('#dkr'), was = r.classList.contains('open'); closeMenus(); if (!was) r.classList.add('open'); });
+$('#dkp').addEventListener('click', e => { e.stopPropagation(); const l = e.target.closest('[data-path]'); if (l) { closeMenus(); reveal({ path: l.dataset.path, dir: true }); } });
+$('#hist').addEventListener('click', e => {
+  e.stopPropagation();
+  const r = e.target.closest('.r'); if (!r || r.classList.contains('none')) return;
+  if (r.dataset.tab) { closeMenus(); NB.call('ui.tab', { name: r.dataset.tab }); return; }
+  if (r.dataset.sid) return pact('claude-resume', r.dataset.sid);
+  if (r.dataset.pact) pact(r.dataset.pact);
+});
+$('#acts').addEventListener('click', e => { const a = e.target.closest('[data-pact]'); if (a && !a.closest('#hist')) pact(a.dataset.pact); });
+document.addEventListener('click', e => { if (!e.target.closest('.hist,.dkp')) closeMenus(); const c = e.target.closest('[data-cfg]'); if (c) NB.call('config.open').then(r => toast(r && r.message)); });
+$('#body').addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if (a) { const r = a.closest('.cr'), cs = [P.root, ...P.path], n = kidsOf(cs[+r.dataset.i])[+r.dataset.j]; act(n, a.dataset.act, a); return; }
+  const s = e.target.closest('.spine');
+  if (s) { P.path = P.path.slice(0, +s.dataset.i); P.sel = null; render(); preview(); return; }
+  const r = e.target.closest('.cr');
+  if (r) { const cs = [P.root, ...P.path], n = kidsOf(cs[+r.dataset.i])[+r.dataset.j]; if (n) pick(+r.dataset.i, n); $('#fa').focus({ preventScroll: true }); }
+});
+$('#body').addEventListener('dblclick', e => { const r = e.target.closest('.cr.f'); if (r && !e.target.closest('[data-act]')) { const cs = [P.root, ...P.path]; act(kidsOf(cs[+r.dataset.i])[+r.dataset.j], 'editor'); } });
+$('#res').addEventListener('click', e => { const r = e.target.closest('.rr'); if (r) goHit(P.hits[+r.dataset.h]); });
+$('#q').addEventListener('input', runSearch);
+$('#q').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { clearSearch(); $('#q').blur(); $('#fa').focus({ preventScroll: true }); }
+  else if (e.key === 'Enter' && P.q && P.hits[P.hot]) goHit(P.hits[P.hot]);
+  else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && P.hits.length) { e.preventDefault(); P.hot = Math.max(0, Math.min(P.hits.length - 1, P.hot + (e.key === 'ArrowDown' ? 1 : -1))); paintHits(); }
+  else return;
+  e.stopPropagation();
+});
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!$('#q').disabled) { $('#q').focus(); $('#q').select(); } return; }
+  if (e.target.tagName === 'INPUT' || !P.root) return;
+  if (e.key === 'Escape') { closeMenus(); return; }
+  const c0 = cur(), cs = [P.root, ...P.path], ci = P.sel ? P.path.length : P.path.length - 1;
+  if (e.key === 'Enter') { if (c0) { e.preventDefault(); act(c0, 'editor'); } return; }
+  if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault();
+  if (!c0) { const k = kidsOf(P.root); if ((e.key === 'ArrowDown' || e.key === 'ArrowRight') && k && k[0]) pick(0, k[0]); return; }
+  const sibs = kidsOf(cs[ci]) || [], ix = sibs.findIndex(k => k.path === c0.path);
+  if (e.key === 'ArrowDown' && ix < sibs.length - 1) pick(ci, sibs[ix + 1]);
+  else if (e.key === 'ArrowUp' && ix > 0) pick(ci, sibs[ix - 1]);
+  else if (e.key === 'ArrowRight' && c0.dir) load(c0.path).then(k => { if (k && k.length && cur() === c0) pick(ci + 1, k[0]); });
+  else if (e.key === 'ArrowLeft' && ci > 0) pick(ci - 1, cs[ci]);
+});
+
+/* Swift pushes the project list whenever the Folder tab is shown: refresh what's on screen, keep where you were. */
+NB.on('projects', list => {
+  P.list = list || [];
+  if (!P.list.length) return renderEmpty();
+  const keepId = P.list.some(p => p.id === P.id) ? P.id : P.list[0].id;
+  const was = P.root && P.root.path, now = P.list.find(p => p.id === keepId);
+  if (keepId === P.id && was === now.path && now.exists && P._seen === JSON.stringify(P.list.map(p => [p.id, p.path, p.exists]))) {
+    renderTabs();                                   // attention counts changed only
+    if (Date.now() - (P._at || 0) > 1500) { P._at = Date.now(); setProject(keepId, true); }
+    return;
+  }
+  P._seen = JSON.stringify(P.list.map(p => [p.id, p.path, p.exists])); P._at = Date.now();
+  setProject(keepId, true);
+});
+NB.call('ui.ready').then(r => {
+  if (!r) return;
+  if (r.notch) document.documentElement.style.setProperty('--nw', r.notch + 'px');
+  if (r.projects && !NB.state.projects) NB.push('projects', r.projects);
+});
+
+/* ═══ Sample data (browser only). Taken from the design's own mock; every name here is a placeholder. ═══ */
+const Mock = (() => {
+  const SRC = {
+    Meridian: `Meridian-Primary/ ; 12d
+  src/
+    lab/
+      GeoDesign.jsx ; 12d ; 41 KB ; M
+      Workshop.jsx ; 12d ; 28 KB ; M
+      WinnersSide.jsx ; 12d ; 19 KB ; M
+      DesignLab.jsx ; 12d ; 33 KB ; M
+      BlockBoxes.jsx ; 3w ; 9 KB
+      SnapMath.js ; 3w ; 4 KB
+    components/
+      Canvas.jsx ; 5w ; 22 KB
+      Inspector.jsx ; 5w ; 17 KB
+      LayerTree.jsx ; 5w ; 12 KB
+      Toolbar.jsx ; 6w ; 6 KB
+    server/
+      routes.js ; 2w ; 14 KB
+      db.js ; 2w ; 5 KB
+    App.jsx ; 12d ; 11 KB ; M
+    main.jsx ; 2mo ; 1 KB
+    index.css ; 5w ; 7 KB
+  db/
+    dev.sqlite ; 2w ; 3.1 MB
+    schema.sql ; 2mo ; 4 KB
+  package.json ; 3w ; 2 KB
+UI-Design-Editable/ ; 12d
+  src/
+    App.jsx ; 12d ; 9 KB
+  package.json ; 5w ; 2 KB
+UI-Design-Overlap/ ; 2mo
+  notes.md ; 2mo ; 3 KB
+design/ ; 2w
+  home.png ; 2w ; 340 KB
+CLAUDE.md ; 12d ; 6 KB
+README.md ; 3w ; 4 KB`,
+    Stream: `f1-ui/ ; 13h
+  design-lab.html ; 13h ; 64 KB ; M
+  identity.js ; 13h ; 18 KB
+src/
+  App.jsx ; 3d ; 14 KB
+  App.sync-conflict.jsx ; 3d ; 14 KB ; C
+package.json ; 1w ; 2 KB
+server.js ; 3d ; 18 KB ; M`
+  };
+  const unit = { h: 36e5, d: 864e5, w: 6048e5, mo: 2592e6 }, sz = { KB: 1e3, MB: 1e6, GB: 1e9 };
+  const FS = {}, SIZE = { 'Meridian-Primary': 840e6, 'UI-Design-Editable': 6.3e9, 'UI-Design-Overlap': 379e6, design: 1.4e9 };
+  for (const [root, txt] of Object.entries(SRC)) {
+    const base = '/mock/' + root; FS[base] = []; const stack = [base];
+    txt.split('\n').forEach(l => {
+      const ind = l.search(/\S/) / 2, [nm0, a = '', s = '', fl = ''] = l.trim().split(';').map(x => x.trim());
+      const dir = nm0.endsWith('/'), name = dir ? nm0.slice(0, -1) : nm0, path = stack[ind] + '/' + name;
+      const m = /^(\d+)(h|d|w|mo)$/.exec(a), sm = /^([\d.]+)\s*(KB|MB|GB)$/.exec(s);
+      FS[stack[ind]].push({ name, path, dir, size: sm ? +sm[1] * sz[sm[2]] : 0, mtime: m ? Date.now() - m[1] * unit[m[2]] : 0, git: fl || null, changed: 0 });
+      if (dir) { FS[path] = []; stack[ind + 1] = path; stack.length = ind + 2; }
+    });
+  }
+  for (const [p, list] of Object.entries(FS)) list.sort((a, b) => (b.dir - a.dir) || a.name.localeCompare(b.name));
+  for (const p of Object.keys(FS)) FS[p].forEach(e => { if (e.dir) e.changed = Object.values(FS).flat().filter(x => x.git && x.path.startsWith(e.path + '/')).length; });
+  const all = () => Object.values(FS).flat();
+  const snip = n => { const x = n.name.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9_]/g, ''), e = n.name.split('.').pop();
+    return ({ jsx: ["import {useState} from 'react'", "import {Toolbar} from './Toolbar'", '', 'export default function ' + x + '() {', '  const [sel, setSel] = useState(null)', '', '  return (', '    <div className="' + x.toLowerCase() + '">', '      <Toolbar sel={sel} />', '    </div>', '  )', '}'],
+      js: ['// ' + x, 'const state = {ready: false}', '', 'export function init(opts) {', '  state.ready = true', '  return opts', '}'],
+      css: ['.' + x.toLowerCase() + ' {', '  display: grid;', '  gap: 8px;', '}'], md: ['# ' + x, '', 'Working notes for this', 'project.', '', '- next: wire the toolbar'],
+      json: ['{', '  "name": "' + x.toLowerCase() + '",', '  "version": "0.1.0",', '  "private": true', '}'], html: ['<!doctype html>', '<html lang="en">', '<head>', '  <title>' + x + '</title>', '</head>'] })[e] || null; };
+  const projects = [
+    { id: 'meridian', name: 'Meridian', path: '/mock/Meridian', shown: '~/Code/meridian', color: '#5aa9ff', attention: 0, exists: true, startup: 'npm run dev' },
+    { id: 'instabot', name: 'Insta Bot', path: '/mock/insta-bot', shown: '~/Code/insta-bot', color: '#ff6fa8', attention: 0, exists: false },
+    { id: 'jobs', name: 'Jobs', path: '/mock/jobs', shown: '~/Code/jobs', color: '#7be0a5', attention: 0, exists: false },
+    { id: 'stream', name: 'Stream', path: '/mock/Stream', shown: '~/Code/stream', color: '#ffb454', attention: 2, exists: true }];
+  return { call(cmd, a) {
+    switch (cmd) {
+      case 'ui.ready': return { notch: 186, projects };
+      case 'fs.list': return FS[a.path] ? { path: a.path, entries: FS[a.path] } : { path: a.path, entries: [], error: "Can't read " + a.path.split('/').pop() };
+      case 'fs.preview': { const n = all().find(x => x.path === a.path); if (!n) return { kind: 'missing' };
+        if (/\.png$/.test(n.name)) return { kind: 'image', thumb: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="#5aa9ff"/><stop offset="1" stop-color="#ff8a4c"/></linearGradient></defs><rect width="160" height="120" fill="url(#g)"/></svg>') };
+        const L = snip(n); return L ? { kind: 'text', lines: L } : { kind: 'binary' }; }
+      case 'fs.search': { const q = a.query.toLowerCase(); return all().filter(x => x.path.startsWith(a.root + '/') && x.name.toLowerCase().includes(q)).sort((x, y) => (y.name.toLowerCase().startsWith(q) - x.name.toLowerCase().startsWith(q)) || (x.dir - y.dir)).slice(0, 20); }
+      case 'project.storage': { const items = (FS[a.path] || []).map(e => ({ name: e.name, path: e.path, dir: e.dir, bytes: SIZE[e.name] || e.size || 4e3 })).sort((x, y) => y.bytes - x.bytes); return { total: items.reduce((t, x) => t + x.bytes, 0), items }; }
+      case 'sessions.list': return a.path === '/mock/Meridian' ? [['Fix block snapping in GeoDesign', 12], ['Design lab: winners side layout', 13], ['Seed dev DB script', 14], ['Workshop panel refactor', 21]].map(([title, d], i) => ({ id: 's' + i, title, messages: 40, mtime: Date.now() - d * 864e5 })) : [];
+      case 'project.open': return { message: { editor: 'Opened in your editor', terminal: 'Terminal opened', finder: 'Showing in Finder', start: 'Started: npm run dev', 'claude-new': 'New Claude session in Terminal', 'claude-resume': 'Resuming in Terminal' }[a.target] };
+      case 'fs.open': return { message: { editor: 'Opened ' + a.path.split('/').pop() + ' in your editor', finder: 'Showing in Finder', copy: 'Copied path', terminal: 'Terminal opened' }[a.target] };
+      case 'config.open': return { message: 'Opened config.json' };
+      default: return true;
+    }
+  } };
+})();
+</script>
+</body>
+</html>

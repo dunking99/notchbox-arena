@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quadrant Box</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; font: 14px/1.4 -apple-system, "SF Pro Text", system-ui, sans-serif; background: #15151a; color: #eee; padding: 24px; display: flex; justify-content: center; align-items: center; }
+
+  /* Wallpaper & notch glass container */
+  .desk { position: relative; width: 880px; padding: 40px; border-radius: 16px; overflow: hidden;
+          background: radial-gradient(circle at 20% 20%, #ff9a76 0, transparent 45%), radial-gradient(circle at 80% 70%, #4a49d6 0, transparent 50%), #2b2b3a; }
+  .notch { width: 186px; height: 32px; margin: 0 auto; background: #000; border-radius: 0 0 14px 14px; }
+  .box { position: relative; width: 800px; height: 172px; border-radius: 0 0 22px 22px; overflow: hidden;
+         background: rgba(255,255,255,.18); backdrop-filter: blur(30px) saturate(1.6); box-shadow: 0 0 0 .5px rgba(255,255,255,.4), 0 20px 50px rgba(0,0,0,.35); }
+  .box.dark { background: rgba(20,20,24,.55); }
+
+  /* Theme variables */
+  body.v5 { --card:rgba(255,255,255,.52); --card-edge:rgba(255,255,255,.5); --track:rgba(0,0,0,.08); }
+  body.v6 { --card:rgba(255,255,255,.14); --card-edge:rgba(255,255,255,.12); --track:rgba(255,255,255,.15); }
+
+  /* Lab Grid Container */
+  .hm { position: relative; inset: 0; height: 171px; padding: 12px; display: flex; gap: 16px; }
+
+  /* The Card */
+  .card { 
+    position: relative; 
+    width: 378.66px; 
+    height: 91.76px; 
+    background: var(--card); 
+    border-radius: 14px; 
+    box-shadow: 0 0 0 .5px var(--card-edge); 
+    overflow: hidden; 
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  /* Quadrant Container */
+  .quad {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+    padding: 10px; /* Original padding restored */
+  }
+
+  /* SVG Ring Styles */
+  .ring-wrap {
+    position: relative;
+    width: 75%; /* Original size restored */
+    height: 75%; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .ring-wrap svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* Starts at 12 o'clock, scaleX(-1) makes it go anti-clockwise */
+    transform: rotate(-90deg) scaleX(-1); 
+  }
+
+  .ring-wrap .track {
+    fill: none;
+    stroke-width: 3; /* Original thickness restored */
+    stroke: var(--track);
+  }
+
+  .ring-wrap .progress {
+    fill: none;
+    stroke: #30d158; /* Apple Green */
+    stroke-width: 3; /* Original thickness restored */
+    stroke-linecap: round;
+    stroke-dasharray: 100; /* Circumference */
+  }
+
+  .ring-wrap img {
+    width: 55%; /* Original icon size restored */
+    height: 55%;
+    object-fit: contain;
+    filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.15));
+    z-index: 2;
+  }
+
+  /* The Red Lines */
+  .red-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0.5px;
+    background-color: #ff3b30;
+    z-index: 10;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body class="v5">
+
+<div class="desk" id="desk">
+  <div class="notch"></div>
+  <div class="box" id="box">
+    <div class="hm">
+      
+      <div class="card">
+        
+        <!-- Mac: 45% (Offset: 55) -->
+        <div class="quad">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155"></circle>
+              <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dashoffset="55"></circle>
+            </svg>
+            <img src="MacBookAir2_Normal@2x 2.png" alt="Mac">
+          </div>
+        </div>
+
+        <!-- iPhone: 15% (Offset: 85, Red) -->
+        <div class="quad">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155"></circle>
+              <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dashoffset="85" style="stroke: #ff453a;"></circle>
+            </svg>
+            <img src="iPhone16Pro_Normal@2x 2.png" alt="iPhone">
+          </div>
+        </div>
+
+        <!-- AirPods Case: 90% (Offset: 10) -->
+        <div class="quad">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155"></circle>
+              <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dashoffset="10"></circle>
+            </svg>
+            <img src="B788_ProxCard_case-closed-charged_Normal@2x.png" alt="AirPods Case">
+          </div>
+        </div>
+
+        <!-- AirPods: 60% (Offset: 40) -->
+        <div class="quad">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155"></circle>
+              <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dashoffset="40"></circle>
+            </svg>
+            <img src="ZZZZPackedAsset-2.0_Normal@2x.png" alt="AirPods">
+          </div>
+        </div>
+
+        <!-- Thin Vertical Red Lines at the borders -->
+        <div class="red-line" style="left: 25%;"></div>
+        <div class="red-line" style="left: 50%;"></div>
+        <div class="red-line" style="left: 75%;"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Toggle dark mode by pressing 'd'
+  addEventListener('keydown', (e) => {
+    if (e.key === 'd') {
+      document.body.classList.toggle('v6');
+      document.getElementById('box').classList.toggle('dark');
+    }
+  });
+</script>
+</body>
+</html>

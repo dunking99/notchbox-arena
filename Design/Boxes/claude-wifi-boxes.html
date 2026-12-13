@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Claude usage + Wi-Fi/VPN · new box designs</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#10141c;color:#e8eaed;font:13px/1.35 -apple-system,"SF Pro Text",system-ui,sans-serif;padding:32px 44px 56px;width:1060px;-webkit-font-smoothing:antialiased}
+h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.lead{color:#a9b2c0;max-width:760px;margin:6px 0 4px}
+.demo{display:inline-block;margin-top:6px;font-size:11px;color:#c9d1dd;border:1px solid #3a4352;border-radius:999px;padding:2px 9px}
+h2{font-size:16px;font-weight:650;margin:38px 0 3px}
+h3{font-size:13px;font-weight:650;margin:22px 0 2px}
+.d{color:#a9b2c0;font-size:12px;max-width:780px;margin-bottom:12px}
+.d b{color:#e8eaed;font-weight:600}
+.tag{display:inline-block;font-size:11px;font-weight:600;color:#10141c;background:#9fe0b5;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.pair{display:flex;gap:22px;align-items:flex-start}
+.stage{padding:14px;border-radius:18px;position:relative}
+.stage .cap{position:absolute;left:16px;bottom:-18px;font-size:11px;color:#8a95a8;white-space:nowrap}
+.light{background:linear-gradient(160deg,#cdd8ea,#e4e9f3 60%,#d8dfec)}
+.dark{background:linear-gradient(160deg,#171c28,#222a3b 60%,#1a2030)}
+.states{display:flex;gap:22px;flex-wrap:wrap;margin-top:34px}
+.states .stage{padding:14px}
+.lab{font-size:11px;color:#8a95a8;margin:0 0 6px}
+
+/* ---- theme variables, copied from Sources/HomeHTML.swift ---- */
+.v5{--card:rgba(255,255,255,.52);--ink:rgba(15,25,35,.92);--mut:rgba(15,25,35,.58);--track:rgba(15,25,35,.16);--card-edge:rgba(255,255,255,.5);--hair:rgba(15,25,35,.12);--cl:#c2491d;--ok:#1a8f3c;--wn:#b85c00;--bad:#d32f2f;--nord:#2f6bff;--pill:rgba(15,25,35,.1)}
+.v6{--card:rgba(255,255,255,.14);--ink:#fff;--mut:rgba(255,255,255,.62);--track:rgba(255,255,255,.22);--card-edge:rgba(255,255,255,.12);--hair:rgba(255,255,255,.14);--cl:#ff9d78;--ok:#30d158;--wn:#ffb340;--bad:#ff6961;--nord:#6f9bff;--pill:rgba(255,255,255,.18)}
+
+/* ---- card, same recipe as the live Home ---- */
+.card{position:relative;background:var(--card);border-radius:14px;box-shadow:0 0 0 .5px var(--card-edge);overflow:hidden;color:var(--ink);font-variant-numeric:tabular-nums;padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between}
+.card *{min-width:0}
+.cl-card{width:379px;height:119px}.net-card{width:379px;height:92px}
+.lb{display:flex;align-items:center;gap:5px;height:13px;font-size:11px;font-weight:500;line-height:13px;color:var(--mut);white-space:nowrap}
+.lb svg{width:12px;height:12px;flex:none}
+.sm{font-size:11px;font-weight:500;line-height:13px;color:var(--mut);white-space:nowrap}
+.nm{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:24px;white-space:nowrap}
+.nm small{font-size:11px;font-weight:500;letter-spacing:0;color:var(--mut);margin-left:2px}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hi{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}.dot.off{background:var(--bad)}
+.pill{display:inline-flex;align-items:center;height:18px;padding:0 9px;border-radius:9px;background:var(--pill);color:var(--ink);font-size:11px;font-weight:600;line-height:18px;white-space:nowrap}
+.pill.run{opacity:.55}
+.tr{position:relative;height:4px;border-radius:2px;background:var(--track)}
+.tr i{display:block;height:100%;border-radius:2px;background:var(--c,var(--ink))}
+.tr b{position:absolute;top:-2px;bottom:-2px;width:1.5px;margin-left:-.75px;background:var(--mut);opacity:.75}
+.ar{display:inline-flex;width:10px;height:10px}.ar svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ar.up svg{transform:rotate(180deg)}
+
+/* ---- ring, same grammar as the device rings ---- */
+.rg{position:relative;flex:none}
+.rg>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.rg circle{fill:none;stroke-linecap:round}
+.rg .tk{stroke:var(--track)}
+.rg .tk.dash{stroke-dasharray:1.2 3.1;stroke-linecap:butt}
+.rg .pg{transition:stroke-dasharray .7s cubic-bezier(.22,1,.36,1)}
+.rg .tick{stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;opacity:.85}
+.rg .gc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.rg .big{font-size:19px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.rg .big small{font-size:11px;font-weight:500;color:var(--mut);letter-spacing:0;margin-left:1px}
+
+/* ===== CLAUDE A · twin rings ===== */
+.ca .units{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.ca .u{display:flex;align-items:center;gap:10px}
+.ca .u .t{display:flex;flex-direction:column;gap:2px}
+.ca .u .k{font-size:13px;font-weight:600;letter-spacing:-.01em;line-height:16px}
+.ca .u .w{color:var(--wn)}
+/* ===== CLAUDE B · timelines ===== */
+.cb{gap:7px;justify-content:flex-start}
+.cb .rw{display:grid;grid-template-columns:46px 1fr;column-gap:12px;align-items:center}
+.cb .rw .nm{grid-row:1 / 3;font-size:22px}
+.cb .rw .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.cb .rw .top .k{font-size:12px;font-weight:600;color:var(--ink)}
+.cb .rws{display:flex;flex-direction:column;gap:9px;margin-top:auto}
+
+/* ===== NET A · status rings ===== */
+.na{padding:0 12px;justify-content:center}
+.na .g{display:grid;grid-template-columns:1fr .5px 1fr;gap:12px;align-items:center}
+.na .h{display:flex;align-items:center;gap:9px}
+.na .vh{width:.5px;align-self:stretch;margin:10px 0;background:var(--hair)}
+.na .st{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.na .st{min-width:0;flex:1}.na .st .l1{font-size:13px;font-weight:600;letter-spacing:-.01em;line-height:15px;max-width:100%;display:flex;align-items:center;gap:3px;white-space:nowrap}.na .st .l1 .ell{min-width:0}
+.na .st .l2{display:flex;align-items:center;gap:5px;max-width:100%}
+.na .spd{display:flex;align-items:center;gap:3px;font-size:14px;font-weight:600;letter-spacing:-.02em;line-height:17px;white-space:nowrap}
+.na .spd small{font-size:11px;font-weight:500;color:var(--mut);letter-spacing:0;margin-left:1px}
+.na .spd .gap{width:6px}
+/* ===== NET B · typographic ===== */
+.nb{padding:10px 14px}
+.nb .g{display:grid;grid-template-columns:1.1fr .5px .9fr;gap:14px;flex:1;align-items:stretch}
+.nb .vh{background:var(--hair)}
+.nb .h{display:flex;flex-direction:column;justify-content:space-between}
+.nb .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nb .spd{display:flex;align-items:baseline;gap:4px;font-size:22px;font-weight:600;letter-spacing:-.03em;line-height:26px;white-space:nowrap}
+.nb .spd small{font-size:11px;font-weight:500;color:var(--mut);letter-spacing:0}
+.nb .spd .a{display:inline-flex;align-self:center;margin-right:-1px}
+.nb .ctry{font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:24px;display:flex;align-items:center;gap:4px;white-space:nowrap}.nb .ctry .ell{min-width:0}
+.nb .ctry .hi{width:12px;height:12px;color:var(--mut)}
+</style></head><body>
+
+<h1>Claude usage and Wi-Fi / VPN · new box designs</h1>
+<p class="lead">Both cards drawn at the exact size they fill on the Home panel (Claude <b>379 × 119</b>, Wi-Fi / VPN <b>379 × 92</b>) with the live card recipe and both theme palettes from <code>Sources/HomeHTML.swift</code>. Each design is shown in the frosted light theme and the dark glass theme.</p>
+<span class="demo">Demo data. Numbers are for layout only.</span>
+
+<h2>Claude usage</h2>
+<p class="d">What it must say in a second: how full each window is, and whether that is faster than the clock. The data is 5-hour %, weekly %, how far through each window we are, and when it resets.</p>
+
+<h3>A · Twin rings <span class="tag">recommended</span></h3>
+<p class="d">One ring per metric, the same grammar as the device rings. The <b>tick</b> on each ring is where the clock is in that window, so a fill that has passed the tick means you are burning faster than time. Only a derived "Ahead of pace" line is added; nothing is invented.</p>
+<div class="pair" id="caMain"></div>
+<div class="states" id="caStates"></div>
+
+<h3>B · Timelines</h3>
+<p class="d">A quieter evolution of today's card: each window is a row with a large number and a pace-ticked line, stacked instead of side by side so the numbers can be bigger and line up on one edge.</p>
+<div class="pair" id="cbMain"></div>
+
+<h2>Wi-Fi and VPN</h2>
+<p class="d">Two halves with the same anatomy: a ring, a name, a live value and one action. The ring is the status (green connected, red not), so the words can stay small.</p>
+
+<h3>A · Status rings <span class="tag">recommended</span></h3>
+<p class="d">Wi-Fi and VPN each get a ring with their glyph inside, matching the device rings beside them. Each half then reads: name, value, action. "Test" and "Connect" keep the same place in both halves.</p>
+<div class="pair" id="naMain"></div>
+<div class="states" id="naStates"></div>
+
+<h3>B · Typographic</h3>
+<p class="d">No rings. The speed and the country are the large type, labels and buttons shrink to the edges. Closest to today, with the hierarchy cleaned up.</p>
+<div class="pair" id="nbMain"></div>
+
+<script>
+const AST='<svg class="hi" viewBox="0 0 24 24" style="stroke-width:2.4;color:var(--cl)"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>';
+const WIFI=(c)=>`<svg class="hi" viewBox="0 0 24 24" style="${c||''}"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"/><circle cx="12" cy="19.6" r=".9" fill="currentColor"/></svg>`;
+const SHIELD=(on)=>`<svg class="hi" viewBox="0 0 24 24"><path d="M12 2.8l7.6 2.9v5.9c0 4.7-3.2 8.2-7.6 9.7-4.4-1.5-7.6-5-7.6-9.7V5.7z"/>${on?'<path d="M8.6 12.2l2.5 2.5 4.4-4.9"/>':'<path d="M9 9.5l6 6M15 9.5l-6 6"/>'}</svg>`;
+const ARR=up=>`<span class="ar${up?' up':''}"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"/></svg></span>`;
+const CHEV='<svg class="hi" viewBox="0 0 24 24" style="width:10px;height:10px;stroke-width:2.6;color:var(--mut)"><path d="M6 9l6 6 6-6"/></svg>';
+
+/* ring: pct fill, el = elapsed fraction of the window (adds the pace tick) */
+function ring(size,pct,col,{el,centre,dash,sw=3.4}={}){
+  const R=15.9155;let tick='';
+  if(el!=null){const a=el*2*Math.PI,x=(r)=>(18+r*Math.cos(a)).toFixed(2),y=(r)=>(18+r*Math.sin(a)).toFixed(2);
+    tick=`<line class="tick" x1="${x(12.9)}" y1="${y(12.9)}" x2="${x(18.7)}" y2="${y(18.7)}"/>`;}
+  return `<div class="rg" style="width:${size}px;height:${size}px"><svg viewBox="0 0 36 36"><circle class="tk${dash?' dash':''}" cx="18" cy="18" r="${R}" style="stroke-width:${sw}"/>${pct>0?`<circle class="pg" cx="18" cy="18" r="${R}" style="stroke:${col};stroke-width:${sw}" stroke-dasharray="${Math.min(100,pct)} 100"/>`:''}${tick}</svg><span class="gc">${centre||''}</span></div>`;
+}
+const col=p=>p>=85?'var(--bad)':'var(--cl)';
+const RST='<svg class="hi" viewBox="0 0 24 24" style="width:10px;height:10px;stroke-width:2.4;margin-right:3px;vertical-align:-1px"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/></svg>';
+
+/* ---- Claude A ---- */
+function claudeA(s){
+  const unit=(k,m)=>{
+    if(s.err&&m.na) return `<div class="u">${ring(70,0,'',{dash:true,centre:'<span class="big" style="color:var(--mut)">&ndash;</span>'})}<div class="t"><span class="k" style="color:var(--mut)">${k}</span><span class="sm">&nbsp;</span></div></div>`;
+    if(s.err) return `<div class="u">${ring(70,0,'',{dash:true,centre:'<span class="big" style="color:var(--mut)">&ndash;</span>'})}<div class="t"><span class="k">${k}</span><span class="sm">Usage unavailable</span></div></div>`;
+    const ahead=m.pct>m.el*100+8;
+    return `<div class="u">${ring(70,m.pct,col(m.pct),{el:m.el,centre:`<span class="big">${m.pct}<small>%</small></span>`})}<div class="t"><span class="k">${k}</span><span class="sm" title="Resets">${RST}${m.reset}</span>${ahead?'<span class="sm w">Ahead of pace</span>':''}</div></div>`;
+  };
+  return `<div class="card cl-card ca"><div class="lb">${AST}<span>Claude</span></div><div class="units">${unit('5-hour',s.a)}${unit('Weekly',Object.assign({na:1},s.b))}</div></div>`;
+}
+/* ---- Claude B ---- */
+function claudeB(s){
+  const rw=(k,m)=>`<div class="rw"><div class="nm">${m.pct}<small>%</small></div><div><div class="top"><span class="k">${k}</span><span class="sm">Resets ${m.reset}</span></div><div class="tr" style="--c:${col(m.pct)}"><i style="width:${m.pct}%"></i><b style="left:${m.el*100}%"></b></div></div></div>`;
+  return `<div class="card cl-card cb"><div class="lb">${AST}<span>Claude</span></div><div class="rws">${rw('5-hour',s.a)}${rw('Weekly',s.b)}</div></div>`;
+}
+/* ---- Net A ---- */
+function netA(s){
+  const wifiRing=ring(40,100,'var(--ok)',{sw:3.4,centre:WIFI('width:15px;height:15px')});
+  const vpnRing=ring(40,100,s.on?'var(--ok)':'var(--bad)',{sw:3.4,centre:SHIELD(s.on).replace('class="hi"','class="hi" style="width:15px;height:15px"')});
+  const spd=`<div class="spd">${'<span style="color:var(--nord);display:inline-flex">'+ARR(0)+'</span>'}<span>${s.d}</span><span class="gap"></span><span style="color:var(--ok);display:inline-flex">${ARR(1)}</span><span>${s.u}</span><small>Mb/s</small></div>`;
+  return `<div class="card net-card na"><div class="g">
+    <div class="h">${wifiRing}<div class="st"><span class="l1"><span class="ell">${s.ssid}</span></span>${spd}<span class="pill${s.testing?' run':''}">${s.testing?'Testing':'Test'}</span></div></div>
+    <span class="vh"></span>
+    <div class="h">${vpnRing}<div class="st"><span class="l1"><span class="ell">${s.country}</span>${CHEV}</span><span class="l2"><span class="dot${s.on?'':' off'}"></span><span class="sm ell">${s.on?'Secured · '+s.city:'Not secured'}</span></span><span class="pill${s.busy?' run':''}">${s.busy?'Connecting':s.on?'Disconnect':'Connect'}</span></div></div>
+  </div></div>`;
+}
+/* ---- Net B ---- */
+function netB(s){
+  return `<div class="card net-card nb"><div class="g">
+    <div class="h"><div class="row"><div class="lb">${WIFI()}<span class="ell">${s.ssid}</span></div><span class="pill${s.testing?' run':''}">${s.testing?'Testing':'Test'}</span></div>
+      <div class="spd"><span class="a" style="color:var(--nord)">${ARR(0)}</span>${s.d}<span style="width:6px"></span><span class="a" style="color:var(--ok)">${ARR(1)}</span>${s.u}<small>Mb/s</small></div></div>
+    <span class="vh"></span>
+    <div class="h"><div class="row"><div class="lb"><span class="dot${s.on?'':' off'}"></span><span>${s.on?'Secured':'Not secured'}</span></div><span class="pill">${s.on?'Disconnect':'Connect'}</span></div>
+      <div class="ctry"><span class="ell">${s.country}</span>${CHEV}</div></div>
+  </div></div>`;
+}
+
+const A={pct:13,el:.46,reset:'4:30 pm'},B={pct:2,el:.2,reset:'Fri 9:00 am'};
+const claudeNormal={a:A,b:B}, claudeAhead={a:{pct:78,el:.34,reset:'2:10 pm'},b:{pct:54,el:.57,reset:'Thu 9:00 am'}}, claudeErr={err:1,a:{},b:{}};
+const netNormal={ssid:'CommunityFibre10Gb_13E17',d:'0.2',u:'0.2',country:'United Kingdom',city:'London',on:true};
+const netBad={ssid:'CommunityFibre10Gb_13E17',d:'0.2',u:'0.2',country:'United Kingdom',on:false};
+const netTest={ssid:'CommunityFibre10Gb_13E17',d:'412',u:'38.6',country:'United Kingdom',city:'London',on:true,testing:true};
+
+const stage=(theme,inner,cap)=>`<div class="stage ${theme==='v5'?'light':'dark'}"><div class="${theme}">${inner}</div></div>`;
+const pair=(id,fn,s)=>{document.getElementById(id).innerHTML=stage('v5',fn(s))+stage('v6',fn(s));};
+const stateRow=(id,fn,list)=>{document.getElementById(id).innerHTML=list.map(([n,s,th])=>`<div><div class="lab">${n}</div>${stage(th,fn(s))}</div>`).join('');};
+pair('caMain',claudeA,claudeNormal);
+stateRow('caStates',claudeA,[['Ahead of pace · light',claudeAhead,'v5'],['Ahead of pace · dark',claudeAhead,'v6'],['Usage unavailable · light',claudeErr,'v5'],['Usage unavailable · dark',claudeErr,'v6']]);
+pair('cbMain',claudeB,claudeNormal);
+pair('naMain',netA,netNormal);
+stateRow('naStates',netA,[['Not secured · light',netBad,'v5'],['Not secured · dark',netBad,'v6'],['Speed test running · light',netTest,'v5'],['Speed test running · dark',netTest,'v6']]);
+pair('nbMain',netB,netNormal);
+</script>
+</body></html>

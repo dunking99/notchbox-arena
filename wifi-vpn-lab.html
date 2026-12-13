@@ -1,0 +1,241 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Wi-Fi / VPN box: 5 designs</title>
+<style>
+* { box-sizing: border-box; margin: 0px; }
+.c1 { position: absolute; inset: 0px; background: linear-gradient(105deg, rgba(255, 154, 118, 0.55) 0%, rgba(201, 75, 109, 0.18) 38%, transparent 70%); }
+.c2 { position: absolute; inset: 0px; display: flex; gap: 18px; padding: 16px 20px; }
+.c2 .row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; margin-top: 6px; }
+.hm { position: absolute; inset: 0px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.hm * { min-width: 0px; }
+.hm .card { position: relative; background: var(--card); border-radius: 14px; box-shadow: 0 0 0 .5px var(--card-edge); overflow: hidden; }
+.hm .lb { display: flex; align-items: center; gap: 5px; height: 13px; font-size: 11px; font-weight: 500; line-height: 13px; color: var(--mut); white-space: nowrap; }
+.hm .lb svg { width: 12px; height: 12px; flex: 0 0 auto; }
+.hm .nm { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 24px; white-space: nowrap; }
+.hm .nm small, .hm .sm { font-size: 11px; font-weight: 500; letter-spacing: 0px; color: var(--mut); }
+.hm .nm small { margin-left: 3px; }
+.hm .sm { line-height: 13px; white-space: nowrap; }
+.hm .t { font-size: 14px; font-weight: 650; letter-spacing: -0.01em; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm .a { font-size: 12px; line-height: 15px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm .tm { display: flex; justify-content: space-between; font-size: 10.5px; line-height: 12px; color: var(--mut); margin-top: 3px; }
+.hm .tr { position: relative; height: 4px; border-radius: 2px; background: var(--track); }
+.hm .tr i { display: block; height: 100%; border-radius: 2px; background: var(--c, var(--ink)); }
+.hm .tr b { position: absolute; top: -2px; bottom: -2px; width: 1.5px; margin-left: -0.75px; background: var(--mut); opacity: 0.75; }
+.hm .tr.seg { display: flex; gap: 1.5px; background: none; }
+.hm .tr.seg i { flex: 0 0 auto; border-radius: 0px; background: var(--c); }
+.hm .tr.seg i:first-child { border-radius: 2px 0px 0px 2px; }
+.hm .tr.seg i:last-child { border-radius: 0px 2px 2px 0px; }
+.hm .cv { display: block; flex: 0 0 auto; box-shadow: rgba(0, 0, 0, 0.3) 0px 1px 4px; }
+.hm .gl { width: 16px; height: 16px; flex: 0 0 auto; display: block; }
+.hm .ib { width: 24px; height: 24px; padding: 5px; display: inline-flex; flex: 0 0 auto; color: var(--mut); }
+.hm .ib svg { width: 100%; height: 100%; fill: currentcolor; }
+.hm .ib.ink { color: var(--ink); }
+.hm .ib.on { color: var(--ok); }
+.hm .pp { width: 30px; height: 30px; border-radius: 50%; padding: 7px; background: var(--playbg); color: var(--playfg); display: inline-flex; flex: 0 0 auto; }
+.hm .pp svg { width: 100%; height: 100%; fill: currentcolor; }
+.hm .ctl { display: flex; align-items: center; justify-content: space-between; margin: 0px -5px; }
+.hm .ctl .gl { margin-right: 5px; }
+.hm .hi { width: 14px; height: 14px; flex: 0 0 auto; fill: none; stroke: currentcolor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hm .hi.f { fill: currentcolor; stroke: none; }
+.hm .bt { position: relative; display: inline-block; flex: 0 0 auto; width: 21px; height: 10px; padding: 1.5px; border-radius: 3.5px; box-shadow: inset 0 0 0 1px var(--mut); }
+.hm .bt::after { content: ""; position: absolute; right: -3px; top: 3px; width: 1.5px; height: 4px; border-radius: 0px 1px 1px 0px; background: var(--mut); }
+.hm .bt i { display: block; height: 100%; border-radius: 1.5px; background: var(--c, var(--ok)); }
+.hm .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex: 0 0 auto; }
+.hm .dot.off { background: var(--bad); }
+.hm .vh { width: 0.5px; align-self: stretch; background: var(--hair); flex: 0 0 auto; }
+.hm .dn { color: var(--nord); }
+.hm .cl { color: var(--cl); }
+.hm .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hm .v { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.hm .v small { font-weight: 500; color: var(--mut); font-size: 11px; margin-left: 2px; }
+.hm .ar { display: inline-flex; width: 10px; height: 10px; }
+.hm .ar svg { width: 100%; height: 100%; fill: none; stroke: currentcolor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hm .up svg { transform: rotate(180deg); }
+.d1 { padding: 12px; display: grid; grid-template-columns: 196px repeat(3, 1fr); grid-template-rows: 1.3fr 1fr 1fr; gap: 8px; }
+.d1 .mus { grid-row: 1 / 4; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; }
+.d1 .c2 { grid-column: 2 / 4; }
+.d1 .c1 { grid-column: 4; }
+.d1 .card:not(.mus) { padding: 11px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+.d1 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1 1 0%; margin-top: 8px; }
+.d1 .pair > div { display: flex; flex-direction: column; justify-content: space-between; }
+.d1 .stk { display: flex; flex-direction: column; justify-content: space-between; flex: 1 1 0%; margin-top: 6px; }
+.d1 .stk > div { display: flex; flex-direction: column; gap: 4px; }
+.d1 .net { display: grid; grid-template-columns: 1.2fr 0.5px 0.8fr; gap: 12px; flex: 1 1 0%; align-items: stretch; }
+.d1 .net > div { display: flex; flex-direction: column; justify-content: space-between; }
+.d1 .devs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex: 1 1 0%; margin-top: 6px; }
+.d1 .devs > div { display: flex; flex-direction: column; justify-content: space-between; }
+.d1 .srv { display: flex; flex-direction: column; justify-content: space-between; flex: 1 1 0%; margin-top: 6px; font-size: 11.5px; }
+.d1 .srv .row span:first-child { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.d1 .srv .row span:last-child { color: var(--mut); font-size: 11px; }
+body.v5 { --ph:rgba(255,255,255,.24); --card:rgba(255,255,255,.52); --ink:rgba(15,25,35,.92); --mut:rgba(15,25,35,.58); --track:rgba(15,25,35,.16); --fill:rgba(15,25,35,.9); --playbg:rgba(15,25,35,.92); --playfg:#fff; --card-edge:rgba(255,255,255,.5); --sb:#007aff; --hair:rgba(15,25,35,.12); --cl:#c2491d; --cx:#4a49d6; --ok:#1a8f3c; --wn:#b85c00; --bad:#d32f2f; --nord:#2f6bff; }
+body.v6 { --ph:rgba(255,255,255,.07); --card:rgba(255,255,255,.14); --ink:#fff; --mut:rgba(255,255,255,.62); --track:rgba(255,255,255,.22); --fill:#1ed760; --playbg:#fff; --playfg:#111; --card-edge:rgba(255,255,255,.12); --sb:#0a84ff; --hair:rgba(255,255,255,.14); --cl:#ff9d78; --cx:#a9aaff; --ok:#30d158; --wn:#ffb340; --bad:#ff6961; --nord:#6f9bff; }
+html, body { background: transparent; width: 800px; height: 343px; overflow: hidden; margin: 0; font: 14px/1.4 -apple-system, "SF Pro Text", system-ui, sans-serif; -webkit-user-select: none; cursor: default; }
+</style>
+<style>#cp{position:absolute;right:12px;top:54px;bottom:12px;width:286px;z-index:30;display:none;flex-direction:column;padding:10px 6px 6px;border-radius:14px;background:var(--pop);box-shadow:0 0 0 .5px var(--card-edge),0 10px 30px rgba(0,0,0,.28)}
+body.v5{--pop:rgba(244,247,250,.98)}body.v6{--pop:rgba(44,44,48,.98)}
+.cph{display:flex;justify-content:space-between;align-items:center;padding:0 8px 6px;font-size:12px;font-weight:600}.cpx{font-size:16px;line-height:14px;color:var(--mut);cursor:pointer;padding:0 2px}
+#cprc{display:none;justify-content:space-between;padding:0 6px 8px;margin-bottom:4px;border-bottom:.5px solid var(--track)}#cprc .ch{flex:1 1 0;height:30px;line-height:30px;text-align:center;border-radius:8px;font-size:19px;cursor:pointer}#cprc .ch:hover{background:var(--track)}#cprc .ch.on{background:var(--track)}
+#cpl{flex:1 1 0;overflow-y:auto;overscroll-behavior:contain}#cpl::-webkit-scrollbar{width:0}
+#cpl .cr{display:flex;align-items:center;gap:8px;height:26px;padding:0 8px;border-radius:7px;font-size:12.5px;cursor:pointer}#cpl .cr:hover{background:var(--track)}
+#cpl .cr .fl{font-size:14px;width:20px;text-align:center}#cpl .cr .ck{margin-left:auto;width:6px;height:6px;border-radius:3px;background:#34c759}
+#cpl .em{padding:14px 8px;font-size:11.5px;color:var(--mut)}
+#nCountry.pk{cursor:pointer}#nCountry.pk::after{content:"";display:inline-block;width:5px;height:5px;margin:0 0 3px 6px;border:solid var(--mut);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.vbtn{height:16px;line-height:16px;padding:0 8px;border-radius:8px;background:var(--track);color:var(--ink);font-size:10.5px;font-weight:600;cursor:pointer}.vbtn.run{opacity:.55;cursor:default}.hm .ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.spd{display:flex;flex-direction:column;gap:5px}
+.spd .r{display:flex;align-items:center;gap:5px;font-size:16px;font-weight:600;letter-spacing:-.02em;line-height:20px;white-space:nowrap}
+.spd b{font-weight:600}
+.spd small{font-size:11px;font-weight:500;color:var(--mut);letter-spacing:0;margin-left:-1px}
+.spd .k{width:36px;font-size:10.5px;font-weight:500;color:var(--mut);letter-spacing:0;flex:none}
+.spd .btn{height:18px;line-height:18px;border-radius:9px;text-align:center;background:var(--track);color:var(--ink);font-weight:600;cursor:pointer}
+.spd .btn.run{opacity:.6;cursor:default}
+.spd .dim{opacity:.45}
+.devs .dn1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hm .none{font-size:11.5px;color:var(--mut)}#pp,#prev,#next,#seek{cursor:pointer}.off1{opacity:.45}</style>
+<style>
+html,body{width:auto!important;height:auto!important;overflow:auto!important;background:#c5ced8!important}
+body{padding:36px 40px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.cap{font:600 11px/1 -apple-system,system-ui;color:rgba(15,25,35,.55);margin:18px 0 6px 2px}
+.hm.w{position:relative;inset:auto;width:378px;height:98px;padding:0;display:block}
+.hm.w .card{height:100%;grid-column:auto}
+.hm.w .n{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.hm.w .n b{font-size:15px;font-weight:600;letter-spacing:-.02em}
+.hm.w .n small{font-size:10.5px;font-weight:500;color:var(--mut);margin-left:-1px}
+.hm.w .n.m b,.hm.w .n.m small{color:var(--mut)}
+.hm.w .n .ar{display:inline-flex}
+.hm.w .mu{color:var(--mut);font-size:11px;font-weight:500;white-space:nowrap}
+.hm.w .c{font-size:13px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.hm.w .chv{display:inline-block;width:5px;height:5px;margin:0 0 3px 6px;border:solid var(--mut);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);flex:none}
+.hm.w .ink{color:var(--ink);font-weight:600}
+.hm.w .ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hm.w .g{flex:1}
+/* 1 ledger */
+.hm.w .card.a1{display:flex!important;flex-direction:column;padding:0 14px!important}
+.a1 .r{flex:1;display:flex;align-items:center;gap:8px;border-top:.5px solid var(--hair)}.a1 .r:first-child{border-top:0}
+.a1 .k{width:40px;font-size:10.5px;font-weight:500;color:var(--mut);flex:none}
+.a1 .v{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;min-width:0}
+.a1 .v.n{gap:5px}.a1 .v .c{font-size:12.5px}.a1 .v .chv{margin-left:3px}
+/* 2 route */
+.hm.w .card.a2{display:flex!important;flex-direction:column;justify-content:space-between;padding:11px 14px!important}
+.a2 .e{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:18px}
+.a2 .l{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--mut);min-width:0}.a2 .l .n{margin-left:2px}
+.a2 .rt{display:flex;align-items:center;gap:6px}
+.a2 .route{display:flex;align-items:center;gap:8px;height:14px}
+.a2 .nd{width:8px;height:8px;border-radius:50%;background:var(--ink);flex:none}.a2 .nd:last-child{background:var(--ok)}
+.a2 .ln{flex:1;height:1.5px;border-radius:1px;background:linear-gradient(90deg,var(--ink),var(--ok));opacity:.5}
+.a2 .sp{font-size:11px}.a2 .sp b{font-size:13px}
+/* 3 meters */
+.hm.w .card.a3{display:grid!important;grid-template-columns:1fr 146px;gap:12px;padding:12px!important}
+.a3 .lf{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.a3 .m{display:grid;grid-template-columns:12px 28px 1fr;align-items:center;gap:6px;height:16px}
+.a3 .m b{font-size:15px;font-weight:600;letter-spacing:-.02em}
+.a3 .bar{height:4px;border-radius:2px;background:var(--track);overflow:hidden}.a3 .bar i{display:block;height:100%;border-radius:2px;background:#3b82f6}.a3 .bar.up i{background:var(--ok)}
+.a3 .tr2{display:flex;align-items:center;gap:8px}.a3 .tr2 .n b{font-size:13px}
+.a3 .vt{display:flex;flex-direction:column;justify-content:space-between;padding:8px 9px;border-radius:10px;background:rgba(15,25,35,.07)}
+.a3 .ct{display:flex;align-items:center;gap:6px}.a3 .fg{font-size:16px;line-height:1}
+.a3 .st{display:flex;align-items:center;gap:5px}
+.a3 .vt .vbtn{text-align:center;height:18px;line-height:18px;border-radius:9px;background:var(--fill);color:var(--playfg,#fff)}
+/* 4 banner */
+.hm.w .card.a4{padding:0!important;display:flex!important;flex-direction:column}
+.a4 .bn{height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;background:rgba(52,199,89,.16);border-bottom:.5px solid var(--hair)}
+.a4 .l{display:flex;align-items:center;gap:6px;min-width:0}.a4 .l .mu{display:flex;align-items:center;gap:5px;margin-left:8px}
+.a4 .bd{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:8px 12px 9px}
+.a4 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.a4 .two .n{gap:5px}.a4 .k{font-size:10.5px;font-weight:500;color:var(--mut);width:28px}
+.a4 .two .n:last-child{gap:5px}
+/* 5 sentence */
+.hm.w .card.a5{display:flex!important;flex-direction:column;justify-content:space-between;padding:12px 14px!important}
+.a5 p{font-size:13px;line-height:19px;color:var(--mut);font-weight:500}
+.a5 p .n{vertical-align:middle;gap:4px}.a5 p .n b{font-size:14px;color:var(--ink)}
+.a5 p .ink.c{font-size:13px}
+.a5 .ft{display:flex;align-items:center;justify-content:space-between}.a5 .l{display:flex;align-items:center;gap:8px}
+
+.hm.w .nv{width:13px;height:13px;fill:#4687ff;flex:none}
+.hm.w .wl{display:inline-flex;color:var(--mut)}.hm.w .wl svg{width:13px;height:13px}
+.hm.w .t{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;color:var(--mut);min-width:0}
+.hm.w .trw{display:flex;align-items:center;gap:7px}
+.hm.w .sp.n b{font-size:15px}.hm.w .nm2{display:flex;align-items:center;gap:6px}
+.hm.w .card.b1{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;padding:0!important;
+ -webkit-mask:radial-gradient(circle 7px at calc(100% - 152px) 0,#0000 6.5px,#000 7.5px),radial-gradient(circle 7px at calc(100% - 152px) 100%,#0000 6.5px,#000 7.5px);-webkit-mask-composite:source-in;mask:radial-gradient(circle 7px at calc(100% - 152px) 0,#0000 6.5px,#000 7.5px),radial-gradient(circle 7px at calc(100% - 152px) 100%,#0000 6.5px,#000 7.5px);mask-composite:intersect}
+.b1 .mn{flex:1;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.b1 .wt{display:inline-flex;width:16px;height:16px;border-radius:5px;background:linear-gradient(#5ab1ff,#2f7bf5);align-items:center;justify-content:center}.b1 .wt svg{width:11px;height:11px}
+.b1 .pf{width:0;margin:9px 0;border-left:1.5px dashed rgba(15,25,35,.22)}
+.b1 .st{width:152px;padding:12px 12px 12px 14px;display:flex;flex-direction:column;justify-content:space-between;background:rgba(255,255,255,.34)}
+.b1 .d{display:flex;align-items:center;gap:9px}.b1 .fg{font-size:30px;line-height:1}
+.b1 .mu{display:flex;align-items:center;gap:5px;margin-top:2px}.b1 .vbtn{text-align:center}
+.hm.w .card.b2{padding:0!important;display:block!important}
+.b2 .gl{position:absolute;right:0;top:0;width:190px;height:98px}
+.b2 .lf{position:absolute;left:14px;top:12px;bottom:12px;width:184px;display:flex;flex-direction:column;justify-content:space-between}
+.b2 .rt{position:absolute;right:12px;top:12px;bottom:12px;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between}
+.b2 .mu{display:flex;align-items:center;gap:5px}.b2 .lf .t{font-size:11px}
+.hm.w .card.b3{padding:0!important;display:block!important}
+.b3 .sp3{position:absolute;left:8px;top:9px;width:80px;height:80px;mix-blend-mode:multiply;opacity:.9}
+.b3 .bd3{position:absolute;left:98px;right:12px;top:11px;bottom:11px;display:flex;flex-direction:column;justify-content:space-between}
+.b3 .r2,.b3 .r3{display:flex;align-items:center;justify-content:space-between;gap:8px}.b3 .r2{justify-content:flex-start}.b3 .r2 .n b{font-size:14px}.b3 .r2 .n.m b{font-size:13px}
+.hm.w .card.b4{display:grid!important;grid-template-columns:1.6fr 1fr;gap:8px;padding:12px!important;align-items:center}
+.b4 .h{display:flex;align-items:center;gap:8px;min-width:0}.b4 .tx{display:flex;flex-direction:column;gap:5px;min-width:0}
+.b4 .ic{position:relative;flex:none;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(35,80,190,.28),inset 0 1px 0 rgba(255,255,255,.45)}
+.b4 .ic.w{background:linear-gradient(#63b6ff,#2c78f4)}.b4 .ic.w svg{width:24px;height:24px}
+.b4 .ic.v{background:linear-gradient(#22345f,#0c1733);box-shadow:0 4px 10px rgba(12,23,51,.38),inset 0 1px 0 rgba(255,255,255,.18)}.b4 .ic.v svg{width:25px;height:25px}
+.b4 .ic em{position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 1px 3px rgba(0,0,0,.3);font-style:normal;font-size:12px;line-height:19px;text-align:center}
+.b4 .mu{display:flex;align-items:center;gap:5px}.b4 .vbtn{align-self:flex-start}.b4 .sp.n b{font-size:14px}.b4 .trw .n b{font-size:12.5px}
+.b4 .h:last-child .tx{gap:4px}.hm.w .card.b4 .c{font-size:11.5px}.hm.w .card.b4 .h:last-child .c{font-size:13px}.hm.w .card.b4 .mu{font-size:10.5px}
+.hm.w .card.b5{padding:0!important;display:block!important}
+.b5 .sc{position:absolute;left:0;top:0;width:128px;height:98px}
+.b5 .bd5{position:absolute;left:140px;right:12px;top:9px;bottom:9px;display:flex;flex-direction:column;justify-content:space-between}
+.b5 .vr{display:flex;align-items:center;gap:6px}.b5 .sp.n b{font-size:14px}.b5 .trw .n b{font-size:12.5px}
+.b5 .c{font-size:13px}.b5 .vr .mu{margin-left:1px}
+</style></head><body class="v5"><div class="cap">1 · Ledger</div><div class="hm d1 w"><div class="card a1">
+<div class="r"><span class="k">Wi-Fi</span><span class="v ell">CommunityFibre10Gb_13E17</span></div>
+<div class="r"><span class="k">Speed</span><span class="v n"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.2</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.1</b><small>Mb/s</small></span><span class="g"></span><span class="vbtn">Test</span><span class="v n m"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><small>Mb/s</small></span></div>
+<div class="r"><span class="k">VPN</span><span class="v"><span class="dot"></span><span class="c">Australia</span><i class="chv"></i><span class="mu">&middot; Perth</span></span><span class="g"></span><span class="vbtn">Disconnect</span></div></div></div><div class="cap">2 · Route</div><div class="hm d1 w"><div class="card a2">
+<div class="e"><span class="l"><svg class="hi" viewBox="0 0 24 24"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"></path><circle class="f" cx="12" cy="19.6" r=".9" fill="currentColor"></circle></svg><span class="ell">CommunityFibre10Gb_13E17</span></span><span class="rt"><span class="dn" style="display:inline-flex"><svg class="hi f" viewBox="0 0 24 24"><path d="M1.5 20L9.4 5.6l3.6 6.9 2.4-3.6L22.5 20z"></path></svg></span><span class="c">Australia</span><i class="chv"></i></span></div>
+<div class="route"><i class="nd"></i><span class="ln"></span><span class="sp n"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.2</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.1</b><small>Mb/s</small></span><span class="ln"></span><i class="nd"></i></div>
+<div class="e"><span class="l"><span class="vbtn">Test</span><span class="n m"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><small>Mb/s</small></span></span><span class="rt"><span class="dot"></span><span class="mu">Secured &middot; Perth</span><span class="vbtn">Disconnect</span></span></div></div></div><div class="cap">3 · Meters + VPN tile</div><div class="hm d1 w"><div class="card a3"><div class="lf">
+<div class="lb"><svg class="hi" viewBox="0 0 24 24"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"></path><circle class="f" cx="12" cy="19.6" r=".9" fill="currentColor"></circle></svg><span class="ell">CommunityFibre10Gb_13E17</span></div>
+<div class="m"><span class="a"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span></span><b>0.2</b><span class="bar"><i style="width:9%"></i></span></div>
+<div class="m"><span class="a"><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span></span><b>0.1</b><span class="bar up"><i style="width:5%"></i></span></div>
+<div class="tr2"><span class="vbtn">Test</span><span class="n m"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><small>Mb/s</small></span></div></div>
+<div class="vt"><div class="lb"><span class="dn" style="display:inline-flex"><svg class="hi f" viewBox="0 0 24 24"><path d="M1.5 20L9.4 5.6l3.6 6.9 2.4-3.6L22.5 20z"></path></svg></span>NordVPN</div><div class="ct"><span class="fg">&#127462;&#127482;</span><span class="c">Australia</span><i class="chv"></i></div><div class="st"><span class="dot"></span><span class="mu">Secured &middot; Perth</span></div><span class="vbtn">Disconnect</span></div></div></div><div class="cap">4 · Banner</div><div class="hm d1 w"><div class="card a4"><div class="bn"><span class="l"><span class="dn" style="display:inline-flex"><svg class="hi f" viewBox="0 0 24 24"><path d="M1.5 20L9.4 5.6l3.6 6.9 2.4-3.6L22.5 20z"></path></svg></span><span class="c">Australia</span><i class="chv"></i><span class="mu"><span class="dot"></span>Secured &middot; Perth</span></span><span class="vbtn">Disconnect</span></div>
+<div class="bd"><div class="lb"><svg class="hi" viewBox="0 0 24 24"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"></path><circle class="f" cx="12" cy="19.6" r=".9" fill="currentColor"></circle></svg><span class="ell">CommunityFibre10Gb_13E17</span></div>
+<div class="two"><div class="n"><span class="k">Now</span><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.2</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.1</b><small>Mb/s</small></div><div class="n"><span class="vbtn">Test</span><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><small>Mb/s</small></div></div></div></div></div><div class="cap">5 · Sentence</div><div class="hm d1 w"><div class="card a5"><p>On <span class="ink">CommunityFibre10Gb_13E17</span> at <span class="n"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.2</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.1</b><small>Mb/s</small></span>, secured via <span class="ink c">Australia<i class="chv"></i></span> in <span class="ink">Perth</span>.</p>
+<div class="ft"><span class="l"><span class="vbtn">Test</span><span class="n m"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><small>Mb/s</small></span></span><span class="vbtn">Disconnect</span></div></div></div><div class="cap" style="margin-top:42px;font-size:13px">Five more designs</div><div class="cap">6 · Boarding pass</div><div class="hm d1 w"><div class="card b1"><div class="mn">
+<div class="t"><i class="wt"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M2.8 9.2a13.8 13.8 0 0 1 18.4 0M6.2 12.9a8.9 8.9 0 0 1 11.6 0M9.5 16.5a4 4 0 0 1 5 0"/><circle cx="12" cy="20" r="1.3" fill="#fff" stroke="none"/></svg></i><span class="ell">CommunityFibre10Gb_13E17</span></div>
+<div class="sp n"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.2</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.1</b><small>Mb/s</small></div>
+<div class="trw"><span class="vbtn">Test</span><span class="n m"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><small>Mb/s</small></span></div></div>
+<div class="pf"></div>
+<div class="st"><div class="d"><span class="fg">&#127462;&#127482;</span><div><div class="c">Australia<i class="chv"></i></div><div class="mu"><span class="dot"></span>Secured &middot; Perth</div></div></div><span class="vbtn">Disconnect</span></div></div></div><div class="cap">7 · Globe</div><div class="hm d1 w"><div class="card b2"><svg class="gl" viewBox="0 0 190 98"><defs><clipPath id="gc"><circle cx="62" cy="58" r="64"/></clipPath><radialGradient id="gg" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#7fb2ff" stop-opacity=".34"/><stop offset="1" stop-color="#3b82f6" stop-opacity=".06"/></radialGradient></defs>
+<circle cx="62" cy="58" r="64" fill="url(#gg)"/><g clip-path="url(#gc)" fill="none" stroke="#3b82f6" stroke-opacity=".2" stroke-width=".8"><ellipse cx="62" cy="58" rx="19" ry="64"/><ellipse cx="62" cy="58" rx="38" ry="64"/><ellipse cx="62" cy="58" rx="54" ry="64"/><ellipse cx="62" cy="18" rx="50.0" ry="8.0"/><ellipse cx="62" cy="38" rx="60.8" ry="9.7"/><ellipse cx="62" cy="58" rx="64.0" ry="10.2"/><ellipse cx="62" cy="78" rx="60.8" ry="9.7"/><ellipse cx="62" cy="98" rx="50.0" ry="8.0"/><line x1="62" y1="-10" x2="62" y2="130"/></g><circle cx="62" cy="58" r="64" fill="none" stroke="#3b82f6" stroke-opacity=".34" stroke-width="1"/>
+<g transform="translate(40 40) scale(.72)" fill="#3b82f6" fill-opacity=".5"><path d="M6 16L14 10 22 12 28 6 34 10 38 12 44 2 47 14 54 26 56 34 50 44 42 46 36 42 30 46 22 44 10 40 4 32 3 22Z"/><ellipse cx="44" cy="53" rx="4" ry="2.6"/></g>
+<g transform="translate(45.8 67.4)"><circle r="8" fill="#34c759" fill-opacity=".2"/><circle r="5" fill="#34c759" fill-opacity=".3"/><circle r="2.6" fill="#34c759" stroke="#fff" stroke-width="1"/></g></svg>
+<div class="lf"><div class="t"><i class="wl"><svg class="hi" viewBox="0 0 24 24"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"></path><circle class="f" cx="12" cy="19.6" r=".9" fill="currentColor"></circle></svg></i><span class="ell">CommunityFibre10Gb_13E17</span></div><div class="sp n"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.2</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.1</b><small>Mb/s</small></div><div class="trw"><span class="vbtn">Test</span><span class="n m"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><small>Mb/s</small></span></div></div>
+<div class="rt"><div class="nm2"><svg class="nv" viewBox="0 0 24 24"><path d="M1.5 20L9.4 5.6l3.6 6.9 2.4-3.6L22.5 20z"/></svg><span class="c">Australia</span><i class="chv"></i></div><div class="mu"><span class="dot"></span>Secured &middot; Perth</div><span class="vbtn">Disconnect</span></div></div></div><div class="cap">8 · Passport stamp</div><div class="hm d1 w"><div class="card b3"><svg class="sp3" viewBox="-40 -40 80 80"><defs><path id="ring" d="M0 0m-26 0a26 26 0 1 1 52 0a26 26 0 1 1-52 0"/><filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter></defs>
+<g filter="url(#rough)" fill="none" stroke="#1f9d55" transform="rotate(-9)"><circle r="37" stroke-width="2.2"/><circle r="33.5" stroke-width=".8"/><circle r="19" stroke-width=".8"/>
+<text font-size="6.4" font-weight="700" letter-spacing="1.35" fill="#1f9d55" stroke="none" font-family="-apple-system,system-ui"><textPath href="#ring" startOffset="2">NORDVPN &#183; SECURED &#183; NORDVPN &#183; SECURED &#183;</textPath></text>
+<text y="3" font-size="19" text-anchor="middle" stroke="none">&#127462;&#127482;</text><text y="13.5" font-size="6.2" font-weight="800" letter-spacing=".6" text-anchor="middle" fill="#1f9d55" stroke="none" font-family="-apple-system,system-ui">PERTH</text></g></svg>
+<div class="bd3"><div class="t"><i class="wl"><svg class="hi" viewBox="0 0 24 24"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"></path><circle class="f" cx="12" cy="19.6" r=".9" fill="currentColor"></circle></svg></i><span class="ell">CommunityFibre10Gb_13E17</span></div>
+<div class="r2"><span class="n"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.2</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.1</b><small>Mb/s</small></span><span class="vbtn">Test</span><span class="n m"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><small>Mb/s</small></span></div>
+<div class="r3"><span class="nm2"><svg class="nv" viewBox="0 0 24 24"><path d="M1.5 20L9.4 5.6l3.6 6.9 2.4-3.6L22.5 20z"/></svg><span class="c">Australia</span><i class="chv"></i></span><span class="vbtn">Disconnect</span></div></div></div></div><div class="cap">9 · Control-centre icons</div><div class="hm d1 w"><div class="card b4"><div class="h"><i class="ic w"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M2.8 9.2a13.8 13.8 0 0 1 18.4 0M6.2 12.9a8.9 8.9 0 0 1 11.6 0M9.5 16.5a4 4 0 0 1 5 0"/><circle cx="12" cy="20" r="1.3" fill="#fff" stroke="none"/></svg></i><div class="tx"><span class="c ell">CommunityFibre10Gb_13E17</span><span class="n sp"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.2</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.1</b><small>Mb/s</small></span><span class="trw"><span class="vbtn">Test</span><span class="n m"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><small>Mb/s</small></span></span></div></div>
+<div class="h"><i class="ic v"><svg viewBox="0 0 24 24"><path d="M1.5 20L9.4 5.6l3.6 6.9 2.4-3.6L22.5 20z" fill="#4f8dff"/></svg><em>&#127462;&#127482;</em></i><div class="tx"><span class="c">Australia<i class="chv"></i></span><span class="mu"><span class="dot"></span>Secured &middot; Perth</span><span class="vbtn">Disconnect</span></div></div></div></div><div class="cap">10 · Peak and signal</div><div class="hm d1 w"><div class="card b5"><svg class="sc" viewBox="0 0 128 98" preserveAspectRatio="none"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9defc"/><stop offset="1" stop-color="#f1f6ff"/></linearGradient><linearGradient id="fm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8dff"/><stop offset="1" stop-color="#2757d6"/></linearGradient></defs>
+<rect width="128" height="98" fill="url(#sky)"/>
+<path d="M0 98V70L24 56 40 72 60 60 88 78 110 64 128 76V98Z" fill="#4f8dff" fill-opacity=".18"/><path d="M0 98V84L30 72 56 86 92 70 128 88V98Z" fill="#4f8dff" fill-opacity=".3"/>
+<g fill="none" stroke="#2f6df0" stroke-width="2.6" stroke-linecap="round"><path d="M45.7 28.2A9 9 0 0 1 59.5 28.2" stroke-opacity="1"/><path d="M39.6 23.1A17 17 0 0 1 65.6 23.1" stroke-opacity="0.6"/><path d="M33.5 17.9A25 25 0 0 1 71.8 17.9" stroke-opacity="0.32"/></g>
+<path d="M21 98L52.6 40.4 67 68 76.6 53.6 105 98Z" fill="url(#fm)"/><circle cx="52.6" cy="36.5" r="2" fill="#2f6df0"/></svg>
+<div class="bd5"><div class="t"><i class="wl"><svg class="hi" viewBox="0 0 24 24"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"></path><circle class="f" cx="12" cy="19.6" r=".9" fill="currentColor"></circle></svg></i><span class="ell">CommunityFibre10Gb_13E17</span></div><div class="sp n"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.2</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.1</b><small>Mb/s</small></div><div class="trw"><span class="vbtn">Test</span><span class="n m"><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><small>Mb/s</small></span></div>
+<div class="vr"><span class="dot"></span><span class="c">Australia</span><i class="chv"></i><span class="mu">&middot; Perth</span><span class="g"></span><span class="vbtn">Disconnect</span></div></div></div></div><div class="cap" style="margin-top:42px;font-size:13px">Original box &times; 5</div><div class="cap">Original</div><div class="hm d1 w">      <div class="card c2"><div class="net">
+          <div><div class="lb"><span style="display:inline-flex"><svg class="hi" viewBox="0 0 24 24"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"></path><circle class="f" cx="12" cy="19.6" r=".9" fill="currentColor"></circle></svg></span><span class="ell">CommunityFibre10Gb_13E17</span></div><div class="spd"><div class="r"><span class="k">Now</span><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.2</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.1</b><small>Mb/s</small></div><div class="r"><span class="k btn" title="Run a speed test">Test</span><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><small>Mb/s</small></div></div></div>
+          <span class="vh"></span>
+          <div><div class="lb"><span class="dn" style="display:inline-flex"><svg class="hi f" viewBox="0 0 24 24"><path d="M1.5 20L9.4 5.6l3.6 6.9 2.4-3.6L22.5 20z"></path></svg></span>NordVPN<span class="vbtn" style="margin-left:auto">Disconnect</span></div><div class="row"><span class="nm ell pk" style="font-size:15px">Australia</span></div><div class="sm" style="display:flex;align-items:center;gap:5px"><span class="dot"></span><span class="ell">Secured &middot; Perth</span></div></div>
+        </div></div></div><div class="cap">Original</div><div class="hm d1 w">      <div class="card c2"><div class="net">
+          <div><div class="lb"><span style="display:inline-flex"><svg class="hi" viewBox="0 0 24 24"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"></path><circle class="f" cx="12" cy="19.6" r=".9" fill="currentColor"></circle></svg></span><span class="ell">CommunityFibre10Gb_13E17</span></div><div class="spd"><div class="r"><span class="k">Now</span><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.2</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.1</b><small>Mb/s</small></div><div class="r"><span class="k btn" title="Run a speed test">Test</span><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><small>Mb/s</small></div></div></div>
+          <span class="vh"></span>
+          <div><div class="lb"><span class="dn" style="display:inline-flex"><svg class="hi f" viewBox="0 0 24 24"><path d="M1.5 20L9.4 5.6l3.6 6.9 2.4-3.6L22.5 20z"></path></svg></span>NordVPN<span class="vbtn" style="margin-left:auto">Disconnect</span></div><div class="row"><span class="nm ell pk" style="font-size:15px">Australia</span></div><div class="sm" style="display:flex;align-items:center;gap:5px"><span class="dot"></span><span class="ell">Secured &middot; Perth</span></div></div>
+        </div></div></div><div class="cap">Original</div><div class="hm d1 w">      <div class="card c2"><div class="net">
+          <div><div class="lb"><span style="display:inline-flex"><svg class="hi" viewBox="0 0 24 24"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"></path><circle class="f" cx="12" cy="19.6" r=".9" fill="currentColor"></circle></svg></span><span class="ell">CommunityFibre10Gb_13E17</span></div><div class="spd"><div class="r"><span class="k">Now</span><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.2</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.1</b><small>Mb/s</small></div><div class="r"><span class="k btn" title="Run a speed test">Test</span><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><small>Mb/s</small></div></div></div>
+          <span class="vh"></span>
+          <div><div class="lb"><span class="dn" style="display:inline-flex"><svg class="hi f" viewBox="0 0 24 24"><path d="M1.5 20L9.4 5.6l3.6 6.9 2.4-3.6L22.5 20z"></path></svg></span>NordVPN<span class="vbtn" style="margin-left:auto">Disconnect</span></div><div class="row"><span class="nm ell pk" style="font-size:15px">Australia</span></div><div class="sm" style="display:flex;align-items:center;gap:5px"><span class="dot"></span><span class="ell">Secured &middot; Perth</span></div></div>
+        </div></div></div><div class="cap">Original</div><div class="hm d1 w">      <div class="card c2"><div class="net">
+          <div><div class="lb"><span style="display:inline-flex"><svg class="hi" viewBox="0 0 24 24"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"></path><circle class="f" cx="12" cy="19.6" r=".9" fill="currentColor"></circle></svg></span><span class="ell">CommunityFibre10Gb_13E17</span></div><div class="spd"><div class="r"><span class="k">Now</span><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.2</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.1</b><small>Mb/s</small></div><div class="r"><span class="k btn" title="Run a speed test">Test</span><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><small>Mb/s</small></div></div></div>
+          <span class="vh"></span>
+          <div><div class="lb"><span class="dn" style="display:inline-flex"><svg class="hi f" viewBox="0 0 24 24"><path d="M1.5 20L9.4 5.6l3.6 6.9 2.4-3.6L22.5 20z"></path></svg></span>NordVPN<span class="vbtn" style="margin-left:auto">Disconnect</span></div><div class="row"><span class="nm ell pk" style="font-size:15px">Australia</span></div><div class="sm" style="display:flex;align-items:center;gap:5px"><span class="dot"></span><span class="ell">Secured &middot; Perth</span></div></div>
+        </div></div></div><div class="cap">Original</div><div class="hm d1 w">      <div class="card c2"><div class="net">
+          <div><div class="lb"><span style="display:inline-flex"><svg class="hi" viewBox="0 0 24 24"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"></path><circle class="f" cx="12" cy="19.6" r=".9" fill="currentColor"></circle></svg></span><span class="ell">CommunityFibre10Gb_13E17</span></div><div class="spd"><div class="r"><span class="k">Now</span><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.2</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>0.1</b><small>Mb/s</small></div><div class="r"><span class="k btn" title="Run a speed test">Test</span><span class="dn"><span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><span class="cl" style="color:var(--ok)"><span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"></path></svg></span></span><b>&ndash;</b><small>Mb/s</small></div></div></div>
+          <span class="vh"></span>
+          <div><div class="lb"><span class="dn" style="display:inline-flex"><svg class="hi f" viewBox="0 0 24 24"><path d="M1.5 20L9.4 5.6l3.6 6.9 2.4-3.6L22.5 20z"></path></svg></span>NordVPN<span class="vbtn" style="margin-left:auto">Disconnect</span></div><div class="row"><span class="nm ell pk" style="font-size:15px">Australia</span></div><div class="sm" style="display:flex;align-items:center;gap:5px"><span class="dot"></span><span class="ell">Secured &middot; Perth</span></div></div>
+        </div></div></div></body></html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SF Symbols on tiles — 13</title>
+<style>
+  :root { --bg:#eceef2; --card:#fff; --ink:#15171c; --mute:#7a808c; --line:#dde0e6; }
+  body.dark { --bg:#0b0c0f; --card:#17191e; --ink:#f2f3f5; --mute:#8b919d; --line:#272a31; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:30px 40px 60px; background:var(--bg); color:var(--ink);
+         font:14px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+  header { display:flex; align-items:center; gap:18px; margin-bottom:24px; flex-wrap:wrap; }
+  h1 { font-size:20px; margin:0; }
+  header p { margin:0; color:var(--mute); flex:1; min-width:260px; }
+  button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px; padding:6px 12px; cursor:pointer; }
+  .grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; max-width:1000px; }
+  .cell { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 18px 16px;
+          display:flex; flex-direction:column; align-items:center; gap:18px; }
+  .tile { position:relative; display:grid; place-items:center; width:140px; height:140px; border-radius:35px;
+          background:linear-gradient(150deg, var(--a), var(--b));
+          box-shadow:0 14px 30px color-mix(in srgb, var(--b) 38%, transparent), inset 0 1.5px 0 rgba(255,255,255,.3), inset 0 -1px 0 rgba(0,0,0,.08); }
+  .tile img { max-width:56%; max-height:56%; object-fit:contain; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.18)); }
+  .tile.sm { width:32px; height:32px; border-radius:8px; box-shadow:inset 0 .5px 0 rgba(255,255,255,.3); }
+  .tile.sm img { filter:none; }
+  .meta { display:flex; align-items:center; gap:10px; width:100%; justify-content:space-between; }
+  .meta code { font:12px ui-monospace, Menlo, monospace; color:var(--ink); word-break:break-all; }
+  .meta small { color:var(--mute); font-size:11.5px; display:block; }
+  .num { color:var(--mute); font-variant-numeric:tabular-nums; margin-right:6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>SF Symbols on tiles</h1>
+  <p>All 13 symbols, one tile each. Hue carries meaning: blue CPU, violet memory, teal storage, cyan network, green secure, grey offline, red no Wi-Fi, amber warning. Filled variants get a deeper tile. A 32px version sits beside each name.</p>
+  <button id="theme">Dark / Light</button>
+</header>
+<div class="grid" id="grid"></div>
+
+<script>
+// [symbol, from, to, note]
+const T = [
+  ['cpu',                              '#5b9bff', '#2f6df0', 'CPU · outline'],
+  ['cpu.fill',                         '#3f86f7', '#1c4fd1', 'CPU · filled'],
+  ['memorychip',                       '#a78bfa', '#7c4dec', 'Memory · outline'],
+  ['memorychip.fill',                  '#8b66f2', '#5a2bc4', 'Memory · filled'],
+  ['internaldrive',                    '#2dd4bf', '#0f9e90', 'Storage · outline'],
+  ['internaldrive.fill',               '#17b8a6', '#0a655d', 'Storage · filled'],
+  ['network',                          '#4cc3fb', '#0284c7', 'Network · online'],
+  ['network.slash',                    '#a3aebf', '#64748b', 'Network · offline'],
+  ['network.badge.shield.half.filled', '#4fd9a0', '#08966a', 'Network · protected'],
+  ['wifi.slash',                       '#fb8095', '#dc2250', 'Wi-Fi · off'],
+  ['wifi.exclamationmark',             '#fcc441', '#e08a06', 'Wi-Fi · problem'],
+  ['lock.shield',                      '#59dd80', '#18a24a', 'VPN · outline'],
+  ['lock.shield.fill',                 '#2fc767', '#0f7a38', 'VPN · filled'],
+];
+const tile = (n, a, b, cls = '') =>
+  `<span class="tile ${cls}" style="--a:${a};--b:${b}"><img src="sf-symbols/${n}.png" alt="${n}"></span>`;
+document.getElementById('grid').innerHTML = T.map(([n, a, b, note], i) => `
+  <div class="cell">
+    ${tile(n, a, b)}
+    <div class="meta"><div><code><span class="num">${String(i + 1).padStart(2, '0')}</span>${n}</code><small>${note}</small></div>${tile(n, a, b, 'sm')}</div>
+  </div>`).join('');
+document.getElementById('theme').onclick = () => document.body.classList.toggle('dark');
+</script>
+</body>
+</html>

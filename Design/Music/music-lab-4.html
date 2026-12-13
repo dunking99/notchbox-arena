@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NotchBox · Music design lab 4 · Island, Colour field, Crown</title>
+<style>
+/* Tokens are the home panel's own (Sources/HomeHTML.swift body.v5 / body.v6). Lab-only: --base, --wall, --case, --strap, --lab. */
+body.v5{--card:rgba(255,255,255,.52);--card-edge:rgba(255,255,255,.5);--ink:rgba(15,25,35,.92);--mut:rgba(15,25,35,.7);--track:rgba(15,25,35,.16);--playbg:rgba(15,25,35,.92);--playfg:#fff;--hair:rgba(15,25,35,.12);--ok:#1a8f3c;--bad:#d32f2f;
+ --base:#f3f5f9;--lab:#e7eaf1;--bar:rgba(255,255,255,.5);
+ --wall:radial-gradient(60% 80% at 14% 8%,#c9ddf6,transparent 62%),radial-gradient(52% 70% at 92% 92%,#f6d3cc,transparent 62%),linear-gradient(135deg,#dde5f2,#efe3ee);
+ --case:linear-gradient(145deg,#f4f5f7,#b7bbc2 48%,#e6e8eb);--strap:#c3c8d0;--crown:#c9ccd2}
+body.v6{--card:rgba(255,255,255,.14);--card-edge:rgba(255,255,255,.12);--ink:#fff;--mut:rgba(255,255,255,.72);--track:rgba(255,255,255,.22);--playbg:#fff;--playfg:#111;--hair:rgba(255,255,255,.14);--ok:#30d158;--bad:#ff6961;
+ --base:#0c0e13;--lab:#0b0c10;--bar:rgba(20,20,34,.45);
+ --wall:radial-gradient(60% 80% at 14% 8%,#3a2a66,transparent 62%),radial-gradient(52% 70% at 92% 92%,#6b2f4e,transparent 62%),linear-gradient(135deg,#171a33,#2a1b36);
+ --case:linear-gradient(145deg,#54565c,#1b1c20 50%,#3c3d42);--strap:#2a2c32;--crown:#3a3b40}
+:root{--acc:#8fb7da;--c2:#f0a58f;--c3:#dbe8f3;--ease:cubic-bezier(.34,1.2,.64,1);--out:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--lab);color:var(--ink);font:14px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif;min-height:100vh;font-variant-numeric:tabular-nums;transition:background .4s}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid #0a84ff;outline-offset:2px;border-radius:8px}
+::selection{background:color-mix(in srgb,var(--acc) 55%,transparent)}
+
+header{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:12px 32px;background:var(--card);backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 .5px 0 var(--hair)}
+header h1{font-size:15px;font-weight:650;letter-spacing:-.01em}
+.seg{display:flex;gap:2px;padding:2px;border-radius:10px;background:var(--track)}
+.seg button{padding:5px 12px;border-radius:8px;font-size:12px;font-weight:500;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--playbg);color:var(--playfg)}
+.sp{flex:1}
+
+main{padding:36px 32px 72px;display:flex;flex-wrap:wrap;gap:56px 48px;align-items:flex-start}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sec h2{font-size:20px;font-weight:650;letter-spacing:-.02em}
+.sec p{color:var(--mut);font-size:13px;max-width:46ch}
+.stage{position:relative;border-radius:28px;background:var(--wall);box-shadow:0 0 0 .5px var(--card-edge);transition:background .4s}
+.note{width:100%;color:var(--mut);font-size:12px;max-width:90ch}
+
+/* shared glyphs */
+.ib{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;flex:0 0 auto;transition:transform .15s var(--out),opacity .15s}
+.ib:hover{transform:scale(1.08)}.ib:active{transform:scale(.92)}
+.ib svg{width:22px;height:22px;fill:currentColor}
+.like svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.like.on svg{fill:currentColor}
+.pp .i-play{display:none}.paused .pp .i-play{display:block}.paused .pp .i-pause{display:none}
+.spg{width:22px;height:22px;display:block;flex:0 0 auto}
+.cv{position:relative;overflow:hidden;container-type:inline-size;background-size:cover;flex:0 0 auto}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cv span{position:absolute;left:0;right:0;bottom:9cqw;text-align:center;font:600 5.4cqw/1.2 Georgia,serif;letter-spacing:.14em;color:rgba(255,255,255,.9)}
+.ring{position:relative;flex:0 0 auto}
+.ring>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring circle{fill:none;stroke-width:3.5;stroke-linecap:round}
+.ring .tk{stroke:rgba(255,255,255,.22)}
+.ring .pg{stroke:var(--acc);transition:stroke-dasharray .7s var(--out),stroke .6s}
+.ring .cv{position:absolute;inset:14%;border-radius:50%}
+
+/* ===== Island ===== */
+.sA{width:720px;height:290px}
+.menubar{position:absolute;left:0;right:0;top:0;height:28px;border-radius:28px 28px 0 0;background:var(--bar);backdrop-filter:blur(20px);display:flex;align-items:center;gap:18px;padding:0 20px;font-size:12px;color:var(--ink)}
+.menubar b{font-weight:650}.menubar span{color:var(--mut)}.menubar .sp{flex:1}
+.isl{position:absolute;left:50%;top:0;transform:translateX(-50%);width:292px;height:36px;border-radius:0 0 20px 20px;background:#000;color:#fff;transition:width .62s var(--ease),height .62s var(--ease),border-radius .62s var(--ease),box-shadow .4s;box-shadow:0 10px 30px rgba(0,0,0,0);z-index:5}
+.isl:hover,.isl:focus-within,.isl.glance{width:452px;height:226px;border-radius:0 0 38px 38px;box-shadow:0 22px 50px rgba(0,0,0,.35)}
+.isl .cmp,.isl .exp{position:absolute;inset:0;transition:opacity .28s,filter .3s,transform .5s var(--ease)}
+.isl .cmp{display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.isl .cmp .ring{width:26px;height:26px}
+.isl .cmp .ring circle{stroke-width:3}
+.wave{display:flex;align-items:center;gap:3px;height:16px}
+.wave i{display:block;width:3px;height:100%;border-radius:2px;background:var(--acc);transform-origin:center;animation:bar 1s ease-in-out infinite alternate}
+.wave i:nth-child(2){animation-duration:.7s;animation-delay:-.3s}.wave i:nth-child(3){animation-duration:1.15s;animation-delay:-.6s}.wave i:nth-child(4){animation-duration:.85s;animation-delay:-.15s}
+@keyframes bar{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.paused .wave i{animation:none;transform:scaleY(.25)}
+.isl .exp{padding:44px 24px 18px;opacity:0;filter:blur(8px);transform:scale(.94);transform-origin:50% 0;visibility:hidden;transition:opacity .2s,filter .2s,transform .3s,visibility 0s .3s}
+.isl:hover .exp,.isl:focus-within .exp,.isl.glance .exp{opacity:1;filter:none;transform:none;visibility:visible;transition:opacity .35s .12s,filter .35s .12s,transform .6s .08s var(--ease),visibility 0s}
+.isl:hover .cmp,.isl:focus-within .cmp,.isl.glance .cmp{opacity:0;filter:blur(6px);transform:scale(.9);pointer-events:none}
+.exp .top{display:flex;align-items:center;gap:14px}
+.exp .top .cv{width:72px;height:72px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.exp .meta{min-width:0}
+.t{font-size:17px;font-weight:650;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a{font-size:13px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scr{position:relative;height:18px;display:flex;align-items:center;cursor:pointer;touch-action:none;margin-top:14px}
+.scr .bar{position:relative;width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.22);transition:height .25s var(--out)}
+.scr .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#fff}
+.scr:hover .bar,.scr.drag .bar{height:10px}
+.tm{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.7);margin-top:1px}
+.exp .ctl{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.exp .ctl .mid{display:flex;align-items:center;gap:18px}
+.exp .pp{width:48px;height:48px;background:#fff;color:#000}
+.exp .pp svg{width:24px;height:24px}
+.exp .like.on{color:var(--acc)}
+.exp .ib{color:rgba(255,255,255,.85)}.exp .pp{color:#000}
+
+/* ===== Colour field ===== */
+.sB{padding:44px}
+.cf{position:relative;width:380px;height:604px;border-radius:38px;background:color-mix(in srgb,var(--c2) 18%,var(--base));color:var(--ink);overflow:hidden;box-shadow:0 0 0 .5px var(--card-edge),0 30px 60px rgba(0,0,0,.25);isolation:isolate}
+.mesh{position:absolute;inset:-20%;z-index:-1}
+.mesh i{position:absolute;width:62%;height:62%;border-radius:50%;filter:blur(46px);opacity:.95;transition:background-color 1.4s;animation:drift 17s ease-in-out infinite alternate}
+.mesh i:nth-child(1){left:6%;top:4%;background-color:var(--acc)}
+.mesh i:nth-child(2){right:2%;top:16%;background-color:var(--c2);animation-duration:21s;animation-delay:-6s}
+.mesh i:nth-child(3){left:12%;bottom:6%;background-color:var(--c3);animation-duration:19s;animation-delay:-11s}
+.mesh i:nth-child(4){right:6%;bottom:2%;background-color:var(--acc);animation-duration:23s;animation-delay:-3s;opacity:.55}
+@keyframes drift{from{transform:translate(-9%,-6%) scale(.92)}to{transform:translate(11%,9%) scale(1.12)}}
+body.v6 .mesh i{opacity:.55}
+.cf::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 55%,color-mix(in srgb,var(--base) 28%,transparent));pointer-events:none}
+.cf .stage-art{display:grid;place-items:center;height:376px;padding-top:28px}
+.cf .cover{width:324px;height:324px;border-radius:20px;box-shadow:0 26px 50px rgba(0,0,0,.36),0 3px 8px rgba(0,0,0,.2);transition:transform .75s var(--ease),box-shadow .75s var(--ease)}
+.cf.paused .cover{transform:scale(.8);box-shadow:0 10px 22px rgba(0,0,0,.28),0 2px 5px rgba(0,0,0,.16)}
+.cf .info{padding:6px 28px 0}
+.cf .t{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.cf .a{font-size:18px;color:var(--mut);margin-top:1px}
+.cf .scr{margin:16px 28px 0}
+.cf .scr .bar{background:color-mix(in srgb,var(--ink) 22%,transparent)}
+.cf .scr .bar i{background:var(--ink)}
+.cf .scr:hover .bar,.cf .scr.drag .bar{height:12px}
+.cf .tm{color:var(--mut);margin:0 28px}
+.cf .ctl{display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0}
+.cf .ctl .mid{display:flex;align-items:center;gap:26px}
+.cf .ctl .ib{width:44px;height:44px}
+.cf .ctl .ib svg{width:28px;height:28px}
+.cf .ctl .pp{width:64px;height:64px}.cf .ctl .pp svg{width:40px;height:40px}
+.cf .like{color:var(--mut)}.cf .like.on{color:var(--ink)}
+.cf .ctl .sm svg{width:22px;height:22px}
+
+/* ===== Watch ===== */
+.sC{width:720px;height:460px;display:grid;place-items:center}
+.col{display:flex;flex-direction:column;gap:56px}
+.watch{position:relative;width:234px;height:276px}
+.strap{position:absolute;left:50%;width:150px;height:110px;transform:translateX(-50%);background:var(--strap);-webkit-mask-image:linear-gradient(var(--d),#000 25%,transparent);mask-image:linear-gradient(var(--d),#000 25%,transparent)}
+.strap.up{bottom:calc(100% - 30px);--d:to top;border-radius:30px 30px 0 0}
+.strap.dn{top:calc(100% - 30px);--d:to bottom;border-radius:0 0 30px 30px}
+.case{position:absolute;inset:0;border-radius:62px;background:var(--case);padding:9px;box-shadow:0 24px 44px rgba(0,0,0,.32),inset 0 0 0 1px rgba(255,255,255,.35)}
+.crown{position:absolute;right:-11px;top:62px;width:14px;height:46px;border-radius:4px 7px 7px 4px;background:repeating-linear-gradient(to bottom,var(--crown) 0 3px,color-mix(in srgb,var(--crown) 55%,#000) 3px 4.5px);background-position-y:var(--turn,0px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),2px 3px 6px rgba(0,0,0,.25);cursor:ns-resize;touch-action:none}
+.sbtn{position:absolute;right:-7px;top:122px;width:9px;height:30px;border-radius:3px 5px 5px 3px;background:var(--crown);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.screen{position:relative;width:100%;height:100%;border-radius:53px;background:#000;color:#fff;overflow:hidden;padding:15px 16px 14px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.screen .row{display:flex;justify-content:space-between;align-items:center;padding:0 6px}
+.screen .comp{width:36px;height:36px;border-radius:50%}
+.screen .comp .ring{width:36px;height:36px}
+.screen .like{width:34px;height:34px;color:rgba(255,255,255,.78)}.screen .like svg{width:20px;height:20px}
+.screen .like.on{color:var(--acc)}
+.dg{text-align:center;transition:transform .2s var(--out)}
+.dg .cur{font:600 56px/1 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;letter-spacing:-.03em;color:var(--acc);transition:color .2s}
+.dg .remm{font-size:14px;color:rgba(255,255,255,.7);margin-top:3px}
+.turning .dg{transform:scale(1.05)}.turning .dg .cur{color:#fff}
+.screen .tt{text-align:center;padding:0 4px;min-width:0}
+.screen .t{font-size:15px}.screen .a{font-size:13px}
+.screen .ctl{display:flex;align-items:center;justify-content:center;gap:14px}
+.screen .ctl .ib{width:38px;height:38px;color:rgba(255,255,255,.85)}
+.screen .ctl .ib svg{width:20px;height:20px}
+.screen .ctl .pp{width:48px;height:48px;background:var(--acc);color:#000}.screen .ctl .pp svg{width:24px;height:24px}
+.ticks{position:absolute;right:0;top:0;bottom:0;width:34px;opacity:0;transition:opacity .25s;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.7) 0 1.5px,transparent 1.5px 9px) right 0 top var(--tk,0px)/18px 100% no-repeat;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 28%,#000 72%,transparent)}
+.turning .ticks{opacity:1}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+</style></head>
+<body class="v5">
+<header>
+  <h1>Music · lab 4</h1>
+  <div class="seg" id="tracks" role="group" aria-label="Track"></div>
+  <span class="sp"></span>
+  <div class="seg" id="theme" role="group" aria-label="Appearance">
+    <button data-th="v5" aria-pressed="true">Light</button><button data-th="v6" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<main>
+<div class="col">
+<section class="sec">
+  <h2>Island</h2>
+  <p>The notch itself is the player. Closed, it shows only the cover, how far along you are, and whether it's playing. Hover it, or skip a track, and it opens.</p>
+  <div class="stage sA">
+    <div class="menubar"><b>Music</b><span>File</span><span>Edit</span><span>View</span><span class="sp"></span><span>Fri 9:41</span></div>
+    <div class="isl" id="isl" tabindex="0" role="group" aria-label="Now playing">
+      <div class="cmp">
+        <div class="ring"><svg viewBox="0 0 36 36"><circle class="tk" cx="18" cy="18" r="15.9155"/><circle class="pg" cx="18" cy="18" r="15.9155" stroke-dasharray="0,100"/></svg><div class="cv"></div></div>
+        <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="exp">
+        <div class="top"><div class="cv"></div><div class="meta"><div class="t ti"></div><div class="a ar"></div></div></div>
+        <div class="scr" data-scr role="slider" tabindex="0" aria-label="Seek"><div class="bar"><i></i></div></div>
+        <div class="tm"><span class="cur"></span><span class="remm"></span></div>
+        <div class="ctl">
+          <button class="ib like" data-act="like" aria-label="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+          <div class="mid">
+            <button class="ib" data-act="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+            <button class="ib pp" data-act="pp" aria-label="Play or pause"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></button>
+            <button class="ib" data-act="next" aria-label="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+          </div>
+          <svg class="spg" viewBox="0 0 24 24" role="img" aria-label="Spotify"><use href="#spot"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Crown</h2>
+  <p>A watch face for music. The elapsed time is the face, and the crown scrubs: drag it, scroll over it, or use the arrow keys.</p>
+  <div class="stage sC">
+    <div class="watch paused" id="wt">
+      <div class="strap up"></div><div class="strap dn"></div>
+      <div class="case">
+        <div class="crown" id="crown" tabindex="0" role="slider" aria-label="Crown: scrub"></div><div class="sbtn"></div>
+        <div class="screen">
+          <div class="ticks" id="tk" aria-hidden="true"></div>
+          <div class="row">
+            <button class="comp" data-act="pp" aria-label="Play or pause"><div class="ring"><svg viewBox="0 0 36 36"><circle class="tk" cx="18" cy="18" r="15.9155"/><circle class="pg" cx="18" cy="18" r="15.9155" stroke-dasharray="0,100"/></svg><div class="cv"></div></div></button>
+            <button class="ib like" data-act="like" aria-label="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+          </div>
+          <div class="dg"><div class="cur"></div><div class="remm"></div></div>
+          <div class="tt"><div class="t ti"></div><div class="a ar"></div></div>
+          <div class="ctl">
+            <button class="ib" data-act="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+            <button class="ib pp" data-act="pp" aria-label="Play or pause"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></button>
+            <button class="ib" data-act="next" aria-label="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<section class="sec">
+  <h2>Colour field</h2>
+  <p>The cover's own colours become the whole card and drift slowly. Pause and the artwork steps back, as in Apple Music. Press the scrubber and it thickens.</p>
+  <div class="stage sB">
+    <div class="cf paused" id="cf">
+      <div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="stage-art"><div class="cv cover" data-act="pp" role="button" tabindex="0" aria-label="Play or pause"></div></div>
+      <div class="info"><div class="t ti"></div><div class="a ar"></div></div>
+      <div class="scr" data-scr role="slider" tabindex="0" aria-label="Seek"><div class="bar"><i></i></div></div>
+      <div class="tm"><span class="cur"></span><span class="remm"></span></div>
+      <div class="ctl">
+        <button class="ib like" data-act="like" aria-label="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+        <div class="mid">
+          <button class="ib" data-act="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+          <button class="ib pp" data-act="pp" aria-label="Play or pause"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></button>
+          <button class="ib" data-act="next" aria-label="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+        </div>
+        <svg class="spg" viewBox="0 0 24 24" role="img" aria-label="Spotify"><use href="#spot"/></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<p class="note">Brothers in Arms uses the real cover from <code>Art/</code>. The other four covers are drawn stand-ins; put <code>sunsetz.jpg</code>, <code>midnight-city.jpg</code>, <code>nights.jpg</code> or <code>dreams.jpg</code> in <code>Art/</code> and they replace the stand-ins on reload. Titles, artists and lengths are the real songs. There is no other data on any card.</p>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="spot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1ed760"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M5.3 8.5c4.3-1.2 9.2-.8 13.5 1.5" stroke-width="2"/><path d="M6 12.1c3.6-1 7.4-.7 10.9 1.2" stroke-width="1.7"/><path d="M6.6 15.4c2.8-.8 5.6-.5 8.4.9" stroke-width="1.4"/></g></symbol>
+</svg>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+
+const TR=[
+ {t:'Brothers in Arms',a:'Dire Straits',len:415,img:'../../Art/Album%20Cover%20-%20Brothers%20in%20Arms.jpg',plate:'#8fb7da',acc:'#8fb7da',c2:'#f0a58f',c3:'#dbe8f3'},
+ {t:'Sunsetz',a:'Cigarettes After Sex',len:215,img:'../../Art/sunsetz.jpg',plate:'#141515',word:'CIGARETTES AFTER SEX',acc:'#c9c2b0',c2:'#57534a',c3:'#2a2824'},
+ {t:'Midnight City',a:'M83',len:243,img:'../../Art/midnight-city.jpg',plate:'radial-gradient(circle at 50% 40%,#ff9ad0 0 15%,transparent 16%),linear-gradient(180deg,#24093f,#8f2a8c 60%,#ff7ac6)',acc:'#ff7ac6',c2:'#7a2fd0',c3:'#2fd6e0'},
+ {t:'Nights',a:'Frank Ocean',len:307,img:'../../Art/nights.jpg',plate:'linear-gradient(180deg,#f6c26b 0 50%,#140c06 50%)',acc:'#f6b94f',c2:'#c9742a',c3:'#4a2f1c'},
+ {t:'Dreams',a:'Fleetwood Mac',len:257,img:'../../Art/dreams.jpg',plate:'radial-gradient(circle at 30% 72%,rgba(230,194,122,.55),transparent 46%),linear-gradient(160deg,#1f3330,#0d1517)',acc:'#e6c27a',c2:'#2e7d6a',c3:'#8a5a2b'}
+];
+const S={i:0,pos:168,playing:true,liked:true};
+const T=()=>TR[S.i];
+let lastI=null, glanceT=0;
+
+TR.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.t;b.dataset.i=i;b.setAttribute('aria-pressed',i===0);b.onclick=()=>{S.i=i;S.pos=i?0:168;render()};$('#tracks').appendChild(b)});
+$$('#theme button').forEach(b=>b.onclick=()=>{document.body.className=b.dataset.th;$$('#theme button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+
+function go(a){
+  const n=TR.length;
+  if(a==='pp')S.playing=!S.playing;
+  if(a==='like')S.liked=!S.liked;
+  if(a==='next'){S.i=(S.i+1)%n;S.pos=0}
+  if(a==='prev'){if(S.pos>3)S.pos=0;else{S.i=(S.i+n-1)%n;S.pos=0}}
+  render();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)go(b.dataset.act)});
+document.addEventListener('keydown',e=>{
+  const c=e.target.closest('.cover');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go('pp')}
+  const s=e.target.closest('[role=slider]');if(!s)return;
+  const d={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[e.key];
+  if(d){e.preventDefault();S.pos=clamp(S.pos+d,0,T().len);if(s.id==='crown')turn();render()}
+});
+
+// scrubbers: click and drag
+let dragEl=null;
+function seekX(el,e){const r=el.querySelector('.bar').getBoundingClientRect();S.pos=clamp((e.clientX-r.left)/r.width)*T().len;render()}
+document.addEventListener('pointerdown',e=>{const s=e.target.closest('[data-scr]');if(!s)return;dragEl=s;s.classList.add('drag');s.setPointerCapture(e.pointerId);seekX(s,e)});
+document.addEventListener('pointermove',e=>{if(dragEl)seekX(dragEl,e);if(crownY!==null)crownMove(e)});
+document.addEventListener('pointerup',()=>{if(dragEl){dragEl.classList.remove('drag');dragEl=null}crownY=null});
+
+// crown: drag, wheel
+const crown=$('#crown');let crownY=null,turnT=0,turnPx=0;
+function turn(){$('#wt').classList.add('turning');clearTimeout(turnT);turnT=setTimeout(()=>$('#wt').classList.remove('turning'),900)}
+crown.addEventListener('pointerdown',e=>{crownY=e.clientY;crown.setPointerCapture(e.pointerId);turn()});
+function crownMove(e){const dy=crownY-e.clientY;crownY=e.clientY;scrub(dy*1.6)}
+crown.addEventListener('wheel',e=>{e.preventDefault();scrub(-e.deltaY*.18)},{passive:false});
+function scrub(ds){S.pos=clamp(S.pos+ds,0,T().len);turnPx+=ds*2;turn();render()}
+
+setInterval(()=>{if(S.playing){S.pos+=.25;if(S.pos>=T().len){S.i=(S.i+1)%TR.length;S.pos=0}render()}},250);
+
+const set=(sel,txt)=>$$(sel).forEach(e=>e.textContent=txt);
+function render(){
+  const t=T(), p=S.pos/t.len, rem=t.len-S.pos, R=document.documentElement.style;
+  R.setProperty('--acc',t.acc);R.setProperty('--c2',t.c2);R.setProperty('--c3',t.c3);
+  if(lastI!==S.i){
+    $$('.cv').forEach(e=>{e.style.background=t.plate;e.innerHTML=(t.img?`<img alt="" src="${t.img}" onerror="this.remove()">`:'')+(t.word&&!e.closest('.ring')?`<span>${t.word}</span>`:'')});
+    $$('#tracks button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===S.i));
+    if(lastI!==null){const il=$('#isl');il.classList.add('glance');clearTimeout(glanceT);glanceT=setTimeout(()=>il.classList.remove('glance'),2400)}
+    lastI=S.i;
+  }
+  set('.ti',t.t);set('.ar',t.a);set('.cur',fmt(S.pos));set('.remm','−'+fmt(rem));
+  $$('.isl,.cf,.watch').forEach(d=>d.classList.toggle('paused',!S.playing));
+  $$('.like').forEach(b=>{b.classList.toggle('on',S.liked);b.setAttribute('aria-pressed',S.liked)});
+  $$('.ring .pg').forEach(c=>c.setAttribute('stroke-dasharray',`${p*100},100`));
+  $$('.scr .bar i').forEach(i=>i.style.width=p*100+'%');
+  $$('.scr').forEach(s=>{s.setAttribute('aria-valuemin',0);s.setAttribute('aria-valuemax',Math.round(t.len));s.setAttribute('aria-valuenow',Math.round(S.pos));s.setAttribute('aria-valuetext',fmt(S.pos)+' of '+fmt(t.len))});
+  crown.setAttribute('aria-valuenow',Math.round(S.pos));crown.setAttribute('aria-valuemin',0);crown.setAttribute('aria-valuemax',Math.round(t.len));
+  crown.style.setProperty('--turn',(turnPx%4.5)+'px');
+  $('#tk').style.setProperty('--tk',(turnPx%9)+'px');
+}
+render();
+</script>
+</body></html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Apple 3D Assets + Ring Lab (Fixed)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; font: 14px/1.4 -apple-system, "SF Pro Text", system-ui, sans-serif; background: #15151a; color: #eee; padding: 24px; }
+  .bar { display: flex; gap: 8px; align-items: center; margin-bottom: 20px; }
+  .bar h1 { font-size: 15px; font-weight: 600; margin-right: auto; }
+  .bar button { font: inherit; font-size: 12px; padding: 5px 12px; border-radius: 8px; border: 0; background: #2a2a32; color: #eee; cursor: pointer; }
+  .bar button.on { background: #eee; color: #111; }
+
+  /* Wallpaper & notch glass container */
+  .desk { position: relative; width: 880px; padding: 40px; border-radius: 16px; overflow: hidden;
+          background: radial-gradient(circle at 20% 20%, #ff9a76 0, transparent 45%), radial-gradient(circle at 80% 70%, #4a49d6 0, transparent 50%), #2b2b3a; }
+  .notch { width: 186px; height: 32px; margin: 0 auto; background: #000; border-radius: 0 0 14px 14px; }
+  .box { position: relative; width: 800px; height: 210px; border-radius: 0 0 22px 22px; overflow: hidden;
+         background: rgba(255,255,255,.18); backdrop-filter: blur(30px) saturate(1.6); box-shadow: 0 0 0 .5px rgba(255,255,255,.4), 0 20px 50px rgba(0,0,0,.35); }
+  .box.dark { background: rgba(20,20,24,.55); }
+
+  /* Theme variables */
+  body.v5 { --card:rgba(255,255,255,.52); --ink:rgba(15,25,35,.92); --mut:rgba(15,25,35,.58); --track:rgba(15,25,35,.13); --well:rgba(15,25,35,.06); --card-edge:rgba(255,255,255,.5); --ok:#1a8f3c; --wn:#c96400; --bad:#d32f2f; }
+  body.v6 { --card:rgba(255,255,255,.14); --ink:#fff; --mut:rgba(255,255,255,.62); --track:rgba(255,255,255,.18); --well:rgba(0,0,0,.22); --card-edge:rgba(255,255,255,.12); --ok:#30d158; --wn:#ffb340; --bad:#ff6961; }
+
+  .hm { position: relative; inset: 0; padding: 12px; color: var(--ink); font-variant-numeric: tabular-nums; -webkit-user-select: none; }
+  .pgw { display: grid; grid-template-columns: repeat(2, 378.66px); gap: 16px; align-content: start; }
+  .hm .card { position: relative; width: 378.66px; height: 91.82px; padding: 8px 14px; background: var(--card); border-radius: 14px; box-shadow: 0 0 0 .5px var(--card-edge); overflow: hidden; }
+
+  /* Equal 4-column ring grid */
+  .dev-row { display: grid; grid-template-columns: repeat(4, 1fr); height: 100%; align-items: center; justify-items: center; }
+  .dev-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; }
+
+  /* 52x52 circular gauge with subtle recessed well so white hardware pops */
+  .ring { position: relative; width: 52px; height: 52px; border-radius: 50%; background: var(--well); display: flex; align-items: center; justify-content: center; }
+  .ring svg.gauge { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: var(--sw, 4.5); }
+  .ring circle.bg { stroke: var(--track); }
+  .ring circle.fg { stroke: var(--c, var(--ok)); stroke-linecap: round; }
+
+  /* Generous optical sizing to compensate for Apple's transparent PNG padding */
+  .asset { position: relative; z-index: 2; object-fit: contain; pointer-events: none; filter: drop-shadow(0 2px 3.5px rgba(0,0,0,.32)); }
+  .sz-mac  { width: 40px; height: 40px; }
+  .sz-phn  { width: 38px; height: 38px; }
+  .sz-pods { width: 32px; height: 32px; }
+  .sz-case { width: 32px; height: 32px; }
+
+  .pct { font-size: 11.5px; font-weight: 600; line-height: 13px; letter-spacing: -0.01em; color: var(--ink); display: flex; align-items: center; gap: 2px; }
+  .bolt { width: 9px; height: 9px; fill: var(--ok); flex: none; }
+
+  /* Dimension overlay */
+  .dimx { position: absolute; z-index: 50; pointer-events: none; color: #ff3b30; font: 600 9px/1 ui-monospace, Menlo, monospace; }
+  .dimx i { position: absolute; background: #ff3b30; }
+  .dimx b { position: absolute; padding: 1px 3px; border-radius: 3px; background: rgba(255,255,255,.85); font-weight: 600; white-space: nowrap; }
+  body.nodim .dimx { display: none; }
+</style>
+</head>
+<body class="v5">
+
+<div class="bar">
+  <h1>Apple 3D Assets + Ring Lab (378.66 × 91.82)</h1>
+  <button id="th" class="on">Light glass (v5)</button>
+  <button id="bg">Wallpaper</button>
+  <button id="dm" class="on">Dimensions</button>
+</div>
+
+<div class="desk" id="desk">
+  <div class="notch"></div>
+  <div class="box" id="box">
+    <div class="hm pgw">
+
+      <!-- VARIANT 1: Uniform 4.5px Rings + Pair AirPods -->
+      <div class="card" style="width:378.66px;height:91.82px">
+        <div class="dev-row">
+          <div class="dev-cell" title="MacBook Air">
+            <div class="ring" style="--sw:4.5">
+              <svg class="gauge" viewBox="0 0 52 52">
+                <circle class="bg" cx="26" cy="26" r="22"/>
+                <circle class="fg" cx="26" cy="26" r="22" style="--c:var(--ok)" stroke-dasharray="138.23" stroke-dashoffset="22.12"/>
+              </svg>
+              <img class="asset sz-mac" src="MacBookAir2_Normal@2x 2.png" alt="Mac">
+            </div>
+            <div class="pct">84%<svg class="bolt" viewBox="0 0 16 16"><path d="M9.5 1L3 9h5l-1.5 6L13 7H8l1.5-6z"/></svg></div>
+          </div>
+
+          <div class="dev-cell" title="iPhone 16 Pro">
+            <div class="ring" style="--sw:4.5">
+              <svg class="gauge" viewBox="0 0 52 52">
+                <circle class="bg" cx="26" cy="26" r="22"/>
+                <circle class="fg" cx="26" cy="26" r="22" style="--c:var(--ok)" stroke-dasharray="138.23" stroke-dashoffset="52.53"/>
+              </svg>
+              <img class="asset sz-phn" src="iPhone16Pro_Normal@2x 2.png" alt="iPhone">
+            </div>
+            <div class="pct">62%</div>
+          </div>
+
+          <div class="dev-cell" title="AirPods">
+            <div class="ring" style="--sw:4.5">
+              <svg class="gauge" viewBox="0 0 52 52">
+                <circle class="bg" cx="26" cy="26" r="22"/>
+                <circle class="fg" cx="26" cy="26" r="22" style="--c:var(--ok)" stroke-dasharray="138.23" stroke-dashoffset="12.44"/>
+              </svg>
+              <img class="asset sz-pods" src="ZZZZPackedAsset-2.0_Normal@2x.png" alt="AirPods">
+            </div>
+            <div class="pct">91%</div>
+          </div>
+
+          <div class="dev-cell" title="AirPods Case">
+            <div class="ring" style="--sw:4.5">
+              <svg class="gauge" viewBox="0 0 52 52">
+                <circle class="bg" cx="26" cy="26" r="22"/>
+                <circle class="fg" cx="26" cy="26" r="22" style="--c:var(--wn)" stroke-dasharray="138.23" stroke-dashoffset="113.35"/>
+              </svg>
+              <img class="asset sz-case" src="B788_ProxCard_case-closed-charged_Normal@2x.png" alt="AirPods Case">
+            </div>
+            <div class="pct" style="color:var(--wn)">18%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VARIANT 2: Varied Ring Thickness (5.4px Primary / 3.4px Pods) + Single Bud -->
+      <div class="card" style="width:378.66px;height:91.82px">
+        <div class="dev-row">
+          <div class="dev-cell" title="MacBook Air">
+            <div class="ring" style="--sw:5.4">
+              <svg class="gauge" viewBox="0 0 52 52">
+                <circle class="bg" cx="26" cy="26" r="21.5"/>
+                <circle class="fg" cx="26" cy="26" r="21.5" style="--c:var(--ok)" stroke-dasharray="135.09" stroke-dashoffset="21.61"/>
+              </svg>
+              <img class="asset sz-mac" src="MacBookAir2_Normal@2x 2.png" alt="Mac">
+            </div>
+            <div class="pct">84%<svg class="bolt" viewBox="0 0 16 16"><path d="M9.5 1L3 9h5l-1.5 6L13 7H8l1.5-6z"/></svg></div>
+          </div>
+
+          <div class="dev-cell" title="iPhone 16 Pro">
+            <div class="ring" style="--sw:5.4">
+              <svg class="gauge" viewBox="0 0 52 52">
+                <circle class="bg" cx="26" cy="26" r="21.5"/>
+                <circle class="fg" cx="26" cy="26" r="21.5" style="--c:var(--ok)" stroke-dasharray="135.09" stroke-dashoffset="51.33"/>
+              </svg>
+              <img class="asset sz-phn" src="iPhone16Pro_Normal@2x 2.png" alt="iPhone">
+            </div>
+            <div class="pct">62%</div>
+          </div>
+
+          <div class="dev-cell" title="AirPods">
+            <div class="ring" style="--sw:3.4">
+              <svg class="gauge" viewBox="0 0 52 52">
+                <circle class="bg" cx="26" cy="26" r="22.5"/>
+                <circle class="fg" cx="26" cy="26" r="22.5" style="--c:var(--ok)" stroke-dasharray="141.37" stroke-dashoffset="12.72"/>
+              </svg>
+              <img class="asset sz-pods" src="airpod_left_sq_Normal@2x.png" alt="AirPod">
+            </div>
+            <div class="pct">91%</div>
+          </div>
+
+          <div class="dev-cell" title="AirPods Case">
+            <div class="ring" style="--sw:3.4">
+              <svg class="gauge" viewBox="0 0 52 52">
+                <circle class="bg" cx="26" cy="26" r="22.5"/>
+                <circle class="fg" cx="26" cy="26" r="22.5" style="--c:var(--wn)" stroke-dasharray="141.37" stroke-dashoffset="115.92"/>
+              </svg>
+              <img class="asset sz-case" src="B788_ProxCard_case-closed-charged_Normal@2x.png" alt="AirPods Case">
+            </div>
+            <div class="pct" style="color:var(--wn)">18%</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = i => document.getElementById(i);
+  $('th').onclick = () => {
+    const dark = document.body.classList.toggle('v6');
+    document.body.classList.toggle('v5', !dark);
+    $('box').classList.toggle('dark', dark);
+    $('th').textContent = dark ? 'Dark (v6)' : 'Light glass (v5)';
+  };
+  $('bg').onclick = () => {
+    const d = $('desk');
+    const alt = d.dataset.alt = d.dataset.alt === '1' ? '' : '1';
+    d.style.background = alt ? 'linear-gradient(135deg,#0f2027,#2c5364)' : '';
+  };
+
+  function dimLines(el) {
+    const hm = el.closest('.hm'), R = hm.getBoundingClientRect(), r = el.getBoundingClientRect(), g = 4;
+    const x = r.left - R.left, y = r.top - R.top, w = r.width, h = r.height, f = n => +n.toFixed(2);
+    const d = document.createElement('div');
+    d.className = 'dimx';
+    d.style.cssText = 'left:0;top:0';
+    d.innerHTML =
+      `<i style="left:${x-g}px;top:${y}px;width:1px;height:${h}px"></i>` +
+      `<i style="left:${x-g-3}px;top:${y}px;width:7px;height:1px"></i><i style="left:${x-g-3}px;top:${y+h-1}px;width:7px;height:1px"></i>` +
+      `<b style="left:${x-g+8}px;top:${y+h/2}px;transform:translate(-50%,-50%) rotate(-90deg)">${f(h)}</b>` +
+      `<i style="left:${x}px;top:${y+h+g}px;width:${w}px;height:1px"></i>` +
+      `<i style="left:${x}px;top:${y+h+g-3}px;width:1px;height:7px"></i><i style="left:${x+w-1}px;top:${y+h+g-3}px;width:1px;height:7px"></i>` +
+      `<b style="left:${x+w/2}px;top:${y+h+g-7}px;transform:translate(-50%,-100%)">${f(w)}</b>`;
+    hm.appendChild(d);
+  }
+  function measureAll() {
+    document.querySelectorAll('.dimx').forEach(d => d.remove());
+    if (document.body.classList.contains('nodim')) return;
+    document.querySelectorAll('.hm .card').forEach(c => { if (c.offsetParent) dimLines(c); });
+  }
+  $('dm').onclick = () => {
+    $('dm').classList.toggle('on', !document.body.classList.toggle('nodim'));
+    measureAll();
+  };
+  addEventListener('resize', measureAll);
+  measureAll();
+</script>
+</body>
+</html>

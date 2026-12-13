@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" style="margin:0!important;padding:0!important;min-height:0!important;height:auto!important;width:auto!important;max-width:none!important;display:block!important;position:static!important;overflow:visible!important;border:0!important;background:none!important;transform:none!important;filter:none!important;">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N25 · Silver</title>
+<!-- Extracted from /Users/user/NotchBox/Design/Music/music-lab-6.html
+     Element: body.v5 &gt; main#p-shell &gt; section.sec
+     Static copy: the page's scripts are not included. The ancestor tags below are empty wrappers (display:contents) kept only so the CSS selectors still match. -->
+
+<style>
+
+
+body.v5 { --card: rgba(255,255,255,.52); --card-edge: rgba(255,255,255,.5); --ink: rgba(15,25,35,.92); --mut: rgba(15,25,35,.7); --track: rgba(15,25,35,.16); --playbg: rgba(15,25,35,.92); --playfg: #fff; --hair: rgba(15,25,35,.12); --lab: #e7eaf1; --wall: radial-gradient(60% 80% at 14% 8%,#c9ddf6,transparent 62%),radial-gradient(52% 70% at 92% 92%,#f6d3cc,transparent 62%),linear-gradient(135deg,#dde5f2,#efe3ee); --fab: #e6e7eb; --ipod: linear-gradient(160deg,#fdfdfe,#d5d7dd); --wh: #eceef2; --hub: #fafafb; --wg: #5a5b61; --inner: #f4f4f6; --shell: linear-gradient(172deg,#fcfcfd,#d9dbe0); }
+:root { --acc: #8fb7da; --c2: #f0a58f; --c3: #dbe8f3; --ease: cubic-bezier(.34,1.2,.64,1); --out: cubic-bezier(.22,1,.36,1); }
+* { box-sizing: border-box; margin: 0px; }
+body { background: var(--lab); color: var(--ink); font-style: normal; font-variant-caps: normal; font-weight: normal; font-width: normal; font-size: 14px; line-height: 1.4; font-family: -apple-system, "SF Pro Text", system-ui, sans-serif; font-size-adjust: none; font-kerning: auto; font-variant-alternates: normal; font-variant-ligatures: normal; font-variant-east-asian: normal; font-variant-position: normal; font-variant-emoji: normal; font-feature-settings: normal; font-optical-sizing: auto; font-variation-settings: normal; min-height: 100vh; font-variant-numeric: tabular-nums; transition: background 0.4s; }
+::selection { background: color-mix(in srgb,var(--acc) 55%,transparent); }
+main { padding: 36px 32px 72px; display: flex; flex-wrap: wrap; gap: 56px 44px; align-items: flex-start; }
+.sec { display: flex; flex-direction: column; gap: 12px; }
+.sec h2 { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
+.sec p { color: var(--mut); font-size: 13px; max-width: 46ch; }
+.stage { position: relative; border-radius: 28px; background: var(--wall); box-shadow: 0 0 0 .5px var(--card-edge); display: grid; place-items: center; transition: background 0.4s; }
+.cl { --k: 1; --CW: calc(335px*var(--k)); --W: calc(210px*var(--k)); position: relative; flex: 0 0 auto; width: var(--CW); height: calc(var(--CW)*1.6748); border-radius: calc(var(--CW)*.074); background: linear-gradient(90deg, rgb(85, 88, 94) 0%, rgb(195, 198, 203) 1.4%, rgb(244, 245, 247) 2.6%, rgb(163, 166, 172) 6%, rgb(220, 222, 226) 30%, rgb(238, 240, 242) 50%, rgb(207, 210, 214) 72%, rgb(158, 161, 167) 94%, rgb(239, 240, 242) 97.4%, rgb(191, 194, 199) 98.6%, rgb(79, 82, 88) 100%); box-shadow: 0 0 0 .5px rgba(0,0,0,.4),0 calc(var(--CW)*.09) calc(var(--CW)*.1) calc(var(--CW)*-.035) rgba(0,0,0,.42),0 calc(var(--CW)*.02) calc(var(--CW)*.035) rgba(0,0,0,.16); }
+.cl::before { content: ""; position: absolute; inset: 0px; border-radius: inherit; pointer-events: none; background: linear-gradient(rgba(255, 255, 255, 0.55), transparent 1.4%, transparent 98.4%, rgba(0, 0, 0, 0.35)); }
+.cl-face { position: absolute; inset: calc(var(--CW)*.0105); border-radius: calc(var(--CW)*.065); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  linear-gradient(104deg,transparent 18%,rgba(255,255,255,var(--sheen,.07)) 42%,transparent 66%),
+  linear-gradient(90deg,rgba(0,0,0,.14),transparent 5%,transparent 95%,rgba(0,0,0,.14)),
+  linear-gradient(180deg,var(--f1),var(--f2) 42%,var(--f3)); box-shadow: inset 0 1px 0 rgba(255,255,255,var(--lip,.35)),inset 0 -1px 0 rgba(0,0,0,.28),inset 0 0 calc(var(--CW)*.022) rgba(0,0,0,.2); }
+.cl-win { position: absolute; left: calc(var(--CW)*.073); top: calc(var(--CW)*.073); width: calc(var(--CW)*.854); height: calc(var(--CW)*.657); border-radius: calc(var(--CW)*.017); background: linear-gradient(rgb(12, 12, 14), rgb(4, 4, 5)); z-index: 1; box-shadow: 0 0 0 .5px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,var(--lip,.35)),inset 0 1px 1px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.035); }
+.cl-win::after { content: ""; position: absolute; inset: 0px; border-radius: inherit; pointer-events: none; z-index: 3; background: linear-gradient(118deg,rgba(255,255,255,var(--glare,.075)) 0,rgba(255,255,255,calc(var(--glare,.075)*.45)) 41%,transparent 41.3%),
+  linear-gradient(180deg,rgba(255,255,255,.05),transparent 9%); }
+.cl .nscreen { position: absolute; left: calc(var(--CW)*.016); top: calc(var(--CW)*.0205); width: calc(var(--CW)*.822); height: calc(var(--CW)*.6165); overflow: hidden; z-index: 1; border-radius: calc(var(--CW)*.003); background: radial-gradient(120% 90% at 30% 20%, rgb(23, 24, 27), rgb(11, 12, 14) 70%); }
+.cl .nwheel { position: absolute; left: calc(var(--CW)*.194); top: calc(var(--CW)*.894); width: calc(var(--CW)*.612); height: calc(var(--CW)*.612); border-radius: 50%; z-index: 1; background: radial-gradient(circle at 50% 30%,var(--w1),var(--w2) 60%,var(--w3)); box-shadow: 0 0 0 .7px rgba(0,0,0,.34),0 1px 0 .7px rgba(255,255,255,var(--lip,.35)),inset 0 calc(var(--CW)*.004) calc(var(--CW)*.008) rgba(0,0,0,.2),inset 0 -1px 0 rgba(255,255,255,.3); }
+.cl .nhub { position: absolute; left: 50%; top: 50%; width: 36.6%; height: 36.6%; margin: -18.3% 0px 0px -18.3%; border-radius: 50%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  radial-gradient(120% 120% at 50% 92%,var(--h1),var(--h2) 52%,var(--h3)); box-shadow: 0 0 0 .7px rgba(0,0,0,.36),inset 0 calc(var(--CW)*.005) calc(var(--CW)*.009) rgba(0,0,0,.28),inset 0 -1px 0 rgba(255,255,255,.22); }
+.cl .nl { position: absolute; color: var(--lab); fill: currentcolor; translate: -50% -50%; }
+.cl .nm { left: 50%; top: 8.8%; font: 700 calc(var(--CW)*.0385)/1 "Helvetica Neue",Helvetica,Arial,sans-serif; letter-spacing: 0.035em; padding-left: 0.035em; }
+.cl .nw { left: 10.2%; top: 50%; width: calc(var(--CW)*.0526); }
+.cl .ne { left: 89.8%; top: 50%; width: calc(var(--CW)*.0526); }
+.cl .ns { left: 50%; top: 91.8%; width: calc(var(--CW)*.0705); }
+.cl[data-c="n25s"] { --f1: #c1c2c6; --f2: #adaeb3; --f3: #9b9ca1; --w1: #d9dadd; --w2: #cbccd0; --w3: #b7b8bc; --h1: #cbcccf; --h2: #b4b5b9; --h3: #a2a3a8; --lab: #7c7d82; --hg: rgba(0,0,0,.55); --like: #119c46; --sheen: .09; --lip: .4; --glare: .075; }
+.sCl { width: 440px; height: 680px; }
+.sec.cs { max-width: 440px; }
+@media (prefers-reduced-motion: reduce){
+*, ::before, ::after { animation: auto !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+}
+#p-shell .cl { --k: .75; }
+#p-shell .sCl { width: 320px; height: 510px; }
+#p-shell .sec.cs { max-width: 320px; }
+#p-shell .sec.cs p { min-height: 5.6em; }
+* { -webkit-user-select: none !important; }
+</style>
+<style>
+.nb-stage{box-sizing:border-box;min-height:100vh;padding:48px;background-color:rgb(231, 234, 241);background-image:none;background-size:auto;background-position:0% 0%;background-repeat:repeat;}
+</style>
+</head>
+<body class="v5" style="margin:0!important;padding:0!important;min-height:0!important;height:auto!important;width:auto!important;max-width:none!important;display:block!important;position:static!important;overflow:visible!important;border:0!important;background:none!important;transform:none!important;filter:none!important;">
+<div class="nb-stage">
+<main id="p-shell" class="page" style="display:contents!important">
+<section class="sec cs" style="width: 320px; min-height: 634.796875px; margin: 0px;"><h2>N25 · Silver</h2><p>iPod classic, 6th gen · 80 GB / 160 GB · September 2007. The first silver: a darker, greyer aluminium, with a light grey wheel close to the face colour.</p><div class="stage sCl"><div class="cl" data-c="n25s" role="img" aria-label="iPod classic, N25 · Silver">
+  <div class="cl-face"></div>
+  <div class="cl-win"><div class="nscreen"></div></div>
+  <div class="nwheel">
+    <span class="nl nm">MENU</span><svg class="nl nw" viewBox="0 0 19 10" aria-hidden="true"><path d="M0 0h2.6v10H0zM11 0 3.2 5 11 10zM19 0 11.2 5 19 10z"></path></svg><svg class="nl ne" viewBox="0 0 19 10" aria-hidden="true"><path d="M0 0 7.8 5 0 10zM8 0 15.8 5 8 10zM16.4 0H19v10h-2.6z"></path></svg><svg class="nl ns" viewBox="0 0 24.4 10" aria-hidden="true"><path d="M0 0 10.6 5 0 10zM15.2 0h3.2v10h-3.2zM21.2 0h3.2v10h-3.2z"></path></svg>
+    <div class="nhub"></div>
+  </div>
+</div></div></section>
+</main>
+</div>
+</body>
+</html>

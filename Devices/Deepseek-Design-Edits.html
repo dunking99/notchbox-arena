@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cohesive Devices Card Lab (378.66 × 91.82)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; font: 14px/1.4 -apple-system, "SF Pro Text", system-ui, sans-serif; background: #15151a; color: #eee; padding: 24px; }
+  .bar { display: flex; gap: 8px; align-items: center; margin-bottom: 20px; }
+  .bar h1 { font-size: 15px; font-weight: 600; margin-right: auto; }
+   .bar button { font: inherit; font-size: 12px; padding: 5px 12px; border-radius: 8px; border: 0; background: #2a2a32; color: #eee; cursor: pointer; }
+   .bar button.on { background: #eee; color: #111; }
+   .tabs { display: flex; gap: 6px; align-items: center; margin-right: 12px; }
+   .tabs button { border: 1px solid rgba(255,255,255,.14); background: transparent; color: #aaaab5; }
+   .tabs button.active { background: #eee; color: #111; border-color: #eee; }
+   .page { display: none; }
+   .page.active { display: block; }
+   .blank-page { min-height: 560px; }
+
+   .desk { position: relative; width: 880px; padding: 40px; border-radius: 16px; overflow: visible;
+          background: radial-gradient(circle at 20% 20%, #ff9a76 0, transparent 45%), radial-gradient(circle at 80% 70%, #4a49d6 0, transparent 50%), #2b2b3a; }
+  .notch { width: 186px; height: 32px; margin: 0 auto; background: #000; border-radius: 0 0 14px 14px; }
+   .box { position: relative; width: 800px; min-height: 560px; border-radius: 0 0 22px 22px; overflow: visible;
+         background: rgba(255,255,255,.18); backdrop-filter: blur(30px) saturate(1.6); box-shadow: 0 0 0 .5px rgba(255,255,255,.4), 0 20px 50px rgba(0,0,0,.35); }
+  .box.dark { background: rgba(20,20,24,.55); }
+
+  body.v5 { --card:rgba(255,255,255,.52); --ink:rgba(15,25,35,.92); --mut:rgba(15,25,35,.55); --track:rgba(15,25,35,.12); --card-edge:rgba(255,255,255,.55); --tile:rgba(255,255,255,.38); --ok:#248a3d; --wn:#c96400; }
+  body.v6 { --card:rgba(255,255,255,.14); --ink:#fff; --mut:rgba(255,255,255,.60); --track:rgba(255,255,255,.16); --card-edge:rgba(255,255,255,.14); --tile:rgba(255,255,255,.07); --ok:#30d158; --wn:#ffb340; }
+
+  .hm { position: relative; inset: 0; padding: 12px; color: var(--ink); font-variant-numeric: tabular-nums; -webkit-user-select: none; }
+   .pgw { display: grid; grid-template-columns: 378.66px; gap: 16px; align-content: start; }
+  .hm .card { position: relative; width: 378.66px; height: 91.82px; padding: 9px 12px; background: var(--card); border-radius: 14px; box-shadow: 0 0 0 .5px var(--card-edge); overflow: hidden; }
+
+  /* Equal 4-column grid */
+  .row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 100%; align-items: center; }
+
+  /* =========================================================
+     APPROACH 1: Pure Monochrome App-Native (Hero % Inside Ring)
+     ========================================================= */
+  .m-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .m-ring { position: relative; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
+  .m-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .m-ring circle { fill: none; stroke-width: var(--sw, 4); }
+  .m-ring circle.bg { stroke: var(--track); }
+  .m-ring circle.fg { stroke: var(--c, var(--ink)); stroke-linecap: round; }
+  .m-num { font-size: 13px; font-weight: 650; letter-spacing: -0.02em; color: var(--ink); }
+  .m-num small { font-size: 9px; font-weight: 500; opacity: .65; }
+  .m-lbl { display: flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 500; color: var(--mut); line-height: 12px; }
+  .m-lbl svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* =========================================================
+     APPROACH 2: Native Apple 3D Stage (Hairline Arc + Floating 3D)
+     ========================================================= */
+  .a-cell { height: 100%; border-radius: 10px; background: var(--tile); box-shadow: inset 0 0.5px 0 rgba(255,255,255,.45); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6px 4px 6px; position: relative; }
+  .a-stage { position: relative; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; }
+  .a-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .a-stage circle { fill: none; stroke-width: var(--sw, 2.4); }
+  .a-stage circle.bg { stroke: var(--track); }
+  .a-stage circle.fg { stroke: var(--c, var(--ok)); stroke-linecap: round; }
+   .a-img { position: relative; z-index: 2; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0,0,0,.22)); }
+   .a-pct { font-size: 11px; font-weight: 600; letter-spacing: -0.01em; line-height: 12px; color: var(--ink); }
+
+   /* Box 2: orbit dashboard */
+   .orbit-card { padding: 8px 10px !important; background: linear-gradient(105deg, rgba(255,255,255,.62), rgba(222,226,255,.48)) !important; }
+   .orbit-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; height: 100%; }
+   .orbit-unit { position: relative; display: grid; grid-template-rows: 1fr auto; align-items: center; justify-items: center; overflow: hidden; }
+   .orbit-unit::before, .orbit-unit::after { content: ''; position: absolute; border: 1px solid rgba(45,69,104,.18); border-radius: 50%; pointer-events: none; }
+   .orbit-unit::before { width: 55px; height: 55px; transform: rotate(-24deg) skewX(-12deg); }
+   .orbit-unit::after { width: 39px; height: 39px; transform: rotate(28deg) skewX(13deg); border-color: rgba(45,69,104,.12); }
+   .orbit-art { position: relative; z-index: 1; width: 52px; height: 52px; display: grid; place-items: center; }
+   .orbit-art::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: rgba(255,255,255,.28); box-shadow: inset 0 0 0 1px rgba(255,255,255,.42), 0 5px 12px rgba(58,74,112,.12); }
+   .orbit-art img { position: relative; z-index: 1; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(29,39,66,.2)); }
+   .orbit-meta { position: relative; z-index: 2; display: flex; width: 100%; justify-content: space-between; align-items: baseline; padding: 0 4px; }
+   .orbit-name { font-size: 7px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(23,38,60,.56); }
+   .orbit-value { font-size: 13px; font-weight: 750; letter-spacing: -.04em; color: #17263c; }
+   .orbit-value.warn { color: #b86318; }
+
+   /* Box 3: dark device dock */
+   .dock-card { padding: 8px 10px !important; background: linear-gradient(120deg, #202b42, #303b5d 58%, #252a48) !important; box-shadow: 0 0 0 .5px rgba(145,168,221,.35), inset 0 1px 0 rgba(255,255,255,.12) !important; color: #f6f8ff; }
+   .dock-row { display: grid; grid-template-columns: 1.08fr 1.12fr .9fr 1.08fr; gap: 7px; height: 100%; align-items: stretch; }
+   .dock-unit { position: relative; display: grid; grid-template-rows: 1fr auto; min-width: 0; padding: 5px 6px 4px; border: 1px solid rgba(207,220,255,.14); border-radius: 10px; background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.035)); overflow: hidden; }
+   .dock-unit::after { content: ''; position: absolute; width: 45px; height: 45px; right: -17px; top: -20px; border-radius: 50%; border: 1px solid rgba(192,211,255,.2); }
+   .dock-art { position: relative; z-index: 1; display: grid; place-items: center; min-height: 46px; }
+   .dock-art img { object-fit: contain; filter: drop-shadow(0 4px 5px rgba(0,0,0,.35)); }
+   .dock-copy { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+   .dock-name { overflow: hidden; color: rgba(231,238,255,.66); font-size: 7px; font-weight: 700; letter-spacing: .07em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+   .dock-value { color: #f6f8ff; font-size: 12px; font-weight: 750; letter-spacing: -.04em; }
+   .dock-value.warn { color: #ffbd68; }
+   .dock-pulse { position: absolute; left: 6px; top: 6px; width: 4px; height: 4px; border-radius: 50%; background: #4dde83; box-shadow: 0 0 0 3px rgba(77,222,131,.12); }
+   .dock-pulse.warn { background: #ffae54; box-shadow: 0 0 0 3px rgba(255,174,84,.12); }
+   .card-group { display: grid; gap: 16px; }
+   .card-group + .card-group { margin-top: 38px; }
+   .group-label { padding: 0 4px 6px; color: rgba(255,255,255,.7); font-size: 11px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+   .playground-group { grid-template-columns: 378.66px 378.66px; column-gap: 18px; align-items: start; }
+   .playground-group .group-label { grid-column: 1 / -1; }
+   .playground-group .card { grid-column: 1; }
+   .component-rail { grid-column: 2; grid-row: 2 / span 2; display: grid; gap: 8px; width: 378.66px; padding: 10px 12px; border: 1px dashed rgba(255,255,255,.32); border-radius: 14px; background: rgba(255,255,255,.06); }
+   .component-title { color: rgba(255,255,255,.66); font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+   .component-art-row { display: flex; align-items: center; justify-content: space-around; min-height: 52px; border-radius: 10px; background: rgba(255,255,255,.1); }
+   .component-art-row img { object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0,0,0,.22)); }
+   .battery-list { display: grid; gap: 8px; }
+   .battery-component { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 6px 12px; border-radius: 12px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.1); position: relative; }
+   .battery-component .a-stage { flex: 0 0 46px; }
+   .battery-component .a-stage img { display: none; }
+   .battery-component .a-pct { font-size: 16px; font-weight: 700; }
+
+   /* Variant Showcase Badges & Styles */
+   .b-spec-title { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; opacity: .5; margin-bottom: 2px; }
+   .b-row { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+
+   /* 1. Pill Pill Tracker */
+   .b-pill-wrap { display: flex; align-items: center; gap: 8px; flex: 1; }
+   .b-pill-bar { flex: 1; height: 10px; border-radius: 99px; background: var(--track); overflow: hidden; padding: 1.5px; box-shadow: inset 0 1px 2px rgba(0,0,0,.2); }
+   .b-pill-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #30d158, #34c759); box-shadow: 0 0 8px rgba(48,209,88,.4); }
+
+   /* 2. Apple Segmented Cell */
+   .b-seg-bar { display: flex; gap: 2.5px; flex: 1; height: 14px; background: transparent; padding: 2px; border-radius: 4px; border: 1.5px solid var(--mut); }
+   .b-seg-block { flex: 1; border-radius: 1px; background: var(--track); }
+   .b-seg-block.on { background: #30d158; }
+   .b-seg-block.warn { background: #ff9f0a; }
+
+   /* 3. Radial Cyber Speedometer Arc */
+   .b-arc-svg { width: 54px; height: 32px; overflow: visible; }
+
+   /* 4. Bolt Glow Capsule */
+   .b-capsule { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; background: rgba(48,209,88,.15); border: 1px solid rgba(48,209,88,.3); color: #30d158; font-weight: 700; font-size: 13px; }
+   .b-capsule svg { width: 14px; height: 14px; fill: currentColor; }
+
+   /* 5. Minimal Typography Hero */
+   .b-typo-wrap { display: flex; align-items: baseline; gap: 6px; }
+   .b-typo-val { font-size: 26px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+   .b-typo-sub { font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--mut); letter-spacing: .06em; }
+
+   /* 6. Dot Matrix Array */
+   .b-dots { display: flex; gap: 4px; align-items: center; }
+   .b-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--track); }
+   .b-dot.active { background: #30d158; box-shadow: 0 0 5px #30d158; }
+
+   /* 7. Equalizer Audio-style Bars */
+   .b-eq { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
+   .b-eq-bar { width: 4px; border-radius: 1px; background: #30d158; }
+
+   /* 8. Split Dual Battery */
+   .b-split-wrap { display: flex; gap: 8px; width: 100%; align-items: center; }
+   .b-split-item { flex: 1; display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; background: rgba(0,0,0,.15); }
+
+   /* 9. Glow Horizon Line */
+   .b-horizon { position: relative; width: 100%; height: 4px; border-radius: 2px; background: var(--track); }
+   .b-horizon-fill { height: 100%; border-radius: 2px; background: #0a84ff; box-shadow: 0 0 10px #0a84ff; }
+
+   /* 10. Concentric Nested Mini Rings */
+   .b-nest { position: relative; width: 42px; height: 42px; }
+   .b-nest svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+
+   /* 11. Retro LCD Badge */
+   .b-lcd { font-family: ui-monospace, Menlo, monospace; background: #1c241d; color: #52ff7a; padding: 4px 10px; border-radius: 6px; border: 1px solid #2f4433; font-weight: 700; font-size: 13px; letter-spacing: .05em; text-shadow: 0 0 6px rgba(82,255,122,.6); }
+
+   /* 12. Chevron Fuel Stepper */
+   .b-chevrons { display: flex; gap: 2px; }
+   .b-chev { width: 10px; height: 14px; clip-path: polygon(0 0, 70% 0, 100% 50%, 70% 100%, 0 100%, 30% 50%); background: var(--track); }
+   .b-chev.on { background: #30d158; }
+
+   /* 13. Dynamic Fluid Pill Bubble */
+   .b-fluid { height: 18px; border-radius: 99px; background: linear-gradient(90deg, #30d158 84%, rgba(255,255,255,.1) 84%); display: flex; align-items: center; padding: 0 8px; font-size: 10px; font-weight: 700; color: #000; width: 140px; }
+
+   /* 14. Precision Metric Tick Scale */
+   .b-ticks { display: flex; justify-content: space-between; height: 8px; flex: 1; border-bottom: 2px solid var(--track); }
+   .b-tick { width: 1px; height: 5px; background: var(--mut); }
+   .b-tick.hi { height: 8px; background: var(--ink); }
+
+  /* =========================================================
+     GROUP 3 · two device-battery concepts (Deepseek edits)
+     Each lives inside the fixed 378.66 × 91.82 card. No text.
+     ========================================================= */
+
+  /* --- 3A · Aurora Orbs — four devices, liquid-glass spheres --- */
+  .dz3a { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; justify-items: center; height: 100%; }
+  .dz3a-cell { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
+  .dz3a-aura { position: absolute; width: 76px; height: 76px; border-radius: 50%;
+    background: radial-gradient(circle, var(--c) 0%, transparent 64%); opacity: .34; filter: blur(6px); }
+  .dz3a-orb { position: relative; width: 58px; height: 58px; border-radius: 50%; overflow: hidden; isolation: isolate;
+    background: radial-gradient(120% 120% at 32% 18%, rgba(255,255,255,.82), rgba(255,255,255,.26) 44%, rgba(255,255,255,.10) 72%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.85), inset 0 2px 4px rgba(255,255,255,.85),
+      inset 0 -9px 15px rgba(20,32,48,.13), 0 7px 16px rgba(16,28,44,.20), 0 15px 18px -13px rgba(16,28,44,.38); }
+  .dz3a-fill { position: absolute; left: -6px; right: -6px; bottom: -6px; height: calc(var(--p) * 1% + 6px);
+    background: linear-gradient(to top, var(--c) 0%, var(--c) 88%, transparent 100%); opacity: .52; border-radius: 50% 50% 0 0 / 7px 7px 0 0;
+    box-shadow: inset 0 7px 10px -6px rgba(255,255,255,.55), inset 0 -9px 12px -6px rgba(0,0,0,.24); }
+  .dz3a-fill::before { content: ''; position: absolute; left: 1px; right: 1px; top: 0; height: 1.5px; border-radius: 2px;
+    background: var(--c); box-shadow: 0 0 11px var(--c), 0 0 3px var(--c), 0 1px 0 rgba(255,255,255,.5); }
+  .dz3a-fill::after { content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+    width: 26px; height: 9px; border-radius: 50%;
+    background: radial-gradient(50% 50% at 50% 50%, rgba(255,255,255,.55), transparent 72%); filter: blur(2px); }
+  .dz3a-orb::after { content: ''; position: absolute; inset: 0; border-radius: 50%; z-index: 3; pointer-events: none;
+    background: radial-gradient(50% 38% at 33% 18%, rgba(255,255,255,.92), transparent 60%),
+                radial-gradient(20% 13% at 70% 78%, rgba(255,255,255,.32), transparent 72%);
+    mix-blend-mode: screen; opacity: .72; }
+  .dz3a-art { position: relative; z-index: 2; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(12,22,36,.40)) drop-shadow(0 0 1px rgba(255,255,255,.35)); }
+
+  /* --- 3B · Charge Tiles — five devices, Apple-style tiles with luminous meters --- */
+  .dz3b { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; align-items: center; height: 100%; }
+  .dz3b-tile { position: relative; height: 66px; border-radius: 16px; overflow: hidden; display: grid; place-items: center;
+    background: linear-gradient(180deg, rgba(255,255,255,.66), rgba(255,255,255,.36));
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.72), inset 0 1px 0 rgba(255,255,255,.95), 0 4px 9px rgba(16,28,44,.10); }
+  .dz3b-tile::before { content: ''; position: absolute; inset: 0;
+    background: radial-gradient(90% 78% at 50% 122%, var(--c), transparent 66%); opacity: .16; }
+  .dz3b-tile::after { content: ''; position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(180deg, rgba(255,255,255,.5), transparent 42%); }
+  .dz3b-art { position: relative; z-index: 2; object-fit: contain; margin-bottom: 7px;
+    filter: drop-shadow(0 2px 3px rgba(12,22,36,.30)) drop-shadow(0 0 1px rgba(255,255,255,.35)); }
+  .dz3b-meter { position: absolute; left: 10px; right: 10px; bottom: 9px; height: 3px; border-radius: 3px;
+    background: rgba(15,25,35,.13); z-index: 2; }
+  .dz3b-meter i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p) * 1%); border-radius: 3px;
+    background: var(--c); box-shadow: 0 0 8px var(--c); }
+  .dz3b-meter b { position: absolute; top: 50%; left: calc(var(--p) * 1%); width: 5px; height: 5px; border-radius: 50%;
+    background: #fff; transform: translate(-50%, -50%); box-shadow: 0 0 6px var(--c); }
+
+  /* Dimension overlay */
+  .dimx { position: absolute; z-index: 50; pointer-events: none; color: #ff3b30; font: 600 9px/1 ui-monospace, Menlo, monospace; }
+  .dimx i { position: absolute; background: #ff3b30; }
+  .dimx b { position: absolute; padding: 1px 3px; border-radius: 3px; background: rgba(255,255,255,.85); font-weight: 600; white-space: nowrap; }
+  body.nodim .dimx { display: none; }
+</style>
+</head>
+<body class="v5 nodim">
+
+<div class="bar">
+  <h1>Cohesive Devices Lab (378.66 × 91.82)</h1>
+  <nav class="tabs" aria-label="Pages">
+    <button class="active" data-page="page1">Page 1</button>
+    <button data-page="page2">Page 2</button>
+    <button data-page="page3">Page 3</button>
+    <button data-page="page4">Page 4</button>
+  </nav>
+  <button id="th" class="on">Light glass (v5)</button>
+  <button id="bg">Wallpaper</button>
+  <button id="dm">Dimensions</button>
+</div>
+
+<div class="page active" id="page1">
+<div class="desk" id="desk">
+  <div class="notch"></div>
+  <div class="box" id="box">
+    <div class="hm pgw">
+
+      <!-- Five independent copies of the artwork-based device card. -->
+      <div class="card" style="width:378.66px;height:91.82px">
+        <div class="row4">
+          <div class="a-cell">
+            <div class="a-stage" style="--sw:3.2">
+              <svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="20.5"/><circle class="fg" cx="23" cy="23" r="20.5" style="--c:var(--ok)" stroke-dasharray="128.81" stroke-dashoffset="20.61"/></svg>
+              <img class="a-img" src="MacBookAir2_Normal@2x 2.png" style="width:34px;height:34px" alt="Mac">
+            </div>
+            <div class="a-pct">84%</div>
+          </div>
+
+          <div class="a-cell">
+            <div class="a-stage" style="--sw:3.2">
+              <svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="20.5"/><circle class="fg" cx="23" cy="23" r="20.5" style="--c:var(--ok)" stroke-dasharray="128.81" stroke-dashoffset="48.95"/></svg>
+              <img class="a-img" src="iPhone16Pro_Normal@2x 2.png" style="width:33px;height:33px" alt="iPhone">
+            </div>
+            <div class="a-pct">62%</div>
+          </div>
+
+          <div class="a-cell">
+            <div class="a-stage" style="--sw:2.0">
+              <svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="21"/><circle class="fg" cx="23" cy="23" r="21" style="--c:var(--ok)" stroke-dasharray="131.95" stroke-dashoffset="11.88"/></svg>
+              <img class="a-img" src="ZZZZPackedAsset-2.0_Normal@2x.png" style="width:27px;height:27px" alt="Pods">
+            </div>
+            <div class="a-pct">91%</div>
+          </div>
+
+          <div class="a-cell">
+            <div class="a-stage" style="--sw:2.0">
+              <svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="21"/><circle class="fg" cx="23" cy="23" r="21" style="--c:var(--wn)" stroke-dasharray="131.95" stroke-dashoffset="108.20"/></svg>
+              <img class="a-img" src="B788_ProxCard_case-closed-charged_Normal@2x.png" style="width:27px;height:27px" alt="Case">
+            </div>
+            <div class="a-pct" style="color:var(--wn)">18%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card orbit-card" style="width:378.66px;height:91.82px">
+        <div class="orbit-row">
+          <div class="orbit-unit"><div class="orbit-art"><img src="MacBookAir2_Normal@2x 2.png" style="width:37px;height:37px" alt="Mac"></div><div class="orbit-meta"><span class="orbit-name">Mac</span><span class="orbit-value">84</span></div></div>
+          <div class="orbit-unit"><div class="orbit-art"><img src="iPhone16Pro_Normal@2x 2.png" style="width:31px;height:37px" alt="iPhone"></div><div class="orbit-meta"><span class="orbit-name">Phone</span><span class="orbit-value">62</span></div></div>
+          <div class="orbit-unit"><div class="orbit-art"><img src="ZZZZPackedAsset-2.0_Normal@2x.png" style="width:35px;height:35px" alt="Pods"></div><div class="orbit-meta"><span class="orbit-name">Pods</span><span class="orbit-value">91</span></div></div>
+          <div class="orbit-unit"><div class="orbit-art"><img src="B788_ProxCard_case-closed-charged_Normal@2x.png" style="width:35px;height:35px" alt="Case"></div><div class="orbit-meta"><span class="orbit-name">Case</span><span class="orbit-value warn">18</span></div></div>
+        </div>
+      </div>
+
+      <div class="card" style="width:378.66px;height:91.82px">
+        <div class="row4">
+          <div class="a-cell"><div class="a-stage" style="--sw:3.2"><svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="20.5"/><circle class="fg" cx="23" cy="23" r="20.5" style="--c:var(--ok)" stroke-dasharray="128.81" stroke-dashoffset="20.61"/></svg><img class="a-img" src="MacBookAir2_Normal@2x 2.png" style="width:34px;height:34px" alt="Mac"></div><div class="a-pct">84%</div></div>
+          <div class="a-cell"><div class="a-stage" style="--sw:3.2"><svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="20.5"/><circle class="fg" cx="23" cy="23" r="20.5" style="--c:var(--ok)" stroke-dasharray="128.81" stroke-dashoffset="48.95"/></svg><img class="a-img" src="iPhone16Pro_Normal@2x 2.png" style="width:33px;height:33px" alt="iPhone"></div><div class="a-pct">62%</div></div>
+          <div class="a-cell"><div class="a-stage" style="--sw:2.0"><svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="21"/><circle class="fg" cx="23" cy="23" r="21" style="--c:var(--ok)" stroke-dasharray="131.95" stroke-dashoffset="11.88"/></svg><img class="a-img" src="ZZZZPackedAsset-2.0_Normal@2x.png" style="width:27px;height:27px" alt="Pods"></div><div class="a-pct">91%</div></div>
+          <div class="a-cell"><div class="a-stage" style="--sw:2.0"><svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="21"/><circle class="fg" cx="23" cy="23" r="21" style="--c:var(--wn)" stroke-dasharray="131.95" stroke-dashoffset="108.20"/></svg><img class="a-img" src="B788_ProxCard_case-closed-charged_Normal@2x.png" style="width:27px;height:27px" alt="Case"></div><div class="a-pct" style="color:var(--wn)">18%</div></div>
+        </div>
+      </div>
+
+      <div class="card dock-card" style="width:378.66px;height:91.82px">
+        <div class="dock-row">
+          <div class="dock-unit"><span class="dock-pulse"></span><div class="dock-art"><img src="MacBookAir2_Normal@2x 2.png" style="width:42px;height:37px" alt="Mac"></div><div class="dock-copy"><span class="dock-name">Mac</span><span class="dock-value">84%</span></div></div>
+          <div class="dock-unit"><span class="dock-pulse"></span><div class="dock-art"><img src="iPhone16Pro_Normal@2x 2.png" style="width:28px;height:38px" alt="iPhone"></div><div class="dock-copy"><span class="dock-name">Phone</span><span class="dock-value">62%</span></div></div>
+          <div class="dock-unit"><span class="dock-pulse"></span><div class="dock-art"><img src="ZZZZPackedAsset-2.0_Normal@2x.png" style="width:35px;height:35px" alt="Pods"></div><div class="dock-copy"><span class="dock-name">Pods</span><span class="dock-value">91%</span></div></div>
+          <div class="dock-unit"><span class="dock-pulse warn"></span><div class="dock-art"><img src="B788_ProxCard_case-closed-charged_Normal@2x.png" style="width:36px;height:35px" alt="Case"></div><div class="dock-copy"><span class="dock-name">Case</span><span class="dock-value warn">18%</span></div></div>
+        </div>
+      </div>
+
+      <div class="card" style="width:378.66px;height:91.82px">
+        <div class="row4">
+          <div class="a-cell"><div class="a-stage" style="--sw:3.2"><svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="20.5"/><circle class="fg" cx="23" cy="23" r="20.5" style="--c:var(--ok)" stroke-dasharray="128.81" stroke-dashoffset="20.61"/></svg><img class="a-img" src="MacBookAir2_Normal@2x 2.png" style="width:34px;height:34px" alt="Mac"></div><div class="a-pct">84%</div></div>
+          <div class="a-cell"><div class="a-stage" style="--sw:3.2"><svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="20.5"/><circle class="fg" cx="23" cy="23" r="20.5" style="--c:var(--ok)" stroke-dasharray="128.81" stroke-dashoffset="48.95"/></svg><img class="a-img" src="iPhone16Pro_Normal@2x 2.png" style="width:33px;height:33px" alt="iPhone"></div><div class="a-pct">62%</div></div>
+          <div class="a-cell"><div class="a-stage" style="--sw:2.0"><svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="21"/><circle class="fg" cx="23" cy="23" r="21" style="--c:var(--ok)" stroke-dasharray="131.95" stroke-dashoffset="11.88"/></svg><img class="a-img" src="ZZZZPackedAsset-2.0_Normal@2x.png" style="width:27px;height:27px" alt="Pods"></div><div class="a-pct">91%</div></div>
+          <div class="a-cell"><div class="a-stage" style="--sw:2.0"><svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="21"/><circle class="fg" cx="23" cy="23" r="21" style="--c:var(--wn)" stroke-dasharray="131.95" stroke-dashoffset="108.20"/></svg><img class="a-img" src="B788_ProxCard_case-closed-charged_Normal@2x.png" style="width:27px;height:27px" alt="Case"></div><div class="a-pct" style="color:var(--wn)">18%</div></div>
+        </div>
+      </div>
+
+    </div>
+</div>
+</div>
+</div>
+
+<div class="page" id="page2">
+  <div class="desk" id="page2Desk">
+    <div class="notch"></div>
+    <div class="box" id="page2Box"><div class="hm pgw" id="page2Stack"></div></div>
+  </div>
+</div>
+<div class="page" id="page3"><div class="desk blank-page"></div></div>
+<div class="page" id="page4"><div class="desk blank-page"></div></div>
+
+<script>
+  const $ = i => document.getElementById(i);
+  $('th').onclick = () => {
+    const dark = document.body.classList.toggle('v6');
+    document.body.classList.toggle('v5', !dark);
+    document.querySelectorAll('.box').forEach(b => b.classList.toggle('dark', dark));
+    $('th').textContent = dark ? 'Dark (v6)' : 'Light glass (v5)';
+  };
+  $('bg').onclick = () => {
+    const alt = document.body.dataset.alt = document.body.dataset.alt === '1' ? '' : '1';
+    document.querySelectorAll('.desk').forEach(d => {
+      d.style.background = alt ? 'linear-gradient(135deg,#0f2027,#2c5364)' : '';
+    });
+  };
+  function dimLines(el) {
+    const hm = el.closest('.hm'), R = hm.getBoundingClientRect(), r = el.getBoundingClientRect(), g = 4;
+    const x = r.left - R.left, y = r.top - R.top, w = r.width, h = r.height, f = n => +n.toFixed(2);
+    const d = document.createElement('div');
+    d.className = 'dimx';
+    d.style.cssText = 'left:0;top:0';
+    d.innerHTML =
+      `<i style="left:${x-g}px;top:${y}px;width:1px;height:${h}px"></i>` +
+      `<i style="left:${x-g-3}px;top:${y}px;width:7px;height:1px"></i><i style="left:${x-g-3}px;top:${y+h-1}px;width:7px;height:1px"></i>` +
+      `<b style="left:${x-g+8}px;top:${y+h/2}px;transform:translate(-50%,-50%) rotate(-90deg)">${f(h)}</b>` +
+      `<i style="left:${x}px;top:${y+h+g}px;width:${w}px;height:1px"></i>` +
+      `<i style="left:${x}px;top:${y+h+g-3}px;width:1px;height:7px"></i><i style="left:${x+w-1}px;top:${y+h+g-3}px;width:1px;height:7px"></i>` +
+      `<b style="left:${x+w/2}px;top:${y+h+g-7}px;transform:translate(-50%,-100%)">${f(w)}</b>`;
+    hm.appendChild(d);
+  }
+  function measureAll() {
+    document.querySelectorAll('.dimx').forEach(d => d.remove());
+    if (document.body.classList.contains('nodim')) return;
+    document.querySelectorAll('.hm .card').forEach(c => { if (c.offsetParent) dimLines(c); });
+  }
+  const cardStack = document.querySelector('.hm.pgw');
+  const originalCards = Array.from(cardStack.querySelectorAll(':scope > .card'));
+  originalCards.forEach(card => card.dataset.template = 'true');
+  for (let i = 0; i < 10; i++) {
+    const copy = originalCards[0].cloneNode(true);
+    copy.dataset.template = 'false';
+    cardStack.appendChild(copy);
+  }
+  const allCards = Array.from(cardStack.querySelectorAll(':scope > .card'));
+  const orderedCards = [
+    allCards[0], allCards[1], allCards[3], allCards[2], allCards[4],
+    ...allCards.slice(5)
+  ];
+  cardStack.replaceChildren();
+  for (let i = 0; i < orderedCards.length; i += i === 0 ? 1 : 2) {
+    const group = document.createElement('section');
+    group.className = 'card-group';
+    const groupNumber = i === 0 ? 1 : Math.floor((i + 1) / 2) + 1;
+    group.innerHTML = `<div class="group-label">Group ${groupNumber}</div>`;
+    const count = i === 0 ? 1 : 2;
+    orderedCards.slice(i, i + count).forEach(card => group.appendChild(card));
+    if (groupNumber === 8) {
+      group.classList.add('playground-group');
+      const sourceCells = originalCards[0].querySelectorAll('.a-cell');
+      const rail = document.createElement('aside');
+      rail.className = 'component-rail';
+      rail.innerHTML = '<div class="component-title">Loose components</div><div class="component-art-row"></div><div class="component-title">Battery indicators</div><div class="battery-list"></div>';
+      const artRow = rail.querySelector('.component-art-row');
+      sourceCells.forEach(cell => {
+        const image = cell.querySelector('.a-img').cloneNode(true);
+        artRow.appendChild(image);
+      });
+      const batteryList = rail.querySelector('.battery-list');
+      sourceCells.forEach(cell => {
+        const battery = document.createElement('div');
+        battery.className = 'battery-component';
+        battery.appendChild(cell.querySelector('.a-stage').cloneNode(true));
+        battery.appendChild(cell.querySelector('.a-pct').cloneNode(true));
+        batteryList.appendChild(battery);
+      });
+      group.appendChild(rail);
+      group.querySelectorAll('.card').forEach(card => {
+        card.classList.add('playground-blank');
+        card.replaceChildren();
+      });
+    }
+    cardStack.appendChild(group);
+  }
+  const page2Stack = document.getElementById('page2Stack');
+  const playgroundTemplate = cardStack.querySelector('.playground-group');
+
+  const creativeBatterySamples = [
+    // 1. Sleek Pill Progress Bar with Charging Bolt
+    `<div>
+       <div class="b-spec-title">01 · Neon Pill Gauge</div>
+       <div class="b-row" style="gap:12px">
+         <div class="b-pill-wrap">
+           <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:#30d158"><path d="M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66.19-.34.05-.08.08-.14C8.36 11.08 10.63 7.15 14 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15-5.9 10.34z"/></svg>
+           <div class="b-pill-bar"><div class="b-pill-fill" style="width:84%"></div></div>
+         </div>
+         <span style="font-weight:750;font-size:15px;color:#30d158">84%</span>
+       </div>
+     </div>`,
+
+    // 2. Apple Segmented Fuel Cell
+    `<div>
+       <div class="b-spec-title">02 · Segmented Cell Array</div>
+       <div class="b-row" style="gap:14px">
+         <div class="b-seg-bar">
+           <div class="b-seg-block on"></div><div class="b-seg-block on"></div><div class="b-seg-block on"></div>
+           <div class="b-seg-block on"></div><div class="b-seg-block on"></div><div class="b-seg-block on"></div>
+           <div class="b-seg-block"></div><div class="b-seg-block"></div>
+         </div>
+         <span style="font-weight:700;font-size:14px">75%</span>
+       </div>
+     </div>`,
+
+    // 3. Cyber Semi-Arc Dial
+    `<div>
+       <div class="b-spec-title">03 · Radial Arc Tachometer</div>
+       <div class="b-row">
+         <div style="display:flex;align-items:center;gap:12px">
+           <svg class="b-arc-svg" viewBox="0 0 54 32">
+             <path d="M 5 28 A 22 22 0 0 1 49 28" fill="none" stroke="var(--track)" stroke-width="4.5" stroke-linecap="round"/>
+             <path d="M 5 28 A 22 22 0 0 1 49 28" fill="none" stroke="#30d158" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="13.8"/>
+           </svg>
+           <div>
+             <div style="font-size:16px;font-weight:800;letter-spacing:-.02em">91%</div>
+             <div style="font-size:8px;font-weight:600;opacity:.5;text-transform:uppercase">Fast Charge</div>
+           </div>
+         </div>
+         <span style="font-size:11px;font-weight:600;color:#30d158;background:rgba(48,209,88,.15);padding:2px 8px;border-radius:12px">OPTIMAL</span>
+       </div>
+     </div>`,
+
+    // 4. Compact Floating Glow Capsule
+    `<div>
+       <div class="b-spec-title">04 · Status Capsule Badge</div>
+       <div class="b-row">
+         <div class="b-capsule">
+           <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+           <span>68% FAST</span>
+         </div>
+         <span style="font-size:11px;color:var(--mut);font-weight:600">38m to full</span>
+       </div>
+     </div>`,
+
+    // 5. Giant Bold Minimalist Monospace
+    `<div>
+       <div class="b-spec-title">05 · Bold Hero Typography</div>
+       <div class="b-row">
+         <div class="b-typo-wrap">
+           <span class="b-typo-val">94</span><span style="font-size:16px;font-weight:700">%</span>
+           <span class="b-typo-sub">Full Power</span>
+         </div>
+         <div style="width:8px;height:8px;border-radius:50%;background:#30d158;box-shadow:0 0 8px #30d158"></div>
+       </div>
+     </div>`,
+
+    // 6. Dot Matrix Array
+    `<div>
+       <div class="b-spec-title">06 · 10-Dot Quantum Matrix</div>
+       <div class="b-row">
+         <div class="b-dots">
+           <span class="b-dot active"></span><span class="b-dot active"></span><span class="b-dot active"></span>
+           <span class="b-dot active"></span><span class="b-dot active"></span><span class="b-dot active"></span>
+           <span class="b-dot active"></span><span class="b-dot active"></span><span class="b-dot"></span><span class="b-dot"></span>
+         </div>
+         <span style="font-family:ui-monospace,monospace;font-size:14px;font-weight:700">80%</span>
+       </div>
+     </div>`,
+
+    // 7. Audio Frequency Equalizer
+    `<div>
+       <div class="b-spec-title">07 · Equalizer Wave Stack</div>
+       <div class="b-row">
+         <div class="b-eq">
+           <div class="b-eq-bar" style="height:6px"></div>
+           <div class="b-eq-bar" style="height:10px"></div>
+           <div class="b-eq-bar" style="height:16px"></div>
+           <div class="b-eq-bar" style="height:20px"></div>
+           <div class="b-eq-bar" style="height:14px"></div>
+           <div class="b-eq-bar" style="height:8px;opacity:.3"></div>
+           <div class="b-eq-bar" style="height:4px;opacity:.3"></div>
+         </div>
+         <div style="text-align:right">
+           <span style="font-size:15px;font-weight:750">72%</span>
+           <div style="font-size:8px;color:var(--mut);text-transform:uppercase">Discharging</div>
+         </div>
+       </div>
+     </div>`,
+
+    // 8. Dual Split L/R Earbud Cell
+    `<div>
+       <div class="b-spec-title">08 · Dual Discrete Channels</div>
+       <div class="b-split-wrap">
+         <div class="b-split-item">
+           <span style="font-size:9px;font-weight:700;color:var(--mut)">L</span>
+           <div style="flex:1;height:5px;border-radius:99px;background:var(--track)"><div style="width:85%;height:100%;background:#30d158;border-radius:99px"></div></div>
+           <span style="font-size:11px;font-weight:700">85%</span>
+         </div>
+         <div class="b-split-item">
+           <span style="font-size:9px;font-weight:700;color:var(--mut)">R</span>
+           <div style="flex:1;height:5px;border-radius:99px;background:var(--track)"><div style="width:90%;height:100%;background:#30d158;border-radius:99px"></div></div>
+           <span style="font-size:11px;font-weight:700">90%</span>
+         </div>
+       </div>
+     </div>`,
+
+    // 9. Horizon Laser Accent Line
+    `<div>
+       <div class="b-spec-title">09 · Horizon Laser Filament</div>
+       <div style="display:flex;flex-direction:column;gap:6px;width:100%">
+         <div class="b-row">
+           <span style="font-size:10px;font-weight:600;color:var(--mut)">REMAINING</span>
+           <span style="font-size:14px;font-weight:800;color:#0a84ff">56%</span>
+         </div>
+         <div class="b-horizon"><div class="b-horizon-fill" style="width:56%"></div></div>
+       </div>
+     </div>`,
+
+    // 10. Concentric Dual Target Rings
+    `<div>
+       <div class="b-spec-title">10 · Concentric Activity Orbits</div>
+       <div class="b-row">
+         <div style="display:flex;align-items:center;gap:10px">
+           <div class="b-nest">
+             <svg viewBox="0 0 42 42">
+               <circle cx="21" cy="21" r="17" fill="none" stroke="var(--track)" stroke-width="3"/>
+               <circle cx="21" cy="21" r="17" fill="none" stroke="#30d158" stroke-width="3" stroke-dasharray="106.8" stroke-dashoffset="18"/>
+               <circle cx="21" cy="21" r="11" fill="none" stroke="var(--track)" stroke-width="3"/>
+               <circle cx="21" cy="21" r="11" fill="none" stroke="#0a84ff" stroke-width="3" stroke-dasharray="69.1" stroke-dashoffset="25"/>
+             </svg>
+           </div>
+           <div>
+             <div style="font-size:12px;font-weight:700">Device: 82%</div>
+             <div style="font-size:10px;color:var(--mut);font-weight:600">Case: 64%</div>
+           </div>
+         </div>
+       </div>
+     </div>`,
+
+    // 11. Retro LCD Glass Display
+    `<div>
+       <div class="b-spec-title">11 · Digital LCD Chrono</div>
+       <div class="b-row">
+         <div class="b-lcd">BATT [████░] 78%</div>
+         <span style="font-size:10px;font-weight:700;color:#30d158">+5.1V DC</span>
+       </div>
+     </div>`,
+
+    // 12. Military Chevron Fuel Stepper
+    `<div>
+       <div class="b-spec-title">12 · Chevron Stepper</div>
+       <div class="b-row">
+         <div class="b-chevrons">
+           <div class="b-chev on"></div><div class="b-chev on"></div><div class="b-chev on"></div>
+           <div class="b-chev on"></div><div class="b-chev on"></div><div class="b-chev"></div>
+         </div>
+         <span style="font-size:13px;font-weight:800;letter-spacing:.02em">STAGE 5</span>
+       </div>
+     </div>`,
+
+    // 13. Dynamic Fluid Pill Bubble
+    `<div>
+       <div class="b-spec-title">13 · Dynamic Fluid Capsule</div>
+       <div class="b-row">
+         <div class="b-fluid">⚡ 84% LEVEL</div>
+         <span style="font-size:11px;font-weight:600;color:var(--mut)">High Capacity</span>
+       </div>
+     </div>`,
+
+    // 14. Precision Metric Tick Scale
+    `<div>
+       <div class="b-spec-title">14 · Micro-Ruler Calibrated Scale</div>
+       <div style="display:flex;flex-direction:column;gap:4px;width:100%">
+         <div class="b-row">
+           <span style="font-size:10px;font-weight:700">CALIBRATED</span>
+           <span style="font-size:12px;font-weight:750">88%</span>
+         </div>
+         <div class="b-ticks">
+           <div class="b-tick hi"></div><div class="b-tick"></div><div class="b-tick"></div><div class="b-tick"></div>
+           <div class="b-tick hi"></div><div class="b-tick"></div><div class="b-tick"></div><div class="b-tick"></div>
+           <div class="b-tick hi"></div><div class="b-tick"></div>
+         </div>
+       </div>
+     </div>`,
+
+    // 15. Critical Low-Power Pulse Badge
+    `<div>
+       <div class="b-spec-title">15 · Amber Warning Alert Cell</div>
+       <div class="b-row">
+         <div style="display:flex;align-items:center;gap:8px">
+           <div style="width:10px;height:10px;border-radius:50%;background:#ff9f0a;box-shadow:0 0 10px #ff9f0a"></div>
+           <span style="font-size:13px;font-weight:750;color:#ff9f0a">18% Low Power</span>
+         </div>
+         <button style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(255,159,10,.2);color:#ff9f0a;border:1px solid rgba(255,159,10,.4)">SAVE</button>
+       </div>
+     </div>`
+  ];
+
+  function populatePage2() {
+    if (!page2Stack || !playgroundTemplate || page2Stack.children.length) return;
+    for (let i = 0; i < 5; i++) {
+      const group = playgroundTemplate.cloneNode(true);
+      group.querySelector('.group-label').textContent = `Group ${i + 1}`;
+      
+      // Specifically in Page 2, Group 1, inject the 15 creative sub-component designs
+      if (i === 0) {
+        const batteryList = group.querySelector('.battery-list');
+        const title = group.querySelectorAll('.component-title')[1];
+        if (title) title.textContent = '15 Creative Battery & Status Designs';
+        if (batteryList) {
+          batteryList.innerHTML = '';
+          creativeBatterySamples.forEach(html => {
+            const item = document.createElement('div');
+            item.className = 'battery-component';
+            item.innerHTML = html;
+            batteryList.appendChild(item);
+          });
+        }
+      }
+      
+      // Group 2: Custom creative designs
+      if (i === 1) {
+        const cards = group.querySelectorAll('.card');
+        const rail = group.querySelector('.component-rail');
+        if (rail) rail.remove();
+        
+        // Design 1: 4 devices - Minimalist floating orbs with subtle glow
+        cards[0].outerHTML = `<div class="card" style="width:378.66px;height:91.82px;background:linear-gradient(135deg,rgba(255,255,255,.45),rgba(255,255,255,.25))">
+          <div style="display:flex;justify-content:space-around;align-items:center;height:100%;padding:0 16px">
+            <div style="position:relative;width:58px;height:58px;display:flex;align-items:center;justify-content:center">
+              <div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 180deg,#30d158 0deg,#30d158 302deg,rgba(48,209,88,.15) 302deg);opacity:.6"></div>
+              <div style="position:absolute;inset:3px;border-radius:50%;background:rgba(255,255,255,.9)"></div>
+              <img src="MacBookAir2_Normal@2x 2.png" style="width:32px;height:32px;position:relative;z-index:2;filter:drop-shadow(0 2px 6px rgba(0,0,0,.15))">
+              <div style="position:absolute;bottom:-4px;font-size:11px;font-weight:700;color:#17263c">84%</div>
+            </div>
+            <div style="position:relative;width:58px;height:58px;display:flex;align-items:center;justify-content:center">
+              <div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 180deg,#30d158 0deg,#30d158 223deg,rgba(48,209,88,.15) 223deg);opacity:.6"></div>
+              <div style="position:absolute;inset:3px;border-radius:50%;background:rgba(255,255,255,.9)"></div>
+              <img src="iPhone16Pro_Normal@2x 2.png" style="width:30px;height:36px;position:relative;z-index:2;filter:drop-shadow(0 2px 6px rgba(0,0,0,.15))">
+              <div style="position:absolute;bottom:-4px;font-size:11px;font-weight:700;color:#17263c">62%</div>
+            </div>
+            <div style="position:relative;width:58px;height:58px;display:flex;align-items:center;justify-content:center">
+              <div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 180deg,#30d158 0deg,#30d158 328deg,rgba(48,209,88,.15) 328deg);opacity:.6"></div>
+              <div style="position:absolute;inset:3px;border-radius:50%;background:rgba(255,255,255,.9)"></div>
+              <img src="ZZZZPackedAsset-2.0_Normal@2x.png" style="width:28px;height:28px;position:relative;z-index:2;filter:drop-shadow(0 2px 6px rgba(0,0,0,.15))">
+              <div style="position:absolute;bottom:-4px;font-size:11px;font-weight:700;color:#17263c">91%</div>
+            </div>
+            <div style="position:relative;width:58px;height:58px;display:flex;align-items:center;justify-content:center">
+              <div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 180deg,#ff9f0a 0deg,#ff9f0a 65deg,rgba(255,159,10,.15) 65deg);opacity:.6"></div>
+              <div style="position:absolute;inset:3px;border-radius:50%;background:rgba(255,255,255,.9)"></div>
+              <img src="B788_ProxCard_case-closed-charged_Normal@2x.png" style="width:28px;height:28px;position:relative;z-index:2;filter:drop-shadow(0 2px 6px rgba(0,0,0,.15))">
+              <div style="position:absolute;bottom:-4px;font-size:11px;font-weight:700;color:#b86318">18%</div>
+            </div>
+          </div>
+        </div>`;
+        
+        // Design 2: 5 devices - Horizontal pills with subtle gradient fills
+        cards[1].outerHTML = `<div class="card" style="width:378.66px;height:91.82px;background:linear-gradient(120deg,rgba(45,69,104,.08),rgba(29,39,66,.12))">
+          <div style="display:flex;gap:7px;align-items:center;height:100%;padding:0 10px">
+            <div style="flex:1;height:52px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.65));box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;overflow:hidden">
+              <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#30d158 84%,rgba(48,209,88,.2) 84%)"></div>
+              <img src="MacBookAir2_Normal@2x 2.png" style="width:28px;height:28px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.1))">
+              <span style="font-size:10px;font-weight:700;color:#17263c">84%</span>
+            </div>
+            <div style="flex:1;height:52px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.65));box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;overflow:hidden">
+              <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#30d158 62%,rgba(48,209,88,.2) 62%)"></div>
+              <img src="iPhone16Pro_Normal@2x 2.png" style="width:26px;height:31px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.1))">
+              <span style="font-size:10px;font-weight:700;color:#17263c">62%</span>
+            </div>
+            <div style="flex:1;height:52px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.65));box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;overflow:hidden">
+              <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#30d158 91%,rgba(48,209,88,.2) 91%)"></div>
+              <img src="ZZZZPackedAsset-2.0_Normal@2x.png" style="width:24px;height:24px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.1))">
+              <span style="font-size:10px;font-weight:700;color:#17263c">91%</span>
+            </div>
+            <div style="flex:1;height:52px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.65));box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;overflow:hidden">
+              <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ff9f0a 18%,rgba(255,159,10,.2) 18%)"></div>
+              <img src="B788_ProxCard_case-closed-charged_Normal@2x.png" style="width:24px;height:24px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.1))">
+              <span style="font-size:10px;font-weight:700;color:#b86318">18%</span>
+            </div>
+            <div style="flex:1;height:52px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.65));box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;overflow:hidden">
+              <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#30d158 76%,rgba(48,209,88,.2) 76%)"></div>
+              <img src="ProxCard_status_Normal@2x 2.png" style="width:26px;height:30px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.1))">
+              <span style="font-size:10px;font-weight:700;color:#17263c">76%</span>
+            </div>
+          </div>
+        </div>`;
+      }
+      
+      // Group 3: two unique device-battery concepts (4-up orbs / 5-up tiles), no text
+      if (i === 2) {
+        const cards = group.querySelectorAll('.card');
+
+        cards[0].classList.remove('playground-blank');
+        cards[0].innerHTML = `
+          <div class="dz3a">
+            <div class="dz3a-cell">
+              <span class="dz3a-aura" style="--c:#30d158"></span>
+              <div class="dz3a-orb" style="--p:84;--c:#30d158">
+                <span class="dz3a-fill"></span>
+                <img class="dz3a-art" src="MacBookAir2_Normal@2x 2.png" style="width:42px;height:42px" alt="">
+              </div>
+            </div>
+            <div class="dz3a-cell">
+              <span class="dz3a-aura" style="--c:#30d158"></span>
+              <div class="dz3a-orb" style="--p:62;--c:#30d158">
+                <span class="dz3a-fill"></span>
+                <img class="dz3a-art" src="iPhone16Pro_Normal@2x 2.png" style="width:40px;height:40px" alt="">
+              </div>
+            </div>
+            <div class="dz3a-cell">
+              <span class="dz3a-aura" style="--c:#30d158"></span>
+              <div class="dz3a-orb" style="--p:91;--c:#30d158">
+                <span class="dz3a-fill"></span>
+                <img class="dz3a-art" src="ZZZZPackedAsset-2.0_Normal@2x.png" style="width:34px;height:34px" alt="">
+              </div>
+            </div>
+            <div class="dz3a-cell">
+              <span class="dz3a-aura" style="--c:#ff9f0a"></span>
+              <div class="dz3a-orb" style="--p:18;--c:#ff9f0a">
+                <span class="dz3a-fill"></span>
+                <img class="dz3a-art" src="B788_ProxCard_case-closed-charged_Normal@2x.png" style="width:34px;height:34px" alt="">
+              </div>
+            </div>
+          </div>`;
+
+        cards[1].classList.remove('playground-blank');
+        cards[1].innerHTML = `
+          <div class="dz3b">
+            <div class="dz3b-tile" style="--p:84;--c:#30d158">
+              <img class="dz3b-art" src="MacBookAir2_Normal@2x 2.png" style="width:34px;height:34px" alt="">
+              <span class="dz3b-meter"><i></i><b></b></span>
+            </div>
+            <div class="dz3b-tile" style="--p:62;--c:#30d158">
+              <img class="dz3b-art" src="iPhone16Pro_Normal@2x 2.png" style="width:30px;height:34px" alt="">
+              <span class="dz3b-meter"><i></i><b></b></span>
+            </div>
+            <div class="dz3b-tile" style="--p:91;--c:#30d158">
+              <img class="dz3b-art" src="ZZZZPackedAsset-2.0_Normal@2x.png" style="width:30px;height:30px" alt="">
+              <span class="dz3b-meter"><i></i><b></b></span>
+            </div>
+            <div class="dz3b-tile" style="--p:18;--c:#ff9f0a">
+              <img class="dz3b-art" src="B788_ProxCard_case-closed-charged_Normal@2x.png" style="width:32px;height:32px" alt="">
+              <span class="dz3b-meter"><i></i><b></b></span>
+            </div>
+            <div class="dz3b-tile" style="--p:76;--c:#30d158">
+              <img class="dz3b-art" src="ProxCard_status_Normal@2x.png" style="width:26px;height:32px" alt="">
+              <span class="dz3b-meter"><i></i><b></b></span>
+            </div>
+          </div>`;
+      }
+
+      page2Stack.appendChild(group);
+    }
+  }
+  populatePage2();
+  document.querySelectorAll('[data-page]').forEach(tab => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.page === 'page2') populatePage2();
+      document.querySelectorAll('.page').forEach(page => {
+        const selected = page.id === tab.dataset.page;
+        page.classList.toggle('active', selected);
+        page.style.display = selected ? 'block' : 'none';
+      });
+      document.querySelectorAll('[data-page]').forEach(button => button.classList.toggle('active', button === tab));
+      measureAll();
+    });
+  });
+  $('dm').onclick = () => {
+    $('dm').classList.toggle('on', !document.body.classList.toggle('nodim'));
+    measureAll();
+  };
+  addEventListener('resize', measureAll);
+  measureAll();
+</script>
+</body>
+</html>

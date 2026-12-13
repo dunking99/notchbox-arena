@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NotchBox dashboard lab</title>
+<style>
+:root{--bg:#141518;--ink:#e8eaee;--dim:#8d929c;--line:#2c2f36}
+*{box-sizing:border-box}
+::selection{background:#3a6df0;color:#fff}
+body{margin:0;padding:32px 40px 60px;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"SF Pro Text",system-ui,sans-serif}
+h1{font-size:20px;font-weight:600;margin:0 0 4px}h2{font-size:15px;font-weight:600;margin:44px 0 4px}
+p.s{color:var(--dim);margin:0 0 16px;max-width:800px}
+.cap{font-size:13px;color:var(--dim);margin:30px 0 10px;max-width:800px}.cap b{color:var(--ink);font-weight:600}
+.canvas{position:relative;width:800px;height:343px;border-radius:18px;overflow:hidden;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.canvas.blank{width:802px;height:345px;border:1px solid var(--line);border-radius:12px;background:repeating-conic-gradient(#d9d9d9 0 25%,#fff 0 50%) 0 0/20px 20px}
+.parent{display:flex;flex-wrap:wrap;gap:24px 28px;align-items:flex-start;padding:24px;border:1px solid var(--line);border-radius:12px;background:repeating-conic-gradient(#d9d9d9 0 25%,#fff 0 50%) 0 0/20px 20px;width:fit-content;max-width:100%}
+.el .l{font-size:12px;color:rgba(15,25,35,.6);margin-bottom:6px}.el .l b{color:rgba(15,25,35,.92);font-weight:600}
+.crop{position:relative;overflow:hidden;pointer-events:none}
+.crop iframe{position:absolute;width:800px;height:343px;border:0;background:transparent}
+.ipod{position:absolute;left:0;top:12px;width:196px;height:319px;overflow:hidden;pointer-events:none}
+.ipod iframe{position:absolute;left:-12px;top:-12px;width:800px;height:343px;border:0;background:transparent}
+.canvas button,.canvas select{font:inherit;color:inherit;cursor:pointer}
+.canvas :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){.canvas *{animation:none!important;transition:none!important}}
+
+/* ===== A · Catalogue ===== */
+.A{background:#0b0b0b;color:#f1f1ef;font-family:-apple-system,system-ui,sans-serif;--hair:rgba(255,255,255,.2);--mut:rgba(241,241,239,.56)}
+.A .x{font-stretch:125%}
+.A .ab{position:absolute}
+.A .vr{position:absolute;top:16px;bottom:16px;width:1px;background:var(--hair)}
+.A .hr{position:absolute;height:1px;background:var(--hair)}
+.A .k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:var(--mut);font-stretch:125%;white-space:nowrap}
+.A .num{font-weight:200;letter-spacing:-.02em;line-height:1;font-stretch:125%}
+.A .num small{font-size:.42em;font-weight:400;letter-spacing:0;margin-left:3px;color:var(--mut)}
+.A .cells{display:flex;gap:2px}.A .cells i{width:9px;height:9px;border:1px solid rgba(255,255,255,.28)}.A .cells i.on{background:#f1f1ef;border-color:#f1f1ef}
+.A .mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px}
+.A .row{display:flex;align-items:baseline;gap:10px;height:22px}
+.A .row .k{width:70px;flex:none;letter-spacing:.12em}
+.A .val{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.A .btn{flex:1 1 0;justify-content:center;height:26px;padding:0 8px;background:transparent;border:1px solid rgba(255,255,255,.7);display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;font-stretch:125%}
+.A .btn:hover{background:rgba(255,255,255,.08)}
+.A .btn .blk{width:10px;height:10px;background:#d8282f}
+.A .btn.on .blk{background:#2fb65a}
+.A select{appearance:none;background:transparent;border:0;padding:0;font-size:12.5px}
+.A select option{color:#000}
+.A .dev{position:absolute;width:80px;text-align:center}
+.A .dev .rg{position:relative;width:44px;height:44px;margin:0 auto}
+.A .dev .rg svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.A .dev img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:27px;max-height:22px}
+.A .dev .k{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:4px;line-height:14px;font-size:11px;letter-spacing:.06em;font-stretch:100%}
+.A .dev .k b{color:#f1f1ef;font-weight:500}
+.A .code{position:absolute;left:198px;right:14px;top:294px;height:36px;display:flex;gap:18px;align-items:flex-end}
+.A .grp{display:flex;flex-direction:column;gap:5px;min-width:0}
+.A .grp .k{font-size:11px;letter-spacing:.02em;text-transform:none;font-stretch:100%;color:var(--mut)}
+.A .blks{display:flex;gap:3px}
+.A .blks button{min-width:12px;height:16px;padding:0;font:600 11px/14px ui-monospace,"SF Mono",monospace;color:var(--f);border:1px solid var(--c);background:transparent;opacity:.55;position:relative}
+.A .blks button.on{background:var(--c);opacity:1;padding:0 4px}
+.A .blks button:hover{opacity:1}
+.A .blks button:not(.on):hover::after,.A .blks button:not(.on):focus-visible::after{content:attr(data-port);position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font:11px ui-monospace,"SF Mono",monospace;color:#f1f1ef;background:#0b0b0b;padding:1px 4px;white-space:nowrap}
+.A canvas{position:absolute}
+
+/* ===== B · Encoder ===== */
+.B{background:#e1e1de;color:#161616;font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;--mut:#52524e}
+.B .ab{position:absolute}
+.B .t{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
+.B .plus{position:absolute;width:9px;height:9px;opacity:.45}
+.B .plus::before,.B .plus::after{content:"";position:absolute;background:#161616}.B .plus::before{left:4px;top:0;width:1px;height:9px}.B .plus::after{top:4px;left:0;height:1px;width:9px}
+.B .scr{line-height:1.25;position:absolute;left:194px;top:14px;width:316px;height:164px;border-radius:12px;background:#060606;box-shadow:0 0 0 3px #cfcfcb,inset 0 2px 6px rgba(0,0,0,.8);color:#f4f4f2;overflow:hidden}
+.B .scr .t{color:rgba(244,244,242,.55)}
+.B .reel{animation:spin 9s linear infinite;transform-box:fill-box;transform-origin:center}
+.B .reel.slow{animation-duration:22s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.B .pill{height:22px;padding:0 10px;border-radius:11px;border:1.5px solid rgba(244,244,242,.7);background:transparent;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.B .pill.fill{background:#ff6a1a;border-color:#ff6a1a;color:#111}
+.B .pill.fill.on{background:#19c15f;border-color:#19c15f}
+.B select{appearance:none;background:transparent;border:0;padding:0;font-size:13px;max-width:104px;text-overflow:ellipsis;font-weight:700;color:#f4f4f2}
+.B select option{color:#000}
+.B .enc{position:absolute;top:16px;width:66px;text-align:center}
+.B .enc .v{font-size:15px;font-weight:700;margin-top:2px;white-space:nowrap}
+.B .enc .v small{font-size:11px;color:var(--mut);font-weight:600;margin-left:1px}
+.B .enc .sub{font-size:11px;color:var(--mut);font-weight:600;white-space:nowrap}
+.B .dev{position:absolute;top:190px;display:flex;align-items:center;gap:10px}
+.B .dev .rg{position:relative;width:54px;height:54px;flex:none}
+.B .dev .rg svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.B .dev img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:33px;max-height:27px}
+.B .dev .v{font-size:19px;font-weight:700;line-height:1.1}
+.B .dev .sub{font-size:11px;color:var(--mut);font-weight:600;display:flex;align-items:center;gap:3px;white-space:nowrap}
+.B .kb{position:absolute;left:194px;right:14px;top:262px;height:69px;display:flex;gap:10px;justify-content:space-between}
+.B .kg{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+.B .keys{display:flex;gap:3px}
+.B .key{flex:1 1 0;min-width:32px;height:50px;border-radius:7px;border:1.5px solid #161616;background:#f7f7f5;position:relative;padding:0;transition:background .15s,color .15s}
+.B .key span{position:absolute;left:0;right:0;bottom:6px;font-size:11px;font-weight:700;color:#3a3a38;letter-spacing:-.03em}
+.B .key i{position:absolute;top:8px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#bdbdb8}
+.B .key.on{background:#161616}.B .key.on span{color:#f7f7f5}
+.B .key.on i{background:#19c15f}
+.B .key:hover{background:#ececea}.B .key.on:hover{background:#2a2a2a}
+
+/* ===== C · Line map ===== */
+.C{background:#0d1a36;color:#f3efe6;font-family:"Avenir Next","Avenir",-apple-system,sans-serif;--mut:rgba(243,239,230,.62)}
+.C svg.map{position:absolute;inset:0}
+.C .t{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.C .m{color:var(--mut)}
+.C .ab{position:absolute}
+.C .flap{display:inline-flex;gap:1px}
+.C .flap b{width:12px;height:18px;display:inline-flex;align-items:center;justify-content:center;background:#050b18;border-radius:2px;font-size:13px;font-weight:600;position:relative;font-family:"Avenir Next Condensed","Avenir Next",sans-serif}.C .flap b span{position:relative;z-index:1}
+.C .flap b::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(243,239,230,.1)}
+.C .flap b.sp{background:transparent;width:4px}
+.C .brd{position:absolute;left:540px;top:14px;width:246px;height:84px;border-radius:3px;background:#050b18;padding:5px 10px}
+.C .brd .bh{display:flex;justify-content:space-between;height:15px;border-bottom:1px solid rgba(243,239,230,.12);margin-bottom:2px}
+.C .brd .r{display:flex;align-items:center;gap:7px;height:21px}
+.C .brd .r .rd{width:13px;height:13px;border-radius:50%;border:3.5px solid var(--c);flex:none}
+.C .brd .r .n{width:58px}
+.C .brd .r .s{flex:1;color:#7fd08f;font-weight:600}.C .brd .r .s.warn{color:#ffb44a}
+.C .brd .bv{font-size:12.5px;font-weight:700;white-space:nowrap}
+.C .chip{height:22px;padding:0 10px;border-radius:11px;border:0;background:#f3efe6;color:#0d1a36;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.C .chip.ghost{background:transparent;color:#f3efe6;box-shadow:inset 0 0 0 1.5px rgba(243,239,230,.6)}
+.C .chip.on{background:#3fae5a;color:#06140b}
+.C select{appearance:none;background:transparent;border:0;padding:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#f3efe6}
+.C select option{color:#000;text-transform:none}
+.C .tag{position:absolute;height:16px;padding:0 7px;border-radius:8px;background:var(--c);color:var(--fg,#fff);font-size:11px;font-weight:700;line-height:16px;white-space:nowrap}
+.C .st{position:absolute;width:24px;height:22px;margin:-11px 0 0 -12px;padding:0;border:0;background:transparent;border-radius:50%}
+.C .dv{position:absolute;display:flex;align-items:center;gap:8px}
+.C .dv .rg{position:relative;width:48px;height:48px;flex:none;border-radius:50%;background:#0d1a36}
+.C .dv .rg svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.C .dv img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:30px;max-height:24px}
+.C .dv .v{font-size:15px;font-weight:700;line-height:1.1;display:flex;align-items:center;gap:4px}.C .dv .lb{background:#0d1a36;padding:2px 6px 2px 2px}
+</style></head><body>
+<h1>NotchBox dashboard lab</h1>
+<p class="s">Three redesigns of the notch Home page, each 800 &times; 343. The iPod is the fixed piece in every one. All values are demo data. Servers, Test and Connect respond to clicks.</p>
+
+<div class="cap"><b>A &middot; Catalogue.</b> Matte black and white hairlines, after a record label's catalogue sleeves. CPU is a stacked pulse plot of the last half hour, with the current minute in double weight. Servers become a colour code: each project has a hue, and filled blocks are running. Hover a block to see its port.</div>
+<div class="canvas A" id="A"></div>
+
+<div class="cap"><b>B &middot; Encoder.</b> Pale aluminium, a black screen and four coloured knobs, after a pocket synthesizer. Claude usage plays as two tape reels. CPU, memory, disk and network are knobs that turn to their value. Dev servers are a keyboard: a key that is down with its light on is running, and pressing it stops it.</div>
+<div class="canvas B" id="B"></div>
+
+<div class="cap"><b>C &middot; Line map.</b> Midnight enamel and coloured lines, after a metro diagram. Everything leaves from one interchange, This Mac. The network is a route out to the VPN exit, Claude usage is two journeys to their reset times, devices are stations, and each project is a line whose filled stations are running servers.</div>
+<div class="canvas C" id="C"></div>
+
+<h2>Components to keep</h2>
+<p class="s">Transparent backgrounds. The checkerboard is only there so you can see through them.</p>
+<div class="parent" id="els"></div>
+
+<script>
+/* ---------- shared demo state ---------- */
+const IMG=n=>'Design/Dashboard/assets/'+n+'.png';
+const S={
+  claude:{h5:{p:10,reset:'6:52 pm',r24:'18:52'},wk:{p:4,reset:'Thu 3:52 pm',r24:'THU 15:52'}},
+  cpu:21,mem:{used:13.0,total:16},disk:{free:15.7,total:245},
+  net:{ssid:'CommunityFibre10Gb_13E17',down:3.2,up:0.4,test:null,testing:false},
+  vpn:{state:'off',country:'United Kingdom'},
+  devices:[{n:'MacBook Air',m:'MacBook',s:'Mac',img:'laptop',p:45,chg:true},{n:'iPhone',m:'iPhone',s:'Phone',img:'phone',p:15,chg:true},{n:'AirPods case',m:'Case',s:'Case',img:'case',p:68},{n:'AirPods Pro',m:'AirPods',s:'Pods',img:'airpods',p:100}],
+  servers:[{n:'Meridian-Primary',ports:[[4001,0],[5173,1]]},{n:'instagram-bot-2',ports:[[8503,0],[8504,0],[8765,0],[8790,0],[8791,0],[8792,0],[8793,0]]},{n:'Stream Dashboard',ports:[[3005,0],[5180,1]]},{n:'More',ports:[[47865,1],[8384,1],[22000,1]]}]
+};
+const COUNTRIES=['United Kingdom','Netherlands','Germany','United States','Japan'];
+const SHORT={'United Kingdom':'UK','Netherlands':'NL','Germany':'DE','United States':'US','Japan':'JP'};
+const R=[];const render=()=>{const a=document.activeElement,k=a&&a.dataset&&a.dataset.k;R.forEach(f=>f());if(k){const n=document.querySelector(`[data-k="${k}"]`);n&&n.focus()}};
+function toggle(pi,si){const p=S.servers[pi].ports[si];p[1]=p[1]?0:1;render()}
+function runTest(){if(S.net.testing)return;S.net.testing=true;S.net.test={d:0,u:0};render();const t0=performance.now();
+  (function f(t){const k=Math.min(1,(t-t0)/1800),e=1-Math.pow(1-k,3);S.net.test={d:Math.round(912*e),u:Math.round(104*e)};if(k<1){render();requestAnimationFrame(f)}else{S.net.testing=false;render()}})(t0)}
+function vpn(){if(S.vpn.state==='on'){S.vpn.state='off';render();return}S.vpn.state='wait';render();setTimeout(()=>{S.vpn.state='on';render()},1200)}
+function setCountry(v){S.vpn.country=v;if(S.vpn.state==='on'){S.vpn.state='wait';render();setTimeout(()=>{S.vpn.state='on';render()},900)}else render()}
+const running=()=>S.servers.reduce((a,p)=>a+p.ports.filter(x=>x[1]).length,0);
+const ring=(pct,sz,sw,track,col,low='#ff3b30')=>{const r=(sz-sw)/2,c=2*Math.PI*r,l=c*pct/100;return `<svg viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${track}" stroke-width="${sw}"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${pct<20?low:col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${l} ${c}"/></svg>`};
+const CHEV='<svg viewBox="0 0 10 6" width="9" height="6" style="flex:none" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const DOT='<svg viewBox="0 0 8 8" width="7" height="7" style="flex:none" aria-hidden="true"><circle cx="4" cy="4" r="4" fill="currentColor"/></svg>';
+const BOLT='<svg viewBox="0 0 10 14" width="8" height="11" style="flex:none"><path d="M6 0L0 8h4l-1 6 6-8H5z" fill="currentColor"/></svg>';
+const ipod='<div class="ipod"><iframe src="home-current.html?bare&clear&ipod" scrolling="no" tabindex="-1" title="iPod"></iframe></div>';
+function mount(id,staticHTML,ui){const el=document.getElementById(id);el.innerHTML=staticHTML+'<div class="ui"></div>';const u=el.querySelector('.ui');const f=()=>{u.innerHTML=ui()};R.push(f);f();return el}
+function wire(root){root.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='srv'){toggle(+b.dataset.p,+b.dataset.s)}else if(a==='test')runTest();else if(a==='vpn')vpn()});
+  root.addEventListener('change',e=>{if(e.target.matches('select'))setCountry(e.target.value)})}
+const vpnLabel=()=>({off:'Connect',wait:'Connecting',on:'Disconnect'})[S.vpn.state];
+const opts=()=>COUNTRIES.map(c=>`<option${c===S.vpn.country?' selected':''}>${c}</option>`).join('');
+const testTxt=()=>S.net.test?`${S.net.test.d} / ${S.net.test.u}`:'– / –';
+
+/* ---------- A · Catalogue ---------- */
+(function(){
+  const HUE=['#2f5bd3','#e3b505','#d8282f','#f1f1ef'];
+  const el=mount('A',ipod+
+    '<div class="vr" style="left:184px"></div><div class="vr" style="left:528px;bottom:62px"></div>'+
+    '<div class="hr" style="left:198px;right:14px;top:288px"></div>'+
+    '<canvas id="pulse" width="640" height="224" style="left:198px;top:40px;width:316px;height:112px"></canvas>',
+  ()=>{
+    const c=S.claude,cells=(p,n)=>{let h='';const on=Math.max(p>0?1:0,Math.round(p/100*n));for(let i=0;i<n;i++)h+=`<i class="${i<on?'on':''}"></i>`;return `<span class="cells">${h}</span>`};
+    const memC=(()=>{let h='';for(let i=0;i<16;i++)h+=`<i class="${i<Math.round(S.mem.used)?'on':''}" style="width:6px;height:6px"></i>`;return `<span class="cells" style="gap:2px">${h}</span>`})();
+    const used=S.disk.total-S.disk.free,diskC=(()=>{let h='';for(let i=0;i<16;i++)h+=`<i class="${i<Math.round(used/S.disk.total*16)?'on':''}" style="width:6px;height:6px"></i>`;return `<span class="cells" style="gap:2px">${h}</span>`})();
+    const v=S.vpn.state;
+    return `
+    <div class="ab k" style="left:198px;top:16px">CPU &middot; last 22 min</div>
+    <div class="ab num x" style="right:286px;top:10px;font-size:30px">${S.cpu}<small>%</small></div>
+    <div class="ab" style="left:198px;top:160px;width:316px;display:flex;align-items:center;gap:10px;height:16px"><span class="k" style="width:66px;letter-spacing:.12em">Memory</span><span class="mono" style="width:98px">${S.mem.used.toFixed(1)} <span style="color:var(--mut)">of ${S.mem.total} GB</span></span>${memC}</div>
+    <div class="ab" style="left:198px;top:180px;width:316px;display:flex;align-items:center;gap:10px;height:16px"><span class="k" style="width:66px;letter-spacing:.12em">Disk</span><span class="mono" style="width:98px">${S.disk.free} <span style="color:var(--mut)">GB free</span></span>${diskC}</div>
+    <div class="ab k" style="left:542px;top:16px;display:flex;align-items:center;gap:7px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#f1f1ef" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>Claude</div>
+    <div class="ab" style="left:542px;top:38px;width:244px">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between"><span class="k">5-hour</span><span class="num x" style="font-size:26px">${c.h5.p}<small>%</small></span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px">${cells(c.h5.p,20)}</div>
+      <div class="k" style="margin-top:4px;letter-spacing:.1em">Resets ${c.h5.reset}</div>
+    </div>
+    <div class="ab" style="left:542px;top:112px;width:244px">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between"><span class="k">Weekly</span><span class="num x" style="font-size:26px">${c.wk.p}<small>%</small></span></div>
+      <div style="margin-top:5px">${cells(c.wk.p,20)}</div>
+      <div class="k" style="margin-top:4px;letter-spacing:.1em">Resets ${c.wk.reset}</div>
+    </div>
+    <div class="hr" style="left:542px;right:14px;top:180px"></div>
+    <div class="ab" style="left:542px;top:186px;width:244px">
+      <div class="row"><span class="k">Network</span><span class="val">${S.net.ssid}</span></div>
+      <div class="row"><span class="k">Now</span><span class="mono">&darr; ${S.net.down.toFixed(1)} &uarr; ${S.net.up.toFixed(1)} <span style="color:var(--mut)">Mb/s</span></span></div>
+      <div class="row"><span class="k">NordVPN</span><span class="val" style="overflow:visible;display:flex;align-items:center;gap:5px"><select data-k="a-c" aria-label="VPN country">${opts()}</select>${CHEV}</span></div>
+    </div>
+    <div class="ab" style="left:198px;top:206px;width:330px;height:70px">${S.devices.map((d,i)=>`<div class="dev" style="left:${i*80}px;top:0"><div class="rg">${ring(d.p,44,2,'rgba(255,255,255,.18)','#f1f1ef')}<img src="${IMG(d.img)}" alt=""></div></div>`).join('')}</div>
+    <div class="ab" style="left:542px;top:254px;width:244px;display:flex;gap:6px">
+      <button class="btn" data-act="test" data-k="a-t">Test${S.net.test?` <span class="mono" style="letter-spacing:0">${S.net.test.d}/${S.net.test.u}</span>`:''}</button>
+      <button class="btn ${v==='on'?'on':''}" data-act="vpn" data-k="a-v">${v==='on'?'Secured':v==='wait'?'Linking':'Connect'}<span class="blk"></span></button>
+    </div>
+    <div class="code">${S.servers.map((p,pi)=>`<div class="grp"><span class="k" title="${p.n}">${p.n}</span><div class="blks">${p.ports.map((s,si)=>`<button class="${s[1]?'on':''}" style="--c:${HUE[pi]};--f:${pi===1||pi===3?'#0b0b0b':'#fff'}" data-act="srv" data-p="${pi}" data-s="${si}" data-k="a-${pi}-${si}" data-port=":${s[0]}" aria-label="${p.n} port ${s[0]}, ${s[1]?'running':'stopped'}" aria-pressed="${!!s[1]}">${s[1]?s[0]:''}</button>`).join('')}</div></div>`).join('')}
+      <div class="grp" style="margin-left:auto;align-items:flex-end"><span class="k" style="letter-spacing:.12em;text-transform:uppercase;font-stretch:125%">Running</span><span class="num x" style="font-size:22px;line-height:14px">${running()}</span></div>
+    </div>`});
+  wire(el);
+  // device percentages under rings (static positions, live values)
+  R.push(()=>{});
+  const u=el.querySelector('.ui');const lab=()=>{u.querySelectorAll('.dev').forEach((d,i)=>{const x=S.devices[i];d.insertAdjacentHTML('beforeend',`<span class="k" style="color:#f1f1ef"><b>${x.p}%</b>${x.chg?BOLT:''}</span><span class="k" style="margin-top:0">${x.s}</span>`)})};R.push(lab);lab();
+  // pulse plot
+  const cv=el.querySelector('#pulse'),g=cv.getContext('2d'),W=316,H=112,N=22,P=120;
+  g.scale(2,2);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const mkRow=(load)=>{const a=[];const peaks=[];for(let k=0;k<5;k++)peaks.push([0.32+rnd()*0.36,0.015+rnd()*0.04,(0.3+rnd())*load]);
+    for(let i=0;i<P;i++){const x=i/(P-1);let y=(rnd()-.5)*0.06;peaks.forEach(([m,w,h])=>{y+=h*Math.exp(-((x-m)**2)/(2*w*w))});const env=Math.exp(-((x-.5)**2)/(2*.16*.16));a.push(y*env+(rnd()-.5)*0.02)}return a};
+  const loads=[];for(let i=0;i<N;i++)loads.push(0.25+rnd()*0.6+(i%7===3?0.5:0));const rows=loads.map(mkRow);
+  function draw(){g.clearRect(0,0,W,H);const gap=(H-28)/(N-1);
+    rows.forEach((r,j)=>{const base=26+j*gap;g.beginPath();r.forEach((y,i)=>{const X=i/(P-1)*W,Y=base-y*24;i?g.lineTo(X,Y):g.moveTo(X,Y)});
+      g.lineTo(W,H+2);g.lineTo(0,H+2);g.closePath();g.fillStyle='#0b0b0b';g.fill();
+      g.beginPath();r.forEach((y,i)=>{const X=i/(P-1)*W,Y=base-y*24;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.strokeStyle=j===N-1?'#ffffff':'rgba(241,241,239,.78)';g.lineWidth=j===N-1?2:1;g.stroke()})}
+  draw();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{rows.shift();rows.push(mkRow(0.2+rnd()*0.7));S.cpu=Math.max(4,Math.min(88,Math.round(S.cpu+(rnd()-.5)*8)));draw();render()},4000);
+})();
+
+/* ---------- B · Encoder ---------- */
+(function(){
+  const enc=(x,col,label,frac,val,unit,sub,dark)=>{const cx=33,cy=33,R0=29,a0=-135,a1=a0+270*frac,rad=d=>(d-90)*Math.PI/180;
+    const pt=(r,d)=>[cx+r*Math.cos(rad(d)),cy+r*Math.sin(rad(d))];let ticks='';for(let i=0;i<=10;i++){const d=a0+27*i,[x1,y1]=pt(R0+2,d),[x2,y2]=pt(R0+5,d);ticks+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#161616" stroke-width="${i%5?1:1.6}" opacity=".55"/>`}
+    const [sx,sy]=pt(R0-2,a0),[ex,ey]=pt(R0-2,a1),large=a1-a0>180?1:0,[px,py]=pt(14,a1);
+    return `<div class="enc" style="left:${x}px"><div class="t" style="color:#161616">${label}</div>
+      <svg width="66" height="66" viewBox="0 0 66 66" aria-hidden="true">${ticks}
+        <path d="M${sx} ${sy}A${R0-2} ${R0-2} 0 ${large} 1 ${ex} ${ey}" fill="none" stroke="${dark?'#9a9a95':col}" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="33" cy="33" r="20" fill="${col}" stroke="${dark?'#161616':col}" stroke-width="${dark?1.5:1}"/>
+                <line x1="33" y1="33" x2="${px}" y2="${py}" stroke="${dark?'#161616':'#fff'}" stroke-width="3" stroke-linecap="round"/></svg>
+      <div class="v">${val}<small>${unit}</small></div><div class="sub">${sub}</div></div>`};
+  const reel=(cx,cy,p,col,slow)=>{const r=28,c=2*Math.PI*(r-4),l=c*p/100;let holes='';for(let i=0;i<3;i++){const a=i*2.094;holes+=`<circle cx="${cx+9*Math.cos(a)}" cy="${cy+9*Math.sin(a)}" r="4.2" fill="#060606"/>`}
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(244,244,242,.18)" stroke-width="1"/>
+      <circle cx="${cx}" cy="${cy}" r="${r-4}" fill="none" stroke="rgba(244,244,242,.12)" stroke-width="6"/>
+      <circle cx="${cx}" cy="${cy}" r="${r-4}" fill="none" stroke="${col}" stroke-width="6" stroke-dasharray="${Math.max(l,2)} ${c}" transform="rotate(-90 ${cx} ${cy})" stroke-linecap="round"/>
+      <g class="reel ${slow?'slow':''}"><circle cx="${cx}" cy="${cy}" r="16" fill="#f4f4f2"/>${holes}<circle cx="${cx}" cy="${cy}" r="2.4" fill="#060606"/></g>`};
+  const el=mount('B',ipod+
+    '',
+  ()=>{const c=S.claude,v=S.vpn.state,used=S.disk.total-S.disk.free,net=S.net.down;
+    return `
+    <div class="scr">
+      <div class="ab t" style="left:12px;top:9px;display:flex;align-items:center;gap:6px;color:#f4f4f2"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#ff6a1a" stroke-width="3" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>Claude</div>
+      <svg class="ab" style="left:0;top:0" width="180" height="164" aria-hidden="true">
+        ${reel(48,56,c.h5.p,'#ff6a1a',false)}${reel(134,56,c.wk.p,'#1f6fff',true)}
+        <path d="M26 72 L42 90 H140 L156 72" fill="none" stroke="rgba(244,244,242,.45)" stroke-width="1.2"/>
+        <rect x="82" y="85" width="18" height="9" rx="2" fill="#f4f4f2"/>
+      </svg>
+      <div class="ab" style="left:12px;top:100px;width:72px;text-align:center"><div style="font-size:20px;font-weight:700;line-height:1;color:#ff6a1a">${c.h5.p}<span style="font-size:12px">%</span></div><div class="t" style="margin-top:3px">5 hour</div><div style="font-size:11px;color:rgba(244,244,242,.7);font-weight:600">${c.h5.reset}</div></div>
+      <div class="ab" style="left:98px;top:100px;width:72px;text-align:center"><div style="font-size:20px;font-weight:700;line-height:1;color:#4d8dff">${c.wk.p}<span style="font-size:12px">%</span></div><div class="t" style="margin-top:3px">Weekly</div><div style="font-size:11px;color:rgba(244,244,242,.7);font-weight:600">${c.wk.reset}</div></div>
+      <div class="ab" style="left:186px;top:0;bottom:0;width:1px;background:rgba(244,244,242,.12)"></div>
+      <div class="ab" style="left:198px;top:9px;width:106px">
+        <div class="t">Wi-Fi</div>
+        <div style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px" title="${S.net.ssid}">${S.net.ssid}</div>
+        <div style="display:flex;align-items:center;gap:7px;margin-top:6px"><button class="pill" data-act="test" data-k="b-t">${S.net.testing?'…':'Test'}</button><span style="font-size:11px;font-weight:600;color:rgba(244,244,242,.75);white-space:nowrap">${testTxt()}</span></div>
+        <div style="height:1px;background:rgba(244,244,242,.12);margin:9px 0 7px"></div>
+        <div class="t">NordVPN</div>
+        <div style="display:flex;align-items:center;gap:4px"><select data-k="b-c" aria-label="VPN country">${opts()}</select>${CHEV}</div>
+        <div style="font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px;color:${v==='on'?'#3ddc7a':'#ff5a4f'}">${DOT}${v==='on'?'Secured':v==='wait'?'Connecting':'Not secured'}</div>
+        <button class="pill fill ${v==='on'?'on':''}" style="margin-top:6px" data-act="vpn" data-k="b-v">${vpnLabel()}</button>
+      </div>
+    </div>
+    ${enc(518,'#1f6fff','CPU',S.cpu/100,S.cpu,'%','load')}
+    ${enc(586,'#19c15f','Memory',S.mem.used/S.mem.total,S.mem.used.toFixed(1),'GB','of '+S.mem.total+' GB')}
+    ${enc(654,'#f6f6f3','Disk',used/S.disk.total,S.disk.free,'GB','free',true)}
+    ${enc(722,'#ff6a1a','Network',Math.min(1,Math.log10(1+net)/3),net.toFixed(1),'Mb/s','&darr; '+net.toFixed(1)+' &uarr; '+S.net.up.toFixed(1))}
+    ${S.devices.map((d,i)=>`<div class="dev" style="left:${206+i*146}px"><div class="rg">${ring(d.p,54,3.5,'#c6c6c1','#19c15f')}<img src="${IMG(d.img)}" alt=""></div><div><div class="v">${d.p}%</div><div class="sub">${d.n}${d.chg?' '+BOLT:''}</div></div></div>`).join('')}
+    <div class="kb">${S.servers.map((p,pi)=>`<div class="kg"><div class="t" style="color:#161616;text-transform:none;letter-spacing:-.01em;font-size:11px">${p.n}</div><div class="keys">${p.ports.map((s,si)=>`<button class="key ${s[1]?'on':''}" style="${String(s[0]).length>4?'min-width:38px':''}" data-act="srv" data-p="${pi}" data-s="${si}" data-k="b-${pi}-${si}" aria-label="${p.n} port ${s[0]}, ${s[1]?'running':'stopped'}" aria-pressed="${!!s[1]}"><i></i><span>${s[0]}</span></button>`).join('')}</div></div>`).join('')}</div>`});
+  wire(el);
+})();
+
+/* ---------- C · Line map ---------- */
+(function(){
+  const COL=['#e0332f','#f2b33d','#3fae5a','#d8d2c4'],FG=['#fff','#1a1203','#06140b','#0d1a36'];
+  const LY=[246,270,294,318],HUB=282,X0=440,STEP=48,TX=212;
+  const ringAt=(y)=>`<circle cx="${TX}" cy="${y}" r="8" fill="#0d1a36" stroke="#f3efe6" stroke-width="3"/>`;
+  const el=mount('C',ipod,()=>{const c=S.claude,v=S.vpn.state,sec=v==='on';
+    const flap=s=>`<span class="flap">${[...s].map(ch=>ch===' '?'<b class="sp"></b>':`<b><span>${ch}</span></b>`).join('')}</span>`;
+    // Claude: two journeys leaving one NOW station at 45 degrees
+    const NX=272,NYc=67,A0=289,B0=404;
+    const journey=(y,lab,p,r24)=>{const x=A0+(B0-A0)*p/100;
+      return {svg:`<path d="M${NX} ${NYc}L${A0} ${y}H${B0}" fill="none" stroke="rgba(243,239,230,.2)" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M${NX} ${NYc}L${A0} ${y}H${x}" fill="none" stroke="#e8875f" stroke-width="5" stroke-linejoin="round"/>
+        <line x1="${x}" y1="${y-7}" x2="${x}" y2="${y+7}" stroke="#f3efe6" stroke-width="3"/>
+        <circle cx="${B0}" cy="${y}" r="6" fill="#0d1a36" stroke="#f3efe6" stroke-width="3"/>`,
+      html:`<div class="ab t" style="left:206px;top:${y-8}px">${lab}</div><div class="ab" style="left:${x+6}px;top:${y-22}px;font-size:12px;font-weight:700">${p}%</div><div class="ab" style="left:${B0+12}px;top:${y-9}px">${flap(r24)}</div>`}};
+    const j1=journey(50,'5-hour',c.h5.p,c.h5.r24),j2=journey(84,'Weekly',c.wk.p,c.wk.r24);
+    const now=`<circle cx="${NX}" cy="${NYc}" r="5" fill="#0d1a36" stroke="#e8875f" stroke-width="3"/>`;
+    // network route
+    const NY=134,wx=330,vx=600,ux=776;
+    const net=`<line x1="${TX}" y1="${NY}" x2="${wx}" y2="${NY}" stroke="#2f6fe0" stroke-width="6"/>
+      <line x1="${wx}" y1="${NY}" x2="${ux}" y2="${NY}" stroke="${sec?'#2f6fe0':'rgba(243,239,230,.3)'}" stroke-width="${sec?6:3}" ${sec?'':'stroke-dasharray="7 6"'}/>
+      <circle cx="${wx}" cy="${NY}" r="6" fill="#f3efe6" stroke="#0d1a36" stroke-width="2"/>
+      <rect x="${vx-3}" y="${NY-9}" width="6" height="18" rx="2" fill="${sec?'#f3efe6':'rgba(243,239,230,.55)'}"/>
+      <circle cx="${ux}" cy="${NY}" r="7" fill="#0d1a36" stroke="${sec?'#3fae5a':'rgba(243,239,230,.55)'}" stroke-width="3.5"/>`;
+    // devices line
+    const DY=196,dx=[262,392,522,652];
+    const devl=`<line x1="${TX}" y1="${DY}" x2="784" y2="${DY}" stroke="rgba(243,239,230,.28)" stroke-width="2"/>`;
+    // server lines fan out of the localhost interchange at 45 degrees
+    let lines='',st='',tags='';
+    S.servers.forEach((p,pi)=>{const y=LY[pi],dy=Math.abs(y-HUB),xe=X0+STEP*(p.ports.length-1),on=p.ports.filter(x=>x[1]).length;
+      lines+=`<path d="M${TX} ${HUB}H236L${236+dy} ${y}H${xe}" fill="none" stroke="${COL[pi]}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      tags+=`<span class="tag" style="left:282px;top:${y-8}px;--c:${COL[pi]};--fg:${FG[pi]}">${p.n} <span style="opacity:.75">${on}/${p.ports.length}</span></span>`;
+      p.ports.forEach((s,si)=>{const x=X0+STEP*si;
+        lines+=s[1]?`<circle cx="${x}" cy="${y}" r="6.5" fill="#f3efe6" stroke="#0d1a36" stroke-width="2.5"/>`:`<line x1="${x}" y1="${y-7}" x2="${x}" y2="${y}" stroke="#f3efe6" stroke-width="2.5" opacity=".9"/>`;
+        st+=`<button class="st" style="left:${x}px;top:${y}px" data-act="srv" data-p="${pi}" data-s="${si}" data-k="c-${pi}-${si}" aria-label="${p.n} port ${s[0]}, ${s[1]?'running':'stopped'}" aria-pressed="${!!s[1]}"></button><span class="ab" style="left:${x+9}px;top:${y-15}px;font-size:11px;font-weight:${s[1]?700:500};color:${s[1]?'#f3efe6':'var(--mut)'}">${s[0]}</span>`})});
+    const lvl=(n,hi)=>n>=hi?'Busy':n>=hi*.6?'Steady':'Light';
+    const board=[['CPU','#2f6fe0',S.cpu+'%',lvl(S.cpu,70)],['Memory','#f2b33d',S.mem.used.toFixed(1)+' <span class="m">/ '+S.mem.total+' GB</span>',lvl(S.mem.used/S.mem.total*100,85)],['Disk','#3fae5a',S.disk.free+' <span class="m">GB free</span>',S.disk.free<20?'Low':'Good']];
+    return `<svg class="map" width="800" height="343" aria-hidden="true">${j1.svg}${j2.svg}${now}${net}${devl}${lines}
+      <rect x="205" y="112" width="14" height="216" rx="7" fill="#f3efe6"/><rect x="209" y="116" width="6" height="208" rx="3" fill="#0d1a36"/>
+      ${ringAt(NY)}${ringAt(DY)}${ringAt(HUB)}</svg>
+      <div class="ab t" style="left:206px;top:13px;display:flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#e8875f" stroke-width="3" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>Claude <span class="m" style="font-weight:600">&middot; next reset</span></div>
+      ${j1.html}${j2.html}
+      <div class="brd"><div class="bh"><span class="t m">System</span><span class="t m">Now</span></div>${board.map(([n,cl,vv,stt])=>`<div class="r" style="--c:${cl}"><span class="rd"></span><span class="t n">${n}</span><span class="t s ${stt==='Busy'||stt==='Low'?'warn':''}">${stt}</span><span class="bv">${vv}</span></div>`).join('')}</div>
+      <div class="ab t" style="left:204px;top:98px">This Mac</div>
+      <div class="ab t" style="left:${wx-18}px;top:${NY-24}px;max-width:250px;overflow:hidden;text-overflow:ellipsis">${S.net.ssid}</div>
+      <div class="ab" style="left:${wx-18}px;top:${NY+11}px;display:flex;align-items:center;gap:8px"><span style="font-size:12px;font-weight:700">&darr; ${S.net.down.toFixed(1)} &uarr; ${S.net.up.toFixed(1)} <span class="m" style="font-weight:600">Mb/s</span></span><button class="chip ghost" data-act="test" data-k="c-t">${S.net.testing?'Testing':'Test'}</button><span style="font-size:11px;font-weight:600" class="m">${S.net.test?testTxt()+' Mb/s':''}</span></div>
+      <div class="ab t" style="left:${vx-30}px;top:${NY-24}px">NordVPN</div>
+      <div class="ab t" style="left:${vx-30}px;top:${NY+12}px;color:${sec?'#5fd07a':'#ff6b5e'};display:flex;align-items:center;gap:6px">${DOT}${sec?'Secured':v==='wait'?'Connecting':'Not secured'}</div>
+      <div class="ab" style="right:16px;top:${NY-25}px;display:flex;align-items:center;gap:4px"><select data-k="c-c" aria-label="VPN country" style="text-align:right">${opts()}</select>${CHEV}</div>
+      <button class="ab chip ${sec?'on':''}" style="right:14px;top:${NY+10}px" data-act="vpn" data-k="c-v">${vpnLabel()}</button>
+      ${S.devices.map((d,i)=>`<div class="dv" style="left:${dx[i]-24}px;top:${DY-24}px"><div class="rg">${ring(d.p,48,4,'rgba(243,239,230,.22)','#3fae5a')}<img src="${IMG(d.img)}" alt=""></div><div class="lb"><div class="v">${d.p}%${d.chg?' '+BOLT:''}</div><div class="t m" style="font-weight:600">${d.m}</div></div></div>`).join('')}
+      ${tags}${st}`});
+  wire(el);
+})();
+
+/* ---------- components to keep ---------- */
+const C=[['iPod / Spotify','196 &times; 319',12,12,196,319],['Devices','378.7 &times; 91.8',216,239.2,378.7,91.8],['Telemetry','185.3 &times; 119.4',602.7,12,185.3,119.4]];
+const host=document.getElementById('els');
+C.forEach(([n,sz,x,y,w,h])=>{const e=document.createElement('div');e.className='el';
+  e.innerHTML=`<div class="l"><b>${n}</b> &middot; ${sz}</div><div class="crop" style="width:${w}px;height:${h}px"><iframe src="home-current.html?bare&clear${n.startsWith('iPod')?'&ipod':''}" scrolling="no" style="left:${-x}px;top:${-y}px"></iframe></div>`;host.appendChild(e)});
+</script>
+</body></html>

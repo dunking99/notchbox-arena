@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component Canvas</title>
+<style>
+  :root {
+    --page: #d6dde4;
+    --card: #e9eef2;
+    --ink: #1f2933;
+    --muted: #7b8794;
+    --nord: #4c7cf3;
+    --nord-tint: rgba(76, 124, 243, 0.12);
+    --sel: #c2410c;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--page);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  /* Toolbar */
+  #toolbar {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 1000;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+  #toolbar button {
+    font: 600 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: #1f2933;
+    color: #fff;
+    cursor: pointer;
+  }
+  #toolbar button:disabled { opacity: 0.35; cursor: default; }
+  #toolbar label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  #toolbar input {
+    width: 84px;
+    padding: 6px 8px;
+    border: 1px solid #c9cdd2;
+    border-radius: 8px;
+    font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--ink);
+  }
+  #toolbar input:disabled { background: #f1f3f5; }
+  .hint { margin-left: auto; font-size: 12px; color: var(--muted); }
+
+  /* Canvas and items */
+  #canvas { position: fixed; inset: 0; }
+  .item {
+    position: absolute;
+    cursor: move;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  .item.box {
+    border-radius: 28px;
+    background: var(--card);
+    box-shadow: rgba(255, 255, 255, 0.55) 0px 0px 0px 1px inset, rgba(255, 255, 255, 0.4) 0px 1px 0px;
+  }
+  .item.bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 20px;
+    background: var(--nord-tint);
+  }
+  .bar .icon {
+    width: 36px; height: 36px; flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--nord);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .bar .text { flex: 1; min-width: 0; line-height: 1.25; }
+  .bar .title { font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .bar .sub { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .bar .toggle {
+    position: relative; flex-shrink: 0;
+    width: 38px; height: 22px;
+    border-radius: 999px;
+    background: var(--nord);
+  }
+  .bar .toggle::after {
+    content: "";
+    position: absolute; top: 2px; left: 18px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  }
+  .item.selected { outline: 1.5px solid var(--sel); outline-offset: 3px; }
+  .handle {
+    position: absolute;
+    right: -8px; bottom: -8px;
+    width: 12px; height: 12px;
+    border: 1.5px solid var(--sel);
+    border-radius: 3px;
+    background: #fff;
+    cursor: nwse-resize;
+    display: none;
+  }
+  .item.selected .handle { display: block; }
+</style>
+</head>
+<body>
+
+<div id="toolbar">
+  <button type="button" id="addBox">Add box</button>
+  <button type="button" id="addBar">Add NordVPN bar</button>
+  <button type="button" id="copy">Copy</button>
+  <button type="button" id="paste">Paste</button>
+  <button type="button" id="front">Bring to front</button>
+  <button type="button" id="back">Send to back</button>
+  <button type="button" id="del">Delete</button>
+  <label>W <input type="number" id="wInp" step="0.01" min="1" disabled></label>
+  <label>H <input type="number" id="hInp" step="0.01" min="1" disabled></label>
+  <span class="hint">Click to select · drag to move · corner handle to resize · Cmd/Ctrl+C, V · Delete</span>
+</div>
+
+<div id="canvas"></div>
+
+<script>
+(function () {
+  var KEY = 'nb-canvas-v1';
+  var canvas = document.getElementById('canvas');
+  var wInp = document.getElementById('wInp');
+  var hInp = document.getElementById('hInp');
+
+  var BAR_HTML =
+    '<div class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"></path><path d="M9 12l2 2 4-4"></path></svg></div>' +
+    '<div class="text"><div class="title">NordVPN</div><div class="sub">Zürich · NordLynx</div></div>' +
+    '<div class="toggle"></div>';
+
+  var state = load();
+  var selId = null;
+  var clip = null;
+  var drag = null;
+
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if (s && Array.isArray(s.items)) return s;
+    } catch (e) {}
+    // First visit: start with one NordVPN bar so there is something to copy.
+    return { items: [{ id: 1, type: 'bar', x: 120, y: 120, w: 256, h: 60 }], nextId: 2 };
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function find(id) {
+    for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i];
+    return null;
+  }
+  function newId() {
+    var id = state.nextId || 1;
+    state.nextId = id + 1;
+    return id;
+  }
+  function r2(n) { return Math.round(n * 100) / 100; }
+
+  function applyEl(el, it) {
+    el.style.left = it.x + 'px';
+    el.style.top = it.y + 'px';
+    el.style.width = it.w + 'px';
+    el.style.height = it.h + 'px';
+  }
+  function apply(it) {
+    var el = canvas.querySelector('[data-id="' + it.id + '"]');
+    if (el) applyEl(el, it);
+  }
+
+  function render() {
+    canvas.innerHTML = '';
+    state.items.forEach(function (it) {
+      var el = document.createElement('div');
+      el.className = 'item ' + it.type;
+      el.dataset.id = it.id;
+      if (it.type === 'bar') el.innerHTML = BAR_HTML;
+      var h = document.createElement('div');
+      h.className = 'handle';
+      el.appendChild(h);
+      applyEl(el, it);
+      if (it.id === selId) el.classList.add('selected');
+      canvas.appendChild(el);
+    });
+    syncInputs();
+  }
+
+  function select(id) {
+    selId = id;
+    canvas.querySelectorAll('.item').forEach(function (e) {
+      e.classList.toggle('selected', Number(e.dataset.id) === id);
+    });
+    syncInputs();
+  }
+
+  function syncInputs() {
+    var it = selId == null ? null : find(selId);
+    wInp.disabled = hInp.disabled = !it;
+    document.getElementById('copy').disabled = !it;
+    document.getElementById('front').disabled = !it;
+    document.getElementById('back').disabled = !it;
+    document.getElementById('del').disabled = !it;
+    document.getElementById('paste').disabled = !clip;
+    if (!it) { wInp.value = ''; hInp.value = ''; return; }
+    if (document.activeElement !== wInp) wInp.value = r2(it.w).toFixed(2);
+    if (document.activeElement !== hInp) hInp.value = r2(it.h).toFixed(2);
+  }
+
+  function addItem(type, w, h) {
+    var n = state.items.length;
+    var it = {
+      id: newId(), type: type,
+      x: Math.max(0, (window.innerWidth - w) / 2 + (n % 6) * 16),
+      y: Math.max(70, (window.innerHeight - h) / 2 + (n % 6) * 16),
+      w: w, h: h
+    };
+    state.items.push(it);
+    save();
+    select(it.id);
+    render();
+  }
+
+  function copySel() {
+    var it = selId == null ? null : find(selId);
+    if (it) clip = { type: it.type, w: it.w, h: it.h, x: it.x, y: it.y };
+    syncInputs();
+  }
+  function paste() {
+    if (!clip) return;
+    var it = { id: newId(), type: clip.type, w: clip.w, h: clip.h, x: clip.x + 20, y: clip.y + 20 };
+    clip.x = it.x; clip.y = it.y; // next paste steps further along
+    state.items.push(it);
+    save();
+    select(it.id);
+    render();
+  }
+  function removeSel() {
+    if (selId == null) return;
+    state.items = state.items.filter(function (i) { return i.id !== selId; });
+    selId = null;
+    save();
+    render();
+  }
+  function layer(toFront) {
+    var it = selId == null ? null : find(selId);
+    if (!it) return;
+    state.items = state.items.filter(function (i) { return i !== it; });
+    if (toFront) state.items.push(it); else state.items.unshift(it);
+    save();
+    render();
+  }
+
+  // Pointer: select, move, resize
+  canvas.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest('.item');
+    if (!el) { select(null); return; }
+    var id = Number(el.dataset.id);
+    var it = find(id);
+    select(id);
+    if (e.target.classList.contains('handle')) {
+      drag = { mode: 'resize', id: id, sx: e.clientX, sy: e.clientY, w: it.w, h: it.h };
+    } else {
+      drag = { mode: 'move', id: id, sx: e.clientX, sy: e.clientY, x: it.x, y: it.y };
+    }
+    el.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var it = find(drag.id);
+    var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (drag.mode === 'move') {
+      it.x = drag.x + dx; it.y = drag.y + dy;
+    } else {
+      it.w = Math.max(1, drag.w + dx); it.h = Math.max(1, drag.h + dy);
+    }
+    apply(it);
+    syncInputs();
+  });
+  function endDrag() {
+    if (!drag) return;
+    drag = null;
+    save();
+    render();
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  // Numeric W / H
+  wInp.addEventListener('input', function () {
+    var it = selId == null ? null : find(selId);
+    var v = parseFloat(wInp.value);
+    if (it && !isNaN(v) && v >= 1) { it.w = v; apply(it); }
+  });
+  hInp.addEventListener('input', function () {
+    var it = selId == null ? null : find(selId);
+    var v = parseFloat(hInp.value);
+    if (it && !isNaN(v) && v >= 1) { it.h = v; apply(it); }
+  });
+  wInp.addEventListener('change', function () { save(); syncInputs(); });
+  hInp.addEventListener('change', function () { save(); syncInputs(); });
+
+  // Toolbar
+  document.getElementById('addBox').addEventListener('click', function () { addItem('box', 379, 92); });
+  document.getElementById('addBar').addEventListener('click', function () { addItem('bar', 256, 60); });
+  document.getElementById('copy').addEventListener('click', copySel);
+  document.getElementById('paste').addEventListener('click', paste);
+  document.getElementById('front').addEventListener('click', function () { layer(true); });
+  document.getElementById('back').addEventListener('click', function () { layer(false); });
+  document.getElementById('del').addEventListener('click', removeSel);
+
+  // Keyboard
+  document.addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT') return;
+    var mod = e.metaKey || e.ctrlKey;
+    var k = e.key.toLowerCase();
+    if (mod && k === 'c') { copySel(); e.preventDefault(); }
+    else if (mod && k === 'v') { paste(); e.preventDefault(); }
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && selId != null) { removeSel(); e.preventDefault(); }
+    else if (e.key === 'Escape') { select(null); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

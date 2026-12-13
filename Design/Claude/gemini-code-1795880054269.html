@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NotchBox — Claude Usage Explorations (4 × 2 Designs)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --paper: #F7F2EA;
+    --paper-hi: #FCF9F3;
+    --paper-lo: #EDE3D4;
+    --ink: #1F1E1D;
+    --muted: #6F665E;
+    --faint: #A2968A;
+    --line: rgba(58,40,28,.10);
+    --clay: #D97757;
+    --clay-deep: #B5502F;
+    --clay-dark: #83331D;
+    --salmon: #E48F6D;
+    --track: #E8DCCD;
+    --sage: #6B7F6E;
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-serif: "Newsreader", ui-serif, Georgia, "Times New Roman", serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    padding: 48px 32px 96px;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    color: var(--ink);
+    background: radial-gradient(120% 120% at 50% 0%, #E8ECF0 0%, #DCE2E8 52%, #D1D8E0 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 56px;
+  }
+
+  .study-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: max-content;
+    max-width: 100%;
+  }
+
+  .study-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 4px;
+    border-bottom: 1px solid rgba(31,30,29,.12);
+    padding-bottom: 8px;
+  }
+  .study-head h2 {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .study-head span {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .triptych {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .panel-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .panel-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-left: 6px;
+  }
+
+  /* =========================================================
+     EXACT BASE TILE STYLES (630 x 300)
+     ========================================================= */
+  .card {
+    position: relative;
+    width: 630px;
+    height: 300px;
+    padding: 20px 22px;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    background: radial-gradient(130% 150% at 0% 0%, var(--paper-hi) 0%, var(--paper) 46%, var(--paper-lo) 100%);
+    box-shadow: rgba(255, 255, 255, 0.9) 0px 1px 0px inset, rgba(58, 38, 22, 0.48) 0px 18px 44px -24px, rgba(58, 38, 22, 0.06) 0px 2px 8px;
+  }
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0px;
+    pointer-events: none;
+    opacity: 0.035;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .card.blank {
+    background: #FFFFFF;
+  }
+  .card.blank::after { display: none; }
+
+  .card.mini { width: 210px; flex: 0 0 auto; }
+  .vc { padding: 14px; align-items: center; justify-content: space-between; }
+  .card.blank > .inset-mini {
+    position: absolute; left: 9px; top: 9px; margin: 0px;
+    transform-origin: 0px 0px;
+    transform: scale(0.933333);
+  }
+  .ring2 { position: relative; width: var(--ring, 157px); height: var(--ring, 157px); flex: 0 0 auto; }
+  .ringv2 .slot {
+    flex: 1 1 0px; min-height: 0px; align-self: stretch;
+    margin: -14px -14px 0px; display: flex; align-items: center; justify-content: center;
+  }
+  .chips { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+  .chips.pk { gap: 6px; padding: 0px; border-radius: 0px; background: none; }
+  .rchip {
+    height: 46px; padding: 0px 11px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap;
+  }
+  .rchip.w { color: #FFFFFF; background: linear-gradient(135deg, rgb(156, 65, 39), rgb(181, 80, 47)); gap: 5px; padding: 0px 6.375px 0px 7.5px; }
+  .c2 .rchip.h { color: rgb(61, 24, 11); background: rgb(228, 143, 109); gap: 5px; padding: 0px 6.375px 0px 7px; }
+  .g3 .ico { width: 32px; height: 32px; flex: 0 0 auto; }
+  .rchip.w .ico { width: 31px; height: 31px; }
+  .p13sb .rchip.h .t {
+    flex: 1 1 auto; min-width: 0px; height: 31px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    border-radius: 999px; background: rgba(255, 255, 255, 0.26);
+  }
+  .g3 .t strong { font-size: 13px; font-weight: 600; }
+  .g3 .t em { font-size: 11px; font-weight: 500; font-style: normal; }
+  .p13 .div { width: 1px; height: 24px; flex: 0 0 auto; background: rgba(255, 255, 255, 0.3); }
+  .p13sb .rchip.h .div { background: rgba(61, 24, 11, 0.26); }
+  .p13e .rchip.h .n, .p13e .rchip.w .n {
+    flex: 0 0 auto; font-size: 19px; font-weight: 600; letter-spacing: -0.665px; margin-left: -1.4px;
+  }
+  .p13e .rchip.h .n em, .p13e .rchip.w .n em { font-size: 1em; font-style: normal; margin-left: 1px; }
+  .swd.pill {
+    display: flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 4px;
+    height: 31px; border-radius: 999px; color: #FFFFFF; background: rgba(255, 255, 255, 0.18);
+  }
+  .swd.pill strong, .swd.pill em { font-size: 12px; font-style: normal; }
+  .swd.pill strong { font-weight: 700; }
+  .swd.pill em { font-weight: 600; }
+  .swd.pill i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: 0.5; }
+
+  /* Right Matrix Card (Exact Base) */
+  .card.blank > .mxcard {
+    position: absolute; left: 215px; top: 9px; width: 279.5px; height: 280px;
+    margin: 0px; padding: 0px; border-radius: 22.4px; display: block;
+  }
+  .card.blank > .mxcard.mxtop.mxt-2 > .weeks {
+    position: absolute; left: 13px; top: 8.84px; width: 207px;
+    transform-origin: 0px 0px; transform: scale(1.215);
+    display: flex; flex-direction: column; gap: 3.1px;
+  }
+  .wk-head, .wk-row { display: flex; align-items: center; gap: 6px; }
+  .days { display: grid; grid-template-columns: repeat(7, 23px); gap: 5px; }
+  .days.head span {
+    height: 13px; display: flex; align-items: center; justify-content: center;
+    font-size: 8.5px; font-weight: 600; letter-spacing: 0.03em; color: var(--faint);
+  }
+  .sun-cell { display: flex; align-items: center; justify-content: center; height: 13px; }
+  .sun { width: 11px; height: 11px; display: block; }
+  .wk-body { display: flex; flex-direction: column; gap: 5px; }
+  .d {
+    height: 23px; border-radius: 7px; display: flex; align-items: center; justify-content: center;
+    font-size: 9.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+    color: #FFFFFF; text-shadow: rgba(60, 20, 5, 0.28) 0px 0.5px 1px;
+    cursor: pointer; transition: transform 0.15s, filter 0.15s;
+  }
+  .d:hover { filter: brightness(1.07); transform: scale(1.06); }
+  .d.sel { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .d.fut {
+    background: repeating-linear-gradient(135deg, rgba(181, 80, 47, 0.18) 0px, rgba(181, 80, 47, 0.18) 2px, rgba(181, 80, 47, 0.05) 2px, rgba(181, 80, 47, 0.05) 6px);
+    color: rgb(181, 80, 47); text-shadow: none;
+  }
+  .cap {
+    width: 10px; height: 23px; flex: 0 0 auto; border: 0px; padding: 0px;
+    border-radius: 5px; background: rgb(230, 218, 208); position: relative; overflow: hidden; cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .cap:hover { transform: scaleY(1.08); }
+  .cap i { position: absolute; left: 0px; right: 0px; bottom: 0px; background: var(--clay-dark); }
+  .cap:hover i { background: var(--clay-deep); }
+  .cap-space { width: 10px; flex: 0 0 auto; }
+
+  .mxcard > .cv-dial {
+    position: absolute; left: 13px; top: 203.6px; width: 251.5px; height: 62.58px;
+    display: flex; gap: 14px; font-variant-numeric: tabular-nums;
+  }
+  .cv-dial svg { flex: 0 0 118.75px; width: 118.75px; height: 62.58px; }
+  .cv-dial line { stroke-width: 2.6; stroke-linecap: round; }
+  .cv-dial .s1 line.on { stroke: #B5502F; }
+  .cv-dial .s2 line.on { stroke: #E48F6D; }
+  .cv-dial line.off { stroke: rgb(224, 212, 198); }
+  .cv-dial line.now { stroke: rgb(61, 24, 11); stroke-width: 3; }
+  .cv-dial .n { font-size: 11px; font-weight: 600; fill: rgb(111, 102, 94); }
+  .cv-dial .v { font-size: 16px; font-weight: 600; fill: var(--ink); }
+
+  /* =========================================================
+     SHARED DRILLDOWN SHELL (Matches 279.5 x 280 Inset Frame
+     or Full-Card Expansion inside 630 x 300 Tile)
+     ========================================================= */
+  .sub-panel {
+    position: absolute;
+    left: 215px;
+    top: 9px;
+    width: 406px; /* Uses full remaining width of the 630px box cleanly */
+    height: 280px;
+    border-radius: 22.4px;
+    padding: 13px 15px;
+    background: radial-gradient(130% 150% at 0% 0%, var(--paper-hi) 0%, var(--paper) 55%, var(--paper-lo) 100%);
+    border: 1px solid rgba(58,40,28,.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sp-crumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .back-btn {
+    width: 20px; height: 20px; border-radius: 999px; border: 0;
+    background: rgba(58,40,28,.08); color: var(--ink);
+    display: grid; place-items: center; font-size: 11px; font-weight: 700;
+    cursor: pointer;
+  }
+  .sp-title {
+    font-size: 12px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink);
+  }
+  .sp-sub {
+    font-size: 10.5px; font-weight: 500; color: var(--muted);
+  }
+  .sp-pills {
+    display: flex; align-items: center; gap: 5px;
+  }
+  .meta-tag {
+    height: 20px; padding: 0 7px; border-radius: 999px;
+    background: rgba(58,40,28,.06);
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 600; color: var(--ink);
+  }
+  .meta-tag em { font-style: normal; color: var(--muted); font-weight: 500; }
+
+  /* =========================================================
+     CONCEPT 1: PACE & EQUILIBRIUM CAPSULES
+     (7 vertical capsules with 14.3% equilibrium datum line,
+      overflow cap hatching, model strip, project beads)
+     ========================================================= */
+  .c1-towers {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    height: 116px;
+    position: relative;
+    padding: 4px 2px 0;
+  }
+  /* 1/7th (14.28%) daily equilibrium baseline */
+  .c1-datum {
+    position: absolute;
+    left: 0; right: 0;
+    bottom: 54px; /* corresponds to 14.3% on scale */
+    border-top: 1px dashed rgba(131, 51, 29, 0.45);
+    pointer-events: none;
+    z-index: 3;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .c1-datum span {
+    font-size: 8px; font-weight: 600; color: var(--clay-dark);
+    background: var(--paper); padding: 0 4px; margin-top: -6px; border-radius: 4px;
+  }
+  .c1-col {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%;
+  }
+  .c1-capsule {
+    flex: 1; width: 100%; border-radius: 9px;
+    background: #E6DBD0;
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .c1-fill {
+    width: 100%; background: var(--clay-deep); border-radius: 0 0 8px 8px;
+    position: relative;
+  }
+  .c1-fill.over {
+    background: var(--clay-dark);
+  }
+  /* Striped overflow portion above daily equilibrium */
+  .c1-over-cap {
+    position: absolute; left: 0; right: 0; top: 0;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,.32) 0 2px, transparent 2px 5px);
+    border-bottom: 1.5px solid rgba(255,255,255,.7);
+  }
+  .c1-fill.today {
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  .c1-day-lbl {
+    font-size: 9px; font-weight: 600; color: var(--muted);
+  }
+  .c1-day-lbl.active {
+    color: #fff; background: var(--ink); padding: 1px 5px; border-radius: 999px;
+  }
+
+  .c1-mid-bar {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .seg-bar {
+    height: 8px; border-radius: 999px; overflow: hidden;
+    display: flex; gap: 2px; background: transparent;
+  }
+  .seg-bar i { display: block; height: 100%; border-radius: 3px; }
+  .seg-legend {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 9.5px; color: var(--muted); font-weight: 500;
+  }
+  .dot-lbl { display: inline-flex; align-items: center; gap: 4px; }
+  .dot-lbl b { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+
+  .c1-proj-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  }
+  .proj-chip {
+    background: rgba(255,255,255,.55);
+    border: 1px solid rgba(58,40,28,.07);
+    border-radius: 10px;
+    padding: 6px 8px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .proj-chip-top {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10px; font-weight: 600; color: var(--ink);
+  }
+  .proj-chip-top span {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 74px;
+  }
+  .proj-chip-bar {
+    height: 4px; border-radius: 99px; background: #E6DBD0; overflow: hidden;
+  }
+  .proj-chip-bar i { display: block; height: 100%; background: var(--clay); border-radius: 99px; }
+
+  /* Concept 1 Daily: 24-Hour Ribbon + 5-Hour Window Brackets */
+  .c1-day-hero {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,.5); border: 1px solid rgba(58,40,28,.07);
+    border-radius: 12px; padding: 7px 10px;
+  }
+  .c1-share-track {
+    width: 128px; height: 10px; border-radius: 99px; background: #E6DBD0; overflow: hidden;
+    display: flex;
+  }
+  .c1-hr-chart {
+    position: relative; height: 94px; padding-top: 14px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .win-bracket {
+    position: absolute; top: 0; height: 11px;
+    border-top: 2px solid var(--clay-dark);
+    border-left: 1.5px solid var(--clay-dark);
+    border-right: 1.5px solid var(--clay-dark);
+    border-radius: 4px 4px 0 0;
+    background: rgba(217, 119, 87, 0.12);
+    font-size: 8px; font-weight: 700; color: var(--clay-dark);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hr-bars {
+    display: grid; grid-template-columns: repeat(24, 1fr); gap: 2.5px;
+    height: 64px; align-items: flex-end;
+  }
+  .hr-bars i {
+    display: block; border-radius: 2px 2px 1px 1px; background: var(--clay);
+    min-height: 2px;
+  }
+  .hr-bars i.in-win { background: var(--clay-deep); }
+  .hr-bars i.peak { background: var(--ink); }
+  .hr-bars i.zero { background: #E6DBD0; height: 3px; }
+  .hr-axis {
+    display: flex; justify-content: space-between;
+    font-size: 8.5px; font-weight: 500; color: var(--faint); margin-top: 3px;
+  }
+
+  /* =========================================================
+     CONCEPT 2: HOROLOGIC DIALS & CHRONOGRAPH
+     (Radial Sunburst / Chronometer Arcs + 24h Clock Dial)
+     ========================================================= */
+  .c2-body {
+    display: grid; grid-template-columns: 158px 1fr; gap: 12px; align-items: center; flex: 1;
+  }
+  .c2-radial-box {
+    position: relative; width: 156px; height: 156px;
+    display: grid; place-items: center;
+  }
+  .c2-right-col {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .c2-window-pips {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 9px; border-radius: 10px; background: rgba(255,255,255,.55);
+    border: 1px solid rgba(58,40,28,.07);
+  }
+  .pip-row { display: flex; gap: 3px; }
+  .pip-row i {
+    width: 7px; height: 12px; border-radius: 2.5px; background: #E6DBD0;
+  }
+  .pip-row i.used { background: var(--clay-deep); }
+  .pip-row i.live { background: var(--salmon); outline: 1px solid var(--clay-dark); }
+
+  .c2-list {
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .c2-row {
+    display: flex; align-items: center; gap: 7px; font-size: 10px;
+  }
+  .c2-row .name { width: 82px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c2-row .track { flex: 1; height: 6px; border-radius: 99px; background: #E6DBD0; overflow: hidden; }
+  .c2-row .track i { display: block; height: 100%; border-radius: 99px; background: var(--clay-deep); }
+  .c2-row .val { width: 32px; text-align: right; font-weight: 600; color: var(--muted); }
+
+  /* =========================================================
+     CONCEPT 3: EDITORIAL LEDGER & SPARK-MATRIX
+     (Newsreader Serif + Architectural Stacked Bars + Window Strip)
+     ========================================================= */
+  .c3-lead {
+    display: flex; align-items: baseline; justify-content: space-between;
+    border-bottom: 1px solid var(--line); padding-bottom: 6px;
+  }
+  .c3-serif-stat {
+    font-family: var(--font-serif); font-size: 17px; font-weight: 500; letter-spacing: -0.015em;
+  }
+  .c3-serif-stat em { font-style: italic; color: var(--clay-deep); }
+  .c3-ledger {
+    display: flex; flex-direction: column; gap: 4.5px; margin: 4px 0;
+  }
+  .c3-lrow {
+    display: grid; grid-template-columns: 44px 1fr 34px; align-items: center; gap: 8px;
+    font-size: 10px;
+  }
+  .c3-lrow .dl { font-weight: 600; color: var(--muted); }
+  .c3-lrow.hi .dl { color: var(--ink); }
+  .c3-ltrack {
+    height: 9px; border-radius: 4.5px; background: #EAE0D5; position: relative; overflow: hidden;
+    display: flex;
+  }
+  /* Vertical 1/7th target tick on horizontal bars */
+  .c3-tick {
+    position: absolute; left: 47.6%; top: 0; bottom: 0; width: 1.5px;
+    background: var(--ink); opacity: 0.45; z-index: 2;
+  }
+  .c3-lrow .pct { text-align: right; font-weight: 600; font-size: 9.5px; }
+
+  .c3-foot {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    border-top: 1px solid var(--line); padding-top: 6px;
+  }
+
+  /* =========================================================
+     CONCEPT 4: TACTILE TOPOGRAPHY & HEAT-BLOCKS
+     (Waffle / Block Proportional Grids + Session Swimlanes)
+     ========================================================= */
+  .c4-waffle-wrap {
+    display: grid; grid-template-columns: 1fr 122px; gap: 12px; align-items: center;
+  }
+  .c4-day-cards {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+  }
+  .c4-dcell {
+    border-radius: 9px; padding: 5px 3px;
+    background: rgba(255,255,255,.55); border: 1px solid rgba(58,40,28,.08);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .c4-dcell.over {
+    background: rgba(181, 80, 47, 0.12); border-color: rgba(181, 80, 47, 0.35);
+  }
+  .c4-dots {
+    display: grid; grid-template-columns: repeat(2, 6px); gap: 2.5px;
+    height: 44px; align-content: end;
+  }
+  .c4-dots i { width: 6px; height: 6px; border-radius: 1.8px; background: #E3D7CA; }
+  .c4-dots i.on { background: var(--clay-deep); }
+  .c4-dots i.ex { background: var(--ink); }
+
+  .c4-swimlane {
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .swim-row {
+    display: grid; grid-template-columns: 64px 1fr 34px; align-items: center; gap: 6px;
+    font-size: 9.5px;
+  }
+  .swim-track {
+    height: 12px; border-radius: 4px; background: #EAE0D5; position: relative; overflow: hidden;
+  }
+  .swim-block {
+    position: absolute; top: 2px; bottom: 2px; border-radius: 3px;
+    background: var(--clay-deep);
+  }
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="spark" viewBox="-50 -50 100 100">
+    <g fill="none" stroke="#D97757" stroke-width="8.5" stroke-linecap="round">
+      <line x1="0" y1="-5" x2="0" y2="-44.67"></line>
+      <line x1="2.5" y1="-4.33" x2="14.59" y2="-25.28"></line>
+      <line x1="4.33" y1="-2.5" x2="34.33" y2="-19.82"></line>
+      <line x1="5" y1="0" x2="36.22" y2="0"></line>
+      <line x1="4.33" y1="2.5" x2="27.67" y2="15.98"></line>
+      <line x1="2.5" y1="4.33" x2="21.55" y2="37.32"></line>
+      <line x1="0" y1="5" x2="0" y2="27.22"></line>
+      <line x1="-2.5" y1="4.33" x2="-22.39" y2="38.78"></line>
+      <line x1="-4.33" y1="2.5" x2="-25.03" y2="14.45"></line>
+      <line x1="-5" y1="0" x2="-40.05" y2="0"></line>
+      <line x1="-4.33" y1="-2.5" x2="-30.98" y2="-17.88"></line>
+      <line x1="-2.5" y1="-4.33" x2="-16.18" y2="-28.03"></line>
+    </g>
+    <circle cx="0" cy="0" r="5.4" fill="#D97757"></circle>
+  </symbol>
+</svg>
+
+<!-- Reusable left-side mini-ring HTML template will be injected cleanly via small script so the 4 base tiles are 100% identical to your source -->
+
+<!-- =====================================================================
+     DESIGN STUDY 01 — PACE & EQUILIBRIUM CAPSULES
+     ===================================================================== -->
+<section class="study-section">
+  <div class="study-head">
+    <h2>01 · Pace &amp; Equilibrium Capsules</h2>
+    <span>Datum-line weekly towers · 5-hour window overhead brackets</span>
+  </div>
+  <div class="triptych">
+    <!-- 1A: Exact Base Tile -->
+    <div class="panel-wrap">
+      <div class="panel-label">Base Overview (630 × 300)</div>
+      <div class="card blank base-tile-slot" data-concept="1"></div>
+    </div>
+
+    <!-- 1B: Weekly View -->
+    <div class="panel-wrap">
+      <div class="panel-label">Weekly View · Pill Click (19 – 25 Nov)</div>
+      <div class="card blank">
+        <div class="mini-ring-clone"></div>
+        <div class="sub-panel">
+          <div class="sp-top">
+            <div class="sp-crumb">
+              <button class="back-btn" title="Back to 5-week matrix">‹</button>
+              <div>
+                <div class="sp-title">19 – 25 Nov <span class="sp-sub">· 18.4M tok</span></div>
+              </div>
+            </div>
+            <div class="sp-pills">
+              <span class="meta-tag">9/14 <em>5h win</em></span>
+              <span class="meta-tag">3.1M<em>/d</em></span>
+              <span class="meta-tag">Pk <em>15:00</em></span>
+            </div>
+          </div>
+
+          <!-- 7 Capsules with 1/7th (14.3%) Equilibrium Line -->
+          <div class="c1-towers">
+            <div class="c1-datum"><span>14.3% eq.</span></div>
+            <div class="c1-col">
+              <div class="c1-capsule"><div class="c1-fill over" style="height:64%"><div class="c1-over-cap" style="height:26%"></div></div></div>
+              <span class="c1-day-lbl">F</span>
+            </div>
+            <div class="c1-col">
+              <div class="c1-capsule"><div class="c1-fill over" style="height:82%"><div class="c1-over-cap" style="height:42%"></div></div></div>
+              <span class="c1-day-lbl">S</span>
+            </div>
+            <div class="c1-col">
+              <div class="c1-capsule"><div class="c1-fill" style="height:36%"></div></div>
+              <span class="c1-day-lbl">S</span>
+            </div>
+            <div class="c1-col">
+              <div class="c1-capsule"><div class="c1-fill over" style="height:58%"><div class="c1-over-cap" style="height:18%"></div></div></div>
+              <span class="c1-day-lbl">M</span>
+            </div>
+            <div class="c1-col">
+              <div class="c1-capsule"><div class="c1-fill over today" style="height:76%"><div class="c1-over-cap" style="height:37%"></div></div></div>
+              <span class="c1-day-lbl active">T 23</span>
+            </div>
+            <div class="c1-col">
+              <div class="c1-capsule" style="background:repeating-linear-gradient(135deg,rgba(181,80,47,.14) 0 3px,rgba(181,80,47,.04) 3px 7px)"></div>
+              <span class="c1-day-lbl">W</span>
+            </div>
+            <div class="c1-col">
+              <div class="c1-capsule" style="background:repeating-linear-gradient(135deg,rgba(181,80,47,.14) 0 3px,rgba(181,80,47,.04) 3px 7px)"></div>
+              <span class="c1-day-lbl">T</span>
+            </div>
+          </div>
+
+          <!-- Model Mix Ribbon -->
+          <div class="c1-mid-bar">
+            <div class="seg-bar">
+              <i style="width:62%; background:var(--clay-dark)"></i>
+              <i style="width:29%; background:var(--clay)"></i>
+              <i style="width:9%; background:var(--salmon)"></i>
+            </div>
+            <div class="seg-legend">
+              <span class="dot-lbl"><b style="background:var(--clay-dark)"></b>Opus 5.5 · 62%</span>
+              <span class="dot-lbl"><b style="background:var(--clay)"></b>Sonnet 5.5 · 29%</span>
+              <span class="dot-lbl"><b style="background:var(--salmon)"></b>Haiku · 9%</span>
+            </div>
+          </div>
+
+          <!-- Top 3 Projects -->
+          <div class="c1-proj-grid">
+            <div class="proj-chip">
+              <div class="proj-chip-top"><span>NotchBox UI</span><em>44%</em></div>
+              <div class="proj-chip-bar"><i style="width:44%"></i></div>
+            </div>
+            <div class="proj-chip">
+              <div class="proj-chip-top"><span>Swift Daemon</span><em>28%</em></div>
+              <div class="proj-chip-bar"><i style="width:28%"></i></div>
+            </div>
+            <div class="proj-chip">
+              <div class="proj-chip-top"><span>Metal Shaders</span><em>17%</em></div>
+              <div class="proj-chip-bar"><i style="width:17%"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1C: Daily View -->
+    <div class="panel-wrap">
+      <div class="panel-label">Daily Outlook · Square Click (Tue 23 Nov)</div>
+      <div class="card blank">
+        <div class="mini-ring-clone"></div>
+        <div class="sub-panel">
+          <div class="sp-top">
+            <div class="sp-crumb">
+              <button class="back-btn" title="Back to week">‹</button>
+              <div class="sp-title">Tue 23 Nov <span class="sp-sub">· 4.12M tok</span></div>
+            </div>
+            <div class="sp-pills">
+              <span class="meta-tag">22.4% <em>of wk</em></span>
+              <span class="meta-tag">Pk <em>15:00</em></span>
+            </div>
+          </div>
+
+          <!-- Visual Proportion + Model Mix -->
+          <div class="c1-day-hero">
+            <div style="display:flex;flex-direction:column;gap:3px">
+              <span style="font-size:9px;font-weight:600;color:var(--muted)">SHARE OF WEEKLY BUDGET</span>
+              <div class="c1-share-track">
+                <i style="width:22.4%;background:var(--clay-dark);border-radius:99px"></i>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:3px;align-items:flex-end">
+              <span style="font-size:9px;font-weight:600;color:var(--muted)">OPUS 71% · SONNET 29%</span>
+              <div class="c1-share-track" style="width:110px;gap:2px;background:transparent">
+                <i style="width:71%;background:var(--clay-dark);border-radius:99px"></i>
+                <i style="width:29%;background:var(--salmon);border-radius:99px"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- 24h Bar Chart with 5h Session Overlay Brackets -->
+          <div class="c1-hr-chart">
+            <div class="win-bracket" style="left:33.3%; width:20.8%">5h · 08:00–13:00</div>
+            <div class="win-bracket" style="left:58.3%; width:20.8%; border-color:var(--clay-deep); color:var(--clay-deep)">5h · 14:00–19:00</div>
+            <div class="hr-bars">
+              <i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i>
+              <i class="zero"></i><i class="zero"></i>
+              <i class="in-win" style="height:28%"></i><i class="in-win" style="height:46%"></i><i class="in-win" style="height:64%"></i><i class="in-win" style="height:52%"></i><i class="in-win" style="height:22%"></i>
+              <i class="zero"></i>
+              <i class="in-win" style="height:58%"></i><i class="peak" style="height:96%"></i><i class="in-win" style="height:82%"></i><i class="in-win" style="height:71%"></i><i class="in-win" style="height:44%"></i>
+              <i style="height:18%"></i><i style="height:24%"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i>
+            </div>
+            <div class="hr-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+          </div>
+
+          <!-- Top 3 Sessions Today -->
+          <div class="c1-proj-grid">
+            <div class="proj-chip">
+              <div class="proj-chip-top"><span>Capsule Grid</span><em>51%</em></div>
+              <div class="proj-chip-bar"><i style="width:51%;background:var(--clay-dark)"></i></div>
+            </div>
+            <div class="proj-chip">
+              <div class="proj-chip-top"><span>Notch Hover</span><em>31%</em></div>
+              <div class="proj-chip-bar"><i style="width:31%"></i></div>
+            </div>
+            <div class="proj-chip">
+              <div class="proj-chip-top"><span>Battery SVG</span><em>18%</em></div>
+              <div class="proj-chip-bar"><i style="width:18%;background:var(--salmon)"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     DESIGN STUDY 02 — HOROLOGIC DIALS & CHRONOMETER
+     ===================================================================== -->
+<section class="study-section">
+  <div class="study-head">
+    <h2>02 · Horologic Dials &amp; Chronometer</h2>
+    <span>7-spoke radial pace compass · 24-hour watch-face with 5h bezel arcs</span>
+  </div>
+  <div class="triptych">
+    <div class="panel-wrap">
+      <div class="panel-label">Base Overview (630 × 300)</div>
+      <div class="card blank base-tile-slot" data-concept="2"></div>
+    </div>
+
+    <!-- 2B: Weekly Radial Compass -->
+    <div class="panel-wrap">
+      <div class="panel-label">Weekly View · Radial Pace Compass</div>
+      <div class="card blank">
+        <div class="mini-ring-clone"></div>
+        <div class="sub-panel">
+          <div class="sp-top">
+            <div class="sp-crumb">
+              <button class="back-btn">‹</button>
+              <div class="sp-title">Wk 47 · 19–25 Nov</div>
+            </div>
+            <div class="sp-pills">
+              <span class="meta-tag">18.4M <em>tok</em></span>
+              <span class="meta-tag">3.1M<em>/d</em></span>
+            </div>
+          </div>
+
+          <div class="c2-body">
+            <!-- 7-Day Radial Petals + Equilibrium Ring -->
+            <div class="c2-radial-box">
+              <svg viewBox="0 0 160 160" width="156" height="156">
+                <!-- Outer model arc -->
+                <circle cx="80" cy="80" r="72" fill="none" stroke="#E6DBD0" stroke-width="6"/>
+                <circle cx="80" cy="80" r="72" fill="none" stroke="#83331D" stroke-width="6" stroke-dasharray="280 452" transform="rotate(-90 80 80)" stroke-linecap="round"/>
+                <circle cx="80" cy="80" r="72" fill="none" stroke="#E48F6D" stroke-width="6" stroke-dasharray="115 452" stroke-dashoffset="-284" transform="rotate(-90 80 80)" stroke-linecap="round"/>
+                <!-- 14.3% Daily Equilibrium Reference Circle -->
+                <circle cx="80" cy="80" r="42" fill="none" stroke="#83331D" stroke-width="1" stroke-dasharray="2.5 2.5" opacity="0.55"/>
+                <!-- 7 Spokes (Fri -> Thu) -->
+                <g stroke-linecap="round">
+                  <!-- Fri (over) -->
+                  <line x1="80" y1="80" x2="80" y2="25" stroke="#83331D" stroke-width="9"/>
+                  <!-- Sat (high over) -->
+                  <line x1="80" y1="80" x2="124" y2="45" stroke="#83331D" stroke-width="9"/>
+                  <!-- Sun (under) -->
+                  <line x1="80" y1="80" x2="112" y2="87" stroke="#D97757" stroke-width="9"/>
+                  <!-- Mon (over) -->
+                  <line x1="80" y1="80" x2="103" y2="127" stroke="#B5502F" stroke-width="9"/>
+                  <!-- Tue (active over) -->
+                  <line x1="80" y1="80" x2="56" y2="129" stroke="#1F1E1D" stroke-width="10"/>
+                  <line x1="80" y1="80" x2="57" y2="127" stroke="#B5502F" stroke-width="7"/>
+                  <!-- Wed (fut) -->
+                  <line x1="80" y1="80" x2="48" y2="87" stroke="#E6DBD0" stroke-width="7"/>
+                  <!-- Thu (fut) -->
+                  <line x1="80" y1="80" x2="54" y2="59" stroke="#E6DBD0" stroke-width="7"/>
+                </g>
+                <circle cx="80" cy="80" r="16" fill="#FCF9F3" stroke="rgba(58,40,28,.12)" stroke-width="1"/>
+                <text x="80" y="78" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1F1E1D">83%</text>
+                <text x="80" y="87" text-anchor="middle" font-size="6.5" font-weight="600" fill="#6F665E">5/7d</text>
+              </svg>
+            </div>
+
+            <div class="c2-right-col">
+              <!-- 5h Windows Pips -->
+              <div class="c2-window-pips">
+                <div>
+                  <div style="font-size:10px;font-weight:600">5h Windows</div>
+                  <div style="font-size:9px;color:var(--muted)">9 used · avg pk 15:00</div>
+                </div>
+                <div class="pip-row">
+                  <i class="used"></i><i class="used"></i><i class="used"></i><i class="used"></i>
+                  <i class="used"></i><i class="used"></i><i class="used"></i><i class="used"></i>
+                  <i class="live"></i><i></i><i></i><i></i>
+                </div>
+              </div>
+
+              <!-- Model Split Pill -->
+              <div style="display:flex;gap:5px;font-size:9.5px;font-weight:600">
+                <span class="meta-tag" style="background:rgba(131,51,29,.12);color:var(--clay-dark)">Opus 62%</span>
+                <span class="meta-tag" style="background:rgba(228,143,109,.24);color:var(--clay-dark)">Sonnet 29%</span>
+                <span class="meta-tag">Haiku 9%</span>
+              </div>
+
+              <!-- Top 4 Conversations -->
+              <div class="c2-list">
+                <div class="c2-row"><span class="name">NotchBox UI</span><div class="track"><i style="width:44%;background:var(--clay-dark)"></i></div><span class="val">8.1M</span></div>
+                <div class="c2-row"><span class="name">Swift Daemon</span><div class="track"><i style="width:28%"></i></div><span class="val">5.2M</span></div>
+                <div class="c2-row"><span class="name">Metal Shaders</span><div class="track"><i style="width:17%;background:var(--clay)"></i></div><span class="val">3.1M</span></div>
+                <div class="c2-row"><span class="name">VPN Tunnel</span><div class="track"><i style="width:11%;background:var(--salmon)"></i></div><span class="val">2.0M</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2C: Daily 24h Chronometer Dial -->
+    <div class="panel-wrap">
+      <div class="panel-label">Daily Outlook · 24-Hour Chronometer Dial</div>
+      <div class="card blank">
+        <div class="mini-ring-clone"></div>
+        <div class="sub-panel">
+          <div class="sp-top">
+            <div class="sp-crumb">
+              <button class="back-btn">‹</button>
+              <div class="sp-title">Tue 23 Nov · 4.12M</div>
+            </div>
+            <div class="sp-pills">
+              <span class="meta-tag">22.4% <em>wk</em></span>
+              <span class="meta-tag">2 <em>× 5h win</em></span>
+            </div>
+          </div>
+
+          <div class="c2-body">
+            <!-- 24h Watch Face with Outer 5h Session Arcs & Radial Hour Rays -->
+            <div class="c2-radial-box">
+              <svg viewBox="0 0 160 160" width="156" height="156">
+                <!-- 24h Bezel Track -->
+                <circle cx="80" cy="80" r="71" fill="none" stroke="#E6DBD0" stroke-width="5"/>
+                <!-- Session 1 Arc: 08:00 to 13:00 (120deg to 195deg from top) -->
+                <path d="M 141.5 44.5 A 71 71 0 0 1 130.3 130.2" fill="none" stroke="#D97757" stroke-width="5" stroke-linecap="round"/>
+                <!-- Session 2 Arc: 14:00 to 19:00 -->
+                <path d="M 115.5 141.5 A 71 71 0 0 1 11.4 98.4" fill="none" stroke="#83331D" stroke-width="5" stroke-linecap="round"/>
+                <!-- Cardinal Hours -->
+                <text x="80" y="19" text-anchor="middle" font-size="7" font-weight="700" fill="#6F665E">00</text>
+                <text x="143" y="82" text-anchor="middle" font-size="7" font-weight="700" fill="#6F665E">06</text>
+                <text x="80" y="147" text-anchor="middle" font-size="7" font-weight="700" fill="#6F665E">12</text>
+                <text x="17" y="82" text-anchor="middle" font-size="7" font-weight="700" fill="#6F665E">18</text>
+                <!-- Hourly Rays (08..12 & 14..20) -->
+                <g stroke-linecap="round" stroke-width="3.5">
+                  <line x1="101" y1="68" x2="113" y2="61" stroke="#D97757"/>
+                  <line x1="104" y1="74" x2="122" y2="69" stroke="#D97757"/>
+                  <line x1="105" y1="80" x2="131" y2="80" stroke="#B5502F"/>
+                  <line x1="104" y1="86" x2="125" y2="92" stroke="#D97757"/>
+                  <line x1="101" y1="92" x2="111" y2="98" stroke="#D97757"/>
+                  <!-- Afternoon burst + 15:00 peak -->
+                  <line x1="92" y1="101" x2="107" y2="126" stroke="#B5502F"/>
+                  <line x1="86" y1="104" x2="96" y2="139" stroke="#1F1E1D" stroke-width="4.2"/>
+                  <line x1="80" y1="105" x2="80" y2="136" stroke="#83331D"/>
+                  <line x1="74" y1="104" x2="66" y2="132" stroke="#83331D"/>
+                  <line x1="68" y1="101" x2="58" y2="119" stroke="#B5502F"/>
+                  <line x1="63" y1="97" x2="54" y2="106" stroke="#E48F6D"/>
+                </g>
+                <circle cx="80" cy="80" r="21" fill="#FCF9F3" stroke="rgba(58,40,28,.1)"/>
+                <text x="80" y="78" text-anchor="middle" font-size="8" font-weight="700" fill="#1F1E1D">15:00</text>
+                <text x="80" y="87" text-anchor="middle" font-size="6.5" font-weight="600" fill="#B5502F">PEAK</text>
+              </svg>
+            </div>
+
+            <div class="c2-right-col">
+              <!-- Weekly Share Visual Gauge -->
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <div style="display:flex;justify-content:space-between;font-size:9.5px;font-weight:600">
+                  <span>Weekly Slice</span><span style="color:var(--clay-dark)">22.4% (1.57× avg)</span>
+                </div>
+                <div style="height:8px;border-radius:99px;background:#E6DBD0;position:relative;overflow:hidden">
+                  <i style="display:block;width:22.4%;height:100%;background:var(--clay-dark);border-radius:99px"></i>
+                  <b style="position:absolute;left:14.3%;top:0;bottom:0;width:1.5px;background:#fff"></b>
+                </div>
+              </div>
+
+              <!-- Model Split -->
+              <div class="seg-bar" style="height:6px">
+                <i style="width:71%;background:var(--clay-dark)"></i>
+                <i style="width:29%;background:var(--salmon)"></i>
+              </div>
+
+              <!-- Top 3 Day Sessions -->
+              <div class="c2-list">
+                <div class="c2-row"><span class="name">Capsule Grid</span><div class="track"><i style="width:51%;background:var(--clay-dark)"></i></div><span class="val">51%</span></div>
+                <div class="c2-row"><span class="name">Notch Hover</span><div class="track"><i style="width:31%"></i></div><span class="val">31%</span></div>
+                <div class="c2-row"><span class="name">Battery SVG</span><div class="track"><i style="width:18%;background:var(--salmon)"></i></div><span class="val">18%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     DESIGN STUDY 03 — EDITORIAL LEDGER & SPARK-MATRIX
+     ===================================================================== -->
+<section class="study-section">
+  <div class="study-head">
+    <h2>03 · Editorial Ledger &amp; Spark-Matrix</h2>
+    <span>Newsreader typography · Horizontal pace bars with 1/7th equilibrium notch</span>
+  </div>
+  <div class="triptych">
+    <div class="panel-wrap">
+      <div class="panel-label">Base Overview (630 × 300)</div>
+      <div class="card blank base-tile-slot" data-concept="3"></div>
+    </div>
+
+    <!-- 3B: Weekly Editorial Ledger -->
+    <div class="panel-wrap">
+      <div class="panel-label">Weekly View · Editorial Pace Ledger</div>
+      <div class="card blank">
+        <div class="mini-ring-clone"></div>
+        <div class="sub-panel">
+          <div class="c3-lead">
+            <div style="display:flex;align-items:center;gap:6px">
+              <button class="back-btn">‹</button>
+              <div class="c3-serif-stat">19–25 Nov · <em>18.4M</em> tokens</div>
+            </div>
+            <span class="meta-tag">Pk <em>15:00</em></span>
+          </div>
+
+          <!-- 7 Horizontal Pace Bars with Vertical 14.3% Equilibrium Tick -->
+          <div class="c3-ledger">
+            <div class="c3-lrow"><span class="dl">Fri 19</span><div class="c3-ltrack"><b class="c3-tick"></b><i style="width:61%;background:var(--clay-dark)"></i></div><span class="pct">18%</span></div>
+            <div class="c3-lrow"><span class="dl">Sat 20</span><div class="c3-ltrack"><b class="c3-tick"></b><i style="width:76%;background:var(--clay-dark)"></i></div><span class="pct">23%</span></div>
+            <div class="c3-lrow"><span class="dl">Sun 21</span><div class="c3-ltrack"><b class="c3-tick"></b><i style="width:31%;background:var(--salmon)"></i></div><span class="pct">9%</span></div>
+            <div class="c3-lrow"><span class="dl">Mon 22</span><div class="c3-ltrack"><b class="c3-tick"></b><i style="width:54%;background:var(--clay-deep)"></i></div><span class="pct">16%</span></div>
+            <div class="c3-lrow hi"><span class="dl">Tue 23</span><div class="c3-ltrack"><b class="c3-tick"></b><i style="width:73%;background:var(--ink)"></i></div><span class="pct">22%</span></div>
+            <div class="c3-lrow"><span class="dl">Wed 24</span><div class="c3-ltrack"><b class="c3-tick"></b></div><span class="pct" style="color:var(--faint)">—</span></div>
+            <div class="c3-lrow"><span class="dl">Thu 25</span><div class="c3-ltrack"><b class="c3-tick"></b></div><span class="pct" style="color:var(--faint)">—</span></div>
+          </div>
+
+          <div class="c3-foot">
+            <div>
+              <div style="font-size:8.5px;font-weight:700;color:var(--faint);margin-bottom:4px">MODEL MIX &amp; 9 WINDOWS</div>
+              <div class="seg-bar" style="height:6px;margin-bottom:3px">
+                <i style="width:62%;background:var(--clay-dark)"></i>
+                <i style="width:29%;background:var(--clay)"></i>
+                <i style="width:9%;background:var(--salmon)"></i>
+              </div>
+              <div style="font-size:9px;color:var(--muted)">Opus 62% · Sonnet 29%</div>
+            </div>
+            <div>
+              <div style="font-size:8.5px;font-weight:700;color:var(--faint);margin-bottom:3px">TOP THREADS</div>
+              <div style="font-size:9.5px;display:flex;justify-content:space-between"><strong>NotchBox UI</strong><span>44%</span></div>
+              <div style="font-size:9.5px;display:flex;justify-content:space-between;color:var(--muted)"><span>Swift Daemon</span><span>28%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3C: Daily Editorial Sheet -->
+    <div class="panel-wrap">
+      <div class="panel-label">Daily Outlook · Session Timeline &amp; Mix</div>
+      <div class="card blank">
+        <div class="mini-ring-clone"></div>
+        <div class="sub-panel">
+          <div class="c3-lead">
+            <div style="display:flex;align-items:center;gap:6px">
+              <button class="back-btn">‹</button>
+              <div class="c3-serif-stat">Tue 23 Nov · <em>4.12M</em></div>
+            </div>
+            <span class="meta-tag">22.4% <em>wk</em></span>
+          </div>
+
+          <!-- Hourly Ribbon with Shaded 5h Windows Behind Bars -->
+          <div style="position:relative;height:86px;display:flex;flex-direction:column;justify-content:flex-end">
+            <!-- Shaded 5h window zones -->
+            <div style="position:absolute;left:33.3%;width:20.8%;top:2px;bottom:14px;background:rgba(228,143,109,.18);border-radius:5px;border-top:1.5px solid var(--clay)">
+              <span style="font-size:7.5px;font-weight:700;color:var(--clay-dark);padding-left:3px">W1</span>
+            </div>
+            <div style="position:absolute;left:58.3%;width:20.8%;top:2px;bottom:14px;background:rgba(131,51,29,.14);border-radius:5px;border-top:1.5px solid var(--clay-dark)">
+              <span style="font-size:7.5px;font-weight:700;color:var(--clay-dark);padding-left:3px">W2</span>
+            </div>
+            <div class="hr-bars" style="height:66px;position:relative;z-index:2">
+              <i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i>
+              <i class="zero"></i><i class="zero"></i>
+              <i style="height:26%"></i><i style="height:44%"></i><i style="height:60%"></i><i style="height:48%"></i><i style="height:20%"></i>
+              <i class="zero"></i>
+              <i style="height:56%"></i><i class="peak" style="height:92%"></i><i style="height:78%"></i><i style="height:68%"></i><i style="height:40%"></i>
+              <i style="height:16%"></i><i style="height:22%"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i>
+            </div>
+            <div class="hr-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
+          </div>
+
+          <div class="c3-foot">
+            <div>
+              <div style="font-size:8.5px;font-weight:700;color:var(--faint);margin-bottom:4px">DAY SHARE &amp; MODEL</div>
+              <div class="seg-bar" style="height:6px;margin-bottom:3px">
+                <i style="width:71%;background:var(--clay-dark)"></i>
+                <i style="width:29%;background:var(--salmon)"></i>
+              </div>
+              <div style="font-size:9px;color:var(--muted)">Opus 71% · Peak 15:00</div>
+            </div>
+            <div>
+              <div style="font-size:8.5px;font-weight:700;color:var(--faint);margin-bottom:3px">TOP SESSIONS</div>
+              <div style="font-size:9.5px;display:flex;justify-content:space-between"><strong>Capsule Grid</strong><span>2.1M</span></div>
+              <div style="font-size:9.5px;display:flex;justify-content:space-between;color:var(--muted)"><span>Notch Hover</span><span>1.3M</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     DESIGN STUDY 04 — TACTILE TOPOGRAPHY & BLOCK WAFFLES
+     ===================================================================== -->
+<section class="study-section">
+  <div class="study-head">
+    <h2>04 · Tactile Topography &amp; Block Waffles</h2>
+    <span>Unit-dot allowance quanta · Gantt-style 5-hour session swimlanes</span>
+  </div>
+  <div class="triptych">
+    <div class="panel-wrap">
+      <div class="panel-label">Base Overview (630 × 300)</div>
+      <div class="card blank base-tile-slot" data-concept="4"></div>
+    </div>
+
+    <!-- 4B: Weekly Unit-Dot Quanta -->
+    <div class="panel-wrap">
+      <div class="panel-label">Weekly View · Unit-Dot Quanta (1 dot = 2.5% wk)</div>
+      <div class="card blank">
+        <div class="mini-ring-clone"></div>
+        <div class="sub-panel">
+          <div class="sp-top">
+            <div class="sp-crumb">
+              <button class="back-btn">‹</button>
+              <div class="sp-title">19–25 Nov <span class="sp-sub">· 18.4M</span></div>
+            </div>
+            <div class="sp-pills">
+              <span class="meta-tag"><b style="width:6px;height:6px;border-radius:1.5px;background:var(--ink)"></b> <em>&gt;14.3% eq</em></span>
+              <span class="meta-tag">9 <em>win</em></span>
+            </div>
+          </div>
+
+          <!-- 7 Day Quanta Columns (6 standard dots = 15% equilibrium; dark ink dots = surplus above pace) -->
+          <div class="c4-day-cards">
+            <div class="c4-dcell over">
+              <div class="c4-dots"><i class="ex"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+              <span class="c1-day-lbl">F</span>
+            </div>
+            <div class="c4-dcell over">
+              <div class="c4-dots"><i class="ex"></i><i class="ex"></i><i class="ex"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+              <span class="c1-day-lbl">S</span>
+            </div>
+            <div class="c4-dcell">
+              <div class="c4-dots"><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+              <span class="c1-day-lbl">S</span>
+            </div>
+            <div class="c4-dcell over">
+              <div class="c4-dots"><i class="ex"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+              <span class="c1-day-lbl">M</span>
+            </div>
+            <div class="c4-dcell over">
+              <div class="c4-dots"><i class="ex"></i><i class="ex"></i><i class="ex"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+              <span class="c1-day-lbl active">T</span>
+            </div>
+            <div class="c4-dcell">
+              <div class="c4-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <span class="c1-day-lbl">W</span>
+            </div>
+            <div class="c4-dcell">
+              <div class="c4-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <span class="c1-day-lbl">T</span>
+            </div>
+          </div>
+
+          <!-- Model Mix + Avg Stats -->
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="seg-bar" style="flex:1;height:8px">
+              <i style="width:62%;background:var(--clay-dark)"></i>
+              <i style="width:29%;background:var(--clay)"></i>
+              <i style="width:9%;background:var(--salmon)"></i>
+            </div>
+            <span style="font-size:9.5px;font-weight:600;color:var(--muted)">Avg 3.1M/d · Pk 15h</span>
+          </div>
+
+          <!-- Top 3 Conversations -->
+          <div class="c1-proj-grid">
+            <div class="proj-chip">
+              <div class="proj-chip-top"><span>NotchBox UI</span><em>44%</em></div>
+              <div class="proj-chip-bar"><i style="width:44%"></i></div>
+            </div>
+            <div class="proj-chip">
+              <div class="proj-chip-top"><span>Swift Daemon</span><em>28%</em></div>
+              <div class="proj-chip-bar"><i style="width:28%"></i></div>
+            </div>
+            <div class="proj-chip">
+              <div class="proj-chip-top"><span>Metal Shaders</span><em>17%</em></div>
+              <div class="proj-chip-bar"><i style="width:17%"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4C: Daily Session Swimlanes -->
+    <div class="panel-wrap">
+      <div class="panel-label">Daily Outlook · 5h Window Gantt &amp; Hourly Pulse</div>
+      <div class="card blank">
+        <div class="mini-ring-clone"></div>
+        <div class="sub-panel">
+          <div class="sp-top">
+            <div class="sp-crumb">
+              <button class="back-btn">‹</button>
+              <div class="sp-title">Tue 23 Nov · 4.12M</div>
+            </div>
+            <div class="sp-pills">
+              <span class="meta-tag">22.4% <em>wk</em></span>
+              <span class="meta-tag">Opus <em>71%</em></span>
+            </div>
+          </div>
+
+          <!-- Hourly Pulse Bars -->
+          <div class="c1-hr-chart" style="height:68px;padding-top:0">
+            <div class="hr-bars" style="height:52px">
+              <i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i>
+              <i class="zero"></i><i class="zero"></i>
+              <i class="in-win" style="height:30%"></i><i class="in-win" style="height:48%"></i><i class="in-win" style="height:66%"></i><i class="in-win" style="height:54%"></i><i class="in-win" style="height:24%"></i>
+              <i class="zero"></i>
+              <i class="in-win" style="height:60%"></i><i class="peak" style="height:98%"></i><i class="in-win" style="height:84%"></i><i class="in-win" style="height:72%"></i><i class="in-win" style="height:46%"></i>
+              <i style="height:20%"></i><i style="height:26%"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i>
+            </div>
+            <div class="hr-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+          </div>
+
+          <!-- 5h Window Swimlanes + Top Projects -->
+          <div class="c4-swimlane">
+            <div class="swim-row">
+              <strong style="color:var(--clay-dark)">5h Win #1</strong>
+              <div class="swim-track"><div class="swim-block" style="left:33.3%;width:20.8%;background:var(--clay)"></div></div>
+              <span style="font-weight:600;color:var(--muted)">08–13</span>
+            </div>
+            <div class="swim-row">
+              <strong style="color:var(--clay-dark)">5h Win #2</strong>
+              <div class="swim-track"><div class="swim-block" style="left:58.3%;width:20.8%;background:var(--clay-dark)"></div></div>
+              <span style="font-weight:600;color:var(--muted)">14–19</span>
+            </div>
+            <div class="swim-row">
+              <strong>Capsule Grid</strong>
+              <div class="swim-track"><div class="swim-block" style="left:0;width:51%;background:var(--ink)"></div></div>
+              <span style="font-weight:600">51%</span>
+            </div>
+            <div class="swim-row">
+              <strong>Notch Hover</strong>
+              <div class="swim-track"><div class="swim-block" style="left:0;width:31%;background:var(--clay-deep)"></div></div>
+              <span style="font-weight:600">31%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     TEMPLATES FOR EXACT BASE TILE CLONING (4 IDENTICAL COPIES)
+     ===================================================================== -->
+<template id="left-ring-tpl">
+  <div class="card mini vc c2 g3 g4new ringv2 inset-mini" style="--ring: 173px">
+    <div class="slot">
+      <div class="ring2" role="img" aria-label="Weekly usage 78 percent, 5-hour usage 71 percent">
+        <svg viewBox="0 0 200 200" width="100%" height="100%" style="display:block">
+          <defs>
+            <pattern class="pat-w" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="7" height="7" fill="#B5502F"></rect>
+              <rect width="2.6" height="7" fill="#fff" opacity=".6"></rect>
+            </pattern>
+            <pattern class="pat-s" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="7" height="7" fill="#E48F6D"></rect>
+              <rect width="2.6" height="7" fill="#fff" opacity=".6"></rect>
+            </pattern>
+          </defs>
+          <g transform="rotate(-90 100 100)" fill="none" stroke-width="19" stroke-linecap="round">
+            <circle cx="100" cy="100" r="84" stroke="#CBD0D6"></circle>
+            <circle class="arc-w-hatched" cx="100" cy="100" r="84" pathLength="100" stroke-dasharray="18.356 100" stroke-dashoffset="-59.644"></circle>
+            <circle cx="100" cy="100" r="84" stroke="#B5502F" pathLength="100" stroke-dasharray="59.644 100"></circle>
+          </g>
+          <g transform="rotate(-90 100 100)" fill="none" stroke-width="19" stroke-linecap="round">
+            <circle cx="100" cy="100" r="59" stroke="#CBD0D6"></circle>
+            <circle class="arc-s-hatched" cx="100" cy="100" r="59" pathLength="100" stroke-dasharray="7 100" stroke-dashoffset="-64"></circle>
+            <circle cx="100" cy="100" r="59" stroke="#E48F6D" pathLength="100" stroke-dasharray="64 100"></circle>
+          </g>
+        </svg>
+        <div style="position:absolute;inset:0;display:grid;place-items:center">
+          <svg width="30%" height="30%" style="position:absolute;left:35%;top:35%" viewBox="-50 -50 100 100" aria-hidden="true">
+            <use href="#spark"></use>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="chips pk p13 p13s p13sb p13e p13h">
+      <div class="rchip h">
+        <svg class="ico" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="15.5" fill="#fff" opacity=".42"></circle>
+          <path d="M16 16 L26.97 26.23 A15 15 0 0 1 10.87 30.1 Z" fill="#3D180B" opacity=".24"></path>
+          <path d="M16 16 L13.43 23.05" stroke="#3D180B" stroke-width="2.4" stroke-linecap="round"></path>
+          <path d="M16 16 L6.47 21.5" stroke="#3D180B" stroke-width="1.6" stroke-linecap="round"></path>
+          <circle cx="16" cy="16" r="1.8" fill="#3D180B"></circle>
+        </svg>
+        <p class="t"><strong>2h 14m</strong><em>18:40</em></p>
+        <i class="div" aria-hidden="true"></i>
+        <strong class="n">71<em>%</em></strong>
+      </div>
+      <div class="rchip w">
+        <svg class="ico" viewBox="0 0 31 31" aria-hidden="true">
+          <rect width="31" height="31" rx="8" fill="#FCF9F3"></rect>
+          <path d="M0 10 V8 a8 8 0 0 1 8-8 H23 a8 8 0 0 1 8 8 v2 Z" fill="#E48F6D"></path>
+          <path d="M9 -2.25 V3.5 M22 -2.25 V3.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"></path>
+          <text x="15.28" y="26.45" text-anchor="middle" fill="#83331D" font-size="16.5" font-weight="700" letter-spacing="-0.2">26</text>
+        </svg>
+        <p class="swd pill"><strong>Thu</strong><i></i><em>09:00</em></p>
+        <i class="div" aria-hidden="true"></i>
+        <strong class="n">78<em>%</em></strong>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="right-matrix-tpl">
+  <div class="card mxcard mxtop mxt-2" role="group" aria-label="Past 5 weeks of usage">
+    <div class="weeks">
+      <div class="wk-head" aria-hidden="true">
+        <div class="days head">
+          <span class="sun-cell"><svg class="sun"><use href="#spark"></use></svg></span>
+          <span>F</span><span>S</span><span>S</span>
+          <span>M</span><span>T</span><span>W</span>
+        </div>
+        <div class="cap-space"></div>
+      </div>
+      <div class="wk-body">
+        <div class="wk-row">
+          <div class="days">
+            <div class="d" style="background:#BC6044">22</div>
+            <div class="d" style="background:#BC6044">23</div>
+            <div class="d" style="background:#A4482D">24</div>
+            <div class="d" style="background:#BC6044">25</div>
+            <div class="d" style="background:#CD785A">26</div>
+            <div class="d" style="background:#D9917A">27</div>
+            <div class="d" style="background:#CD785A">28</div>
+          </div>
+          <button class="cap" title="Week 22 – 28 Oct · 78%" type="button"><i style="height:78%"></i></button>
+        </div>
+        <div class="wk-row">
+          <div class="days">
+            <div class="d" style="background:#BC6044">29</div>
+            <div class="d" style="background:#A4482D">30</div>
+            <div class="d" style="background:#BC6044">31</div>
+            <div class="d" style="background:#83331D">1</div>
+            <div class="d" style="background:#BC6044">2</div>
+            <div class="d" style="background:#D9917A">3</div>
+            <div class="d" style="background:#CD785A">4</div>
+          </div>
+          <button class="cap" title="Week 29 Oct – 4 Nov · 91%" type="button"><i style="height:91%"></i></button>
+        </div>
+        <div class="wk-row">
+          <div class="days">
+            <div class="d" style="background:#A4482D">5</div>
+            <div class="d" style="background:#83331D">6</div>
+            <div class="d" style="background:#A4482D">7</div>
+            <div class="d" style="background:#83331D">8</div>
+            <div class="d" style="background:#BC6044">9</div>
+            <div class="d" style="background:#D9917A">10</div>
+            <div class="d" style="background:#D9917A">11</div>
+          </div>
+          <button class="cap" title="Week 5 – 11 Nov · 100%" type="button"><i style="height:100%"></i></button>
+        </div>
+        <div class="wk-row">
+          <div class="days">
+            <div class="d" style="background:#BC6044">12</div>
+            <div class="d" style="background:#A4482D">13</div>
+            <div class="d" style="background:#BC6044">14</div>
+            <div class="d" style="background:#BC6044">15</div>
+            <div class="d" style="background:#A4482D">16</div>
+            <div class="d" style="background:#CD785A">17</div>
+            <div class="d" style="background:#CD785A">18</div>
+          </div>
+          <button class="cap" title="Week 12 – 18 Nov · 91%" type="button"><i style="height:91%"></i></button>
+        </div>
+        <div class="wk-row">
+          <div class="days">
+            <div class="d" style="background:#A4482D">19</div>
+            <div class="d" style="background:#83331D">20</div>
+            <div class="d" style="background:#CD785A">21</div>
+            <div class="d" style="background:#BC6044">22</div>
+            <div class="d sel" style="background:#83331D">23</div>
+            <div class="d fut">24</div>
+            <div class="d fut">25</div>
+          </div>
+          <button class="cap" title="Week 19 – 25 Nov · 83%" type="button"><i style="height:83%"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cv cv-dial">
+      <svg class="s1" viewBox="0 0 118.75 62.58" aria-hidden="true">
+        <line class="on" x1="11.74" y1="45.50" x2="4.82" y2="41.50"></line>
+        <line class="on" x1="14.32" y1="41.45" x2="7.77" y2="36.86"></line>
+        <line class="on" x1="17.24" y1="37.65" x2="11.11" y2="32.50"></line>
+        <line class="on" x1="20.48" y1="34.11" x2="14.83" y2="28.45"></line>
+        <line class="on" x1="24.02" y1="30.87" x2="18.88" y2="24.74"></line>
+        <line class="on" x1="27.83" y1="27.95" x2="23.24" y2="21.39"></line>
+        <line class="on" x1="31.88" y1="25.37" x2="27.88" y2="18.44"></line>
+        <line class="on" x1="36.13" y1="23.15" x2="32.75" y2="15.90"></line>
+        <line class="on" x1="40.56" y1="21.32" x2="37.83" y2="13.80"></line>
+        <line class="on" x1="45.14" y1="19.87" x2="43.07" y2="12.15"></line>
+        <line class="on" x1="49.82" y1="18.84" x2="48.44" y2="10.96"></line>
+        <line class="on" x1="54.58" y1="18.21" x2="53.88" y2="10.24"></line>
+        <line class="on" x1="59.38" y1="18.00" x2="59.38" y2="10.00"></line>
+        <line class="on" x1="64.17" y1="18.21" x2="64.87" y2="10.24"></line>
+        <line class="on" x1="68.93" y1="18.84" x2="70.31" y2="10.96"></line>
+        <line class="on" x1="73.61" y1="19.87" x2="75.68" y2="12.15"></line>
+        <line class="on" x1="78.19" y1="21.32" x2="80.92" y2="13.80"></line>
+        <line class="off" x1="86.88" y1="25.37" x2="90.88" y2="18.44"></line>
+        <line class="off" x1="90.92" y1="27.95" x2="95.51" y2="21.39"></line>
+        <line class="off" x1="94.73" y1="30.87" x2="99.87" y2="24.74"></line>
+        <line class="off" x1="98.27" y1="34.11" x2="103.92" y2="28.45"></line>
+        <line class="off" x1="101.51" y1="37.65" x2="107.64" y2="32.50"></line>
+        <line class="off" x1="104.43" y1="41.45" x2="110.98" y2="36.86"></line>
+        <line class="off" x1="107.01" y1="45.50" x2="113.93" y2="41.50"></line>
+        <line class="now" x1="81.09" y1="26.85" x2="87.05" y2="14.19"></line>
+        <text x="59.375" y="50" text-anchor="middle"><tspan class="n">S1</tspan><tspan class="v" dx="5">142k</tspan></text>
+      </svg>
+      <svg class="s2" viewBox="0 0 118.75 62.58" aria-hidden="true">
+        <line class="on" x1="11.74" y1="45.50" x2="4.82" y2="41.50"></line>
+        <line class="on" x1="14.32" y1="41.45" x2="7.77" y2="36.86"></line>
+        <line class="on" x1="17.24" y1="37.65" x2="11.11" y2="32.50"></line>
+        <line class="on" x1="20.48" y1="34.11" x2="14.83" y2="28.45"></line>
+        <line class="on" x1="24.02" y1="30.87" x2="18.88" y2="24.74"></line>
+        <line class="off" x1="31.88" y1="25.37" x2="27.88" y2="18.44"></line>
+        <line class="off" x1="36.13" y1="23.15" x2="32.75" y2="15.90"></line>
+        <line class="off" x1="40.56" y1="21.32" x2="37.83" y2="13.80"></line>
+        <line class="off" x1="45.14" y1="19.87" x2="43.07" y2="12.15"></line>
+        <line class="off" x1="49.82" y1="18.84" x2="48.44" y2="10.96"></line>
+        <line class="off" x1="54.58" y1="18.21" x2="53.88" y2="10.24"></line>
+        <line class="off" x1="59.38" y1="18.00" x2="59.38" y2="10.00"></line>
+        <line class="off" x1="64.17" y1="18.21" x2="64.87" y2="10.24"></line>
+        <line class="off" x1="68.93" y1="18.84" x2="70.31" y2="10.96"></line>
+        <line class="off" x1="73.61" y1="19.87" x2="75.68" y2="12.15"></line>
+        <line class="off" x1="78.19" y1="21.32" x2="80.92" y2="13.80"></line>
+        <line class="off" x1="82.62" y1="23.15" x2="86.00" y2="15.90"></line>
+        <line class="off" x1="86.88" y1="25.37" x2="90.88" y2="18.44"></line>
+        <line class="off" x1="90.92" y1="27.95" x2="95.51" y2="21.39"></line>
+        <line class="off" x1="94.73" y1="30.87" x2="99.87" y2="24.74"></line>
+        <line class="off" x1="98.27" y1="34.11" x2="103.92" y2="28.45"></line>
+        <line class="off" x1="101.51" y1="37.65" x2="107.64" y2="32.50"></line>
+        <line class="off" x1="104.43" y1="41.45" x2="110.98" y2="36.86"></line>
+        <line class="off" x1="107.01" y1="45.50" x2="113.93" y2="41.50"></line>
+        <line class="now" x1="28.54" y1="32.38" x2="20.08" y2="21.23"></line>
+        <text x="59.375" y="50" text-anchor="middle"><tspan class="n">S2</tspan><tspan class="v" dx="5">38k</tspan></text>
+      </svg>
+    </div>
+  </div>
+</template>
+
+<script>
+  const ringTpl = document.getElementById('left-ring-tpl');
+  const mxTpl = document.getElementById('right-matrix-tpl');
+
+  function makeUniqueRing(idx) {
+    const frag = ringTpl.content.cloneNode(true);
+    const pw = frag.querySelector('.pat-w');
+    const ps = frag.querySelector('.pat-s');
+    const idW = `pat-w-${idx}`;
+    const idS = `pat-s-${idx}`;
+    pw.id = idW;
+    ps.id = idS;
+    frag.querySelector('.arc-w-hatched').setAttribute('stroke', `url(#${idW})`);
+    frag.querySelector('.arc-s-hatched').setAttribute('stroke', `url(#${idS})`);
+    return frag;
+  }
+
+  // 1. Populate the 4 identical base tiles
+  document.querySelectorAll('.base-tile-slot').forEach((slot, idx) => {
+    slot.appendChild(makeUniqueRing(`base-${idx}`));
+    slot.appendChild(mxTpl.content.cloneNode(true));
+  });
+
+  // 2. Populate the left ring on all 8 drilldown cards so they sit seamlessly inside the same 630x300 chassis
+  document.querySelectorAll('.mini-ring-clone').forEach((placeholder, idx) => {
+    placeholder.replaceWith(makeUniqueRing(`sub-${idx}`));
+  });
+
+  // 3. Interactive preview: clicking a week capsule or day square in a base tile smoothly highlights the corresponding panel
+  document.querySelectorAll('.base-tile-slot').forEach((tile) => {
+    const section = tile.closest('.study-section');
+    const panels = section.querySelectorAll('.panel-wrap');
+    tile.querySelectorAll('.cap').forEach((cap) => {
+      cap.addEventListener('click', () => {
+        panels[1].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      });
+    });
+    tile.querySelectorAll('.d:not(.fut)').forEach((day) => {
+      day.addEventListener('click', () => {
+        panels[2].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      });
+    });
+  });
+</script>
+</body>
+</html>

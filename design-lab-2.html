@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NotchBox design lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#17191d; --ink:#e8eaed; --dim:#8b9098; --line:#2a2d33; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.4 -apple-system, "SF Pro Text", system-ui, sans-serif; min-height: 100vh; }
+
+  /* ---- lab tab bar ---- */
+  .labbar { display:flex; gap:6px; padding:14px 24px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:5; }
+  .labbar button { font:inherit; font-weight:500; color:var(--dim); background:none; border:1px solid transparent; border-radius:8px; padding:7px 16px; cursor:pointer; }
+  .labbar button:hover { color:var(--ink); }
+  .labbar button[aria-selected="true"] { color:var(--ink); background:#23262c; border-color:var(--line); }
+
+  .labbar button { white-space:nowrap; flex:none; }
+  .labbar button.sub { display:none; font-size:13px; }
+  .labbar.open button.sub { display:inline-block; }
+  .labbar.open button[data-group] { color:var(--ink); }
+  .page { display:none; padding:28px 24px 48px; }
+  .page.on { display:block; }
+  .page h2 { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); margin-bottom:20px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, 520px); gap:32px 28px; }
+  .group { margin-bottom:44px; }
+  .group h3 { font-size:15px; font-weight:650; margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+  .group h3 span { font-weight:400; color:var(--dim); font-size:12px; margin-left:8px; }
+  .slot figcaption { font-size:12px; color:var(--dim); margin-top:8px; }
+
+  /* ---- the notch dropdown, as built: 520 x 192 (32pt notch strip + 160pt box) ---- */
+  .nd { position:relative; width:520px; height:192px; background:#c2dff3; border-radius:0 0 22px 22px; overflow:hidden; }
+  .nd::after { content:""; position:absolute; left:0; right:0; top:32px; height:1px; background:#fff; }   /* white line at the notch's bottom edge */
+  .nd .tab { position:absolute; top:0; height:32px; line-height:32px; text-align:center; width:76px; margin-left:-38px;
+             font-size:12.5px; font-weight:500; color:var(--tab, rgba(26,26,26,.6)); }
+  .nd .tab.active { font-weight:600; color:var(--tab-on, rgba(26,26,26,.95)); }
+  /* notch is 179pt wide (x 170.5 to 349.5), so 170.5 free each side; centres at .27 / .73 of that, mirrored on the right */
+  .nd .t1 { left:46px; } .nd .t2 { left:124.5px; } .nd .t3 { left:395.5px; } .nd .t4 { left:474px; }
+  /* white lines marking the notch's exact edges, just outside it */
+  .nd .vl { position:absolute; top:0; width:1px; height:32px; background:#fff; }
+  .nd .vl.l { left:169.5px; } .nd .vl.r { left:349.5px; }
+
+  /* ---- Home: four music concepts (content area = 520 x 159, under the white line) ---- */
+  .nd .body { position:absolute; left:0; right:0; top:33px; bottom:0; color:rgba(20,24,28,.92); font-variant-numeric:tabular-nums; }
+  .ic { display:inline-flex; width:100%; height:100%; } .ic svg { width:100%; height:100%; fill:currentColor; }
+  .art { border-radius:10px; background:
+           radial-gradient(circle at 70% 28%, rgba(255,236,190,.95) 0 14%, transparent 15%),
+           linear-gradient(150deg,#ff9a76 0%,#c94b6d 55%,#3b2a63 100%); box-shadow:0 1px 0 rgba(255,255,255,.4) inset; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; border-radius:50%; width:30px; height:30px; padding:7px; }
+  .btn.sm { width:26px; height:26px; padding:6px; }
+  .btn.main { background:rgba(20,24,28,.92); color:#c2dff3; }
+  .muted { color:rgba(20,24,28,.55); }
+
+  /* 1 Poster: the title is the design; art is only a colour source */
+  .c1 { position:absolute; inset:0; background:linear-gradient(105deg, rgba(255,154,118,.55) 0%, rgba(201,75,109,.18) 38%, transparent 70%); }
+  .c1 .t { position:absolute; left:20px; top:12px; font-size:42px; line-height:.92; font-weight:750; letter-spacing:-.035em; }
+  .c1 .meta { position:absolute; left:21px; top:94px; font-size:12.5px; }
+  .c1 .art { position:absolute; right:20px; top:14px; width:48px; height:48px; border-radius:8px; }
+  .c1 .time { position:absolute; left:21px; bottom:14px; font-size:11.5px; }
+  .c1 .ctl { position:absolute; right:14px; bottom:10px; display:flex; gap:2px; align-items:center; }
+  .c1 .bar { position:absolute; left:0; right:0; bottom:0; height:4px; background:rgba(20,24,28,.14); }
+  .c1 .bar i { display:block; height:100%; width:49%; background:rgba(20,24,28,.9); }
+
+  /* 2 Sleeve: progress shown as position in the ALBUM, not just the song */
+  .c2 { position:absolute; inset:0; display:flex; gap:18px; padding:16px 20px; }
+  .c2 .art { width:127px; height:127px; flex:none; border-radius:12px; }
+  .c2 .col { flex:1; display:flex; flex-direction:column; justify-content:space-between; min-width:0; }
+  .c2 .eyebrow { font-size:10.5px; font-weight:600; letter-spacing:.09em; text-transform:uppercase; }
+  .c2 .title { font-size:22px; font-weight:700; letter-spacing:-.02em; line-height:1.1; margin-top:3px; }
+  .c2 .artist { font-size:12.5px; margin-top:2px; }
+  .c2 .ticks { display:flex; gap:3px; }
+  .c2 .ticks i { flex:1; height:6px; border-radius:3px; background:rgba(20,24,28,.16); }
+  .c2 .ticks i.done { background:rgba(20,24,28,.88); }
+  .c2 .ticks i.now { background:linear-gradient(90deg, rgba(20,24,28,.88) 49%, rgba(20,24,28,.16) 49%); }
+  .c2 .row { display:flex; justify-content:space-between; align-items:center; font-size:11.5px; margin-top:6px; }
+  .c2 .ctl { display:flex; gap:0; align-items:center; margin-right:-6px; }
+
+  /* 3 Up next: a departure board, each row says when it will START */
+  .c3 { position:absolute; inset:0; display:grid; grid-template-columns:205px 1fr; grid-template-rows:minmax(0,1fr); gap:16px; padding:14px 20px; }
+  .c3 .now { display:flex; flex-direction:column; justify-content:space-between; min-width:0; }
+  .c3 .head { display:flex; gap:11px; align-items:center; }
+  .c3 .art { width:54px; height:54px; flex:none; border-radius:9px; }
+  .c3 .title { font-size:15px; font-weight:700; letter-spacing:-.01em; line-height:1.15; }
+  .c3 .artist { font-size:12px; margin-top:1px; }
+  .c3 .line { height:3px; border-radius:2px; background:rgba(20,24,28,.16); }
+  .c3 .line i { display:block; height:100%; width:49%; border-radius:2px; background:rgba(20,24,28,.88); }
+  .c3 .ctl { display:flex; align-items:center; justify-content:space-between; margin:0 -4px; }
+  .c3 .q { background:rgba(255,255,255,.5); border-radius:14px; padding:8px 13px; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+  .c3 .q h4 { font-size:10px; font-weight:600; letter-spacing:.09em; text-transform:uppercase; margin-bottom:5px; color:rgba(20,24,28,.55); }
+  .c3 .q .r { display:flex; justify-content:space-between; gap:8px; font-size:12px; padding:2.5px 0; border-top:1px solid rgba(20,24,28,.08); }
+  .c3 .q .r:first-of-type { border-top:0; }
+  .c3 .q .r span:first-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .c3 .q .r b { font-weight:600; }
+
+  /* 4 Quiet board: music is just one row; the rest of Home stays quiet until something needs you */
+  .c4 { position:absolute; inset:0; padding:12px 16px; display:flex; flex-direction:column; gap:8px; }
+  .c4 .mrow { position:relative; height:54px; border-radius:13px; background:rgba(255,255,255,.55); display:flex; align-items:center; gap:11px; padding:0 10px 0 9px; overflow:hidden; }
+  .c4 .art { width:36px; height:36px; border-radius:8px; flex:none; }
+  .c4 .txt { flex:1; min-width:0; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .c4 .txt b { font-weight:650; }
+  .c4 .mrow .bar { position:absolute; left:0; right:0; bottom:0; height:3px; background:rgba(20,24,28,.1); }
+  .c4 .mrow .bar i { display:block; height:100%; width:49%; background:rgba(20,24,28,.85); }
+  .c4 .chips { display:flex; gap:6px; align-items:center; font-size:11.5px; flex-wrap:nowrap; }
+  .c4 .chips .ok { display:inline-flex; align-items:center; gap:6px; font-weight:600; margin-right:4px; }
+  .c4 .chips .ok::before { content:""; width:7px; height:7px; border-radius:50%; background:#2f9e6b; }
+  .c4 .chips span.c { padding:3px 8px; border-radius:99px; background:rgba(255,255,255,.4); }
+  .c4 .warn { display:flex; align-items:center; justify-content:space-between; padding:0 12px; height:34px; border-radius:11px; background:rgba(255,186,73,.55); font-size:12.5px; }
+  .c4 .warn b { font-weight:650; }
+
+  /* ---- Group B: Apple-OS shells, shown over a wallpaper so the materials read ---- */
+  .group.walls .grid { grid-template-columns: repeat(auto-fill, 580px); }
+  .wall { position:relative; width:580px; padding:0 30px 34px; border-radius:0 0 22px 22px; overflow:hidden;
+          background:
+            radial-gradient(60% 90% at 12% 95%, #ff7e5f 0, transparent 62%),
+            radial-gradient(55% 80% at 92% 85%, #7b61ff 0, transparent 62%),
+            radial-gradient(80% 70% at 50% 0%, #2bb3ff 0, transparent 72%), #16244d; }
+  .wall::before, .wall::after { content:""; position:absolute; border-radius:50%; }
+  .wall::before { width:120px; height:120px; left:70px; top:70px; background:#ffd166; }   /* shapes under the shell so blur / tint is visible */
+  .wall::after  { width:96px; height:96px; right:80px; top:62px; background:#ef476f; }
+  .wall .nd { margin:0 auto; z-index:1; }
+
+  /* 5 Clear glass, sky tint: translucent, refracts what is behind, bright specular edge */
+  .nd.v5 { border-radius:0 0 30px 30px; background:rgba(190,222,245,.42);
+           -webkit-backdrop-filter:blur(26px) saturate(190%); backdrop-filter:blur(26px) saturate(190%);
+           box-shadow: inset 0 0 0 1px rgba(255,255,255,.38), inset 0 1px 0 rgba(255,255,255,.75), inset 0 -1px 0 rgba(255,255,255,.18), 0 22px 44px rgba(5,10,40,.32); }
+  .nd.v5::before { content:""; position:absolute; inset:0; background:linear-gradient(160deg, rgba(255,255,255,.38) 0%, rgba(255,255,255,0) 38%); pointer-events:none; }
+
+  /* 6 Dark vibrancy: smoked material in the Control Centre / menu bar family; reads as one with the black notch */
+  .nd.v6 { --tab:rgba(255,255,255,.56); --tab-on:#fff; border-radius:0 0 26px 26px; background:rgba(26,26,30,.58);
+           -webkit-backdrop-filter:blur(40px) saturate(180%); backdrop-filter:blur(40px) saturate(180%);
+           box-shadow: inset 0 0 0 .5px rgba(255,255,255,.24), inset 0 1px 0 rgba(255,255,255,.16), 0 24px 54px rgba(0,0,0,.5); }
+
+  /* 7 macOS window: opaque, quiet, hairline edges, a toolbar-tinted strip where the tabs sit */
+  .nd.v7 { --tab:rgba(60,60,67,.62); --tab-on:#000; border-radius:0 0 18px 18px; background:#f4f4f6;
+           box-shadow: 0 0 0 .5px rgba(0,0,0,.22), 0 18px 40px rgba(0,0,0,.38); }
+  .nd.v7::before { content:""; position:absolute; left:0; right:0; top:0; height:32px; background:linear-gradient(#e6e6ea,#dcdce1); }
+
+  /* 8 Island: pure black, extends the notch itself, big continuous corners, faint rim */
+  .nd.v8 { --tab:rgba(255,255,255,.5); --tab-on:#fff; border-radius:0 0 38px 38px; background:#000;
+           box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 20px 44px rgba(0,0,0,.55); }
+
+  /* ---- Home - B1: Spotify tiles inside a Home board. Music is ONE tile; the rest of Home is left for other widgets. ---- */
+  .nd.v5 { --ph:rgba(255,255,255,.24); --card:rgba(255,255,255,.52); --ink:rgba(15,25,35,.92); --mut:rgba(15,25,35,.58); --track:rgba(15,25,35,.16); --fill:rgba(15,25,35,.9); --playbg:rgba(15,25,35,.92); --playfg:#fff; --card-edge:rgba(255,255,255,.5); }
+  .nd.v6 { --ph:rgba(255,255,255,.07); --card:rgba(255,255,255,.14); --ink:#fff; --mut:rgba(255,255,255,.62); --track:rgba(255,255,255,.22); --fill:#1ed760; --playbg:#fff; --playfg:#111; --card-edge:rgba(255,255,255,.12); }
+  .nd.v7 { --ph:#e8e8ec; --card:#fff; --ink:#1d1d1f; --mut:#6e6e73; --track:#e4e4e9; --fill:#1d1d1f; --playbg:#1d1d1f; --playfg:#fff; --card-edge:rgba(0,0,0,.08); }
+  .nd.v8 { --ph:#111113; --card:#1c1c1e; --ink:#fff; --mut:rgba(255,255,255,.56); --track:rgba(255,255,255,.18); --fill:#1ed760; --playbg:#fff; --playfg:#000; --card-edge:rgba(255,255,255,.06); }
+
+  .bento { position:absolute; left:12px; right:12px; top:12px; bottom:12px; display:grid; gap:8px;
+           grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr); }
+  .ph { border-radius:14px; background:var(--ph); }                      /* empty slot for the other Home widgets */
+  .sp { position:relative; border-radius:16px; background:var(--card); color:var(--ink); min-width:0; overflow:hidden;
+        box-shadow:0 0 0 .5px var(--card-edge); font-variant-numeric:tabular-nums; }
+  .sp .cover { display:block; border-radius:5px; box-shadow:0 1px 4px rgba(0,0,0,.28); flex:none; }
+  .sp .t { font-size:13.5px; font-weight:650; letter-spacing:-.01em; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sp .a { font-size:11.5px; color:var(--mut); line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sp .bar { height:4px; border-radius:2px; background:var(--track); }
+  .sp .bar i { display:block; height:100%; width:40.5%; border-radius:2px; background:var(--fill); }   /* 2:48 of 6:55 */
+  .sp .tm { font-size:10.5px; color:var(--mut); }
+  .sp .gl { width:15px; height:15px; flex:none; display:block; }
+  .sp .ib { width:24px; height:24px; padding:5px; color:var(--mut); display:inline-flex; flex:none; }
+  .sp .ib svg { width:100%; height:100%; fill:currentColor; }
+  .sp .ib.on { color:#1ed760; }
+  .nd.v5 .sp .ib.on, .nd.v7 .sp .ib.on { color:#1aa34a; }
+  .sp .ib.ink { color:var(--ink); }
+  .sp .pp { width:30px; height:30px; border-radius:50%; padding:7px; background:var(--playbg); color:var(--playfg); display:inline-flex; flex:none; }
+  .sp .pp svg { width:100%; height:100%; fill:currentColor; }
+  .sp .pp.sm { width:26px; height:26px; padding:6px; }
+
+  /* S-A: card, 2x2 cells. Art-forward, full control set */
+  .spA { grid-column:1 / 3; grid-row:1 / 3; display:flex; gap:12px; padding:12px; }
+  .spA .cover { width:111px; height:111px; }
+  .spA .col { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:space-between; padding-right:18px; }
+  .spA .gl { position:absolute; right:12px; top:12px; }
+  .spA .ctl { display:flex; align-items:center; justify-content:space-between; margin:0 -4px; }
+
+  /* S-B: dock strip, 3x1 cells along the bottom. Everything in one line */
+  .spB { grid-column:1 / 4; grid-row:2; display:flex; align-items:center; gap:10px; padding:0 12px 0 8px; }
+  .spB .cover { width:47px; height:47px; }
+  .spB .txt { width:132px; min-width:0; }
+  .spB .tr { display:flex; align-items:center; gap:0; flex:none; }
+  .spB .scrub { flex:1; display:flex; align-items:center; gap:7px; min-width:0; }
+  .spB .scrub .bar { flex:1; }
+
+  /* S-C: glance tile, 1x2 cells, tall and narrow. Art + one button + a bar */
+  .spC { grid-column:1; grid-row:1 / 3; padding:10px; display:flex; flex-direction:column; justify-content:space-between; }
+  .spC .top { display:flex; justify-content:space-between; gap:8px; }
+  .spC .cover { width:64px; height:64px; }
+  .spC .side { display:flex; flex-direction:column; align-items:flex-end; justify-content:space-between; }
+
+  /* S-D: wide tile, 2x1 cells at the top. Two text lines, heart and one button */
+  .spD { grid-column:1 / 3; grid-row:1; display:flex; align-items:center; gap:10px; padding:0 10px 0 8px; }
+  .spD .cover { width:47px; height:47px; }
+  .spD .txt { flex:1; min-width:0; }
+  .spD .bar { position:absolute; left:0; right:0; bottom:0; height:3px; border-radius:0; }
+  .spD .bar i { border-radius:0; }
+  .spD .r { display:flex; align-items:center; gap:4px; flex:none; }
+
+  /* ---- Home - B1, Group B: second set of Spotify tiles. One rule for all of them: 8px inset = 8px grid gap, 14px tile radius, 6px cover radius (14 - 8, concentric) ---- */
+  .sp.b { border-radius:14px; padding:8px; }
+  .sp.b .cover { border-radius:6px; }
+  .sp .ib.e { margin-left:-5px; } .sp .ib.z { margin-right:-5px; }       /* pull icon glyphs (24px box, 14px glyph) flush with the content edge */
+  .sp .pp.xs { width:22px; height:22px; padding:5px; }
+
+  /* E: Fader, 1x2. Volume is the tall axis, so it gets a vertical slider */
+  .spE { grid-column:1; grid-row:1 / 3; display:grid; grid-template-columns:1fr 28px; gap:8px; }
+  .spE .l { display:flex; flex-direction:column; justify-content:space-between; min-width:0; }
+  .spE .r1 { display:flex; justify-content:space-between; align-items:flex-start; }
+  .spE .cover { width:58px; height:58px; }
+  .spE .t { font-size:12.5px; letter-spacing:-.012em; }
+  .spE .ctl { display:flex; align-items:center; justify-content:space-between; }
+  .spE .v { display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .spE .v svg { width:16px; height:16px; fill:var(--mut); flex:none; }
+  .spE .fader { position:relative; flex:1; width:100%; }
+  .spE .fader::before { content:""; position:absolute; left:50%; top:0; bottom:0; width:6px; margin-left:-3px; border-radius:3px; background:var(--track); }
+  .spE .fader i { position:absolute; left:50%; bottom:0; width:6px; height:70%; margin-left:-3px; border-radius:3px; background:var(--fill); }
+  .spE .fader b { position:absolute; left:50%; bottom:calc(70% - 6px); width:24px; height:12px; margin-left:-12px; border-radius:6px; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3), 0 0 0 .5px rgba(0,0,0,.12); }
+
+  /* F: Connect, 2x1. Where it is playing, and one tap to move it */
+  .spF { grid-column:1 / 3; grid-row:2; display:grid; grid-template-columns:auto 1fr; gap:8px; }
+  .spF .cover { width:47.5px; height:47.5px; }
+  .spF .rt { display:grid; grid-template-rows:1fr 1fr; gap:4px; min-width:0; }
+  .spF .np { display:flex; align-items:center; gap:8px; min-width:0; }
+  .spF .np .line { flex:1; min-width:0; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .spF .np .line b { font-weight:650; letter-spacing:-.01em; }
+  .spF .np .line span { color:var(--mut); }
+  .spF .devs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .spF .dev { display:flex; align-items:center; gap:6px; padding:0 8px; border-radius:6px; background:rgba(255,255,255,.1); color:var(--mut); font-size:11px; white-space:nowrap; min-width:0; }
+  .spF .dev svg { width:12px; height:12px; fill:currentColor; flex:none; }
+  .spF .dev.on { background:rgba(255,255,255,.22); color:var(--ink); font-weight:600; }
+  .spF .dev.on::after { content:""; width:6px; height:6px; border-radius:50%; background:#1ed760; margin-left:auto; flex:none; }
+
+  /* G: Fret rule, 2x2. The timeline is a ruler: a tick every 15 s, a long tick every minute */
+  .spG { grid-column:2 / 4; grid-row:1 / 3; display:flex; flex-direction:column; justify-content:space-between; }
+  .spG .hd { display:flex; align-items:center; gap:8px; height:44px; }
+  .spG .cover { width:44px; height:44px; }
+  .spG .txt { flex:1; min-width:0; }
+  .spG .ctl { display:flex; align-items:center; }
+  .spG .tl { display:flex; flex-direction:column; gap:5px; }
+  .spG .times { display:flex; justify-content:space-between; font-size:12px; line-height:14px; }
+  .spG .times span { color:var(--mut); }
+  .spG .rule { position:relative; height:30px; }
+  .spG .rule .k { position:absolute; bottom:0; width:1px; height:12px; background:var(--track); }
+  .spG .rule .k.m { height:30px; }
+  .spG .rule .k.p { background:var(--ink); }
+  .spG .rule .head { position:absolute; bottom:0; width:2px; height:100%; margin-left:-1px; background:#1aa34a; border-radius:1px; }
+  .spG .rule .head::before { content:""; position:absolute; left:50%; top:-3px; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:#1aa34a; }
+  .spG .marks { position:relative; height:12px; font-size:10px; line-height:12px; color:var(--mut); }
+  .spG .marks span { position:absolute; top:0; transform:translateX(-50%); }
+  .spG .marks span.end { transform:translateX(-100%); }
+
+  /* H: Display, 3x1. A 1985 CD-player readout in Spotify green: track, elapsed, and a 20-segment bar */
+  .spH { grid-column:1 / 4; grid-row:1; display:flex; align-items:center; gap:8px; }
+  .spH .cover { width:47.5px; height:47.5px; }
+  .spH .txt { flex:1; min-width:0; }
+  .spH .lcd { flex:none; width:168px; height:100%; border-radius:6px; background:#060906; padding:6px 9px; display:flex; flex-direction:column; justify-content:space-between;
+              box-shadow:inset 0 0 0 1px rgba(30,215,96,.16); font-family:ui-monospace, "SF Mono", Menlo, monospace; }
+  .spH .row { display:flex; align-items:baseline; gap:10px; line-height:1; white-space:nowrap; }
+  .spH .dg { position:relative; display:inline-block; color:#1ed760; font-size:22px; font-weight:600; }
+  .spH .dg s { position:absolute; left:0; top:0; color:rgba(30,215,96,.13); text-decoration:none; }
+  .spH .sub { font-size:10px; color:rgba(30,215,96,.62); margin-left:3px; }
+  .spH .segs { display:grid; grid-template-columns:repeat(20,1fr); gap:2px; height:5px; }
+  .spH .segs i { background:rgba(30,215,96,.14); border-radius:1px; }
+  .spH .segs i.on { background:#1ed760; }
+  .spH .ctl { display:flex; align-items:center; }
+
+  /* ---- Home - B1, Group A - v2: everything below the cover, so the box is taller (332 instead of 192) ---- */
+  .nd.tall { height:332px; }
+  .spV { grid-column:1; grid-row:1 / 3; display:flex; flex-direction:column; }
+  .spV .cover { width:144px; height:144px; }
+  .spV .stack { flex:1; min-height:0; display:flex; flex-direction:column; justify-content:space-between; margin-top:10px; }
+  .spV .t { font-size:14px; letter-spacing:-.012em; }
+  .spV .a { font-size:12px; }
+  .spV .c { text-align:center; }
+  .spV .bar { margin-bottom:4px; }
+  .spV .tmr { display:flex; justify-content:space-between; align-items:center; }
+  .spV .tmr.g { display:grid; grid-template-columns:1fr auto 1fr; }
+  .spV .tmr.g .tm:last-child { justify-self:end; }
+  .spV .row { display:flex; align-items:center; justify-content:space-between; }
+  .spV .hd { display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:center; min-width:0; }
+  .spV .hd .t { font-size:12.5px; letter-spacing:-.02em; }
+  .spV .tt { display:grid; grid-template-columns:1fr auto; column-gap:8px; align-items:start; }
+  .spV .tt .gl { margin-top:1px; }
+  .spV .foot { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; }
+  .spV .foot > :last-child { justify-self:end; }
+  .sp .pp.lg { width:32px; height:32px; padding:8px; }
+
+  /* ---- Home - B2, Group A: system status (AI limit, machine health, network, disk). Apple system colours, SF numerals, one 8px grid ---- */
+  .nd.v5, .nd.v7 { --sb:#007aff; --sg:#1f8f3a; --so:#e07000; --sy:#b58900; }
+  .nd.v6, .nd.v8 { --sb:#0a84ff; --sg:#30d158; --so:#ff9f0a; --sy:#ffd60a; --hair:rgba(255,255,255,.14); }
+  .nd.v5 { --hair:rgba(15,25,35,.12); } .nd.v7 { --hair:rgba(0,0,0,.1); }
+
+  .st { position:relative; border-radius:14px; background:var(--card); color:var(--ink); min-width:0; overflow:hidden;
+        box-shadow:0 0 0 .5px var(--card-edge); font-variant-numeric:tabular-nums; }
+  .st svg.si { fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .st svg.fi { fill:currentColor; stroke:none; }
+  .st .ar { width:9px; height:9px; flex:none; align-self:center; stroke-width:2.2; }
+  .ph.mu { display:flex; align-items:center; justify-content:center; }
+  .ph.mu svg { width:22px; height:22px; fill:var(--mut); opacity:.3; }
+
+  /* label / value / meter: the one trio every metric is built from */
+  .sx .lb { display:flex; align-items:center; gap:5px; height:13px; font-size:11px; font-weight:500; line-height:13px; color:var(--mut); white-space:nowrap; }
+  .sx .lb svg { width:12px; height:12px; flex:none; }
+  .sx .vv { display:flex; align-items:baseline; gap:5px; height:21px; font-size:18px; font-weight:600; line-height:21px; letter-spacing:-.02em; white-space:nowrap; }
+  .sx .vv small.pc { margin-left:-4px; }
+  .sx .vv small { font-size:11px; font-weight:500; letter-spacing:0; color:var(--mut); }
+  .sx .mt { position:relative; height:4px; border-radius:2px; background:var(--track); }
+  .sx .mt i { display:block; height:100%; border-radius:2px; background:var(--c, var(--sb)); }
+  .sx .mt.seg { display:flex; gap:1.5px; background:none; }
+  .sx .mt.seg i { border-radius:0; flex:none; } .sx .mt.seg i:first-child { border-radius:2px 0 0 2px; } .sx .mt.seg i:last-child { border-radius:0 2px 2px 0; }
+  .sx .mt .tick { position:absolute; left:80%; top:-2px; width:1px; height:8px; background:var(--ink); opacity:.55; }
+
+  /* A: Widgets, four separate 1x1 cards */
+  .stA { padding:8px; display:flex; flex-direction:column; justify-content:space-between; }
+  .stH { padding:8px; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .stH .c { display:flex; flex-direction:column; justify-content:space-between; min-width:0; }
+
+  /* B: Rings, one 2x2 panel, four quadrants, a ring in each */
+  .stB { grid-column:2 / 4; grid-row:1 / 3; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; }
+  .stB .q { display:flex; align-items:center; gap:10px; padding:0 12px; min-width:0; }
+  .stB .q:nth-child(odd) { border-right:.5px solid var(--hair); }
+  .stB .q:nth-child(-n+2) { border-bottom:.5px solid var(--hair); }
+  .stB .rg { position:relative; width:44px; height:44px; flex:none; }
+  .stB .rg svg.ring { width:44px; height:44px; display:block; }
+  .stB .rg .ci { position:absolute; inset:0; display:grid; place-items:center; }
+  .stB .rg .ci svg { width:15px; height:15px; }
+  .stB .tx { min-width:0; display:flex; flex-direction:column; justify-content:center; white-space:nowrap; }
+  .stB .l { font-size:11px; line-height:13px; color:var(--mut); }
+  .stB .v { font-size:17px; font-weight:600; line-height:20px; letter-spacing:-.02em; display:flex; align-items:center; gap:4px; }
+  .stB .lg { display:flex; align-items:center; gap:5px; font-size:11.5px; line-height:15px; }
+  .stB .lg i { width:6px; height:6px; border-radius:50%; flex:none; background:var(--c); }
+  .stB .lg b { font-weight:600; margin-left:auto; }
+  .stB .tx.h { width:84px; }
+
+  /* C: Activity strip, one 3x1 row; columns share a baseline, widths follow content */
+  .stC { grid-column:1 / 4; grid-row:2; display:grid; grid-template-columns:1.45fr 1.45fr 1.05fr .85fr; padding:8px 0; }
+  .stC .col { padding:0 12px; border-left:.5px solid var(--hair); display:flex; flex-direction:column; justify-content:space-between; min-width:0; }
+  .stC .col:first-child { border-left:0; }
+  .stC .col.h { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .stC .col.h .c { display:flex; flex-direction:column; justify-content:space-between; min-width:0; }
+  .stC .lb { font-size:10.5px; } .stC .vv { font-size:17px; }
+
+  /* D: Settings list, one 2x2 panel of four rows */
+  .stD { grid-column:2 / 4; grid-row:1 / 3; display:flex; flex-direction:column; }
+  .stD .row { position:relative; flex:1; display:flex; align-items:center; gap:10px; padding:0 12px; min-height:0; }
+  .stD .row + .row::before { content:""; position:absolute; top:0; left:44px; right:0; height:.5px; background:var(--hair); }
+  .stD .chip { width:22px; height:22px; border-radius:6px; display:grid; place-items:center; color:#fff; flex:none; }
+  .stD .chip svg { width:13px; height:13px; }
+  .stD .nm { font-size:13px; font-weight:500; }
+  .stD .tr { margin-left:auto; display:flex; align-items:center; gap:10px; font-size:12px; color:var(--mut); white-space:nowrap; }
+  .stD .tr b { font-weight:600; color:var(--ink); }
+  .stD .tr .g { display:flex; align-items:center; gap:3px; }
+
+  /* ---- Home - B3, Group A: four full Home pages. Sizes differ per box; tabs stay notch-relative via --dx ---- */
+  .group.mix .grid { display:flex; flex-wrap:wrap; gap:32px 28px; align-items:flex-start; }
+  .nd.dx .t1 { left:calc(46px + var(--dx)); } .nd.dx .t2 { left:calc(124.5px + var(--dx)); }
+  .nd.dx .t3 { left:calc(395.5px + var(--dx)); } .nd.dx .t4 { left:calc(474px + var(--dx)); }
+  .nd.dx .vl.l { left:calc(169.5px + var(--dx)); } .nd.dx .vl.r { left:calc(349.5px + var(--dx)); }
+  .nd.v5 { --cl:#c2491d; --cx:#4a49d6; --ok:#1a8f3c; --wn:#b85c00; --bad:#d32f2f; --nord:#2f6bff; }
+  .nd.v6 { --cl:#ff9d78; --cx:#a9aaff; --ok:#30d158; --wn:#ffb340; --bad:#ff6961; --nord:#6f9bff; }
+  .nd.v7 { --cl:#c2491d; --cx:#4a49d6; --ok:#1a8f3c; --wn:#b85c00; --bad:#d32f2f; --nord:#2f6bff; }
+  .nd.v8 { --cl:#ff9d78; --cx:#a9aaff; --ok:#30d158; --wn:#ffb340; --bad:#ff6961; --nord:#6f9bff; }
+
+  .hm { position:absolute; left:0; right:0; top:33px; bottom:0; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .hm * { min-width:0; }
+  .hm .card { position:relative; background:var(--card); border-radius:14px; box-shadow:0 0 0 .5px var(--card-edge); overflow:hidden; }
+  .hm .lb { display:flex; align-items:center; gap:5px; height:13px; font-size:11px; font-weight:500; line-height:13px; color:var(--mut); white-space:nowrap; }
+  .hm .lb svg { width:12px; height:12px; flex:none; }
+  .hm .nm { font-size:20px; font-weight:600; letter-spacing:-.02em; line-height:24px; white-space:nowrap; }
+  .hm .nm small, .hm .sm { font-size:11px; font-weight:500; letter-spacing:0; color:var(--mut); }
+  .hm .nm small { margin-left:3px; }
+  .hm .sm { line-height:13px; white-space:nowrap; }
+  .hm .t { font-size:14px; font-weight:650; letter-spacing:-.01em; line-height:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hm .a { font-size:12px; line-height:15px; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hm .tm { display:flex; justify-content:space-between; font-size:10.5px; line-height:12px; color:var(--mut); margin-top:3px; }
+  .hm .tr { position:relative; height:4px; border-radius:2px; background:var(--track); }
+  .hm .tr i { display:block; height:100%; border-radius:2px; background:var(--c, var(--ink)); }
+  .hm .tr b { position:absolute; top:-2px; bottom:-2px; width:1.5px; margin-left:-.75px; background:var(--mut); opacity:.75; }
+  .hm .tr.seg { display:flex; gap:1.5px; background:none; } .hm .tr.seg i { flex:none; border-radius:0; background:var(--c); }
+  .hm .tr.seg i:first-child { border-radius:2px 0 0 2px; } .hm .tr.seg i:last-child { border-radius:0 2px 2px 0; }
+  .hm .cv { display:block; flex:none; box-shadow:0 1px 4px rgba(0,0,0,.3); }
+  .hm .gl { width:16px; height:16px; flex:none; display:block; }
+  .hm .ib { width:24px; height:24px; padding:5px; display:inline-flex; flex:none; color:var(--mut); }
+  .hm .ib svg { width:100%; height:100%; fill:currentColor; }
+  .hm .ib.ink { color:var(--ink); } .hm .ib.on { color:var(--ok); }
+  .hm .pp { width:30px; height:30px; border-radius:50%; padding:7px; background:var(--playbg); color:var(--playfg); display:inline-flex; flex:none; }
+  .hm .pp.sm2 { width:26px; height:26px; padding:6px; }
+  .hm .pp svg { width:100%; height:100%; fill:currentColor; }
+  .hm .ctl { display:flex; align-items:center; justify-content:space-between; margin:0 -5px; }
+  .hm .ctl .gl { margin-right:5px; }
+  .hm .hi { width:14px; height:14px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .hm .hi.f { fill:currentColor; stroke:none; }
+  .hm .bt { position:relative; display:inline-block; flex:none; width:21px; height:10px; padding:1.5px; border-radius:3.5px; box-shadow:inset 0 0 0 1px var(--mut); }
+  .hm .bt::after { content:""; position:absolute; right:-3px; top:3px; width:1.5px; height:4px; border-radius:0 1px 1px 0; background:var(--mut); }
+  .hm .bt i { display:block; height:100%; border-radius:1.5px; background:var(--c, var(--ok)); }
+  .hm .dot { width:6px; height:6px; border-radius:50%; background:var(--ok); flex:none; }
+  .hm .dot.off { background:var(--bad); }
+  .hm .ch { display:inline-flex; align-items:center; gap:5px; height:20px; padding:0 8px 0 7px; border-radius:99px; background:var(--track); font-size:11px; font-weight:550; white-space:nowrap; }
+  .hm .ch.off { color:var(--mut); }
+  .hm .ch.off s { text-decoration:none; }
+  .hm .hair { height:.5px; background:var(--hair); flex:none; }
+  .hm .vh { width:.5px; align-self:stretch; background:var(--hair); flex:none; }
+  .hm .dn { color:var(--nord); } .hm .cl { color:var(--cl); } .hm .cx { color:var(--cx); } .hm .wn { color:var(--wn); }
+  .hm .row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .hm .v { font-size:12px; font-weight:600; white-space:nowrap; }
+  .hm .v small { font-weight:500; color:var(--mut); font-size:11px; margin-left:2px; }
+  .hm .ar { display:inline-flex; width:10px; height:10px; } .hm .ar svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .hm .up svg { transform:rotate(180deg); }
+
+  /* 1 Bento: music owns the left column (cover on top, everything else beneath); the board is 3 aligned columns */
+  .d1 { padding:12px; display:grid; grid-template-columns:196px repeat(3,1fr); grid-template-rows:1.3fr 1fr 1fr; gap:8px; }
+  .d1 .mus { grid-row:1 / 4; padding:12px; display:flex; flex-direction:column; justify-content:space-between; }
+  .d1 .c2 { grid-column:2 / 4; } .d1 .c1 { grid-column:4; }
+  .d1 .card:not(.mus) { padding:11px 12px; display:flex; flex-direction:column; justify-content:space-between; }
+  .d1 .pair { display:grid; grid-template-columns:1fr 1fr; gap:16px; flex:1; margin-top:8px; }
+  .d1 .pair > div { display:flex; flex-direction:column; justify-content:space-between; }
+  .d1 .stk { display:flex; flex-direction:column; justify-content:space-between; flex:1; margin-top:6px; }
+  .d1 .stk > div { display:flex; flex-direction:column; gap:4px; }
+  .d1 .net { display:grid; grid-template-columns:1fr .5px 1fr; gap:12px; flex:1; align-items:stretch; }
+  .d1 .net > div { display:flex; flex-direction:column; justify-content:space-between; }
+  .d1 .devs { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; flex:1; margin-top:6px; }
+  .d1 .devs > div { display:flex; flex-direction:column; justify-content:space-between; }
+  .d1 .srv { display:flex; flex-direction:column; justify-content:space-between; flex:1; margin-top:6px; font-size:11.5px; }
+  .d1 .srv .row span:first-child { display:flex; align-items:center; gap:6px; font-weight:600; }
+  .d1 .srv .row span:last-child { color:var(--mut); font-size:11px; }
+
+  /* 2 Ledger: no cards. One surface, hairline rules, type does the work */
+  .d2 { padding:16px 18px 14px; display:flex; flex-direction:column; gap:12px; }
+  .d2 .top { display:flex; gap:14px; height:92px; flex:none; }
+  .d2 .top .cv { width:92px; height:92px; border-radius:8px; }
+  .d2 .top .col { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+  .d2 .cols { flex:1; display:grid; grid-template-columns:1fr 1fr 1fr; }
+  .d2 .cols > div { display:flex; flex-direction:column; padding:0 16px; border-left:.5px solid var(--hair); }
+  .d2 .cols > div:first-child { padding-left:0; border-left:0; } .d2 .cols > div:last-child { padding-right:0; }
+  .d2 .big { font-size:30px; font-weight:600; letter-spacing:-.03em; line-height:34px; }
+  .d2 .big small { font-size:13px; font-weight:500; letter-spacing:0; color:var(--mut); margin-left:2px; }
+  .d2 .lines { display:flex; flex-direction:column; flex:1; justify-content:space-between; margin-top:7px; }
+  .d2 .lines .row { padding-bottom:6px; border-bottom:.5px solid var(--hair); font-size:12px; }
+  .d2 .lines .row:last-child { border-bottom:0; padding-bottom:0; }
+  .d2 .foot { display:flex; align-items:center; justify-content:space-between; gap:12px; height:20px; flex:none; }
+  .d2 .foot .g { display:flex; align-items:center; gap:6px; }
+  .d2 .foot .dv { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--mut); } .d2 .foot .dv b { color:var(--ink); font-weight:600; }
+
+  /* 3 Split: three zones. Limits is the wide centre, since it is the thing you check most */
+  .d3 { padding:12px; display:grid; grid-template-columns:270px 1fr 232px; gap:8px; }
+  .d3 > .z { display:flex; flex-direction:column; gap:8px; }
+  .d3 .card { padding:12px; }
+  .d3 .mus { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+  .d3 .mus .hd { display:flex; gap:11px; }
+  .d3 .mus .hd .cv { width:88px; height:88px; border-radius:7px; }
+  .d3 .mus .hd .col { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+  .d3 .dv4 { display:grid; grid-template-columns:1fr 1fr; gap:9px 12px; margin-top:8px; }
+  .d3 .dv4 > div { display:flex; align-items:center; gap:6px; font-size:11.5px; }
+  .d3 .dv4 .hi { color:var(--mut); } .d3 .dv4 .v { margin-left:auto; font-size:11.5px; }
+  .d3 .lim { flex:1; display:grid; grid-template-columns:1fr .5px 1fr; gap:16px; }
+  .d3 .lim > div { display:flex; flex-direction:column; justify-content:space-between; }
+  .d3 .lim .blk { display:flex; flex-direction:column; gap:5px; }
+  .d3 .mach { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; flex:none; height:84px; }
+  .d3 .mach > div { display:flex; flex-direction:column; justify-content:space-between; }
+  .d3 .net3 { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+  .d3 .srv3 { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+  .d3 .srv3 .row { font-size:12px; } .d3 .srv3 .row span:first-child { display:flex; align-items:center; gap:7px; font-weight:600; }
+  .d3 .srv3 .row span:last-child { color:var(--mut); font-size:11px; }
+
+  /* 4 Stack: every row is one full-width capsule, like stacked Live Activities */
+  .d4 { padding:14px 14px 18px; display:flex; flex-direction:column; gap:9px; }
+  .d4 .card { border-radius:22px; }
+  .d4 .mus { height:72px; flex:none; display:flex; align-items:center; gap:12px; padding:0 14px 0 12px; }
+  .d4 .mus .cv { width:48px; height:48px; border-radius:7px; }
+  .d4 .mus .col { flex:1; }
+  .d4 .mus .bar { position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--track); }
+  .d4 .mus .bar i { display:block; height:100%; width:40.5%; background:var(--fill); }
+  .d4 .mus .r { display:flex; align-items:center; gap:2px; }
+  .d4 .two { display:grid; grid-template-columns:1fr 1fr; gap:9px; flex:none; height:76px; }
+  .d4 .lm { padding:11px 14px; display:flex; flex-direction:column; justify-content:space-between; }
+  .d4 .lm .row .nm { font-size:18px; line-height:22px; }
+  .d4 .lm .who { display:flex; align-items:center; gap:7px; font-size:12px; font-weight:600; }
+  .d4 .lm .chip { width:22px; height:22px; border-radius:7px; display:grid; place-items:center; color:#fff; flex:none; }
+  .d4 .lm .chip svg { width:13px; height:13px; }
+  .d4 .mach4 { height:58px; flex:none; display:grid; grid-template-columns:repeat(4,1fr); padding:0; }
+  .d4 .mach4 > div { padding:0 14px; display:flex; flex-direction:column; justify-content:center; gap:5px; border-left:.5px solid var(--hair); }
+  .d4 .mach4 > div:first-child { border-left:0; }
+  .d4 .mach4 .row { align-items:baseline; }
+  .d4 .netr { height:46px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 14px; }
+  .d4 .netr .g { display:flex; align-items:center; gap:14px; font-size:13px; font-weight:600; }
+  .d4 .nord { display:inline-flex; align-items:center; gap:7px; height:28px; padding:0 12px 0 8px; border-radius:99px; background:var(--track); font-size:12px; font-weight:600; }
+  .d4 .nord span.sm { font-weight:500; }
+  .d4 .foot4 { flex:1; display:grid; grid-template-columns:200px 1fr; gap:9px; min-height:0; }
+  .d4 .foot4 .card { display:flex; align-items:center; gap:6px; padding:0 14px; }
+  .d4 .foot4 .dv { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--mut); } .d4 .foot4 .dv b { color:var(--ink); font-weight:600; }
+  .d4 .foot4 .card.dvs { justify-content:space-between; }
+
+  /* ---- Home - Music: the Home - B1 music tiles lifted out of their notch widgets. Each keeps its shell material as a thin backing. ---- */
+  .wall.elw { width:auto; display:inline-block; padding:26px; border-radius:22px; }
+  .wall.elw::before { width:90px; height:90px; left:-24px; top:22%; } .wall.elw::after { width:70px; height:70px; right:-16px; top:auto; bottom:-14px; }
+  .nd.el { width:auto; height:auto; padding:8px; border-radius:22px; overflow:hidden; }
+  .nd.el::before, .nd.el::after { display:none; }
+  .nd.el .sp { flex:none; }
+
+  /* lifted elements from Home - B3 / B2 (single pieces of a layout, shown on their shell material) */
+  .hm.elx { position:relative; left:auto; right:auto; top:auto; bottom:auto; display:block; padding:0; width:auto; height:auto; }
+  .hm.elx .cols { display:block; }
+  .nd.el.pad16 { padding:16px; }
+  .st.one { grid-column:auto; grid-row:auto; }
+  .stB.one { display:flex; } .stB.one .q { border:0 !important; width:100%; }
+  .stC.one { display:block; padding:8px 0; } .stC.one .col { border-left:0; height:100%; }
+  .stD.one { display:flex; flex-direction:column; }
+
+  /* ---- Home - Music: vinyl / record-player concepts ---- */
+  @keyframes vspin { to { transform:rotate(360deg); } }
+  .hm .spin { animation:vspin 1.8s linear infinite; }               /* 33 1/3 rpm */
+  @media (prefers-reduced-motion:reduce) { .hm .spin { animation:none; } }
+  .hm .rec { position:absolute; border-radius:50%; box-shadow:0 2px 8px rgba(0,0,0,.45); }
+  .hm .rec svg.spin { display:block; width:100%; height:100%; }
+  .hm .rec::after { content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none;   /* light that does not rotate with the disc */
+        background:conic-gradient(from 30deg, transparent 0 16%, rgba(255,255,255,.16) 24%, transparent 32% 66%, rgba(255,255,255,.12) 74%, transparent 82%); }
+  .hm .rec .dgl { position:absolute; left:50%; top:50%; width:15%; height:15%; transform:translate(-50%,-50%); z-index:1; }
+  .hm .abs { position:absolute; }
+  .hm .vn .t, .hm.vn .t { font-size:15px; }
+  .hm .pb { display:inline-flex; align-items:center; justify-content:center; height:34px; border-radius:9px; color:#1d1d1f;
+        background:linear-gradient(#fff,#e9e9ee); box-shadow:inset 0 1px 0 #fff, 0 0 0 .5px rgba(0,0,0,.22), 0 1px 2px rgba(0,0,0,.16); }
+  .hm .pb svg { width:14px; height:14px; fill:currentColor; }
+  .hm .led { width:5px; height:5px; border-radius:50%; background:#1ed760; box-shadow:0 0 0 .5px rgba(0,0,0,.2); margin-left:7px; }
+
+  /* ---- Home - Music: A-v2-1 variants ---- */
+  .sp .ib svg.sk { fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  .spW { width:184px; height:auto; }
+  .spW .cover { width:168px; height:168px; }
+  .spW .stack { flex:none; justify-content:flex-start; gap:5px; margin-top:8px; }
+  .spW .bar { margin-bottom:4px; }
+  .spW .ctl2 { display:flex; align-items:center; justify-content:space-between; height:30px; margin-top:-3px; }
+  .spW .gi { display:inline-flex; color:var(--mut); } .spW .gi svg { display:block; height:14px; width:auto; fill:currentColor; }
+  .spW .gi.ink { color:var(--ink); } .spW .gi.on { color:#1ed760; }
+  .nd.v5 .spW .gi.on, .nd.v7 .spW .gi.on { color:#1aa34a; }
+</style>
+</head>
+<body>
+
+<nav class="labbar" role="tablist">
+  <button role="tab" aria-selected="true"  data-page="home">Home</button>
+  <button role="tab" aria-selected="false" data-page="home-b1">Home - B1</button>
+  <button role="tab" aria-selected="false" data-page="home-b2">Home - B2</button>
+  <button role="tab" aria-selected="false" data-page="home-b3">Home - B3</button>
+  <button role="tab" aria-selected="false" data-page="home-b4">Home - B4</button>
+  <button role="tab" aria-selected="false" aria-expanded="false" data-group="elements">Home - Elements</button>
+  <button class="sub" role="tab" aria-selected="false" data-page="home-ai">Home - AI Usage</button>
+  <button class="sub" role="tab" aria-selected="false" data-page="home-telemetry">Home - Telemetry</button>
+  <button class="sub" role="tab" aria-selected="false" data-page="home-music">Home - Music</button>
+  <button class="sub" role="tab" aria-selected="false" data-page="home-wifi-vpn">Home - Wifi/VPN</button>
+  <button class="sub" role="tab" aria-selected="false" data-page="home-extra">Home - Extra</button>
+  <button role="tab" aria-selected="false" data-page="folder">Folder</button>
+  <button role="tab" aria-selected="false" data-page="tray">Tray</button>
+  <button role="tab" aria-selected="false" data-page="sessions">Sessions</button>
+</nav>
+
+<main>
+  <section class="page on" id="home"><h2>Home</h2><div class="grid"></div></section>
+  <section class="page" id="home-b1"><h2>Home - B1</h2><div class="grid"></div></section>
+  <section class="page" id="home-b2"><h2>Home - B2</h2><div class="grid"></div></section>
+  <section class="page" id="home-b3"><h2>Home - B3</h2><div class="grid"></div></section>
+  <section class="page" id="home-b4"><h2>Home - B4</h2><div class="grid"></div></section>
+  <section class="page blank" id="home-ai"><h2>Home - AI Usage</h2></section>
+  <section class="page blank" id="home-telemetry"><h2>Home - Telemetry</h2></section>
+  <section class="page blank" id="home-music"><h2>Home - Music</h2></section>
+  <section class="page blank" id="home-wifi-vpn"><h2>Home - Wifi/VPN</h2></section>
+  <section class="page blank" id="home-extra"><h2>Home - Extra</h2></section>
+  <section class="page" id="folder"><h2>Folder</h2><div class="grid"></div></section>
+  <section class="page" id="tray"><h2>Tray</h2><div class="grid"></div></section>
+  <section class="page" id="sessions"><h2>Sessions</h2><div class="grid"></div></section>
+</main>
+
+<!-- one source for the dropdown, stamped 4x per page (16 total) -->
+<template id="nd">
+  <figure class="slot">
+    <div class="nd">
+      <span class="tab t1 active">Home</span>
+      <span class="tab t2">Folder</span>
+      <span class="tab t3">Tray</span>
+      <span class="tab t4">Sessions</span>
+      <span class="vl l"></span><span class="vl r"></span>
+    </div>
+    <figcaption></figcaption>
+  </figure>
+</template>
+
+<script>
+  const tpl = document.getElementById('nd');
+  // 16 dropdowns per page, in 4 groups of 4 (A = 1-4, B = 5-8, C = 9-12, D = 13-16).
+  document.querySelectorAll('.page:not(.blank)').forEach(page => {
+    const title = page.querySelector('h2').textContent;
+    page.querySelector('.grid').remove();
+    'ABCD'.split('').forEach((letter, g) => {
+      const group = document.createElement('div');
+      group.className = 'group';
+      group.innerHTML = `<h3>Group ${letter} <span>${g * 4 + 1}\u2013${g * 4 + 4}</span></h3><div class="grid"></div>`;
+      const grid = group.querySelector('.grid');
+      for (let i = 1; i <= 4; i++) {
+        const n = tpl.content.cloneNode(true);
+        n.querySelector('figcaption').textContent = `${title} \u00b7 ${g * 4 + i}`;
+        grid.appendChild(n);
+      }
+      page.appendChild(group);
+    });
+  });
+  const btns = document.querySelectorAll('.labbar button');
+  const bar = document.querySelector('.labbar'), grp = bar.querySelector('[data-group]');
+  btns.forEach(b => b.addEventListener('click', () => {
+    if (b === grp) {                                   // Home - Elements: expands / collapses its four tabs
+      const open = bar.classList.toggle('open');
+      grp.setAttribute('aria-expanded', open);
+      if (open && !bar.querySelector('.sub[aria-selected="true"]')) bar.querySelector('.sub').click();
+      return;
+    }
+    const sub = b.classList.contains('sub');
+    if (!sub) { bar.classList.remove('open'); grp.setAttribute('aria-expanded', false); }
+    btns.forEach(x => x.setAttribute('aria-selected', x === b || (sub && x === grp)));
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === b.dataset.page));
+  }));
+
+  const IC = {
+    play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+    pause:'<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
+    prev:'<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',
+    next:'<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>'
+  };
+  const ic = n => `<span class="ic">${IC[n]}</span>`;
+  const ctl = (cls='') => `<span class="btn ${cls}">${ic('prev')}</span><span class="btn main ${cls}">${ic('pause')}</span><span class="btn ${cls}">${ic('next')}</span>`;
+
+  // Placeholder track data (not real playback).
+  const music = [
+    { name:'Poster — type is the design', html: `
+      <div class="c1">
+        <div class="art"></div>
+        <div class="t">Slow<br>Light</div>
+        <div class="meta">Aurelia <span class="muted">· Night Garden</span></div>
+        <div class="time muted">1:48 <span style="opacity:.6">/ 3:40</span></div>
+        <div class="ctl">${ctl('sm')}</div>
+        <div class="bar"><i></i></div>
+      </div>` },
+    { name:'Sleeve — position in the album', html: `
+      <div class="c2">
+        <div class="art"></div>
+        <div class="col">
+          <div>
+            <div class="eyebrow muted">Night Garden · track 4 of 9</div>
+            <div class="title">Slow Light</div>
+            <div class="artist muted">Aurelia</div>
+          </div>
+          <div>
+            <div class="ticks"><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="row"><span class="muted">1:48 / 3:40</span><span class="ctl">${ctl('sm')}</span></div>
+          </div>
+        </div>
+      </div>` },
+    { name:'Up next — departure board', html: `
+      <div class="c3">
+        <div class="now">
+          <div class="head"><div class="art"></div><div><div class="title">Slow Light</div><div class="artist muted">Aurelia</div></div></div>
+          <div class="line"><i></i></div>
+          <div class="ctl">${ctl('sm')}</div>
+        </div>
+        <div class="q">
+          <h4>Up next</h4>
+          <div class="r"><span>Hollow Bells</span><b>in 1:52</b></div>
+          <div class="r"><span>Paper Lanterns</span><b>in 5:10</b></div>
+          <div class="r"><span>Low Tide, Late</span><b>in 8:46</b></div>
+          <div class="r"><span>Glasshouse</span><b>in 12:03</b></div>
+        </div>
+      </div>` },
+    { name:'Quiet board — music as one row', html: `
+      <div class="c4">
+        <div class="mrow">
+          <div class="art"></div>
+          <div class="txt"><b>Slow Light</b> <span class="muted">· Aurelia</span></div>
+          <span class="btn sm">${ic('prev')}</span><span class="btn sm main">${ic('pause')}</span><span class="btn sm">${ic('next')}</span>
+          <div class="bar"><i></i></div>
+        </div>
+        <div class="chips"><span class="ok">Steady</span><span class="c">CPU 38%</span><span class="c">Mem 61%</span><span class="c">Battery 71%</span><span class="c">Disk 212 GB</span></div>
+        <div class="warn"><span><b>Claude limit</b> · 82% used</span><span class="muted">resets 4:10 pm</span></div>
+      </div>` }
+  ];
+  document.querySelectorAll('#home .nd').forEach((nd, i) => {
+    if (i >= music.length) return;   // only Group A (1-4) has music designs
+    const body = document.createElement('div');
+    body.className = 'body'; body.innerHTML = music[i].html;
+    nd.appendChild(body);
+    nd.closest('figure').querySelector('figcaption').textContent = 'Home · ' + (i + 1) + ' — ' + music[i].name;
+  });
+
+  // Shells 5-8 (clear glass, dark vibrancy, macOS window, island). Group B of every page uses them;
+  // on "Home - B1" all four groups do, so each group holds one of each shell.
+  const shells = ['Clear glass, sky tint', 'Dark vibrancy', 'macOS window', 'Island, black'];
+  function applyShells(group, title, firstNumber) {
+    group.classList.add('walls');
+    group.querySelectorAll('.slot').forEach((fig, i) => {
+      const nd = fig.querySelector('.nd');
+      nd.classList.add('v' + (i + 5));
+      const wall = document.createElement('div');
+      wall.className = 'wall';
+      nd.replaceWith(wall); wall.appendChild(nd);
+      fig.querySelector('figcaption').textContent = `${title} · ${firstNumber + i} — ${shells[i]}`;
+    });
+  }
+  document.querySelectorAll('.page:not(.blank)').forEach(page => {
+    const title = page.querySelector('h2').textContent;
+    const groups = page.querySelectorAll('.group');
+    if (/^home-b\d$/.test(page.id)) groups.forEach((g, gi) => applyShells(g, title, gi * 4 + 1));
+    else applyShells(groups[1], title, 5);
+  });
+
+  // ---- Home - B1, Group A: four Spotify tiles (Dire Straits - Brothers in Arms, 6:55) ----
+  const SV = {
+    heart:'<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
+    shuffle:'<svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>',
+    repeat:'<svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>'
+  };
+  // Approximation of the Spotify mark for layout only; swap in Spotify's official asset before shipping.
+  const GL = '<svg class="gl" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1ed760"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M5.3 8.5c4.3-1.2 9.2-.8 13.5 1.5" stroke-width="2"/><path d="M6 12.1c3.6-1 7.4-.7 10.9 1.2" stroke-width="1.7"/><path d="M6.6 15.4c2.8-.8 5.6-.5 8.4.9" stroke-width="1.4"/></g></svg>';
+  const COVER = '<img class="cover" src="brothers-in-arms.png" alt="Brothers in Arms cover">';
+  const ib = (n, cls='') => `<span class="ib ${cls}">${SV[n] || IC[n]}</span>`;
+  const pp = (cls='') => `<span class="pp ${cls}">${IC.pause}</span>`;
+  const ph = n => '<div class="ph"></div>'.repeat(n);
+  const spotify = [
+    // 2x2 card
+    `<div class="bento"><div class="sp spA">${COVER}${GL}
+       <div class="col">
+         <div><div class="t">Brothers in Arms</div><div class="a">Dire Straits</div></div>
+         <div><div class="bar"><i></i></div><div class="tm" style="display:flex;justify-content:space-between;margin-top:3px"><span>2:48</span><span>6:55</span></div></div>
+         <div class="ctl">${ib('heart','on')}${ib('prev','ink')}${pp()}${ib('next','ink')}${ib('repeat')}</div>
+       </div></div>${ph(2)}</div>`,
+    // 3x1 dock strip
+    `<div class="bento">${ph(3)}<div class="sp spB">${COVER}
+       <div class="txt"><div class="t">Brothers in Arms</div><div class="a">Dire Straits</div></div>
+       <div class="tr">${ib('prev','ink')}${pp('sm')}${ib('next','ink')}</div>
+       <div class="scrub"><span class="tm">2:48</span><div class="bar"><i></i></div><span class="tm">6:55</span></div>
+       ${ib('heart','on')}${GL}</div></div>`,
+    // 1x2 glance tile
+    `<div class="bento"><div class="sp spC">
+       <div class="top">${COVER}<div class="side">${GL}<span class="tm">2:48</span>${pp('sm')}</div></div>
+       <div><div class="t">Brothers in Arms</div><div class="a">Dire Straits</div></div>
+       <div class="bar"><i></i></div></div>${ph(4)}</div>`,
+    // 2x1 wide tile
+    `<div class="bento"><div class="sp spD">${COVER}
+       <div class="txt"><div class="t">Brothers in Arms</div><div class="a">Dire Straits · 2:48 / 6:55</div></div>
+       <div class="r">${GL}${ib('heart','on')}${pp()}</div>
+       <div class="bar"><i></i></div></div>${ph(4)}</div>`
+  ];
+  const spNames = ['Card (2×2)', 'Dock strip (3×1)', 'Glance tile (1×2)', 'Wide tile (2×1)'];
+  document.querySelectorAll('#home-b1 .group:first-of-type .nd').forEach((nd, i) => {
+    const body = document.createElement('div');
+    body.className = 'body'; body.innerHTML = spotify[i];
+    nd.appendChild(body);
+    const cap = nd.closest('figure').querySelector('figcaption');
+    cap.textContent += ' · Spotify ' + spNames[i];
+  });
+
+  // ---- Home - B1, Group B: four more Spotify tiles ----
+  const SV2 = {
+    vol:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>',
+    mac:'<svg viewBox="0 0 24 24"><path d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg>',
+    phone:'<svg viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>',
+    speaker:'<svg viewBox="0 0 24 24"><path d="M17 2H7c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-5 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm0 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>'
+  };
+  const TOTAL = 415, NOW = 168;                       // 6:55 and 2:48, in seconds
+  const pct = t => (t / TOTAL * 100).toFixed(3) + '%';
+  const ibE = (n, extra='') => `<span class="ib ink ${extra}">${IC[n]}</span>`;
+
+  // Fret rule: tick every 15 s, long tick every 60 s; ticks behind the playhead are inked
+  let ticks = '';
+  for (let t = 0; t <= TOTAL; t += 15) {
+    const major = t % 60 === 0;
+    ticks += `<i class="k${major ? ' m' : ''}${t <= NOW ? ' p' : ''}" style="left:${pct(t)}"></i>`;
+  }
+  ticks += `<i class="k m" style="left:calc(100% - 1px)"></i>`;
+  let marks = '';
+  for (let m = 1; m <= 5; m++) marks += `<span style="left:${pct(m * 60)}">${m}</span>`;
+  marks += `<span class="end" style="left:100%">6:55</span>`;
+
+  const segs = Array.from({length:20}, (_, i) => `<i${i < Math.round(NOW / TOTAL * 20) ? ' class="on"' : ''}></i>`).join('');
+
+  const spotify2 = [
+    // 1x2 fader
+    `<div class="bento"><div class="sp b spE">
+       <div class="l">
+         <div class="r1">${COVER}${GL}</div>
+         <div><div class="t">Brothers in Arms</div><div class="a">Dire Straits</div></div>
+         <div class="ctl">${ibE('prev','e')}${pp('sm')}${ibE('next','z')}</div>
+       </div>
+       <div class="v">${SV2.vol}<div class="fader"><i></i><b></b></div><span class="tm">70</span></div>
+     </div>${ph(4)}</div>`,
+    // 2x1 connect
+    `<div class="bento">${ph(3)}<div class="sp b spF">${COVER}
+       <div class="rt">
+         <div class="np"><div class="line"><b>Brothers in Arms</b> <span>Dire Straits</span></div>${GL}${pp('xs')}</div>
+         <div class="devs">
+           <div class="dev on">${SV2.mac}This Mac</div>
+           <div class="dev">${SV2.phone}iPhone</div>
+           <div class="dev">${SV2.speaker}Kitchen</div>
+         </div>
+       </div></div>${ph(1)}</div>`,
+    // 2x2 fret rule
+    `<div class="bento">${ph(2)}<div class="sp b spG">
+       <div class="hd">${COVER}
+         <div class="txt"><div class="t">Brothers in Arms</div><div class="a">Dire Straits</div></div>
+         ${GL}<div class="ctl">${ibE('prev')}${pp('sm')}${ibE('next','z')}</div>
+       </div>
+       <div class="tl">
+         <div class="times"><b>2:48</b><span>−4:07</span></div>
+         <div class="rule">${ticks}<i class="head" style="left:${pct(NOW)}"></i></div>
+         <div class="marks">${marks}</div>
+       </div></div></div>`,
+    // 3x1 display
+    `<div class="bento"><div class="sp b spH">${COVER}
+       <div class="txt"><div class="t">Brothers in Arms</div><div class="a">Dire Straits</div></div>
+       <div class="lcd">
+         <div class="row"><span><span class="dg"><s>88</s>09</span><span class="sub">/09</span></span><span><span class="dg"><s>8:88</s>2:48</span><span class="sub">/6:55</span></span></div>
+         <div class="segs">${segs}</div>
+       </div>
+       <div class="ctl">${ibE('prev')}${pp('sm')}${ibE('next','z')}</div>${GL}</div>${ph(3)}</div>`
+  ];
+  const sp2Names = ['Fader (1×2)', 'Connect (2×1)', 'Fret rule (2×2)', 'Display (3×1)'];
+  document.querySelectorAll('#home-b1 .group:nth-of-type(2) .nd').forEach((nd, i) => {
+    const body = document.createElement('div');
+    body.className = 'body'; body.innerHTML = spotify2[i];
+    nd.appendChild(body);
+    nd.closest('figure').querySelector('figcaption').textContent += ' · Spotify ' + sp2Names[i];
+  });
+
+
+  // ---- Home - B1, "Group A - v2": all info and controls below the cover ----
+  const heartOn = (c='') => ib('heart', 'on ' + c);
+  const V = [
+    // 1. centred stack; the Spotify mark sits between the two times
+    `<div class="bento"><div class="sp b spV">${COVER}<div class="stack">
+       <div class="c"><div class="t">Brothers in Arms</div><div class="a">Dire Straits</div></div>
+       <div><div class="bar"><i></i></div><div class="tmr g"><span class="tm">2:48</span>${GL}<span class="tm">6:55</span></div></div>
+       <div class="row">${heartOn('e')}${ib('prev','ink')}${pp()}${ib('next','ink')}${ib('repeat','z')}</div>
+     </div></div>${ph(4)}</div>`,
+    // 2. left-aligned; transport on the left, favourite on the right, mark top right
+    `<div class="bento"><div class="sp b spV">${COVER}<div class="stack">
+       <div class="tt"><div><div class="t">Brothers in Arms</div><div class="a">Dire Straits</div></div>${GL}</div>
+       <div><div class="bar"><i></i></div><div class="tmr"><span class="tm">2:48</span><span class="tm">6:55</span></div></div>
+       <div class="row"><span class="row">${ib('prev','ink e')}${pp()}${ib('next','ink')}</span>${heartOn('z')}</div>
+     </div></div>${ph(4)}</div>`,
+    // 3. play first: the big button sits beside the title
+    `<div class="bento"><div class="sp b spV">${COVER}<div class="stack">
+       <div class="hd"><span class="pp lg">${IC.pause}</span><div style="min-width:0"><div class="t">Brothers in Arms</div><div class="a">Dire Straits</div></div></div>
+       <div><div class="bar"><i></i></div><div class="tmr"><span class="tm">2:48</span><span class="tm">6:55</span></div></div>
+       <div class="row">${heartOn('e')}${ib('shuffle')}${ib('prev','ink')}${ib('next','ink')}${ib('repeat')}${GL}</div>
+     </div></div>${ph(4)}</div>`,
+    // 4. slider hangs straight off the cover; mark, transport and favourite share one footer line
+    `<div class="bento"><div class="sp b spV">${COVER}<div class="stack">
+       <div><div class="bar"><i></i></div><div class="tmr"><span class="tm">2:48</span><span class="tm">6:55</span></div></div>
+       <div><div class="t">Brothers in Arms</div><div class="a">Dire Straits</div></div>
+       <div class="foot">${heartOn('e')}<span class="row">${ib('prev','ink')}${pp()}${ib('next','ink')}</span>${GL}</div>
+     </div></div>${ph(4)}</div>`
+  ];
+  const vNames = ['Centred stack', 'Transport left, favourite right', 'Play first', 'Slider under the cover'];
+  (function () {
+    const b1 = document.getElementById('home-b1');
+    const groupA = b1.querySelector('.group');
+    const g = document.createElement('div');
+    g.className = 'group';
+    g.innerHTML = '<h3>Group A - v2 <span>all controls below the cover · taller box</span></h3><div class="grid"></div>';
+    const grid = g.querySelector('.grid');
+    for (let i = 0; i < 4; i++) grid.appendChild(tpl.content.cloneNode(true));
+    groupA.after(g);
+    applyShells(g, 'Home - B1', 1);
+    g.querySelectorAll('.nd').forEach((nd, i) => {
+      nd.classList.add('tall');
+      const body = document.createElement('div');
+      body.className = 'body'; body.innerHTML = V[i];
+      nd.appendChild(body);
+      nd.closest('figure').querySelector('figcaption').textContent = `Home - B1 · A-v2-${i + 1} — ${shells[i]} · ${vNames[i]}`;
+    });
+  })();
+
+
+  // ---- Home - B2, Group A: system status in four arrangements ----
+  const SI = {
+    ai:'<svg class="si fi" viewBox="0 0 24 24"><path d="M12 2l2.3 6.4 6.7 2.1-6.7 2.3L12 20l-2.3-7.2L3 10.5l6.7-2.1z"/></svg>',
+    cpu:'<svg class="si" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9.5 2.5v3M14.5 2.5v3M9.5 18.5v3M14.5 18.5v3M2.5 9.5h3M2.5 14.5h3M18.5 9.5h3M18.5 14.5h3"/></svg>',
+    net:'<svg class="si" viewBox="0 0 24 24"><path d="M8 20V5M8 5L4 9M8 5l4 4M16 4v15M16 19l-4-4M16 19l4-4"/></svg>',
+    disk:'<svg class="si" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M3 14h18"/><circle cx="17" cy="16.6" r=".6"/></svg>',
+    note:'<svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>'
+  };
+  const aD = '<svg class="si ar" viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"/></svg>';
+  const aU = '<svg class="si ar" viewBox="0 0 12 12" style="transform:rotate(180deg)"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"/></svg>';
+  const mu = (cols) => `<div class="ph mu" style="${cols}">${SI.note}</div>`;
+  const mt = (pct, c) => `<div class="mt" style="--c:${c}"><i style="width:${pct}%"></i></div>`;
+  const net = `<span style="color:var(--sb);display:inline-flex">${aD}</span>48 <span style="color:var(--sg);display:inline-flex;margin-left:1px">${aU}</span>6.2`;
+  const ring = (r, p, c, w=5) => { const k = 2 * Math.PI * r;
+    return `<circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--track)" stroke-width="${w}"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(k*p/100).toFixed(2)} ${k.toFixed(2)}" transform="rotate(-90 22 22)"/>`; };
+  const rg1 = (p, c, icon) => `<div class="rg"><svg class="ring" viewBox="0 0 44 44">${ring(19, p, c)}</svg><div class="ci" style="color:${c}">${icon}</div></div>`;
+  const rg3 = `<div class="rg"><svg class="ring" viewBox="0 0 44 44">${ring(19.5, 38, 'var(--sb)', 4.5)}${ring(14, 61, 'var(--sg)', 4.5)}${ring(8.5, 71, 'var(--sy)', 4.5)}</svg></div>`;
+  const storage = `<div class="mt seg"><i style="width:38%;background:var(--sb)"></i><i style="width:12%;background:var(--sg)"></i><i style="width:8%;background:var(--mut)"></i><i style="flex:1;background:var(--track)"></i></div>`;
+
+  const status = [
+    // A. four cards
+    `<div class="bento">${mu('grid-column:1;grid-row:1 / 3')}
+       <div class="st sx stA"><div class="lb" style="color:var(--so)">${SI.ai}<span style="color:var(--mut)">Claude</span></div><div class="vv">82%<small>resets 4:10 pm</small></div>${mt(82,'var(--so)')}</div>
+       <div class="st sx stH">
+         <div class="c"><div class="lb">CPU</div><div class="vv">38<small class="pc">%</small></div>${mt(38,'var(--sb)')}</div>
+         <div class="c"><div class="lb">Memory</div><div class="vv">61<small class="pc">%</small></div>${mt(61,'var(--sb)')}</div>
+         <div class="c"><div class="lb">Battery</div><div class="vv">71<small class="pc">%</small></div>${mt(71,'var(--sg)')}</div>
+       </div>
+       <div class="st sx stA"><div class="lb"><span style="color:var(--sb);display:inline-flex">${SI.net}</span>Network</div><div class="vv">${net}<small>Mb/s</small></div>${mt(16,'var(--sb)')}</div>
+       <div class="st sx stA"><div class="lb"><span style="color:var(--mut);display:inline-flex">${SI.disk}</span>Disk</div><div class="vv">212<small>GB free</small></div>${mt(58,'var(--sb)')}</div>
+     </div>`,
+    // B. one panel, rings
+    `<div class="bento">${mu('grid-column:1;grid-row:1 / 3')}
+       <div class="st stB">
+         <div class="q">${rg1(82,'var(--so)',SI.ai)}<div class="tx"><span class="l">Claude</span><span class="v">82%</span><span class="l">resets 4:10 pm</span></div></div>
+         <div class="q">${rg3}<div class="tx h"><span class="lg" style="--c:var(--sb)"><i></i>CPU<b>38%</b></span><span class="lg" style="--c:var(--sg)"><i></i>Memory<b>61%</b></span><span class="lg" style="--c:var(--sy)"><i></i>Battery<b>71%</b></span></div></div>
+         <div class="q">${rg1(16,'var(--sb)',SI.net)}<div class="tx"><span class="l">Network</span><span class="v">${aD.replace('class="si ar"','class="si ar" style="color:var(--sb)"')}48<span class="l" style="margin-left:1px">Mb/s</span></span><span class="l" style="display:flex;align-items:center;gap:4px">${aU.replace('class="si ar"','class="si ar" style="color:var(--sg)"')}6.2 Mb/s</span></div></div>
+         <div class="q">${rg1(58,'var(--sb)',SI.disk)}<div class="tx"><span class="l">Disk</span><span class="v">212 GB</span><span class="l">free of 500 GB</span></div></div>
+       </div></div>`,
+    // C. one row
+    `<div class="bento">${mu('grid-column:1 / 4;grid-row:1')}
+       <div class="st sx stC">
+         <div class="col"><div class="lb">Claude</div><div class="vv">82%<small>resets 4:10 pm</small></div><div class="mt" style="--c:var(--so)"><i style="width:82%"></i><b class="tick"></b></div></div>
+         <div class="col h">
+           <div class="c"><div class="lb">CPU</div><div class="vv">38<small class="pc">%</small></div>${mt(38,'var(--sb)')}</div>
+           <div class="c"><div class="lb">Memory</div><div class="vv">61<small class="pc">%</small></div>${mt(61,'var(--sb)')}</div>
+           <div class="c"><div class="lb">Battery</div><div class="vv">71<small class="pc">%</small></div>${mt(71,'var(--sg)')}</div>
+         </div>
+         <div class="col"><div class="lb">Network</div><div class="vv">${net}</div>${mt(16,'var(--sb)')}</div>
+         <div class="col"><div class="lb">Disk free</div><div class="vv">212<small>GB</small></div>${storage}</div>
+       </div></div>`,
+    // D. settings-style list
+    `<div class="bento">${mu('grid-column:1;grid-row:1 / 3')}
+       <div class="st stD">
+         <div class="row"><span class="chip" style="background:var(--so)">${SI.ai}</span><span class="nm">Claude</span><span class="tr"><b style="color:var(--so)">82% used</b>resets 4:10 pm</span></div>
+         <div class="row"><span class="chip" style="background:var(--sg)">${SI.cpu}</span><span class="nm">Mac</span><span class="tr"><span>CPU <b>38%</b></span><span>Memory <b>61%</b></span><span>Battery <b>71%</b></span></span></div>
+         <div class="row"><span class="chip" style="background:var(--sb)">${SI.net}</span><span class="nm">Network</span><span class="tr"><span class="g">${aD}<b>48</b></span><span class="g">${aU}<b>6.2</b></span>Mb/s</span></div>
+         <div class="row"><span class="chip" style="background:#8e8e93">${SI.disk}</span><span class="nm">Disk</span><span class="tr"><b>212 GB</b>free of 500 GB</span></div>
+       </div></div>`
+  ];
+  const stNames = ['Widgets (four cards)', 'Rings (one panel)', 'Activity strip (one row)', 'Settings list'];
+  document.querySelectorAll('#home-b2 .group:first-of-type .nd').forEach((nd, i) => {
+    const body = document.createElement('div');
+    body.className = 'body'; body.innerHTML = status[i];
+    nd.appendChild(body);
+    nd.closest('figure').querySelector('figcaption').textContent += ' · Status: ' + stNames[i];
+  });
+
+
+  // ---- Home - B3, Group A: four full Home pages (placeholder data throughout) ----
+  const HI = {
+    claude:'<svg class="hi" viewBox="0 0 24 24" style="stroke-width:2.4"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>',
+    codex:'<svg class="hi" viewBox="0 0 24 24" style="stroke-width:2.3"><path d="M5 7.5l5 4.5-5 4.5M12.5 17.5H19"/></svg>',
+    wifi:'<svg class="hi" viewBox="0 0 24 24"><path d="M2.5 9a14.5 14.5 0 0 1 19 0M5.8 12.6a9.6 9.6 0 0 1 12.4 0M9.2 16.2a4.6 4.6 0 0 1 5.6 0"/><circle class="f" cx="12" cy="19.6" r=".9" fill="currentColor"/></svg>',
+    nord:'<svg class="hi f" viewBox="0 0 24 24"><path d="M1.5 20L9.4 5.6l3.6 6.9 2.4-3.6L22.5 20z"/></svg>',
+    pods:'<svg class="hi" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="4.2"/><path d="M13.7 9.5v8.2a2.2 2.2 0 0 1-4.4 0"/></svg>',
+    phone:'<svg class="hi" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>',
+    mouse:'<svg class="hi" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="5.5"/><path d="M12 2.8v6"/></svg>',
+    keys:'<svg class="hi" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg>',
+    dn:'<span class="ar"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"/></svg></span>',
+    up:'<span class="ar up"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M6 10.5L2.8 7.3M6 10.5l3.2-3.2"/></svg></span>'
+  };
+  const mc = (p, c, tick) => `<div class="tr" style="--c:${c}"><i style="width:${p}%"></i>${tick ? `<b style="left:${tick}%"></b>` : ''}</div>`;
+  const bt = (p, c) => `<span class="bt" style="--c:${c || 'var(--ok)'}"><i style="width:${p}%"></i></span>`;
+  const COV = (n, r) => `<img class="cv" src="brothers-in-arms.png" alt="Brothers in Arms cover" style="width:${n}px;height:${n}px${r ? ';border-radius:' + r + 'px' : ''}">`;
+  const speeds = `<span class="dn">${HI.dn}</span> 48 <span class="cl" style="color:var(--ok)">${HI.up}</span> 6.2`;
+  const storBar = `<div class="tr seg" style="--c:var(--ink)"><i style="width:57.6%;background:var(--ink)"></i><i style="flex:1;background:var(--track)"></i></div>`;
+  const devs = [['pods','AirPods',82,'var(--ok)'],['phone','iPhone',64,'var(--ok)'],['mouse','Mouse',19,'var(--wn)'],['keys','Keyboard',91,'var(--ok)']];
+  const servers = [[':3000','web',1],[':5173','vite',1],[':8080','api',0]];
+
+  const homeB3 = [
+    // 1. Bento
+    { w:800, h:376, name:'Bento, music column', html: `<div class="hm d1">
+      <div class="card mus">${COV(172, 9)}
+        <div><div class="t">Brothers in Arms</div><div class="a">Dire Straits</div></div>
+        <div><div class="tr" style="--c:var(--ink)"><i style="width:40.5%"></i></div><div class="tm"><span>2:48</span><span>6:55</span></div></div>
+        <div class="ctl">${ib('heart','on')}${ib('prev','ink')}${pp()}${ib('next','ink')}${GL}</div></div>
+      <div class="card c2"><div class="lb cl">${HI.claude}<span style="color:var(--mut)">Claude</span></div>
+        <div class="pair">
+          <div><div class="lb">5-hour</div><div class="nm">82<small>%</small></div>${mc(82,'var(--cl)',80)}<div class="sm">Resets 4:10 pm</div></div>
+          <div><div class="lb">Weekly</div><div class="nm">41<small>%</small></div>${mc(41,'var(--cl)')}<div class="sm">Resets Mon 9:00 am</div></div>
+        </div></div>
+      <div class="card c1"><div class="stk">
+          <div><div class="row"><span class="lb">CPU</span><span class="v">38%</span></div>${mc(38,'var(--sb)')}</div>
+          <div><div class="row"><span class="lb">Memory</span><span class="v">9.8<small>of 16 GB</small></span></div>${mc(61,'var(--sb)')}</div>
+          <div><div class="row"><span class="lb">Battery</span><span class="v">71%</span></div>${mc(71,'var(--ok)')}</div>
+        </div></div>
+      <div class="card c2"><div class="net">
+          <div><div class="lb"><span style="display:inline-flex">${HI.wifi}</span>Home 5G</div><div class="nm">${speeds}<small>Mb/s</small></div></div>
+          <span class="vh"></span>
+          <div><div class="lb"><span class="dn" style="display:inline-flex">${HI.nord}</span>NordVPN</div><div class="row"><span class="nm" style="font-size:15px">United Kingdom</span></div><div class="sm" style="display:flex;align-items:center;gap:5px"><span class="dot"></span>Connected · #2214</div></div>
+        </div></div>
+      <div class="card c1"><div class="lb">Storage</div><div class="nm">212<small>GB free</small></div>${storBar}<div class="sm">288 of 500 GB used</div></div>
+      <div class="card c2"><div class="lb">Devices</div><div class="devs">${devs.map(d => `<div><span style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mut)"><span style="display:inline-flex">${HI[d[0]]}</span>${d[1]}</span><span style="display:flex;align-items:center;gap:6px"><span class="v" style="font-size:15px;${d[2] < 20 ? 'color:var(--wn)' : ''}">${d[2]}%</span>${bt(d[2], d[3])}</span></div>`).join('')}</div></div>
+      <div class="card c1"><div class="lb">Dev servers</div><div class="srv">${servers.map(s => `<div class="row"><span><span class="dot${s[2] ? '' : ' off'}"></span>${s[0]}</span><span>${s[2] ? s[1] : 'stopped'}</span></div>`).join('')}</div></div>
+    </div>` },
+
+    // 2. Ledger
+    { w:640, h:340, name:'Ledger, no cards', html: `<div class="hm d2">
+      <div class="top">${COV(92, 8)}
+        <div class="col">
+          <div class="row" style="align-items:flex-start"><div style="min-width:0"><div class="t" style="font-size:17px;line-height:21px">Brothers in Arms</div><div class="a">Dire Straits</div></div>${GL}</div>
+          <div><div class="tr" style="--c:var(--ink)"><i style="width:40.5%"></i></div><div class="tm"><span>2:48</span><span>6:55</span></div></div>
+          <div class="ctl" style="justify-content:flex-start;gap:6px;margin:0 0 -3px -5px">${ib('prev','ink')}${pp('sm2')}${ib('next','ink')}<span style="margin-left:auto">${ib('heart','on')}</span></div>
+        </div></div>
+      <div class="hair"></div>
+      <div class="cols">
+        <div><div class="lb cl">${HI.claude}<span style="color:var(--mut)">Claude</span></div>
+          <div class="big" style="margin-top:6px">82<small>%</small></div><div class="sm" style="margin:2px 0 8px">5-hour · resets 4:10 pm</div>${mc(82,'var(--cl)',80)}
+          <div class="row" style="margin-top:auto"><span class="sm">Weekly · resets Mon</span><span class="v">41%</span></div></div>
+        <div><div class="lb">This Mac</div>
+          <div class="lines">
+            <div class="row"><span class="lb">CPU</span><span class="v">38%</span></div>
+            <div class="row"><span class="lb">Memory</span><span class="v">9.8<small>of 16 GB</small></span></div>
+            <div class="row"><span class="lb">Battery</span><span class="v" style="display:flex;align-items:center;gap:6px">${bt(71)}71%</span></div>
+            <div class="row"><span class="lb">Storage</span><span class="v">212<small>GB free</small></span></div>
+          </div></div>
+        <div><div class="lb"><span style="display:inline-flex">${HI.wifi}</span>Home 5G</div>
+          <div class="nm" style="margin-top:6px">${speeds}<small>Mb/s</small></div>
+          <div class="hair" style="margin:12px 0 10px"></div>
+          <div class="lb"><span class="dn" style="display:inline-flex">${HI.nord}</span>NordVPN</div>
+          <div class="row" style="margin-top:6px"><span class="v" style="font-size:13px">United Kingdom</span></div>
+          <div class="sm" style="display:flex;align-items:center;gap:5px;margin-top:2px"><span class="dot"></span>Connected · #2214</div></div>
+      </div>
+      <div class="hair"></div>
+      <div class="foot">
+        <div class="g">${servers.map(s => `<span class="ch${s[2] ? '' : ' off'}"><span class="dot${s[2] ? '' : ' off'}"></span>${s[0]}</span>`).join('')}</div>
+        <div class="g" style="gap:12px">${devs.map(d => `<span class="dv"><span style="display:inline-flex">${HI[d[0]]}</span><b${d[2] < 20 ? ' class="wn"' : ''}>${d[2]}</b>${bt(d[2], d[3])}</span>`).join('')}</div>
+      </div>
+    </div>` },
+
+    // 3. Split
+    { w:960, h:312, name:'Split, three zones', html: `<div class="hm d3">
+      <div class="z"><div class="card mus">
+          <div class="hd">${COV(88, 7)}<div class="col"><div class="row" style="align-items:flex-start"><div style="min-width:0"><div class="t">Brothers in Arms</div><div class="a">Dire Straits</div></div>${GL}</div><div class="sm">Album · 9 of 9</div></div></div>
+          <div><div class="tr" style="--c:var(--ink)"><i style="width:40.5%"></i></div><div class="tm"><span>2:48</span><span>6:55</span></div></div>
+          <div class="ctl">${ib('heart','on')}${ib('prev','ink')}${pp()}${ib('next','ink')}${ib('repeat')}</div>
+          <div class="hair" style="margin-top:8px"></div>
+          <div class="dv4">${devs.map(d => `<div><span style="display:inline-flex">${HI[d[0]]}</span><span style="color:var(--mut)">${d[1]}</span><span class="v${d[2] < 20 ? ' wn' : ''}">${d[2]}%</span></div>`).join('')}</div>
+        </div></div>
+      <div class="z"><div class="card lim" style="padding:12px 14px">
+          <div><div class="lb cl">${HI.claude}<span style="color:var(--ink);font-weight:600;font-size:12px">Claude</span></div>
+            <div class="blk"><div class="row"><span class="sm">5-hour</span><span class="v">82%</span></div>${mc(82,'var(--cl)',80)}<div class="sm">Resets 4:10 pm</div></div>
+            <div class="blk"><div class="row"><span class="sm">Weekly</span><span class="v">41%</span></div>${mc(41,'var(--cl)')}<div class="sm">Resets Mon 9:00 am</div></div></div>
+          <span class="vh"></span>
+          <div><div class="lb cx">${HI.codex}<span style="color:var(--ink);font-weight:600;font-size:12px">Codex</span></div>
+            <div class="blk"><div class="row"><span class="sm">5-hour</span><span class="v">23%</span></div>${mc(23,'var(--cx)',80)}<div class="sm">Resets 6:25 pm</div></div>
+            <div class="blk"><div class="row"><span class="sm">Weekly</span><span class="v">12%</span></div>${mc(12,'var(--cx)')}<div class="sm">Resets Tue 2:00 am</div></div></div>
+        </div>
+        <div class="card mach" style="padding:12px 14px">
+          <div><div class="lb">CPU</div><div class="nm" style="font-size:18px">38<small>%</small></div>${mc(38,'var(--sb)')}</div>
+          <div><div class="lb">Memory</div><div class="nm" style="font-size:18px">9.8<small>/ 16 GB</small></div>${mc(61,'var(--sb)')}</div>
+          <div><div class="lb">Battery</div><div class="nm" style="font-size:18px">71<small>%</small></div>${mc(71,'var(--ok)')}</div>
+          <div><div class="lb">Storage</div><div class="nm" style="font-size:18px">212<small>GB free</small></div>${storBar}</div>
+        </div></div>
+      <div class="z"><div class="card net3">
+          <div><div class="lb"><span style="display:inline-flex">${HI.wifi}</span>Home 5G</div>
+            <div class="row" style="margin-top:6px"><span class="nm">${speeds}</span><span class="sm">Mb/s</span></div></div>
+          <div class="hair"></div>
+          <div><div class="lb"><span class="dn" style="display:inline-flex">${HI.nord}</span>NordVPN</div>
+            <div class="row" style="margin-top:4px"><span class="v" style="font-size:13px">United Kingdom</span><span class="sm" style="display:flex;align-items:center;gap:5px"><span class="dot"></span>#2214</span></div></div>
+        </div>
+        <div class="card srv3"><div class="lb">Dev servers</div>${servers.map(s => `<div class="row"><span><span class="dot${s[2] ? '' : ' off'}"></span>${s[0]}</span><span>${s[2] ? s[1] : 'stopped'}</span></div>`).join('')}</div></div>
+    </div>` },
+
+    // 4. Stack
+    { w:560, h:408, name:'Stack, capsules', html: `<div class="hm d4">
+      <div class="card mus">${COV(48, 7)}
+        <div class="col"><div class="t">Brothers in Arms</div><div class="a">Dire Straits · 2:48 / 6:55</div></div>
+        <div class="r">${GL}${ib('heart','on')}${ib('prev','ink')}${pp()}${ib('next','ink')}</div>
+        <div class="bar"><i></i></div></div>
+      <div class="two">
+        <div class="card lm"><div class="row"><span class="who"><span class="chip" style="background:var(--cl)">${HI.claude}</span>Claude</span><span class="nm">82<small>%</small></span></div>${mc(82,'var(--cl)',80)}<div class="sm" style="display:flex;justify-content:space-between"><span>Resets 4:10 pm</span><span>Weekly 41%</span></div></div>
+        <div class="card lm"><div class="row"><span class="who"><span class="chip" style="background:var(--cx)">${HI.codex}</span>Codex</span><span class="nm">23<small>%</small></span></div>${mc(23,'var(--cx)',80)}<div class="sm" style="display:flex;justify-content:space-between"><span>Resets 6:25 pm</span><span>Weekly 12%</span></div></div>
+      </div>
+      <div class="card mach4">
+        <div><div class="row"><span class="lb">CPU</span><span class="v">38%</span></div>${mc(38,'var(--sb)')}</div>
+        <div><div class="row"><span class="lb">Memory</span><span class="v">9.8<small>GB</small></span></div>${mc(61,'var(--sb)')}</div>
+        <div><div class="row"><span class="lb">Battery</span><span class="v">71%</span></div>${mc(71,'var(--ok)')}</div>
+        <div><div class="row"><span class="lb">Storage</span><span class="v">212<small>free</small></span></div>${storBar}</div>
+      </div>
+      <div class="card netr"><div class="g"><span class="lb" style="gap:6px;color:var(--ink);font-size:12px"><span style="display:inline-flex">${HI.wifi}</span>Home 5G</span><span>${speeds} <span class="sm">Mb/s</span></span></div>
+        <span class="nord"><span class="dn" style="display:inline-flex">${HI.nord}</span>NordVPN<span class="sm">United Kingdom</span><span class="dot"></span></span></div>
+      <div class="foot4">
+        <div class="card">${servers.map(s => `<span class="ch${s[2] ? '' : ' off'}" style="padding:0 7px 0 6px"><span class="dot${s[2] ? '' : ' off'}"></span>${s[0]}</span>`).join('')}</div>
+        <div class="card dvs">${devs.map(d => `<span class="dv"><span style="display:inline-flex">${HI[d[0]]}</span><b${d[2] < 20 ? ' class="wn"' : ''}>${d[2]}</b>${bt(d[2], d[3])}</span>`).join('')}</div>
+      </div>
+    </div>` }
+  ];
+  (function () {
+    const grp = document.querySelector('#home-b3 .group');
+    grp.classList.add('mix');
+    grp.querySelector('h3 span').textContent = '1–4 · full Home pages, sizes vary';
+    grp.querySelectorAll('.nd').forEach((nd, i) => {
+      const d = homeB3[i];
+      nd.style.width = d.w + 'px'; nd.style.height = d.h + 'px';
+      nd.style.setProperty('--dx', ((d.w - 520) / 2) + 'px'); nd.classList.add('dx');
+      nd.closest('.wall').style.width = (d.w + 60) + 'px';
+      nd.insertAdjacentHTML('beforeend', d.html);
+      nd.closest('figure').querySelector('figcaption').textContent += ` · ${d.w}×${d.h} · ${d.name}`;
+    });
+  })();
+
+  // ---- Home - Music: copy the music tiles from Home - B1 (Group A, Group A - v2, Group B), tile only, no notch widget ----
+  (function () {
+    const src = document.getElementById('home-b1'), dst = document.getElementById('home-music');
+    const wasOn = src.classList.contains('on');
+    src.classList.add('on');                                   // visible so the tiles can be measured
+    const sets = [['Group A', 'A', spNames], ['Group A - v2', 'A-v2', vNames], ['Group B', 'B', sp2Names]];
+    [...src.querySelectorAll('.group')].slice(0, 3).forEach((g, gi) => {
+      const [label, tag, names] = sets[gi];
+      const grp = document.createElement('div');
+      grp.className = 'group mix';
+      grp.innerHTML = `<h3>${label} <span>music tile only \u00b7 from Home - B1</span></h3><div class="grid"></div>`;
+      g.querySelectorAll('.nd').forEach((nd, i) => {
+        const sp = nd.querySelector('.sp'), r = sp.getBoundingClientRect();
+        const clone = sp.cloneNode(true);
+        clone.style.width = r.width + 'px'; clone.style.height = r.height + 'px';
+        const shell = 'v' + (i + 5);
+        const fig = document.createElement('figure');
+        fig.className = 'slot';
+        fig.innerHTML = `<div class="wall elw"><div class="nd el ${shell}"></div></div><figcaption>${tag}-${i + 1} \u2014 ${names[i]} \u00b7 ${shells[i]} \u00b7 ${Math.round(r.width)}\u00d7${Math.round(r.height)}</figcaption>`;
+        fig.querySelector('.nd').appendChild(clone);
+        grp.querySelector('.grid').appendChild(fig);
+      });
+      dst.appendChild(grp);
+    });
+    if (!wasOn) src.classList.remove('on');
+  })();
+
+  // ---- Home - Music / Home - AI Usage: lift single elements out of Home - B3 and Home - B2 ----
+  (function () {
+    const b3 = document.getElementById('home-b3'), b2 = document.getElementById('home-b2');
+    const on3 = b3.classList.contains('on'), on2 = b2.classList.contains('on');
+    b3.classList.add('on'); b2.classList.add('on');             // visible so elements can be measured
+    const nds3 = [...b3.querySelectorAll('.group')[0].querySelectorAll('.nd')];
+    const nds2 = [...b2.querySelectorAll('.group')[0].querySelectorAll('.nd')];
+    const dClass = ['d1', 'd2', 'd3', 'd4'];
+    const sz = e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; };
+
+    function figure(i, inner, w, h, caption, pad16) {
+      const fig = document.createElement('figure');
+      fig.className = 'slot';
+      fig.innerHTML = `<div class="wall elw"><div class="nd el v${i + 5}${pad16 ? ' pad16' : ''}"></div></div><figcaption>${caption} \u00b7 ${shells[i]} \u00b7 ${w}\u00d7${h}</figcaption>`;
+      fig.querySelector('.nd').appendChild(inner);
+      return fig;
+    }
+    function group(page, title, note, figs) {
+      const g = document.createElement('div');
+      g.className = 'group mix';
+      g.innerHTML = `<h3>${title} <span>${note}</span></h3><div class="grid"></div>`;
+      figs.forEach(f => g.querySelector('.grid').appendChild(f));
+      document.getElementById(page).appendChild(g);
+    }
+    // from a Home - B3 box: pick an element, wrap it so its layout rules still apply
+    function from3(i, sel, needCols) {
+      const el = nds3[i].querySelector(sel); let [w, h] = sz(el);
+      const c = el.cloneNode(true); let hh = h;
+      const dv = c.querySelector('.dv4');                        // device batteries are not music: drop them from the music copy
+      if (dv && sel === '.mus') { const live = el.querySelector('.dv4'); hh = h - live.offsetHeight - 8 - 8 - 1; dv.previousElementSibling.remove(); dv.remove(); }
+      c.style.width = w + 'px'; c.style.height = hh + 'px'; h = hh;
+      let host = c;
+      if (needCols) { host = document.createElement('div'); host.className = 'cols'; host.appendChild(c); }
+      const root = document.createElement('div'); root.className = `hm ${dClass[i]} elx`; root.appendChild(host);
+      return { root, w, h };
+    }
+    const music3 = [['.mus'], ['.top'], ['.mus'], ['.mus']];
+    const ai3 = [['.card.c2'], ['.cols > div', true], ['.lim'], ['.two']];
+    const noCard = [false, true, false, false];
+    const mk3 = (list, page, nm, padFlags) => list.map((a, i) => { const r = from3(i, a[0], a[1]); return figure(i, r.root, r.w, r.h, `B3-${i + 1} \u2014 ${homeB3[i].name}`, padFlags && padFlags[i]); });
+
+    group('home-music', 'Home - B3', 'music element only \u00b7 from Home - B3, Group A', mk3(music3, 'home-music', null, noCard));
+    group('home-ai', 'From Home - B3', 'Claude / Codex usage only \u00b7 Group A', mk3(ai3, 'home-ai', null, [false, true, false, false]));
+
+    // Home - B2, Group A: the AI usage piece of each status layout
+    const b2src = [
+      () => nds2[0].querySelector('.stA'),
+      () => nds2[1].querySelector('.q'),
+      () => nds2[2].querySelector('.stC .col'),
+      () => nds2[3].querySelector('.stD .row')
+    ];
+    const b2wrap = ['', 'st stB one', 'st sx stC one', 'st stD one'];
+    const figs2 = b2src.map((f, i) => {
+      const el = f(), [w, h] = sz(el), c = el.cloneNode(true);
+      let inner = c;
+      if (i === 0) { c.style.width = w + 'px'; c.style.height = h + 'px'; }
+      else { inner = document.createElement('div'); inner.className = b2wrap[i]; inner.style.width = w + 'px'; inner.style.height = (i === 2 ? sz(nds2[2].querySelector('.stC'))[1] : h) + 'px'; inner.appendChild(c); }
+      return figure(i, inner, w, parseInt(inner.style.height) || h, `B2-${i + 1} \u2014 ${stNames[i]}`);
+    });
+    group('home-ai', 'From Home - B2', 'AI usage piece only \u00b7 Group A', figs2);
+
+    if (!on3) b3.classList.remove('on');
+    if (!on2) b2.classList.remove('on');
+    window.LIFT = { figure, group, sz };
+  })();
+
+  // Deep link: design-lab.html#home-b1 opens that page.
+  // ---- Home - Telemetry / Wifi-VPN / Extra: more lifted elements from Home - B2 and Home - B3 ----
+  (function () {
+    const { figure, group, sz } = window.LIFT;
+    const b3 = document.getElementById('home-b3'), b2 = document.getElementById('home-b2');
+    const on3 = b3.classList.contains('on'), on2 = b2.classList.contains('on');
+    b3.classList.add('on'); b2.classList.add('on');
+    const nds3 = [...b3.querySelectorAll('.group')[0].querySelectorAll('.nd')];
+    const nds2 = [...b2.querySelectorAll('.group')[0].querySelectorAll('.nd')];
+    const dC = ['d1', 'd2', 'd3', 'd4'];
+    const el = (c, tag, cls, st) => { const d = document.createElement(tag || 'div'); if (cls) d.className = cls; if (st) d.style.cssText = st; return d; };
+
+    // --- from a Home - B3 box: one or more elements, kept in their own layout context
+    function piece3(i, specs, dir) {
+      const flex = el(0, 0, 0, `display:flex;flex-direction:${dir || 'row'};gap:8px;align-items:flex-start`);
+      let W = 0, H = 0;
+      specs.forEach(([sel, idx]) => {
+        const live = nds3[i].querySelectorAll(sel)[idx || 0];
+        let [w, h] = sz(live), c = live.cloneNode(true), put = c;
+        if (sel === '.dv4') {                                   // loose grid inside the music card: give it its own card
+          c.style.margin = '0'; put = el(0, 0, 'card', `width:${w + 24}px;height:${h + 24}px;padding:12px`); put.appendChild(c); w += 24; h += 24;
+        } else {
+          c.style.width = w + 'px'; c.style.height = h + 'px';
+          if (sel.startsWith('.cols')) { put = el(0, 0, 'cols'); put.appendChild(c); }
+          else if (sel.startsWith('.foot4')) { put = el(0, 0, 'foot4', 'display:block'); put.appendChild(c); }
+          else if (sel.startsWith('.foot')) { put = el(0, 0, 'foot', 'display:flex;height:auto'); put.appendChild(c); }
+        }
+        flex.appendChild(put);
+        if (dir === 'column') { W = Math.max(W, w); H += h + (H ? 8 : 0); } else { H = Math.max(H, h); W += w + (W ? 8 : 0); }
+      });
+      const root = el(0, 0, `hm ${dC[i]} elx`); root.appendChild(flex);
+      return { inner: root, w: W, h: H };
+    }
+    // --- from a Home - B2 Group A box
+    function piece2(i, specs) {
+      const els = specs.map(([sl, x]) => nds2[i].querySelectorAll(sl)[x || 0]);
+      const d = els.map(sz), cl = els.map(e => e.cloneNode(true));
+      let inner, w, h;
+      if (i === 0) {
+        inner = el(0, 0, 0, 'display:flex;gap:8px;align-items:flex-start');
+        cl.forEach((c, k) => { c.style.width = d[k][0] + 'px'; c.style.height = d[k][1] + 'px'; inner.appendChild(c); });
+        w = d.reduce((a, x) => a + x[0], 0) + 8 * (d.length - 1); h = Math.max(...d.map(x => x[1]));
+      } else if (i === 1) {
+        inner = el(0, 0, 'st stB one', 'flex-direction:column');
+        cl.forEach((c, k) => { c.style.height = d[k][1] + 'px'; if (k) c.style.setProperty('border-top', '.5px solid var(--hair)', 'important'); inner.appendChild(c); });
+        w = d[0][0]; h = d.reduce((a, x) => a + x[1], 0);
+      } else if (i === 2) {
+        h = sz(nds2[2].querySelector('.stC'))[1];
+        inner = el(0, 0, 'st sx stC one', 'display:flex');
+        cl.forEach((c, k) => { c.style.width = d[k][0] + 'px'; c.style.flex = 'none'; if (k) c.style.setProperty('border-left', '.5px solid var(--hair)', 'important'); inner.appendChild(c); });
+        w = d.reduce((a, x) => a + x[0], 0);
+      } else {
+        inner = el(0, 0, 'st stD one');
+        cl.forEach((c, k) => { c.style.height = d[k][1] + 'px'; c.style.flex = 'none'; inner.appendChild(c); });
+        w = d[0][0]; h = d.reduce((a, x) => a + x[1], 0);
+      }
+      if (i) { inner.style.width = w + 'px'; inner.style.height = h + 'px'; }
+      return { inner, w, h };
+    }
+    const figs3 = (page, list, dirs, labels) => list.map((sp, i) => { const r = piece3(i, sp, dirs && dirs[i]); return figure(i, r.inner, Math.round(r.w), Math.round(r.h), `B3-${i + 1} — ${homeB3[i].name}${labels ? ' · ' + labels[i] : ''}`, i === 1); });
+    const figs2 = list => list.map((sp, i) => { const r = piece2(i, sp); return figure(i, r.inner, Math.round(r.w), Math.round(r.h), `B2-${i + 1} — ${stNames[i]}`); });
+
+    // Telemetry: CPU, memory, storage, battery
+    group('home-telemetry', 'From Home - B2', 'CPU, memory, battery + disk · Group A', figs2([
+      [['.stH'], ['.stA', 2]], [['.q', 1], ['.q', 3]], [['.stC .col', 1], ['.stC .col', 3]], [['.stD .row', 1], ['.stD .row', 3]]]));
+    group('home-telemetry', 'From Home - B3', 'CPU, memory, battery, storage · Group A', figs3('t', [
+      [['.card.c1', 0], ['.card.c1', 1]], [['.cols > div', 1]], [['.mach']], [['.mach4']]], ['column']));
+
+    // Wifi / VPN / network
+    group('home-wifi-vpn', 'From Home - B2', 'network speed · Group A (no VPN in these)', figs2([
+      [['.stA', 1]], [['.q', 2]], [['.stC .col', 2]], [['.stD .row', 2]]]));
+    group('home-wifi-vpn', 'From Home - B3', 'Wi-Fi speed + NordVPN · Group A', figs3('w', [
+      [['.card.c2', 1]], [['.cols > div', 2]], [['.net3']], [['.netr']]]));
+
+    // Extra: everything that is not music, AI usage, telemetry or network
+    group('home-extra', 'Connected devices', 'battery levels · from Home - B3', figs3('x', [
+      [['.card.c2', 2]], [['.foot .g', 1]], [['.dv4']], [['.foot4 .card', 1]]]));
+    group('home-extra', 'Dev servers', 'by port · from Home - B3', figs3('x', [
+      [['.card.c1', 2]], [['.foot .g', 0]], [['.srv3']], [['.foot4 .card', 0]]]));
+
+    if (!on3) b3.classList.remove('on');
+    if (!on2) b2.classList.remove('on');
+  })();
+
+  // ---- Home - Music: four vinyl / record-player concepts (Brothers in Arms, 6:55; placeholder playback) ----
+  (function () {
+    const { figure } = window.LIFT;
+    let vid = 0;
+    const GLd = GL.replace('class="gl"', 'class="dgl"');
+    // Record as SVG. bands=true draws the nine track gaps of the album and lights the current one (track 9).
+    const disc = bands => {
+      const id = 'vt' + (vid++); let g = '';
+      if (bands) for (let k = 0; k < 9; k++) {
+        const ro = 49 - k * 3.4, ri = ro - 2.6, last = k === 8;
+        g += `<circle cx="50" cy="50" r="${((ro + ri) / 2).toFixed(2)}" fill="none" stroke="${last ? '#1ed760' : (k % 2 ? '#1d1d1d' : '#272727')}" stroke-width="${(ro - ri).toFixed(2)}"/>`;
+        g += `<circle cx="50" cy="50" r="${(ri - .4).toFixed(2)}" fill="none" stroke="#4c4c4c" stroke-width=".6"/>`;
+      } else for (let r = 21; r < 49.5; r += 1.5) g += `<circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,${r % 3 < 1.5 ? .07 : .035})" stroke-width=".4"/>`;
+      return `<svg class="spin" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#0b0b0b"/>${g}
+        <circle cx="50" cy="50" r="18" fill="#efe8d6"/>
+        <path id="${id}" fill="none" d="M50 50m-12.4 0a12.4 12.4 0 1 1 24.8 0a12.4 12.4 0 1 1-24.8 0"/>
+        <text font-size="3.5" font-weight="700" fill="#2a2a2a" font-family="-apple-system,system-ui,sans-serif"><textPath href="#${id}" textLength="76" lengthAdjust="spacing">DIRE STRAITS · BROTHERS IN ARMS ·</textPath></text>
+        <circle cx="50" cy="50" r="1.5" fill="#0b0b0b"/></svg>`;
+    };
+    const cov = (x, y, n, extra) => `<img class="cv abs" src="brothers-in-arms.png" alt="Brothers in Arms cover" style="left:${x}px;top:${y}px;width:${n}px;height:${n}px;border-radius:6px;${extra || ''}">`;
+    const head = (x, y, w) => `<div class="abs" style="left:${x}px;top:${y}px;width:${w}px"><div class="t">Brothers in Arms</div><div class="a">Dire Straits</div></div>`;
+
+    // 1. Sleeve and disc: the record slides out of the sleeve; the cover stays whole and unaltered
+    const v1 = `<div class="hm elx card" style="width:372px;height:164px;border-radius:16px">
+      <div class="rec" style="left:84px;top:20px;width:124px;height:124px">${disc()}${GLd}</div>
+      ${cov(14, 20, 124, 'z-index:2;box-shadow:0 3px 10px rgba(0,0,0,.35)')}
+      <div class="abs" style="left:226px;top:20px;width:132px;height:124px;display:flex;flex-direction:column;justify-content:space-between">
+        <div style="display:flex;justify-content:space-between;gap:6px"><div style="min-width:0"><div class="t">Brothers in Arms</div><div class="a">Dire Straits</div></div></div>
+        <div><div class="tr" style="--c:var(--ink)"><i style="width:40.5%"></i></div><div class="tm"><span>2:48</span><span>6:55</span></div></div>
+        <div class="ctl" style="margin:0 -5px">${ib('heart','on')}${ib('prev','ink')}${pp()}${ib('next','ink')}</div>
+      </div></div>`;
+
+    // 2. Tonearm: the needle position on the record IS the progress (40.5% of the way in)
+    const k = 190 / 150, rn = 53 - .405 * (53 - 22), th = 35 * Math.PI / 180;
+    const nx = 62 + rn * Math.cos(th), ny = 65 - rn * Math.sin(th), px = 136, py = 18;
+    const ang = Math.atan2(ny - py, nx - px) * 180 / Math.PI;
+    const arm = `<svg class="abs" viewBox="0 0 150 130" style="left:0;top:0;width:190px;height:165px">
+        <circle cx="62" cy="65" r="58.5" fill="none" stroke="var(--hair)" stroke-width="1"/>
+        <line x1="${px}" y1="${py}" x2="${px + (px - nx) * .22}" y2="${py + (py - ny) * .22}" stroke="var(--mut)" stroke-width="4" stroke-linecap="round"/>
+        <line x1="${px}" y1="${py}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+        <rect x="-5" y="-3" width="10" height="6" rx="1.5" fill="var(--ink)" transform="translate(${nx.toFixed(1)} ${ny.toFixed(1)}) rotate(${ang.toFixed(1)})"/>
+        <circle cx="${px}" cy="${py}" r="7.5" fill="var(--card)" stroke="var(--mut)" stroke-width="1.2"/><circle cx="${px}" cy="${py}" r="2.2" fill="var(--ink)"/>
+        <circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="1.3" fill="#1ed760"/></svg>`;
+    const v2 = `<div class="hm elx card" style="width:440px;height:200px">
+      ${cov(16, 16, 84)}${head(112, 20, 130)}<div class="abs" style="left:112px;top:62px">${GL}</div>
+      <div class="abs" style="left:16px;top:116px;width:226px"><div style="font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:30px">2:48<span class="sm" style="margin-left:6px;font-size:12px">of 6:55</span></div></div>
+      <div class="abs ctl" style="left:11px;top:158px;width:236px;margin:0">${ib('heart','on')}${ib('prev','ink')}${pp()}${ib('next','ink')}${ib('repeat')}</div>
+      <div class="abs" style="left:246px;top:18px;width:190px;height:165px">
+        <div class="rec" style="left:${(62 - 56) * k}px;top:${(65 - 56) * k}px;width:${112 * k}px;height:${112 * k}px">${disc()}${GLd}</div>${arm}</div></div>`;
+
+    // 3. Plinth: a Braun-style turntable deck; the pitch fader is the scrubber
+    let ticks = ''; for (let i = 0; i <= 40; i++) ticks += `<i style="position:absolute;left:${(i / 40 * 100).toFixed(2)}%;bottom:0;width:1px;height:${i % 5 ? 5 : 9}px;background:rgba(0,0,0,${i % 5 ? .28 : .5})"></i>`;
+    const v3 = `<div class="hm elx" style="width:460px;height:200px;border-radius:16px;background:linear-gradient(#f6f6f8,#e3e3e8);box-shadow:inset 0 1px 0 #fff, 0 0 0 .5px rgba(0,0,0,.2)">
+      <div class="abs" style="left:14px;top:14px;width:172px;height:172px;border-radius:12px;background:#d8d8de;box-shadow:inset 0 1px 3px rgba(0,0,0,.25), 0 1px 0 #fff"></div>
+      <div class="abs" style="left:22px;top:22px;width:156px;height:156px;border-radius:50%;background:conic-gradient(#c9c9cf,#f0f0f3,#c3c3c9,#efeff2,#c9c9cf);box-shadow:0 1px 3px rgba(0,0,0,.3)"></div>
+      <div class="rec" style="left:26px;top:26px;width:148px;height:148px">${disc()}${GLd}</div>
+      <div class="abs" style="left:22px;bottom:18px;font-size:9px;font-weight:700;letter-spacing:.04em;color:rgba(0,0,0,.42)">33⅓</div>
+      ${cov(204, 16, 52, 'box-shadow:0 1px 4px rgba(0,0,0,.3)')}${head(266, 17, 140)}<div class="abs" style="left:424px;top:18px">${GL}</div>
+      <div class="abs" style="left:204px;top:88px;width:242px"><div style="position:relative;height:20px">${ticks}<span style="position:absolute;left:40.5%;margin-left:-5px;bottom:-3px;width:10px;height:18px;border-radius:3px;background:linear-gradient(#fff,#dcdce2);box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.25)"></span></div><div class="tm" style="margin-top:6px"><span>2:48</span><span>6:55</span></div></div>
+      <div class="abs" style="left:204px;top:146px;display:flex;gap:8px;align-items:center"><span class="pb" style="width:40px">${IC.prev}</span><span class="pb" style="width:78px">${IC.pause}<span class="led"></span></span><span class="pb" style="width:40px">${IC.next}</span></div>
+      <div class="abs" style="left:422px;top:146px;color:#1a8f3c">${ib('heart','on')}</div></div>`;
+
+    // 4. Track bands: the album's nine tracks are the grooves; track 9 is lit. The record bleeds off the tile edge.
+    const v4 = `<div class="hm elx card" style="width:420px;height:150px">
+      <div class="rec" style="left:-98px;top:-30px;width:210px;height:210px;box-shadow:none">${disc(true)}${GLd}</div>
+      ${cov(128, 16, 54)}${head(192, 17, 190)}<div class="abs" style="left:392px;top:16px">${GL}</div>
+      <div class="abs" style="left:128px;top:86px;width:278px"><div class="tr" style="--c:var(--fill)"><i style="width:40.5%"></i></div><div class="tm"><span>2:48</span><span>6:55</span></div></div>
+      <div class="abs ctl" style="left:123px;top:108px;width:288px;margin:0">${ib('heart','on')}${ib('prev','ink')}${pp()}${ib('next','ink')}${ib('repeat')}</div></div>`;
+
+    const dims = [[372, 164], [440, 200], [460, 200], [420, 150]];
+    const names = ['Sleeve and disc', 'Tonearm is the scrubber', 'Plinth, pitch-fader scrubber', 'Track bands, record bleeds off'];
+    const tpl = document.createElement('template');
+    const figs = [v1, v2, v3, v4].map((h, i) => { tpl.innerHTML = h.trim(); return figure(i, tpl.content.firstElementChild, dims[i][0], dims[i][1], `Vinyl-${i + 1} — ${names[i]}`); });
+    const g = document.createElement('div');
+    g.className = 'group mix';
+    g.innerHTML = '<h3>Vinyl <span>record and record-player concepts · new</span></h3><div class="grid"></div>';
+    figs.forEach(f => g.querySelector('.grid').appendChild(f));
+    document.querySelector('#home-music h2').after(g);
+  })();
+
+  // ---- Home - Music: two pasted copies of A-v2-1 (clear glass, centred stack). Copy 1 is edited; copy 2 is left as it was. ----
+  (function () {
+    const { figure } = window.LIFT;
+    const dst = document.getElementById('home-music'), src = document.getElementById('home-b1');
+    const wasSrc = src.classList.contains('on'), wasDst = dst.classList.contains('on');
+    src.classList.add('on'); dst.classList.add('on');
+    const orig = [...src.querySelectorAll('.group')][1].querySelector('.nd .sp');         // A-v2-1 as built in Home - B1
+    const r = orig.getBoundingClientRect();
+    const copy2 = orig.cloneNode(true); copy2.style.width = r.width + 'px'; copy2.style.height = r.height + 'px';
+    // Controls drawn to their own tight bounds (no hidden padding), so the row spaces evenly and its ends sit flush with the cover
+    const gi = (cls, vb, w, inner) => `<span class="gi ${cls}"><svg viewBox="${vb}" width="${w}" height="14">${inner}</svg></span>`;
+    const G = {
+      heart: gi('on', '2 3 20 18.35', 15.3, '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>'),
+      shuffle: gi('', '4 4 16 16', 14, '<path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/>'),
+      prev: gi('ink', '6 5 14 14', 14, '<path d="M6 5h2v14H6zM20 5v14L9 12z"/>'),
+      next: gi('ink', '4 5 14 14', 14, '<path d="M16 5h2v14h-2zM4 5v14l11-7z"/>'),
+      connect: gi('', '0 0 24 20', 16.8, '<defs><mask id="cnm"><rect width="24" height="20" fill="#fff"/><rect x="11.2" y="4.6" width="13" height="16" rx="3.6" fill="#000"/></mask></defs><g mask="url(#cnm)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="1" y="1" width="17" height="12" rx="2.4"/><path d="M5.2 17.2h7"/></g><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="13" y="6.4" width="9.6" height="13" rx="2.4"/><circle cx="17.8" cy="14.5" r="2.4"/></g><circle cx="17.8" cy="10" r="1" fill="currentColor" stroke="none"/>'),
+      queue: gi('', '0 0.5 22 17', 18.1, '<rect x="0" y="1" width="14" height="2.6" rx="1.3"/><rect x="0" y="6.4" width="14" height="2.6" rx="1.3"/><rect x="0" y="11.8" width="8" height="2.6" rx="1.3"/><path d="M14.6 9.6L22 13.1l-7.4 3.5z"/>')
+    };
+    const holder = document.createElement('template');
+    holder.innerHTML = `<div class="sp b spV spW">${COVER}<div class="stack">
+       <div class="c"><div class="t">Brothers in Arms</div><div class="a">Dire Straits</div></div>
+       <div><div class="bar"><i></i></div><div class="tmr"><span class="tm">2:48</span><span class="tm">6:55</span></div></div>
+       <div class="ctl2">${G.heart}${G.shuffle}${G.prev}${pp()}${G.next}${G.connect}${G.queue}</div>
+     </div></div>`;
+    const copy1 = holder.content.firstElementChild;
+    const figs = [figure(0, copy1, 184, 0, 'A-v2-1 copy 1 — no logo, tighter, new controls'), figure(0, copy2, Math.round(r.width), Math.round(r.height), 'A-v2-1 copy 2 — unchanged')];
+    const g = document.createElement('div');
+    g.className = 'group mix';
+    g.innerHTML = '<h3>A-v2-1 copies <span>copy 1 edited · copy 2 untouched</span></h3><div class="grid"></div>';
+    figs.forEach(f => g.querySelector('.grid').appendChild(f));
+    dst.querySelector('h2').after(g);
+    const h1 = Math.round(copy1.getBoundingClientRect().height);
+    figs[0].querySelector('figcaption').textContent = `A-v2-1 copy 1 — no logo, tighter, new controls · ${shells[0]} · 184×${h1}`;
+    if (!wasSrc) src.classList.remove('on'); if (!wasDst) dst.classList.remove('on');
+  })();
+
+  // Remember the last page: a #hash wins, otherwise reopen where you left off.
+  btns.forEach(b => b.addEventListener('click', () => { if (b.dataset.page) { try { localStorage.setItem('labPage', b.dataset.page); } catch (e) {} } }));
+  let want = location.hash.slice(1);
+  if (!want) { try { want = localStorage.getItem('labPage') || ''; } catch (e) {} }
+  const first = [...btns].find(b => b.dataset.page === want);
+  if (first) { if (first.classList.contains('sub')) grp.click(); first.click(); }
+</script>
+</body>
+</html>

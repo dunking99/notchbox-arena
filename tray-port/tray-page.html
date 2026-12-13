@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NotchBox · Home, Folder, Tray</title>
+<style>
+/* ════════════ Foundation ════════════ */
+:root{--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+ --art:radial-gradient(circle at 50% 68%,#d3dce1 0 14%,#8fa4b0 14.5% 21%,transparent 21.5%),linear-gradient(90deg,transparent 46.5%,#8fa4b0 46.5% 53.5%,transparent 53.5%) 0 16%/100% 36% no-repeat,linear-gradient(#7fa3b8 0 13%,#e8b9a0 13%)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:13px/1.35 var(--font);color:#e8eaed;background:#04050b;overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+button:disabled{cursor:default}
+input{font:inherit;color:inherit;background:none;border:0;outline:0;min-width:0;-webkit-user-select:text;user-select:text}
+svg.i{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+svg.i .f{fill:currentColor;stroke:none}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid rgba(0,122,255,.85);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ════════════ Review stage (prototype only — hidden inside the app) ════════════ */
+.stage{position:fixed;inset:0;overflow:hidden}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity .35s}
+.scene.on{opacity:1}
+.sc-nebula{background:radial-gradient(55% 45% at 20% 28%,rgba(92,62,168,.42),transparent 70%),radial-gradient(48% 42% at 80% 20%,rgba(36,86,162,.36),transparent 70%),radial-gradient(70% 55% at 62% 82%,rgba(124,38,112,.26),transparent 70%),radial-gradient(30% 28% at 46% 48%,rgba(210,128,96,.1),transparent 70%),#04050b}
+#stars{position:absolute;inset:0;width:100%;height:100%}
+.sc-white{background:linear-gradient(#cdd5de,#b6c0cc)}
+.sc-editor{background:#0c0d10}
+.win{position:absolute;left:50%;top:40px;bottom:76px;width:min(1240px,94vw);transform:translateX(-50%);border-radius:12px;overflow:hidden}
+.wwin{background:#fff;color:#1d1d1f;box-shadow:0 0 0 .5px rgba(0,0,0,.16),0 24px 70px rgba(0,0,0,.26)}
+.ewin{background:#1e1f23;color:#c8ccd4;box-shadow:0 0 0 .5px rgba(255,255,255,.08),0 24px 70px rgba(0,0,0,.6)}
+.tb{height:50px;display:flex;align-items:center;gap:8px;padding:0 16px;font-size:13px;font-weight:600}
+.wwin .tb{border-bottom:1px solid #e6e6e8;color:#3a3a3c}.ewin .tb{background:#26272c;color:#9aa0ac;border-bottom:1px solid #111}
+.lights{display:flex;gap:8px;margin-right:12px}.lights i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.doc{max-width:700px;margin:40px auto;font:15px/1.7 var(--font);color:#1d1d1f}
+.doc h1{font-size:30px;line-height:1.2;letter-spacing:-.02em;margin-bottom:6px}.doc .sub{color:#86868b;margin-bottom:26px}.doc p{margin-bottom:16px}
+.code-lines{padding:16px 0;font:13px/1.75 var(--mono)}.code-lines div{white-space:pre}.code-lines .n{display:inline-block;width:44px;padding-right:18px;text-align:right;color:#565b69}
+.ek{color:#c792ea}.es{color:#c3e88d}.ef{color:#82aaff}.ec{color:#6a7194;font-style:italic}.et{color:#ffcb6b}.ep{color:#89ddff}
+.menubar{position:absolute;top:0;left:0;right:0;height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:13px;z-index:2;color:#fff;background:rgba(10,10,18,.28);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.menubar.lt{color:#1d1d1f;background:rgba(246,246,248,.62)}
+.mb-l,.mb-r{display:flex;gap:18px;align-items:center}.mb-l b{font-weight:700}.mb-r{gap:14px;font-variant-numeric:tabular-nums}
+.hw-notch{position:absolute;top:0;left:50%;width:var(--notch,186px);height:32px;transform:translateX(-50%);background:#000;border-radius:0 0 11px 11px;z-index:3}
+
+.review{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;z-index:50;font-size:12px;color:#e8eaed;
+ background:rgba(18,19,24,.8);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 12px 32px rgba(0,0,0,.4);white-space:nowrap}
+.seg{display:flex;padding:2px;border-radius:999px;background:rgba(255,255,255,.08)}
+.seg button{height:26px;padding:0 11px;border-radius:999px;color:rgba(255,255,255,.72)}
+.seg button.on{background:rgba(255,255,255,.92);color:#111}
+.rv-sep{width:1px;height:18px;background:rgba(255,255,255,.14)}
+.rv-chk{display:flex;align-items:center;gap:6px;padding:0 6px;color:rgba(255,255,255,.8);cursor:pointer}
+.rv-chk input{accent-color:#fff}
+.rv-btn{height:30px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-weight:500}
+.rv-btn:hover{background:rgba(255,255,255,.18)}
+.rv-btn.pri{background:#fff;color:#111}
+
+/* ════════════ The panel ════════════ */
+.nb{position:absolute;top:0;left:50%;width:800px;height:var(--h,376px);margin-left:-400px;z-index:10;border-radius:0 0 28px 28px;transform-origin:50% 0;
+ box-shadow:0 26px 50px rgba(0,0,0,.34),0 3px 10px rgba(0,0,0,.18);
+ transition:height .32s cubic-bezier(.32,.72,.2,1),transform .28s cubic-bezier(.32,.72,.2,1),opacity .18s}
+.nb.closed{transform:scale(.23,.085);opacity:0;pointer-events:none}
+.nb-clip{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.nb-glass{position:absolute;left:0;right:0;top:32px;bottom:0;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--rim)}
+.nb-glass::before{content:"";position:absolute;inset:0;background:var(--hl);pointer-events:none}
+.nb-strip{position:absolute;left:0;right:0;top:0;height:32px;background:#000;z-index:2}
+.nb-strip::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:rgba(255,255,255,.92)}
+.nb-mark{position:absolute;bottom:0;width:1px;height:9px;background:rgba(255,255,255,.42)}
+.nb-mark.l{left:calc(50% - var(--notch,186px)/2)}.nb-mark.r{left:calc(50% + var(--notch,186px)/2 - 1px)}
+.tabs{position:absolute;top:5px;display:flex;gap:2px}
+.tabs.l{right:calc(50% + var(--notch,186px)/2 + 10px)}.tabs.r{left:calc(50% + var(--notch,186px)/2 + 10px)}
+.tab{height:22px;padding:0 10px;border-radius:11px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.56);transition:color .15s,background .15s}
+.tab:hover{color:rgba(255,255,255,.86)}
+.tab.on{color:#fff;background:rgba(255,255,255,.14)}
+.bdg{min-width:16px;height:15px;padding:0 4px;border-radius:8px;background:rgba(255,255,255,.18);color:rgba(255,255,255,.9);font-size:10.5px;font-weight:600;line-height:15px;text-align:center;font-variant-numeric:tabular-nums}
+.bdg:empty{display:none}
+.strip-l{position:absolute;left:18px;top:0;height:32px;display:flex;align-items:center}
+.strip-r{position:absolute;right:12px;top:0;height:32px;display:flex;align-items:center;gap:4px}
+.sample{font-size:10.5px;color:rgba(255,255,255,.42);display:flex;align-items:center;gap:6px}
+.sample::before{content:"";width:5px;height:5px;border-radius:50%;background:#ffb340}
+.sbtn{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:rgba(255,255,255,.6)}
+.sbtn:hover{color:#fff;background:rgba(255,255,255,.12)}
+.nb-body{position:absolute;left:0;right:0;top:33px;bottom:0;z-index:1}
+.page{position:absolute;inset:12px;display:none;min-height:0}
+.page.on{display:grid}
+.toast{position:absolute;left:50%;bottom:16px;transform:translate(-50%,8px);padding:7px 14px;border-radius:999px;background:rgba(15,18,24,.86);color:#fff;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:5;max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* Themes. Clear glass = the spec; tiles carry the text so it stays readable on any backdrop. */
+.nb.clear{--glass:rgba(190,222,245,.42);--blur:blur(26px) saturate(190%);
+ --rim:inset 0 0 0 1px rgba(255,255,255,.38),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.18);
+ --hl:linear-gradient(160deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,0) 38%);
+ --tile:rgba(255,255,255,.62);--tile-edge:rgba(255,255,255,.6);--tile-hi:rgba(255,255,255,.93);--well:rgba(15,25,35,.055);
+ --ink:rgba(15,25,35,.92);--ink2:rgba(15,25,35,.7);--ink3:rgba(15,25,35,.48);--hair:rgba(15,25,35,.1);
+ --track:rgba(15,25,35,.13);--fill:rgba(15,25,35,.84);--btn:rgba(15,25,35,.065);--btn-h:rgba(15,25,35,.12);
+ --accent:#0a62d0;--sel:rgba(10,98,208,.13);--sel-ring:rgba(10,98,208,.42);
+ --cl:#c2491d;--cx:#4a49d6;--ok:#1a8f3c;--wn:#b85c00;--wn-bar:#e08a00;--bad:#d32f2f;--nord:#2f6bff;--like:#1aa34a;
+ --pp-bg:rgba(15,25,35,.9);--pp-fg:#fff;--chip-on:rgba(15,25,35,.86);--chip-on-fg:#fff}
+.nb.dark{--glass:rgba(20,22,28,.8);--blur:blur(26px) saturate(160%);
+ --rim:inset 0 0 0 1px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.16);
+ --hl:linear-gradient(160deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 40%);
+ --tile:rgba(255,255,255,.07);--tile-edge:rgba(255,255,255,.08);--tile-hi:rgba(255,255,255,.15);--well:rgba(0,0,0,.24);
+ --ink:rgba(255,255,255,.93);--ink2:rgba(255,255,255,.68);--ink3:rgba(255,255,255,.45);--hair:rgba(255,255,255,.09);
+ --track:rgba(255,255,255,.14);--fill:rgba(255,255,255,.86);--btn:rgba(255,255,255,.08);--btn-h:rgba(255,255,255,.14);
+ --accent:#5aa7ff;--sel:rgba(90,167,255,.2);--sel-ring:rgba(90,167,255,.55);
+ --cl:#ff9066;--cx:#a7a6ff;--ok:#4cd07d;--wn:#ffb340;--wn-bar:#ffb340;--bad:#ff6b6b;--nord:#7ca4ff;--like:#3ddc79;
+ --pp-bg:rgba(255,255,255,.92);--pp-fg:#111;--chip-on:rgba(255,255,255,.9);--chip-on-fg:#111}
+
+/* Shared parts */
+.tile{position:relative;min-width:0;min-height:0;border-radius:16px;background:var(--tile);color:var(--ink);box-shadow:0 0 0 .5px var(--tile-edge)}
+.k{font-size:11px;color:var(--ink3)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.rb{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;flex:none;color:var(--ink);background:var(--btn);transition:background .12s,transform .12s,opacity .12s}
+.rb:hover{background:var(--btn-h)}.rb:active{transform:scale(.94)}.rb:disabled{opacity:.32;transform:none;background:var(--btn)}
+.rb.on{background:var(--chip-on);color:var(--chip-on-fg)}
+.pill{height:26px;padding:0 11px 0 9px;border-radius:13px;display:inline-flex;align-items:center;gap:6px;flex:none;background:var(--btn);color:var(--ink);font-size:12px;font-weight:500;white-space:nowrap;transition:background .12s,transform .12s}
+.pill:hover{background:var(--btn-h)}.pill:active{transform:scale(.97)}
+.pill.sm{height:22px;padding:0 9px 0 7px;font-size:11.5px}
+.link{font-size:11.5px;font-weight:500;color:var(--accent);padding:3px 6px;border-radius:6px}
+.link:hover{background:var(--btn)}
+.ib{width:24px;height:24px;padding:5px;color:var(--ink2);display:inline-flex;flex:none;border-radius:50%;transition:color .12s,transform .12s}
+.ib svg,.pp svg{width:100%;height:100%;fill:currentColor}
+.ib.ink{color:var(--ink)}.ib:hover{color:var(--ink)}.ib:active,.pp:active{transform:scale(.94)}
+.pp{width:30px;height:30px;padding:8px;border-radius:50%;background:var(--pp-bg);color:var(--pp-fg);display:inline-flex;flex:none;transition:transform .12s}
+.search{display:flex;align-items:center;gap:7px;height:28px;padding:0 10px;border-radius:14px;background:var(--well);color:var(--ink2);flex:none;cursor:text}
+.search input{flex:1;color:var(--ink);font-size:12.5px}
+.search input::placeholder{color:var(--ink3)}
+.kbd{font-size:10.5px;color:var(--ink3)}
+.empty{font-size:11.5px;color:var(--ink2);padding:6px 2px;line-height:1.45}
+.vsep{background:var(--hair);margin:4px 0}
+
+/* ════════════ Home ════════════ */
+.home{grid-template-columns:176px 1fr;gap:8px}
+.music{padding:8px;display:flex;flex-direction:column}
+.cover{position:relative;flex:none;width:160px;height:160px;border-radius:8px;overflow:hidden;background:var(--art);box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.cover img{display:block;width:100%;height:100%;object-fit:cover}
+.cover .ph{position:absolute;inset:0;display:none;place-items:center;background:var(--well);color:var(--ink3)}
+.cover .ph svg{width:34px;height:34px;stroke-width:1.2}
+.m-stack{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;margin-top:10px}
+.m-meta{text-align:center;min-width:0}
+.m-t{font-size:13.5px;font-weight:650;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-a{font-size:11.5px;line-height:1.3;color:var(--ink2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seek{height:14px;display:flex;align-items:center;cursor:pointer}
+.seek .bar{flex:1;height:4px;border-radius:2px;background:var(--track);overflow:hidden;transition:height .12s}
+.seek:hover .bar{height:6px;border-radius:3px}
+.seek .bar i{display:block;height:100%;width:calc(var(--mp,0)*100%);background:var(--fill)}
+.m-times{display:flex;justify-content:space-between;margin-top:1px;font-size:10.5px;color:var(--ink2)}
+.m-ctl{display:flex;align-items:center;justify-content:space-between}
+.m-ctl>:first-child{margin-left:-5px}
+.heart{color:var(--like);cursor:help}
+.glw{width:15px;height:15px;display:block}
+.music.off .cover img{display:none}.music.off .cover .ph{display:grid}
+.music.off .m-prog{visibility:hidden}.music.off .m-ctl button{opacity:.3;pointer-events:none}
+.music.off .m-t{font-weight:600}
+
+.rails{display:grid;grid-template-rows:104px 96px 1fr;gap:8px;min-height:0}
+.usage{display:grid;grid-template-columns:1fr 1px 1fr;padding:11px 0}
+.prov{padding:0 14px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.prov-h{display:flex;align-items:center;gap:7px;height:17px;min-width:0}
+.prov-n{font-size:12.5px;font-weight:650}
+.prov-s{margin-left:auto;font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flag{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:999px;white-space:nowrap;color:var(--wn);background:color-mix(in srgb,var(--wn) 14%,transparent)}
+.flag.full{color:var(--bad);background:color-mix(in srgb,var(--bad) 13%,transparent)}
+.meter{display:grid;grid-template-columns:34px 1fr 38px 78px;align-items:center;gap:8px;height:22px;--c:var(--pc)}
+.meter .mk{font-size:11.5px;color:var(--ink2)}
+.mbar{position:relative;height:6px;border-radius:3px;background:var(--track)}
+.mbar>i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--c);max-width:100%}
+.mbar .th{position:absolute;top:-2px;bottom:-2px;left:80%;width:2px;margin-left:-1px;background:var(--tile-hi);border-radius:1px}
+.mbar .pace{position:absolute;top:-3px;height:12px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+.meter .mv{font-size:13px;font-weight:600;text-align:right}
+.meter .mr{font-size:11px;color:var(--ink2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter .mr svg.i{width:10px;height:10px;margin-right:3px;vertical-align:-1px;stroke-width:1.7}
+.meter.warn{--c:var(--wn-bar)}.meter.warn .mv{color:var(--wn)}
+.meter.full{--c:var(--bad)}.meter.full .mv{color:var(--bad)}
+.tokens{font-size:12px;color:var(--ink2);line-height:1.5}.tokens b{color:var(--ink);font-weight:600}
+
+.sys{display:grid;grid-template-columns:repeat(5,1fr)}
+.ro{position:relative;padding:11px 12px 12px;display:flex;flex-direction:column;min-width:0}
+.ro+.ro::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--hair)}
+.ro .rk{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2)}
+.ro .rk svg{width:13px;height:13px}
+.ro .rv{font-size:17px;font-weight:600;letter-spacing:-.015em;margin-top:5px;white-space:nowrap}
+.ro .rd{font-size:11px;color:var(--ink2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ro .rb2{margin-top:auto;height:3px;border-radius:2px;background:var(--track);display:flex;overflow:hidden}
+.ro .rb2 i{display:block;height:100%;background:var(--fill);transition:width .5s}
+.ro .rb2 i.pg{background:repeating-linear-gradient(135deg,var(--ink3) 0 1.5px,transparent 1.5px 3.5px)}
+.ro.low .rv,.ro.low .rd{color:var(--bad)}.ro.low .rb2 i{background:var(--bad)}
+.ro.chg .rb2 i{background:var(--ok)}
+.ro .rv small{font-size:12px;font-weight:500;color:var(--ink2);margin-left:2px}
+
+.ctx{display:grid;grid-template-columns:212px 1fr 212px}
+.cx{position:relative;padding:10px 14px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.cx+.cx::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:var(--hair)}
+.cx>.k{margin-bottom:3px}
+.row{display:flex;align-items:center;gap:7px;min-height:22px;font-size:12px;min-width:0}
+.row .grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sub{font-size:11.5px;color:var(--ink2);white-space:nowrap}
+.row svg.i{color:var(--ink2)}
+.lv{font-size:11.5px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lv b{font-weight:500;color:var(--ink)}.lv .low{color:var(--bad);font-weight:600}
+.sd{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}.sd.off{background:var(--bad)}
+.port{font:500 11.5px var(--mono);min-width:42px}
+.row.stopped .port,.row.stopped .sub{color:var(--bad)}
+.vpn-on svg.i{color:var(--nord)}
+.tgl{height:22px;padding:0 9px;border-radius:11px;font-size:11px;font-weight:600;background:var(--btn);color:var(--ink);flex:none}
+.tgl:hover{background:var(--btn-h)}.tgl.locked{color:var(--ink3)}
+.tgl.icon{width:22px;padding:0;border-radius:50%;display:grid;place-items:center}
+.tgl.icon svg.i{width:12px;height:12px;color:inherit}
+.vpn-on .tgl.icon:not(.locked){color:var(--nord)}
+.lowdot{width:6px;height:6px;border-radius:50%;background:var(--bad);flex:none}
+
+/* ════════════ Folder ════════════ */
+.folder{grid-template-columns:196px 340px 1fr;gap:8px}
+.spine{padding:10px 8px;display:flex;flex-direction:column;min-height:0}
+.spine>.k{padding:0 8px 5px}
+.proj{display:flex;align-items:center;gap:9px;height:28px;width:100%;padding:0 8px;border-radius:9px;font-size:12.5px;font-weight:500;text-align:left;color:var(--ink)}
+.proj:hover{background:var(--btn)}
+.proj.on{background:var(--tile-hi);font-weight:600;box-shadow:0 0 0 .5px var(--tile-edge),0 1px 2px rgba(15,25,35,.07)}
+.mono{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;flex:none;font-size:10.5px;font-weight:700;color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent)}
+.att{margin-left:auto;min-width:18px;height:16px;padding:0 5px;border-radius:8px;font-size:10.5px;font-weight:600;line-height:16px;text-align:center;color:var(--wn);background:color-mix(in srgb,var(--wn) 15%,transparent)}
+.hr{height:1px;background:var(--hair);margin:8px 6px;flex:none}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 2px}
+.acts .pill{justify-content:flex-start}
+.cl-h{display:flex;align-items:center;gap:6px;padding:0 4px 4px 8px;height:26px;flex:none}
+.cl-h b{font-size:12px;font-weight:650;margin-right:auto}
+.sess{display:block;width:100%;text-align:left;padding:5px 8px;border-radius:9px;color:var(--ink)}
+.sess:hover{background:var(--btn)}
+.sess .st{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sess .sm{font-size:10.5px;color:var(--ink2);margin-top:1px}
+.spine .link{align-self:flex-start;margin:auto 0 0 2px}
+
+.files{display:flex;flex-direction:column;padding:8px;min-height:0;outline:0}
+.files:focus-visible{box-shadow:0 0 0 .5px var(--tile-edge),0 0 0 2px var(--sel-ring)}
+.trail{padding:6px 0 2px;flex:none}
+.tr{display:flex;align-items:center;gap:6px;height:22px;width:100%;padding-right:8px;border-radius:7px;font-size:12px;color:var(--ink2);text-align:left}
+.tr:hover{background:var(--btn);color:var(--ink)}
+.tr svg.i{width:12px;height:12px;color:var(--ink3)}
+.tr.cur{color:var(--ink);font-weight:600}.tr.cur:hover{background:none}
+.tr .nm,.fr .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list{flex:1;overflow:auto;min-height:0;padding-bottom:4px;scrollbar-width:thin}
+.fr{display:flex;align-items:center;gap:7px;height:26px;padding-right:8px;border-radius:7px;font-size:12.5px;cursor:default}
+.fr:hover{background:var(--btn)}
+.fr.focus{background:var(--sel)}
+.fr svg.i{color:var(--ink2)}.fr.dir svg.i{color:var(--accent)}
+.fr .age{min-width:28px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.fr .age.old{color:var(--ink3)}
+.gs{width:15px;height:15px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:9px;font-weight:700}
+.gs.M{color:var(--wn);background:color-mix(in srgb,var(--wn) 16%,transparent)}
+.gs.A{color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.gs.U{color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent)}
+.gs.D{color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.res .rp{font-size:10.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.store{flex:none;display:flex;flex-direction:column;gap:5px;padding:7px 4px 1px;border-top:1px solid var(--hair);margin-top:4px}
+.store-t{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2)}
+.store-t b{color:var(--ink);font-weight:600}
+.sbar{height:6px;border-radius:3px;display:flex;gap:1px;overflow:hidden;background:var(--track)}
+.sbar i{display:block;height:100%;cursor:pointer;background:var(--fill);transition:opacity .15s}
+.sbar:hover i{opacity:.45}.sbar i:hover{opacity:1}
+
+.prev{display:flex;flex-direction:column;padding:10px;min-height:0}
+.pv-h{display:flex;gap:9px;align-items:flex-start;flex:none;min-width:0}
+.pv-h>svg.i{width:18px;height:18px;margin-top:1px;color:var(--ink2)}
+.pv-n{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-m{font-size:11px;color:var(--ink2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-body{position:relative;flex:1;min-height:0;margin-top:9px;border-radius:10px;background:var(--well);overflow:hidden}
+.code{font:10.5px/1.6 var(--mono);color:var(--ink);padding:8px 8px 8px 0;white-space:pre;tab-size:2}
+.code .ln{display:inline-block;width:28px;padding-right:9px;text-align:right;color:var(--ink3)}
+.pv-img{position:absolute;inset:0;display:grid;place-items:center;padding:12px}
+.pv-img img{max-width:100%;max-height:100%;border-radius:6px;box-shadow:0 1px 5px rgba(0,0,0,.22)}
+.pv-items{padding:6px}
+.pv-items div{display:flex;align-items:center;gap:7px;height:22px;padding:0 4px;font-size:11.5px;white-space:nowrap;overflow:hidden}
+.pv-items svg.i{width:12px;height:12px;color:var(--ink3)}
+.pv-more{font-size:11px;color:var(--ink3);padding:2px 8px}
+.pv-none{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:11.5px;color:var(--ink3);padding:20px}
+.pv-acts{display:grid;grid-template-columns:repeat(4,1fr);margin-top:9px;flex:none}
+.pv-acts button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--ink2)}
+.pv-acts button:disabled{opacity:.35}
+.pv-acts .rb{pointer-events:none}
+.pv-acts button:hover:not(:disabled) .rb{background:var(--btn-h)}
+
+/* ════════════ Tray ════════════ */
+.traypage{grid-template-columns:1fr 300px;gap:8px}
+.tray{display:flex;flex-direction:column;padding:10px;min-height:0;outline:0}
+.tr-h{display:flex;align-items:center;justify-content:space-between;height:22px;padding:0 2px 0 4px;flex:none;font-size:12px}
+.tr-h b{font-weight:600}.tr-h span{color:var(--ink2)}
+.grid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:4px;align-content:start;padding:6px 0;scrollbar-width:thin}
+.it{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 4px 6px;border-radius:10px;cursor:default;min-width:0}
+.it:hover{background:var(--btn)}
+.it.sel{background:var(--sel);box-shadow:inset 0 0 0 1px var(--sel-ring)}
+.th{width:60px;height:60px;border-radius:8px;display:grid;place-items:center;overflow:hidden;background:var(--well);color:var(--ink2);flex:none}
+.th img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.th svg.i{width:26px;height:26px;stroke-width:1.2}
+.it .nm{max-width:100%;font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .sz{font-size:10px;color:var(--ink3);margin-top:-3px}
+.ck{position:absolute;top:4px;right:7px;width:17px;height:17px;border-radius:50%;display:none;place-items:center;background:var(--accent);color:#fff;box-shadow:0 0 0 1.5px var(--tile-hi)}
+.ck svg.i{width:11px;height:11px;stroke-width:2.2}
+.it.sel .ck{display:grid}
+.bar2{flex:none;display:flex;align-items:center;gap:4px;padding-top:8px;border-top:1px solid var(--hair)}
+.bar2 .gap{width:1px;height:16px;background:var(--hair);margin:0 3px}
+.bar2 .clr{margin-left:auto;font-size:11.5px;font-weight:500;color:var(--ink2);padding:5px 8px;border-radius:13px}
+.bar2 .clr:hover{background:var(--btn)}.bar2 .clr.arm{color:#fff;background:var(--bad)}
+.drop{position:absolute;inset:6px;border-radius:12px;display:none;place-items:center;text-align:center;z-index:3;
+ background:color-mix(in srgb,var(--accent) 9%,var(--tile-hi));box-shadow:inset 0 0 0 1.5px var(--accent)}
+.drop b{display:block;font-size:14px;font-weight:600;color:var(--accent)}.drop span{font-size:11.5px;color:var(--ink2)}
+.tray.dragging .drop{display:grid}
+.tempty{grid-column:1/-1;display:grid;place-items:center;text-align:center;height:100%;min-height:160px;color:var(--ink2);font-size:12px;line-height:1.5}
+.tempty b{display:block;color:var(--ink);font-weight:600;font-size:13px;margin-bottom:2px}
+.qv{position:absolute;inset:0;border-radius:16px;z-index:4;display:none;padding:12px;gap:12px;background:var(--tile-hi);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.qv.on{display:grid;grid-template-columns:1fr 168px}
+.qv-media{border-radius:10px;background:var(--well);display:grid;place-items:center;overflow:hidden;min-height:0}
+.qv-media img{max-width:100%;max-height:100%;object-fit:contain}
+.qv-media .code{align-self:start;justify-self:stretch;max-height:100%;overflow:hidden}
+.qv-media>svg.i{width:48px;height:48px;stroke-width:1;color:var(--ink3)}
+.qv-side{display:flex;flex-direction:column;gap:6px;min-width:0}
+.qv-side .qn{font-size:13px;font-weight:600;word-break:break-word;line-height:1.3}
+.qv-side .qm{font-size:11.5px;color:var(--ink2);line-height:1.5}
+.qv-side .pill{justify-content:flex-start}
+.qv-side .sp{flex:1}
+.menu{position:absolute;z-index:6;padding:4px;border-radius:12px;background:var(--tile-hi);box-shadow:0 0 0 .5px var(--tile-edge),0 10px 30px rgba(0,0,0,.22);display:none;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.menu.on{display:block}
+.menu button{display:block;width:100%;text-align:left;padding:5px 10px;border-radius:8px;font-size:12px;color:var(--ink);white-space:nowrap}
+.menu button:hover{background:var(--sel)}
+
+.clip{display:flex;flex-direction:column;padding:10px;min-height:0}
+.cl-top{display:flex;gap:6px;flex:none}.cl-top .search{flex:1}
+.cl-top .rb.paused{background:color-mix(in srgb,var(--wn) 18%,transparent);color:var(--wn)}
+.chips{display:flex;gap:4px;margin-top:7px;flex:none;flex-wrap:nowrap;overflow:hidden}
+.chip{height:22px;padding:0 8px;border-radius:11px;font-size:11px;font-weight:500;color:var(--ink2);background:var(--btn);flex:none}
+.chip:hover{color:var(--ink)}.chip.on{background:var(--chip-on);color:var(--chip-on-fg)}
+.clist{flex:1;min-height:0;overflow:auto;margin-top:6px;scrollbar-width:thin}
+.ce{position:relative;display:flex;align-items:center;gap:8px;height:40px;padding:0 6px;border-radius:9px;cursor:default}
+.ce:hover,.ce.focus{background:var(--btn)}
+.ce .g{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex:none;overflow:hidden;background:var(--well);color:var(--ink2)}
+.ce .g img{width:100%;height:100%;object-fit:cover}
+.ce .g svg.i{width:13px;height:13px}
+.ce .c{flex:1;min-width:0}
+.ce .c1{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ce .c1.mono{font:11px var(--mono)}
+.ce .c1 .dm{color:var(--ink2)}
+.ce .c2{font-size:10.5px;color:var(--ink2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ce .c2 .exp{color:var(--wn)}
+.ce .pin{color:var(--ink3)}
+.ce .ha{display:none;gap:1px;flex:none}
+.ce:hover .ha{display:flex}.ce:hover .pin{display:none}
+.mini{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}
+.mini:hover{background:var(--btn-h);color:var(--ink)}.mini.on{color:var(--accent)}
+.mini svg.i{width:12px;height:12px}
+.cl-f{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 2px 0 4px;margin-top:4px;border-top:1px solid var(--hair);font-size:10.5px;color:var(--ink3)}
+.cl-f span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ════════════ Sessions ════════════ */
+.sessions{grid-template-columns:1fr}
+.sessp{display:flex;flex-direction:column;padding:10px;min-height:0}
+.ss-h{display:flex;gap:8px;align-items:center;flex:none}.ss-h .search{width:260px}
+.ss-h .chips{margin:0}
+.slist{flex:1;min-height:0;overflow:auto;margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;align-content:start}
+.srow{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:9px;min-width:0}
+.srow:hover{background:var(--btn)}
+.srow .c{flex:1;min-width:0}.srow .st{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .sm{font-size:10.5px;color:var(--ink2);margin-top:1px}
+.srow .pill{opacity:0}.srow:hover .pill{opacity:1}
+
+/* ════════════ Inside the Mac app (WKWebView): native blur behind, no review chrome ════════════ */
+html.app body{background:transparent}
+html.app .stage,html.app .review,html.app .drawer{display:none}
+html.app .nb{position:fixed;left:0;margin:0;box-shadow:none;transition:height 0s}
+html.app .nb-glass{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.app .sample{display:none}
+
+/* ════════════ Backend drawer (prototype only) ════════════ */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(780px,96vw);z-index:60;display:flex;flex-direction:column;background:#111216;color:#e8eaed;box-shadow:-24px 0 60px rgba(0,0,0,.5);transform:translateX(102%);transition:transform .32s cubic-bezier(.32,.72,.2,1)}
+.drawer.on{transform:none}
+.dr-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.dr-h b{display:block;font-size:14px}.dr-h span{font-size:12px;color:rgba(255,255,255,.55)}
+.dr-a{display:flex;gap:8px}
+.dr-files{display:flex;flex-wrap:wrap;gap:4px;padding:10px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.dr-files button{height:26px;padding:0 10px;border-radius:13px;font:500 11.5px var(--mono);color:rgba(255,255,255,.7);background:rgba(255,255,255,.06)}
+.dr-files button.on{background:#fff;color:#111}
+.dr-code{flex:1;overflow:auto;margin:0;padding:16px 18px 40px;font:12px/1.62 var(--mono);color:#d4d6dc;white-space:pre;tab-size:4;-webkit-user-select:text;user-select:text}
+/* ═══ EMBED (NotchBox host only; added by mk_tray_page.py, not part of the original) ═══ */
+html.tray-embed .nb{top:-33px}
+html.tray-embed .nb-strip,html.tray-embed .nb-mark{display:none}
+</style>
+</head>
+<body>
+
+<!-- ─────────── Review stage: three backdrops the glass must survive ─────────── -->
+<div class="stage" id="stage">
+  <div class="scene sc-nebula on" data-scene="nebula"><canvas id="stars"></canvas></div>
+  <div class="scene sc-white" data-scene="white">
+    <div class="win wwin">
+      <div class="tb"><span class="lights"><i></i><i></i><i></i></span>Studio handbook — Onboarding.pages</div>
+      <div class="doc">
+        <h1>Studio handbook</h1>
+        <div class="sub">Onboarding · revised 14 November</div>
+        <p>Welcome to the studio. This handbook covers how we plan work, review it and ship it. Read the first two sections before your first planning session; the rest can wait until you need it.</p>
+        <p>We plan in two-week cycles. Each cycle starts with a short written brief, not a meeting. If you can't explain the work in a paragraph, it isn't ready to be scheduled.</p>
+        <p>Reviews happen in the pull request, in writing, within a working day. Approve what you would be happy to maintain yourself; ask questions about everything else.</p>
+        <p>Shipping is boring on purpose. Every change goes out behind a flag, is watched for an hour, and is cleaned up within the cycle that introduced it.</p>
+      </div>
+    </div>
+  </div>
+  <div class="scene sc-editor" data-scene="editor">
+    <div class="win ewin">
+      <div class="tb"><span class="lights"><i></i><i></i><i></i></span>ReportTable.tsx — meridian</div>
+      <div class="code-lines" id="codeLines"></div>
+    </div>
+  </div>
+  <div class="menubar" id="menubar">
+    <div class="mb-l"><b>&#63743;</b><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span></div>
+    <div class="mb-r"><span id="mbClock">Fri 14 Nov 09:41</span></div>
+  </div>
+  <div class="hw-notch" id="hwNotch" title="Hover to open"></div>
+</div>
+
+<!-- ─────────── The NotchBox panel (this is the app UI) ─────────── -->
+<div class="nb clear" id="nb" style="--h:376px;--notch:186px">
+  <div class="nb-clip">
+    <div class="nb-glass"></div>
+    <div class="nb-strip">
+      <div class="strip-l"><span class="sample" id="sample" title="Every name and number in this prototype is a placeholder. The Mac app shows live data.">Sample data</span></div>
+      <nav class="tabs l" role="tablist" aria-label="Pages, left of the notch">
+        <button class="tab on" role="tab" data-tab="home">Home</button>
+        <button class="tab" role="tab" data-tab="folder">Folder <span class="bdg" id="bdgFolder"></span></button>
+      </nav>
+      <nav class="tabs r" role="tablist" aria-label="Pages, right of the notch">
+        <button class="tab" role="tab" data-tab="tray">Tray <span class="bdg" id="bdgTray"></span></button>
+        <button class="tab" role="tab" data-tab="sessions">Sessions</button>
+      </nav>
+      <div class="strip-r"><button class="sbtn" id="styleBtn" title="Switch between clear glass and dark vibrancy" aria-label="Switch style"><i data-ic="style"></i></button></div>
+      <i class="nb-mark l"></i><i class="nb-mark r"></i>
+    </div>
+
+    <div class="nb-body">
+      <!-- HOME -->
+      <section class="page home on" id="p-home" data-h="376" aria-label="Home">
+        <article class="tile music" id="music" aria-label="Now playing">
+          <div class="cover"><img id="mImg" alt="" draggable="false" onerror="this.style.visibility='hidden'"><div class="ph"><i data-ic="note"></i></div></div>
+          <div class="m-stack">
+            <div class="m-meta"><div class="m-t" id="mT">—</div><div class="m-a" id="mA">—</div></div>
+            <div class="m-prog">
+              <div class="seek" id="mSeek" title="Click to jump to a point"><div class="bar"><i></i></div></div>
+              <div class="m-times num"><span id="mEl">0:00</span><span id="mDu">0:00</span></div>
+            </div>
+            <div class="m-ctl">
+              <span class="ib heart" title="Decorative: Spotify has no command for liking"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>
+              <button class="ib ink" data-sp="previous" aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+              <button class="pp" data-sp="playpause" id="mPP" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+              <button class="ib ink" data-sp="next" aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+              <svg class="glw" viewBox="0 0 24 24" aria-label="Spotify" role="img"><circle cx="12" cy="12" r="12" fill="#1ed760"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M5.3 8.5c4.3-1.2 9.2-.8 13.5 1.5" stroke-width="2"/><path d="M6 12.1c3.6-1 7.4-.7 10.9 1.2" stroke-width="1.7"/><path d="M6.6 15.4c2.8-.8 5.6-.5 8.4.9" stroke-width="1.4"/></g></svg>
+            </div>
+          </div>
+        </article>
+        <div class="rails">
+          <article class="tile usage" id="usage" aria-label="AI usage"></article>
+          <article class="tile sys" aria-label="Telemetry">
+            <div class="ro" id="roCpu"><div class="rk"><i data-ic="cpu"></i>CPU</div><div class="rv num">—</div><div class="rd">&nbsp;</div><div class="rb2"><i></i></div></div>
+            <div class="ro" id="roMem"><div class="rk"><i data-ic="mem"></i>Memory</div><div class="rv num">—</div><div class="rd">&nbsp;</div><div class="rb2"><i></i></div></div>
+            <div class="ro" id="roBat"><div class="rk"><i data-ic="bat"></i>Battery</div><div class="rv num">—</div><div class="rd">&nbsp;</div><div class="rb2"><i></i></div></div>
+            <div class="ro" id="roDisk"><div class="rk"><i data-ic="disk"></i>Storage</div><div class="rv num">—</div><div class="rd">&nbsp;</div><div class="rb2"><i></i><i class="pg"></i></div></div>
+            <div class="ro" id="roNet"><div class="rk"><i data-ic="net"></i>Network</div><div class="rv num">—</div><div class="rd">&nbsp;</div></div>
+          </article>
+          <article class="tile ctx" aria-label="Connection, devices and dev servers">
+            <div class="cx"><div class="k">Connection</div><div class="row" id="wifiRow"></div><div class="row" id="vpnRow"></div></div>
+            <div class="cx"><div class="k">Devices</div><div id="devRows"></div></div>
+            <div class="cx"><div class="k">Dev servers</div><div id="srvRows"></div></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- FOLDER -->
+      <section class="page folder" id="p-folder" data-h="420" aria-label="Folder">
+        <aside class="tile spine">
+          <div class="k">Projects</div>
+          <div id="projList"></div>
+          <div class="hr"></div>
+          <div class="acts">
+            <button class="pill" data-pact="editor"><i data-ic="code"></i>Editor</button>
+            <button class="pill" data-pact="terminal"><i data-ic="term"></i>Terminal</button>
+            <button class="pill" data-pact="finder"><i data-ic="reveal"></i>Finder</button>
+            <button class="pill" data-pact="start" title="Runs the project's startup command (set per project in config.json)"><i data-ic="bolt"></i>Start</button>
+          </div>
+          <div class="hr"></div>
+          <div class="cl-h"><span class="dot" style="color:var(--cl)"></span><b>Claude</b>
+            <button class="pill sm" data-pact="claude-new" title="New session in this project"><i data-ic="plus"></i>New</button>
+            <button class="pill sm" data-pact="claude-resume" title="Resume the last session (claude --continue)"><i data-ic="resume"></i>Resume</button>
+          </div>
+          <div id="sessList"></div>
+          <button class="link" id="allSess">All sessions</button>
+        </aside>
+        <div class="tile files" id="files" tabindex="0" aria-label="Files. Arrow keys move, Return opens, left goes up">
+          <label class="search"><i data-ic="search"></i><input id="fSearch" placeholder="Search project" aria-label="Search this project"><span class="kbd">⌘F</span></label>
+          <div class="trail" id="trail"></div>
+          <div class="list" id="flist" role="listbox"></div>
+          <div class="store" id="store"></div>
+        </div>
+        <aside class="tile prev" id="prev" aria-label="Preview"></aside>
+      </section>
+
+      <!-- TRAY -->
+      <section class="page traypage" id="p-tray" data-h="376" aria-label="Tray">
+        <div class="tile tray" id="tray" tabindex="0">
+          <div class="tr-h"><div id="trSum"></div><button class="link" id="trAll">Select all</button></div>
+          <div class="grid" id="trGrid"></div>
+          <div class="bar2" id="trBar">
+            <button class="rb" data-tact="preview" title="Preview (Space)"><i data-ic="eye"></i></button>
+            <button class="rb" data-tact="open" title="Open in default app (Return)"><i data-ic="open"></i></button>
+            <button class="rb" data-tact="reveal" title="Show in Finder"><i data-ic="reveal"></i></button>
+            <button class="rb" data-tact="copyPath" title="Copy path"><i data-ic="copy"></i></button>
+            <span class="gap"></span>
+            <button class="rb" data-tact="share" title="Share…"><i data-ic="share"></i></button>
+            <button class="rb" data-tact="airdrop" title="AirDrop"><i data-ic="airdrop"></i></button>
+            <span class="gap"></span>
+            <button class="rb" data-tact="convert" title="Convert images: PNG, JPEG, HEIC"><i data-ic="convert"></i></button>
+            <button class="rb" data-tact="pdf" title="Make a PDF from the selection"><i data-ic="pdf"></i></button>
+            <button class="rb" data-tact="zip" title="Zip the selection"><i data-ic="zip"></i></button>
+            <span class="gap"></span>
+            <button class="rb" data-tact="remove" title="Remove from Tray (Delete)"><i data-ic="trash"></i></button>
+            <button class="clr" id="trClear">Clear all</button>
+          </div>
+          <div class="drop" id="trDrop"><div><b>Drop to keep</b><span id="trDropN">Files, images, PDFs, text and folders</span></div></div>
+          <div class="qv" id="trQV"></div>
+          <div class="menu" id="convMenu"><button data-fmt="png">Convert to PNG</button><button data-fmt="jpeg">Convert to JPEG</button><button data-fmt="heic">Convert to HEIC</button></div>
+        </div>
+        <div class="tile clip" id="clip">
+          <div class="cl-top">
+            <label class="search"><i data-ic="search"></i><input id="cSearch" placeholder="Search clipboard" aria-label="Search clipboard"></label>
+            <button class="rb" id="cPause" title="Pause capture"><i data-ic="pause"></i></button>
+          </div>
+          <div class="chips" id="cChips">
+            <button class="chip" data-f="text">Text</button><button class="chip" data-f="link">Links</button><button class="chip" data-f="image">Images</button><button class="chip" data-f="file">Files</button><button class="chip" data-f="colour">Colours</button><button class="chip" data-f="code">Code</button>
+          </div>
+          <div class="clist" id="cList"></div>
+          <div class="cl-f"><span id="cNote"></span><button class="link" id="cClear">Clear unpinned</button></div>
+        </div>
+      </section>
+
+      <!-- SESSIONS -->
+      <section class="page sessions" id="p-sessions" data-h="376" aria-label="Sessions">
+        <div class="tile sessp">
+          <div class="ss-h"><label class="search"><i data-ic="search"></i><input id="sSearch" placeholder="Search all Claude sessions"></label><div class="chips" id="sChips"></div></div>
+          <div class="slist" id="sList"></div>
+        </div>
+      </section>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<!-- ─────────── Review controls (prototype only) ─────────── -->
+<div class="review" id="review">
+  <div class="seg" id="segScene"><button data-scene="nebula" class="on">Nebula</button><button data-scene="white">White window</button><button data-scene="editor">Dark editor</button></div>
+  <span class="rv-sep"></span>
+  <div class="seg" id="segStyle"><button data-style="clear" class="on">Clear glass</button><button data-style="dark">Dark vibrancy</button></div>
+  <span class="rv-sep"></span>
+  <label class="rv-chk"><input type="checkbox" id="edge"> Edge states</label>
+  <label class="rv-chk"><input type="checkbox" id="keepOpen" checked> Keep open</label>
+  <span class="rv-sep"></span>
+  <button class="rv-btn" id="openDrawer">Backend &amp; setup</button>
+</div>
+
+<aside class="drawer" id="drawer" aria-label="Backend source and setup">
+  <header class="dr-h">
+    <div><b>NotchBox backend</b><span>Swift package · hosts this same index.html in a notch panel · placeholders stay in the prototype only</span></div>
+    <div class="dr-a"><button class="rv-btn pri" id="dlZip">Download project (.zip)</button><button class="rv-btn" id="copyFile">Copy file</button><button class="rv-btn" id="closeDrawer">Close</button></div>
+  </header>
+  <nav class="dr-files" id="drFiles"></nav>
+  <pre class="dr-code" id="drCode"></pre>
+</aside>
+
+<script>
+'use strict';
+/* ═══ NotchBox UI. In a browser it runs on labelled sample data; inside the Mac app the Swift host
+   adds class "app" to <html> and talks to it through window.webkit.messageHandlers.nb + NB.push(). ═══ */
+const D = document, $ = (s, r = D) => r.querySelector(s), $$ = (s, r = D) => [...r.querySelectorAll(s)];
+const APP = D.documentElement.classList.contains('app');
+const nb = $('#nb');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const p2 = n => String(n).padStart(2, '0');
+const MIN = 6e4, HR = 36e5, DAY = 864e5;
+const fmtDur = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h}:${p2(m)}:${p2(s % 60)}` : `${m}:${p2(s % 60)}`; };
+const fmtBytes = b => { if (b == null || isNaN(b)) return '—'; const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (b >= 1000 && i < 4) { b /= 1000; i++; } return `${i ? b.toFixed(b < 10 ? 1 : 0) : Math.round(b)} ${u[i]}`; };
+const fmtGiB = b => (b / 1073741824).toFixed(1);
+const fmtRate = b => b < 1e3 ? `${Math.round(b)} B/s` : b < 1e6 ? `${(b / 1e3).toFixed(b < 1e4 ? 1 : 0)} KB/s` : `${(b / 1e6).toFixed(b < 1e7 ? 1 : 0)} MB/s`;
+const fmtTokens = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
+const fmtAge = t => { const s = (Date.now() - t) / 1e3; return s < 45 ? 'now' : s < 3570 ? `${Math.max(1, Math.round(s / 60))}m` : s < 86400 ? `${Math.floor(s / 3600)}h` : s < 604800 ? `${Math.floor(s / 86400)}d` : s < 31536000 ? `${Math.floor(s / 604800)}w` : `${Math.floor(s / 31536000)}y`; };
+const fmtAgo = t => { const a = fmtAge(t); return a === 'now' ? 'just now' : a + ' ago'; };
+const clock = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const fmtReset = t => { if (!t) return '—'; const d = new Date(t); return d.toDateString() === new Date().toDateString() ? clock(t) : `${d.toLocaleDateString('en-GB', { weekday: 'short' })} ${clock(t)}`; };
+const fmtHM = m => `${Math.floor(m / 60)}:${p2(Math.round(m % 60))}`;
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const extKind = name => { const e = (String(name).split('.').pop() || '').toLowerCase(); if (/^(png|jpe?g|gif|webp|heic|heif|svg|ico|tiff?|bmp)$/.test(e)) return 'image'; if (e === 'pdf') return 'pdf'; if (/^(zip|gz|tgz|tar|rar|7z|dmg)$/.test(e)) return 'archive'; if (/^(tsx?|jsx?|mjs|cjs|swift|py|rb|go|rs|css|scss|html?|json|ya?ml|toml|sh|zsh|sql|c|h|m|java|kt|ipynb|env|local)$/.test(e) || name.startsWith('.')) return 'code'; if (/^(md|txt|rtf|docx?|pages|csv|log)$/.test(e)) return 'text'; return 'file'; };
+const KIND = { image: 'Image', pdf: 'PDF document', archive: 'Archive', code: 'Code', text: 'Text', file: 'File', folder: 'Folder' };
+
+/* Icons: 16-pt grid, 1.5 stroke, SF-Symbols-like */
+const I = {
+  style: '<circle cx="8" cy="8" r="5.6"/><path class="f" d="M8 2.4a5.6 5.6 0 0 1 0 11.2z"/>',
+  note: '<path d="M6 12.2V3.6l7-1.4v8.4"/><circle cx="4.4" cy="12.2" r="1.7"/><circle cx="11.4" cy="10.6" r="1.7"/>',
+  cpu: '<rect x="4" y="4" width="8" height="8" rx="1.6"/><path d="M6.5 1.8V4M9.5 1.8V4M6.5 12v2.2M9.5 12v2.2M1.8 6.5H4M1.8 9.5H4M12 6.5h2.2M12 9.5h2.2"/>',
+  mem: '<rect x="1.8" y="4.5" width="12.4" height="7" rx="1.5"/><path d="M4.6 7.2v1.6M7 7.2v1.6M9.4 7.2v1.6M11.8 7.2v1.6"/>',
+  bat: '<rect x="1.8" y="4.8" width="11" height="6.4" rx="1.8"/><path d="M14.4 7v2"/><path class="f" d="M3.4 6.4h5v3.2h-5z"/>',
+  disk: '<rect x="1.8" y="3.6" width="12.4" height="8.8" rx="2"/><path d="M4.4 9.6H8"/><circle class="f" cx="11.4" cy="9.6" r=".8"/>',
+  net: '<path d="M5 13V3M2.6 5.4 5 3l2.4 2.4M11 3v10M8.6 10.6 11 13l2.4-2.4"/>',
+  wifi: '<path d="M1.9 6.1a8.8 8.8 0 0 1 12.2 0M4.1 8.4a5.6 5.6 0 0 1 7.8 0M6.3 10.6a2.5 2.5 0 0 1 3.4 0"/><circle class="f" cx="8" cy="12.8" r=".95"/>',
+  shield: '<path d="M8 1.8l5 1.9v4c0 3-2.1 5.3-5 6.4-2.9-1.1-5-3.4-5-6.4v-4z"/>',
+  pods: '<path d="M2.6 10V8.2a5.4 5.4 0 0 1 10.8 0V10"/><rect x="2" y="9.4" width="3" height="4.6" rx="1.2"/><rect x="11" y="9.4" width="3" height="4.6" rx="1.2"/>',
+  mouse: '<rect x="4.4" y="1.6" width="7.2" height="12.8" rx="3.6"/><path d="M8 4v2.4"/>',
+  kbd: '<rect x="1.6" y="4" width="12.8" height="8" rx="1.6"/><path d="M4 6.8h.01M6.4 6.8h.01M8.8 6.8h.01M11.2 6.8h.01M4.6 9.4h6.8"/>',
+  device: '<rect x="3.4" y="1.8" width="9.2" height="12.4" rx="2"/><path d="M6.6 11.6h2.8"/>',
+  code: '<path d="M5.4 4.6 2 8l3.4 3.4M10.6 4.6 14 8l-3.4 3.4M9 2.8 7 13.2"/>',
+  term: '<rect x="1.6" y="2.6" width="12.8" height="10.8" rx="2"/><path d="m4.6 6 2 2-2 2M8.4 10.2h3"/>',
+  reveal: '<path d="M1.6 4.2c0-.7.5-1.2 1.2-1.2h3.3l1.5 1.6h5.6c.7 0 1.2.5 1.2 1.2v6.3c0 .7-.5 1.2-1.2 1.2H2.8c-.7 0-1.2-.5-1.2-1.2z"/><path d="M6.4 8.6h3.2M8.4 7.2l1.4 1.4-1.4 1.4"/>',
+  bolt: '<path d="M8.8 1.6 3.6 9h4.2l-.8 5.4L12.4 7H8.2z"/>',
+  plus: '<path d="M8 3.2v9.6M3.2 8h9.6"/>',
+  resume: '<path d="M5.6 3.6 2.8 6.4l2.8 2.8M2.8 6.4h6.6a3.4 3.4 0 0 1 0 6.8H7.2"/>',
+  search: '<circle cx="7" cy="7" r="4.4"/><path d="m10.4 10.4 3.4 3.4"/>',
+  folder: '<path d="M1.6 4.2c0-.7.5-1.2 1.2-1.2h3.3l1.5 1.6h5.6c.7 0 1.2.5 1.2 1.2v6.3c0 .7-.5 1.2-1.2 1.2H2.8c-.7 0-1.2-.5-1.2-1.2z"/>',
+  file: '<path d="M3.6 1.6h5.8l3 3V14a.4.4 0 0 1-.4.4H3.6a.4.4 0 0 1-.4-.4V2a.4.4 0 0 1 .4-.4z"/><path d="M9.4 1.6v3h3"/>',
+  doc: '<path d="M3.6 1.6h5.8l3 3V14a.4.4 0 0 1-.4.4H3.6a.4.4 0 0 1-.4-.4V2a.4.4 0 0 1 .4-.4z"/><path d="M9.4 1.6v3h3M5.6 8h4.8M5.6 10.6h3.6"/>',
+  fcode: '<path d="M3.6 1.6h5.8l3 3V14a.4.4 0 0 1-.4.4H3.6a.4.4 0 0 1-.4-.4V2a.4.4 0 0 1 .4-.4z"/><path d="M9.4 1.6v3h3M6.6 8 5.2 9.6l1.4 1.6M9.4 8l1.4 1.6-1.4 1.6"/>',
+  image: '<rect x="1.6" y="2.6" width="12.8" height="10.8" rx="2"/><circle cx="5.6" cy="6.2" r="1.2"/><path d="m2 12 3.6-3.4 2.6 2.4 2-1.8 3.8 3.4"/>',
+  text: '<path d="M3 3.6h10M3 6.6h10M3 9.6h7M3 12.6h5"/>',
+  link: '<path d="M6.9 9.1a2.9 2.9 0 0 0 4.1 0l2-2a2.9 2.9 0 0 0-4.1-4.1l-.8.8M9.1 6.9a2.9 2.9 0 0 0-4.1 0l-2 2a2.9 2.9 0 0 0 4.1 4.1l.8-.8"/>',
+  colour: '<circle cx="8" cy="8" r="6.2"/><path class="f" d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" opacity=".4"/>',
+  copy: '<rect x="5" y="5" width="9" height="9" rx="1.6"/><path d="M11 5V3.6c0-.9-.7-1.6-1.6-1.6H3.6C2.7 2 2 2.7 2 3.6v5.8c0 .9.7 1.6 1.6 1.6H5"/>',
+  paste: '<rect x="3" y="2.6" width="10" height="11.8" rx="1.6"/><path d="M6 1.8h4v2H6zM8 6.4v5M6 9.6l2 2 2-2"/>',
+  share: '<path d="M8 9.8V1.8M5.4 4.3 8 1.7l2.6 2.6"/><path d="M5.2 6.4H4c-.7 0-1.2.5-1.2 1.2V13c0 .7.5 1.2 1.2 1.2h8c.7 0 1.2-.5 1.2-1.2V7.6c0-.7-.5-1.2-1.2-1.2h-1.2"/>',
+  airdrop: '<path d="M4.4 12.2a5.4 5.4 0 1 1 7.2 0M6 10.4a3 3 0 1 1 4 0"/><circle class="f" cx="8" cy="8.2" r="1.1"/>',
+  convert: '<path d="M3 5.4h9.4M10 3l2.4 2.4L10 7.8M13 10.6H3.6M6 8.2l-2.4 2.4L6 13"/>',
+  pdf: '<path d="M3.6 1.6h5.8l3 3V14a.4.4 0 0 1-.4.4H3.6a.4.4 0 0 1-.4-.4V2a.4.4 0 0 1 .4-.4z"/><path d="M9.4 1.6v3h3"/><path class="f" d="M5.2 8.4h5.6v3.2H5.2z" opacity=".5"/>',
+  zip: '<path d="M2.2 4.6h11.6v8.6c0 .7-.5 1.2-1.2 1.2H3.4c-.7 0-1.2-.5-1.2-1.2z"/><path d="M1.6 2.2h12.8v2.4H1.6zM6.6 7.4h2.8"/>',
+  trash: '<path d="M2.6 4.2h10.8M6.2 4.2V2.6h3.6v1.6M4.1 4.2l.7 9.1c.1.6.6 1.1 1.2 1.1h4c.6 0 1.1-.5 1.2-1.1l.7-9.1"/>',
+  pin: '<path d="M6 1.8h4l-.6 4 2.2 2.2v1.4H4.4V8l2.2-2.2zM8 9.4v4.8"/>',
+  eye: '<path d="M1.6 8S4 3.6 8 3.6 14.4 8 14.4 8 12 12.4 8 12.4 1.6 8 1.6 8z"/><circle cx="8" cy="8" r="2"/>',
+  open: '<path d="M9.2 2.4h4.4v4.4M13.6 2.4 7.6 8.4M12 9.6v3.2c0 .7-.5 1.2-1.2 1.2H3.6c-.7 0-1.2-.5-1.2-1.2V5.6c0-.7.5-1.2 1.2-1.2h3.2"/>',
+  chev: '<path d="m6 3.6 4.4 4.4L6 12.4"/>',
+  chevd: '<path d="m3.6 6 4.4 4.4L12.4 6"/>',
+  x: '<path d="m4 4 8 8M12 4l-8 8"/>',
+  check: '<path d="m3.6 8.4 2.9 2.9 5.9-6.6"/>',
+  lock: '<rect x="3" y="7" width="10" height="7" rx="1.6"/><path d="M5.4 7V5a2.6 2.6 0 0 1 5.2 0v2"/>',
+  pause: '<path class="f" d="M4.6 3h2.4v10H4.6zM9 3h2.4v10H9z"/>',
+  play: '<path class="f" d="M5 3v10l8-5z"/>',
+  reset: '<path d="M13.4 8a5.4 5.4 0 1 1-1.6-3.8M13.6 2.2v2.9h-2.9"/>',
+  more: '<circle class="f" cx="3.6" cy="8" r="1.1"/><circle class="f" cx="8" cy="8" r="1.1"/><circle class="f" cx="12.4" cy="8" r="1.1"/>',
+  power: '<path d="M8 2v5.6M4.6 4.2a5 5 0 1 0 6.8 0"/>'
+};
+const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 16 16" aria-hidden="true">${I[n] || ''}</svg>`;
+const kindIcon = k => ({ dir: 'folder', folder: 'folder', image: 'image', text: 'doc', code: 'fcode', pdf: 'pdf', archive: 'zip', link: 'link', colour: 'colour' }[k] || 'file');
+let toastT;
+function toast(msg) { if (!msg) return; const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
+
+/* ═══ Bridge. Swift pushes with NB.push(topic, data); the UI calls NB.call(cmd, args) → Promise. ═══ */
+const NB = window.NB = {
+  state: {}, subs: {},
+  on(t, fn) { (this.subs[t] ||= []).push(fn); if (t in this.state) fn(this.state[t]); },
+  push(t, d) { this.state[t] = d; (this.subs[t] || []).forEach(fn => { try { fn(d); } catch (e) { console.error(t, e); } }); },
+  call(cmd, args = {}) {
+    const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nb;
+    if (h) return h.postMessage({ cmd, args }).catch(e => { toast(String(e && e.message || e)); return null; });
+    return Promise.resolve(Mock.call(cmd, args));
+  }
+};
+
+/* ═══ Sample-data backend (browser only). Every name and number here is a placeholder. ═══ */
+const Mock = (() => {
+  const now = Date.now(), GiB = 2 ** 30, DM = 1440;
+  const at = (dow, h, m = 0) => { const d = new Date(); d.setHours(h, m, 0, 0); let add = (dow - d.getDay() + 7) % 7; if (!add && d <= new Date()) add = 7; d.setDate(d.getDate() + add); return +d; };
+  const svg = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" ${s}</svg>`);
+  const ART = {
+    og: svg(`viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#0f1b33"/><path d="M80 480C260 390 360 440 520 340S800 260 1120 150" fill="none" stroke="#5aa7ff" stroke-width="10"/><text x="80" y="150" fill="#fff" font-family="Helvetica" font-size="76" font-weight="700">Meridian</text><text x="80" y="210" fill="#9fb3d1" font-family="Helvetica" font-size="32">Reports that explain themselves</text>`),
+    logo: svg(`viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#2f6bff"/><path d="M30 82 50 40l18 30 10-16 12 28" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`),
+    hero: svg(`viewBox="0 0 160 160"><defs><linearGradient id="a" x2="0" y2="1"><stop offset="0" stop-color="#8ec5ff"/><stop offset="1" stop-color="#e9f3ff"/></linearGradient></defs><rect width="160" height="160" fill="url(#a)"/><path d="M0 120 50 80l30 22 30-30 50 48v60H0z" fill="#3c6e9e"/><path d="M0 140 40 112l40 18 40-14 40 20v24H0z" fill="#24496d"/><circle cx="118" cy="40" r="14" fill="#fff6d6"/>`),
+    photo: svg(`viewBox="0 0 160 160"><defs><linearGradient id="b" x2="0" y2="1"><stop offset="0" stop-color="#2b2d5c"/><stop offset=".55" stop-color="#e2765a"/><stop offset="1" stop-color="#f4c27a"/></linearGradient></defs><rect width="160" height="160" fill="url(#b)"/><circle cx="80" cy="104" r="22" fill="#ffe2a8"/><path d="M0 116h160v44H0z" fill="#1d2144" opacity=".85"/>`),
+    shot: svg(`viewBox="0 0 160 160"><rect width="160" height="160" fill="#f2f3f5"/><rect x="0" y="0" width="160" height="18" fill="#e3e5e9"/><rect x="0" y="18" width="38" height="142" fill="#e9ebef"/><rect x="48" y="30" width="92" height="10" rx="3" fill="#c9ced6"/><rect x="48" y="48" width="100" height="44" rx="6" fill="#fff"/><path d="M54 84 70 70l14 8 18-18 18 12 20-10" fill="none" stroke="#2f6bff" stroke-width="3"/><rect x="48" y="100" width="100" height="8" rx="3" fill="#d9dde3"/><rect x="48" y="114" width="76" height="8" rx="3" fill="#d9dde3"/>`),
+    palette: svg(`viewBox="0 0 160 160"><rect width="32" height="160" fill="#1d3557"/><rect x="32" width="32" height="160" fill="#457b9d"/><rect x="64" width="32" height="160" fill="#a8dadc"/><rect x="96" width="32" height="160" fill="#f1faee"/><rect x="128" width="32" height="160" fill="#e63946"/>`)
+  };
+  const queue = [['Brothers in Arms', 415], ['Walk of Life', 252], ['So Far Away', 312], ['Money for Nothing', 506], ['Your Latest Trick', 393]];
+  const S = {
+    spotify: { running: true, playing: true, track: 'Brothers in Arms', artist: 'Dire Straits', album: 'Brothers in Arms', duration: 415, position: 168, artwork: 'brothers-in-arms.png' },
+    usage: { threshold: 80,
+      claude: { source: 'statusline', updatedAt: now - 2 * MIN, fiveHour: { pct: 62, resetsAt: now + 108 * MIN, windowMins: 300 }, weekly: { pct: 41, resetsAt: at(4, 9), windowMins: 10080 } },
+      codex: { source: 'logs', updatedAt: now - 6 * MIN, fiveHour: { pct: 84, resetsAt: now + 52 * MIN, windowMins: 300 }, weekly: { pct: 33, resetsAt: at(1, 7, 10), windowMins: 10080 } } },
+    system: { cpu: 17, cores: 8, memUsed: 11.4 * GiB, memTotal: 16 * GiB, battery: { pct: 76, charging: false, onAC: false, minutes: 312 }, disk: { total: 494.38e9, free: 262.4e9, available: 288.4e9, purgeable: 26e9, definition: 'finder' } },
+    net: { down: 2.4e6, up: 1.84e5, ssid: 'Hartley 5G', ssidStatus: 'ok' },
+    vpn: { connected: true, service: 'NordVPN NordLynx', location: 'Amsterdam, Netherlands', method: 'scutil', controlEnabled: false },
+    devices: [{ name: 'AirPods Pro', kind: 'pods', left: 82, right: 79, case: null }, { name: 'Magic Mouse', kind: 'mouse', level: 14 }, { name: 'Magic Keyboard', kind: 'kbd', level: 63 }],
+    servers: [{ port: 4000, label: 'Stream API', state: 'stopped' }, { port: 3000, command: 'node', label: 'Meridian web', state: 'listening' }, { port: 5173, command: 'node', label: 'Insta Bot panel', state: 'listening' }, { port: 8000, command: 'python3', label: 'Jobs API', state: 'listening' }]
+  };
+  const BASE = '/Users/sam/Code';
+  const projects = [['meridian', 'Meridian', '#2f6bff', 3, 'meridian'], ['instabot', 'Insta Bot', '#c2491d', 0, 'insta-bot'], ['jobs', 'Jobs', '#1a8f3c', 2, 'jobs'], ['stream', 'Stream', '#8e44ad', 1, 'stream']]
+    .map(([id, name, color, attention, dir]) => ({ id, name, color, attention, path: `${BASE}/${dir}` }));
+  const d = (name, kids = []) => ({ name, dir: true, kids }), f = (name, size, age, git) => ({ name, size, age, git });
+  const TREES = {
+    meridian: [
+      d('.github', [d('workflows', [f('ci.yml', 1420, 9 * DM)])]),
+      d('app', [d('(dashboard)', [d('reports', [f('loading.tsx', 410, 3 * DM), f('page.tsx', 6120, 12, 'M')]), d('settings', [f('page.tsx', 3880, 5 * DM)]), f('layout.tsx', 2210, 2 * DM)]), d('api', [d('auth', [f('route.ts', 1810, 12 * DM)]), d('reports', [f('route.ts', 2940, 34, 'A')])]), f('globals.css', 4120, 6 * DM), f('layout.tsx', 1630, 3 * DM)]),
+      d('components', [d('chart', [f('AreaChart.tsx', 5310, DM), f('Sparkline.tsx', 2090, 64, 'M')]), d('ui', [f('button.tsx', 1720, 20 * DM), f('dialog.tsx', 3410, 20 * DM), f('table.tsx', 2860, 8 * DM)]), f('ReportTable.tsx', 7930, 118, 'M'), f('Sidebar.tsx', 3120, 4 * DM)]),
+      d('lib', [f('csv.ts', 1460, 34, 'A'), f('db.ts', 2310, 4 * DM), f('format.ts', 980, 25, 'U')]),
+      d('node_modules', [d('next'), d('react'), d('zod')]),
+      d('public', [f('favicon.ico', 15086, 60 * DM), f('logo.svg', 2400, 21 * DM), f('og-image.png', 184200, 14 * DM)]),
+      f('.env.local', 412, 3 * DM), f('README.md', 2860, 5 * DM), f('next.config.mjs', 380, 7 * DM), f('package.json', 1240, DM), f('tsconfig.json', 690, 14 * DM)],
+    instabot: [d('bot', [f('captions.py', 2140, 6 * DM), f('client.py', 6630, 3 * DM), f('scheduler.py', 4210, 2 * DM)]), d('dashboard', [d('src', [f('App.tsx', 3920, 4 * DM)]), f('vite.config.ts', 420, 9 * DM)]), d('tests', [f('test_scheduler.py', 2980, 2 * DM)]), f('.env', 310, 30 * DM), f('README.md', 1840, 12 * DM), f('requirements.txt', 260, 12 * DM)],
+    jobs: [d('api', [f('main.py', 5120, 50, 'M'), f('models.py', 3360, 3 * DM), f('scrape.py', 7210, 41, 'M')]), d('data', [f('roles-2026-11.csv', 412000, 2 * DM)]), d('notebooks', [f('ranking.ipynb', 88200, 6 * DM)]), f('README.md', 1210, 20 * DM), f('pyproject.toml', 640, 20 * DM)],
+    stream: [d('api', [f('ingest.ts', 6120, 90, 'M'), f('server.ts', 4410, 3 * DM)]), d('overlay', [f('index.html', 2210, 9 * DM), f('overlay.css', 1830, 9 * DM)]), d('scripts', [f('obs-scenes.json', 5410, 15 * DM)]), f('docker-compose.yml', 980, 15 * DM), f('package.json', 860, 15 * DM)]
+  };
+  const STORE = {
+    meridian: [['node_modules', 1.21e9], ['.git', 3.12e8], ['.next', 2.68e8], ['public', 1.84e7], ['package-lock.json', 3.9e5], ['app', 1.2e6], ['components', 9.4e5], ['lib', 2.1e5]],
+    instabot: [['.venv', 4.8e8], ['.git', 6.1e7], ['dashboard', 2.2e8], ['bot', 3.1e5], ['tests', 9e4]],
+    jobs: [['data', 1.46e9], ['.venv', 3.9e8], ['.git', 9.8e7], ['notebooks', 8.8e4], ['api', 4.2e4]],
+    stream: [['node_modules', 6.4e8], ['.git', 4.4e7], ['overlay', 2.1e6], ['api', 6.8e5], ['scripts', 2.2e4]]
+  };
+  const PV = {
+    'package.json': '{\n  "name": "meridian",\n  "private": true,\n  "scripts": {\n    "dev": "next dev -p 3000",\n    "build": "next build",\n    "lint": "next lint",\n    "test": "vitest"\n  },\n  "dependencies": {\n    "next": "15.1.0",\n    "react": "19.0.0",\n    "zod": "3.23.8"\n  }\n}',
+    'README.md': '# Meridian\n\nInternal reporting dashboard (sample project).\n\n## Run it\n\n    npm install\n    npm run dev    # localhost:3000\n\n## Layout\n\n- app/         routes and API handlers\n- components/  shared UI\n- lib/         data access and formatting',
+    'page.tsx': 'import { ReportTable } from "@/components/ReportTable";\nimport { getReports } from "@/lib/db";\n\nexport default async function ReportsPage() {\n  const reports = await getReports({ limit: 50 });\n\n  return (\n    <main className="px-6 py-4">\n      <h1 className="text-lg font-semibold">Reports</h1>\n      <ReportTable rows={reports} pageSize={25} />\n    </main>\n  );\n}',
+    'ReportTable.tsx': 'import { useMemo, useState } from "react";\nimport { money } from "@/lib/format";\n\ntype Row = { id: string; client: string; amount: number };\n\nexport function ReportTable({ rows, pageSize = 25 }) {\n  const [page, setPage] = useState(0);\n  const pages = Math.ceil(rows.length / pageSize);\n  const visible = useMemo(\n    () => rows.slice(page * pageSize, (page + 1) * pageSize),\n    [rows, page, pageSize]\n  );\n  // TODO: keep the page when filters change\n  return <Table rows={visible} onPage={setPage} />;\n}',
+    'format.ts': 'export const money = (n: number) =>\n  new Intl.NumberFormat("en-GB", {\n    style: "currency",\n    currency: "GBP",\n  }).format(n);\n\nexport const pct = (n: number) =>\n  (n * 100).toFixed(1) + "%";',
+    'csv.ts': 'export function toCSV(rows: Record<string, unknown>[]) {\n  if (!rows.length) return "";\n  const head = Object.keys(rows[0]);\n  const body = rows.map(r => head.map(k => quote(r[k])).join(","));\n  return [head.join(","), ...body].join("\\n");\n}',
+    '.env.local': 'DATABASE_URL=postgres://localhost:5432/meridian\nNEXT_PUBLIC_APP_NAME=Meridian\n# keys live in 1Password, not here'
+  };
+  const sessions = [
+    ['s1', 'meridian', 'Fix pagination in the reports table', 48, 12 * MIN], ['s2', 'meridian', 'Add CSV export to the reports API', 112, 3 * HR], ['s3', 'meridian', 'Share one formatter across chart tooltips', 37, 26 * HR],
+    ['s4', 'jobs', 'Scraper retries and backoff for rate-limited boards', 64, 50 * MIN], ['s5', 'jobs', 'Rank roles by salary band and commute', 29, 2 * DAY], ['s6', 'stream', 'Ingest: reconnect when OBS drops the socket', 41, 90 * MIN],
+    ['s7', 'instabot', 'Caption generator: keep hashtags under ten', 22, 3 * DAY], ['s8', 'instabot', 'Move the scheduler to APScheduler', 57, 6 * DAY], ['s9', 'meridian', 'Set up Vitest with the database mock', 18, 5 * DAY]
+  ].map(([id, pid, title, messages, ago]) => ({ id, cwd: projects.find(p => p.id === pid).path, title, messages, mtime: now - ago }));
+  let tray = [
+    ['t1', 'hero@2x.png', 'image', 2.1e6, ART.hero, 3 * MIN], ['t2', 'invoice-2026-03.pdf', 'pdf', 412e3, null, 18 * MIN], ['t3', 'IMG_4821.HEIC', 'image', 3.2e6, ART.photo, 41 * MIN],
+    ['t4', 'Screenshot 2026-11-14 at 09.12.40.png', 'image', 1.4e6, ART.shot, 52 * MIN], ['t5', 'brief.txt', 'text', 3100, null, 2 * HR], ['t6', 'brand-assets', 'folder', 18.2e6, null, 3 * HR],
+    ['t7', 'contract-draft.docx', 'text', 88e3, null, 5 * HR], ['t8', 'palette.png', 'image', 64e3, ART.palette, DAY], ['t9', 'notes.md', 'text', 2400, null, 2 * DAY]
+  ].map(([id, name, kind, bytes, thumb, ago]) => ({ id, name, kind, bytes, thumb, isDir: kind === 'folder', added: now - ago, path: `/Users/sam/Library/Application Support/NotchBox/Tray/${id}/${name}` }));
+  let clips = [
+    { id: 'c1', kind: 'text', text: '481920', otp: true, app: 'Messages', time: now - 40e3, expires: now + 161e3 },
+    { id: 'c2', kind: 'link', text: 'https://github.com/meridian-app/meridian/pull/214', app: 'Safari', time: now - 2 * MIN },
+    { id: 'c3', kind: 'code', text: 'const total = rows.reduce((sum, r) => sum + r.amount, 0);', app: 'Cursor', time: now - 6 * MIN },
+    { id: 'c4', kind: 'colour', text: '#3A7BD5', app: 'Figma', time: now - 14 * MIN },
+    { id: 'c5', kind: 'text', text: 'Meeting moved to Thursday 15:00, same room.', app: 'Messages', time: now - 22 * MIN },
+    { id: 'c6', kind: 'image', text: 'Screenshot · 1440 × 900', thumb: ART.shot, app: 'Screenshot', time: now - 31 * MIN },
+    { id: 'c7', kind: 'file', text: 'invoice-2026-03.pdf', app: 'Finder', time: now - 70 * MIN },
+    { id: 'c8', kind: 'text', text: 'sam@hartley.studio', app: 'Mail', time: now - 2 * HR },
+    { id: 'c9', kind: 'link', text: 'https://developer.apple.com/documentation/appkit/nspanel', app: 'Safari', time: now - 4 * HR },
+    { id: 'c10', kind: 'code', text: 'ssh deploy@meridian-prod-1', app: 'Terminal', time: now - 3 * DAY, pinned: true }
+  ];
+  let paused = false, edgeSaved = null;
+  const pushAll = () => Object.keys(S).forEach(k => NB.push(k, S[k]));
+  const pushTray = () => NB.push('tray', { items: tray });
+  const pushClips = () => NB.push('clips', { paused, items: clips, otpMinutes: 3 });
+  const proj = path => projects.find(p => path === p.path || path.startsWith(p.path + '/'));
+  const nodeAt = path => { const p = proj(path); if (!p) return null; let n = { dir: true, kids: TREES[p.id] }; for (const seg of path.slice(p.path.length).split('/').filter(Boolean)) { n = (n.kids || []).find(k => k.name === seg); if (!n) return null; } return n; };
+  const stat = n => { if (!n.dir) return { age: n.age, size: n.size, git: n.git }; const s = (n.kids || []).map(stat); return { age: s.length ? Math.min(...s.map(x => x.age)) : 30 * DM, size: s.reduce((a, b) => a + b.size, 0), git: s.some(x => x.git) ? 'M' : null }; };
+  const entry = (path, n) => { const s = stat(n); return { name: n.name, path: `${path}/${n.name}`, dir: !!n.dir, size: s.size, mtime: now - s.age * MIN, git: s.git || null }; };
+  const flat = (path, kids, out = []) => { (kids || []).forEach(k => { if (k.name === 'node_modules') return; out.push(entry(path, k)); if (k.dir) flat(`${path}/${k.name}`, k.kids, out); }); return out; };
+  const said = m => ({ message: `${m} (prototype — the app does this for real)` });
+  return {
+    start() {
+      pushAll(); NB.push('projects', projects); pushTray(); pushClips();
+      setInterval(() => {
+        const sp = S.spotify;
+        if (sp.running && sp.playing) { sp.position += 1; if (sp.position >= sp.duration) this.call('spotify.next'); else NB.push('spotify', { ...sp }); }
+        const sy = S.system; sy.cpu = Math.max(4, Math.min(96, sy.cpu + (Math.random() - .5) * 7)); sy.memUsed = Math.max(9 * GiB, Math.min(13.5 * GiB, sy.memUsed + (Math.random() - .5) * .05 * GiB));
+        NB.push('system', { ...sy });
+        const n = S.net; n.down = Math.max(2e4, n.down * (.75 + Math.random() * .5)); if (n.down > 9e6) n.down = 3e6; n.up = Math.max(8e3, n.up * (.7 + Math.random() * .6)); if (n.up > 1.2e6) n.up = 2e5;
+        NB.push('net', { ...n });
+      }, 1000);
+      setInterval(() => { NB.push('devices', [...S.devices]); NB.push('servers', [...S.servers]); }, 20000);
+    },
+    edge(on) {
+      if (on && !edgeSaved) {
+        edgeSaved = JSON.parse(JSON.stringify(S));
+        Object.assign(S.spotify, { running: false });
+        S.usage = { threshold: 80, claude: { source: 'oauth', updatedAt: now - 4 * MIN, fiveHour: { pct: 100, resetsAt: Date.now() + 23 * MIN, windowMins: 300 }, weekly: { pct: 81, resetsAt: at(4, 9), windowMins: 10080 } }, codex: null };
+        S.system.battery = { pct: 14, charging: false, onAC: false, minutes: 38 };
+        S.net.ssidStatus = 'ask'; S.vpn = { connected: false, service: 'NordVPN NordLynx', location: null, method: 'scutil', controlEnabled: false };
+        S.devices = [{ name: 'AirPods Pro', kind: 'pods', left: 12, right: 9, case: null }];
+        S.servers = [{ port: 3000, label: 'Meridian web', state: 'stopped' }, { port: 4000, label: 'Stream API', state: 'stopped' }];
+      } else if (!on && edgeSaved) { Object.keys(edgeSaved).forEach(k => { S[k] = edgeSaved[k]; }); edgeSaved = null; }
+      pushAll();
+    },
+    dropFiles(dt) {
+      const files = [...(dt.files || [])];
+      if (!files.length) { const t = dt.getData('text/plain'); if (t) files.push({ name: `Text ${clock(Date.now()).replace(':', '.')}.txt`, size: t.length, type: 'text/plain' }); }
+      files.forEach((fl, i) => tray.unshift({ id: 'd' + Date.now() + i, name: fl.name, kind: fl.type?.startsWith('image/') ? 'image' : extKind(fl.name), bytes: fl.size, thumb: fl.type?.startsWith('image/') && fl instanceof File ? URL.createObjectURL(fl) : null, added: Date.now(), path: fl.name }));
+      pushTray(); if (files.length) toast(`Added ${files.length} item${files.length > 1 ? 's' : ''} — the prototype keeps them until reload`);
+    },
+    call(cmd, a = {}) {
+      const sp = S.spotify, ids = new Set(a.ids || []);
+      const sel = tray.filter(t => ids.has(t.id));
+      switch (cmd) {
+        case 'ui.ready': return { notch: 186, style: localStorage.getItem('nb.style') || 'clear' };
+        case 'spotify.playpause': sp.playing = !sp.playing; NB.push('spotify', { ...sp }); return true;
+        case 'spotify.next': case 'spotify.previous': {
+          if (cmd === 'spotify.previous' && sp.position > 3) sp.position = 0;
+          else { const i = queue.findIndex(q => q[0] === sp.track), j = (i + (cmd === 'spotify.next' ? 1 : queue.length - 1)) % queue.length; [sp.track, sp.duration] = queue[j]; sp.position = 0; }
+          NB.push('spotify', { ...sp }); return true;
+        }
+        case 'spotify.seek': sp.position = a.position; NB.push('spotify', { ...sp }); return true;
+        case 'vpn.toggle': return S.vpn.controlEnabled ? (S.vpn.connected = !S.vpn.connected, NB.push('vpn', { ...S.vpn }), true) : { ok: false, message: 'Connect and disconnect stay off until you approve the one-time test' };
+        case 'wifi.request': S.net.ssidStatus = 'ok'; NB.push('net', { ...S.net }); return { message: 'macOS would ask for Location access here' };
+        case 'projects.list': return projects;
+        case 'project.open': return said({ editor: 'Opened in Visual Studio Code', terminal: 'Opened Terminal in the project', finder: 'Shown in Finder', start: 'Started: npm run dev', 'claude-new': 'New Claude session in Terminal', 'claude-resume': a.sessionId ? 'Resumed session in Terminal' : 'Resumed the last session (claude --continue)' }[a.target] || a.target);
+        case 'sessions.list': return sessions.filter(s => !a.path || s.cwd === a.path || s.cwd.startsWith(a.path + '/')).sort((x, y) => y.mtime - x.mtime).slice(0, a.limit || 50);
+        case 'fs.list': { const n = nodeAt(a.path); return n ? { path: a.path, entries: (n.kids || []).map(k => entry(a.path, k)).sort((x, y) => (y.dir - x.dir) || x.name.localeCompare(y.name, 'en', { numeric: true })) } : { path: a.path, entries: [], error: 'Folder not found' }; }
+        case 'fs.preview': {
+          const n = nodeAt(a.path); if (!n) return { kind: 'missing' };
+          if (n.dir) { const kids = (n.kids || []).map(k => ({ name: k.name, dir: !!k.dir })); return { kind: 'folder', count: kids.length, items: kids.slice(0, 12) }; }
+          if (n.name === 'og-image.png') return { kind: 'image', thumb: ART.og }; if (n.name === 'logo.svg') return { kind: 'image', thumb: ART.logo };
+          if (extKind(n.name) === 'image') return { kind: 'image', thumb: ART.logo };
+          return { kind: 'text', lines: (PV[n.name] || `// ${n.name}\n// Sample preview: the app shows the real first lines here.`).split('\n') };
+        }
+        case 'fs.search': { const p = proj(a.root); if (!p) return []; const q = a.query.toLowerCase(); return flat(p.path, TREES[p.id]).filter(e => e.name.toLowerCase().includes(q)).sort((x, y) => (y.name.toLowerCase().startsWith(q) - x.name.toLowerCase().startsWith(q)) || y.mtime - x.mtime).slice(0, 60); }
+        case 'fs.open': return a.target === 'copy' ? { message: 'Path copied' } : said({ editor: 'Opened in the editor', finder: 'Shown in Finder', terminal: 'Opened Terminal here' }[a.target]);
+        case 'project.storage': { const p = proj(a.path); const items = (STORE[p?.id] || []).map(([name, bytes]) => ({ name, bytes, path: `${p.path}/${name}`, dir: !name.includes('.json') })).sort((x, y) => y.bytes - x.bytes); return { total: items.reduce((s, i) => s + i.bytes, 0), items }; }
+        case 'tray.remove': tray = tray.filter(t => !ids.has(t.id)); pushTray(); return { message: `Removed ${ids.size} item${ids.size > 1 ? 's' : ''}` };
+        case 'tray.clear': tray = []; pushTray(); return { message: 'Tray cleared' };
+        case 'tray.preview': { const t = tray.find(x => x.id === a.id); if (!t) return null; if (t.thumb) return { kind: 'image', thumb: t.thumb }; if (t.kind === 'text') return { kind: 'text', lines: ['Brief — spring campaign (sample)', '', 'Goal: one landing page, three ad sizes.', 'Tone: calm, specific, no superlatives.', 'Due: Friday 21 November.'] }; return { kind: t.kind }; }
+        case 'tray.convert': { const out = sel.filter(t => t.kind === 'image').map((t, i) => ({ ...t, id: 'v' + Date.now() + i, name: t.name.replace(/\.[^.]+$/, '') + '.' + (a.format === 'jpeg' ? 'jpg' : a.format), added: Date.now() })); tray = [...out, ...tray]; pushTray(); return said(`Converted ${out.length} image${out.length > 1 ? 's' : ''} to ${a.format.toUpperCase()}`); }
+        case 'tray.pdf': tray.unshift({ id: 'p' + Date.now(), name: `Combined ${clock(Date.now()).replace(':', '.')}.pdf`, kind: 'pdf', bytes: sel.reduce((s, t) => s + t.bytes * .6, 0), added: Date.now() }); pushTray(); return said(`Made a PDF from ${sel.length} item${sel.length > 1 ? 's' : ''}`);
+        case 'tray.zip': tray.unshift({ id: 'z' + Date.now(), name: sel.length === 1 ? sel[0].name + '.zip' : `Archive ${clock(Date.now()).replace(':', '.')}.zip`, kind: 'archive', bytes: sel.reduce((s, t) => s + t.bytes * .8, 0), added: Date.now() }); pushTray(); return said(`Zipped ${sel.length} item${sel.length > 1 ? 's' : ''}`);
+        case 'tray.copyPath': return { message: sel.length > 1 ? `${sel.length} paths copied` : 'Path copied' };
+        case 'tray.open': return said(`Opened ${sel.length > 1 ? sel.length + ' items' : sel[0]?.name}`);
+        case 'tray.reveal': return said('Shown in Finder');
+        case 'tray.share': return said('Share sheet');
+        case 'tray.airdrop': return said('AirDrop picker');
+        case 'tray.quicklook': return said('Quick Look');
+        case 'tray.dragOut': return true;
+        case 'clip.copy': { const c = clips.find(x => x.id === a.id); if (c && !c.pinned) { clips = [{ ...c, time: Date.now() }, ...clips.filter(x => x.id !== a.id)]; pushClips(); } return { message: 'Copied to the clipboard' }; }
+        case 'clip.paste': return said('Pasted into the app you were using');
+        case 'clip.pin': clips = clips.map(c => c.id === a.id ? { ...c, pinned: a.pinned } : c); pushClips(); return true;
+        case 'clip.delete': clips = clips.filter(c => c.id !== a.id); pushClips(); return true;
+        case 'clip.pause': paused = !!a.paused; pushClips(); return true;
+        case 'clip.clear': clips = clips.filter(c => c.pinned); pushClips(); return { message: 'Cleared everything except pinned entries' };
+        default: return true;
+      }
+    }
+  };
+})();
+
+/* ═══ Shell: tabs, style, drag-over, review stage ═══ */
+const UI = { tab: 'home', style: localStorage.getItem('nb.style') || 'clear' };
+const pages = {};
+function setTab(t) {
+  if (!$('#p-' + t)) return;
+  UI.tab = t;
+  $$('.tab').forEach(b => { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-selected', b.dataset.tab === t); });
+  $$('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + t));
+  const h = +$('#p-' + t).dataset.h;
+  nb.style.setProperty('--h', h + 'px');
+  if (APP) NB.call('ui.resize', { height: h });
+  pages[t] && pages[t].show && pages[t].show();
+}
+function setStyle(s, quiet) {
+  UI.style = s; nb.classList.toggle('clear', s === 'clear'); nb.classList.toggle('dark', s === 'dark');
+  try { localStorage.setItem('nb.style', s); } catch (e) {}
+  $$('#segStyle button').forEach(b => b.classList.toggle('on', b.dataset.style === s));
+  if (APP && !quiet) NB.call('ui.style', { style: s });
+}
+function setScene(s) {
+  $$('.scene').forEach(x => x.classList.toggle('on', x.dataset.scene === s));
+  $$('#segScene button').forEach(b => b.classList.toggle('on', b.dataset.scene === s));
+  $('#menubar').classList.toggle('lt', s === 'white');
+}
+const CODE = [
+  '<span class="ek">import</span> { <span class="et">useMemo</span>, <span class="et">useState</span> } <span class="ek">from</span> <span class="es">"react"</span>;',
+  '<span class="ek">import</span> { <span class="et">money</span> } <span class="ek">from</span> <span class="es">"@/lib/format"</span>;',
+  '',
+  '<span class="ek">type</span> <span class="et">Row</span> <span class="ep">=</span> { id: <span class="et">string</span>; client: <span class="et">string</span>; amount: <span class="et">number</span> };',
+  '',
+  '<span class="ec">// Paginated table for the reports page. Keeps sorting stable across pages.</span>',
+  '<span class="ek">export function</span> <span class="ef">ReportTable</span>({ rows, pageSize <span class="ep">=</span> <span class="et">25</span> }) {',
+  '  <span class="ek">const</span> [page, setPage] <span class="ep">=</span> <span class="ef">useState</span>(<span class="et">0</span>);',
+  '  <span class="ek">const</span> pages <span class="ep">=</span> Math.<span class="ef">ceil</span>(rows.length <span class="ep">/</span> pageSize);',
+  '  <span class="ek">const</span> visible <span class="ep">=</span> <span class="ef">useMemo</span>(',
+  '    () <span class="ep">=></span> rows.<span class="ef">slice</span>(page <span class="ep">*</span> pageSize, (page <span class="ep">+</span> <span class="et">1</span>) <span class="ep">*</span> pageSize),',
+  '    [rows, page, pageSize]',
+  '  );',
+  '  <span class="ek">const</span> total <span class="ep">=</span> rows.<span class="ef">reduce</span>((sum, r) <span class="ep">=></span> sum <span class="ep">+</span> r.amount, <span class="et">0</span>);',
+  '',
+  '  <span class="ek">return</span> (',
+  '    <span class="ep">&lt;</span><span class="et">section</span> className<span class="ep">=</span><span class="es">"report-table"</span><span class="ep">&gt;</span>',
+  '      <span class="ep">&lt;</span><span class="et">Table</span> rows<span class="ep">=</span>{visible} onSort<span class="ep">=</span>{setSort} <span class="ep">/&gt;</span>',
+  '      <span class="ep">&lt;</span><span class="et">Footer</span> total<span class="ep">=</span>{<span class="ef">money</span>(total)} page<span class="ep">=</span>{page} pages<span class="ep">=</span>{pages} <span class="ep">/&gt;</span>',
+  '    <span class="ep">&lt;/</span><span class="et">section</span><span class="ep">&gt;</span>',
+  '  );',
+  '}'
+];
+function drawStars() {
+  const c = $('#stars'), dpr = devicePixelRatio || 1, w = innerWidth, h = innerHeight;
+  c.width = w * dpr; c.height = h * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
+  let seed = 11; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 560; i++) {
+    const x = r() * w, y = r() * h, big = r() > .93, rad = big ? r() * 1.2 + .9 : r() * .7 + .25, a = r() * .6 + .35;
+    g.fillStyle = `rgba(${225 + r() * 30 | 0},${228 + r() * 27 | 0},255,${a})`; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
+    if (big) { g.fillStyle = `rgba(190,210,255,${a * .14})`; g.beginPath(); g.arc(x, y, rad * 4, 0, 7); g.fill(); }
+  }
+}
+const Shell = {
+  init() {
+    $$('[data-ic]').forEach(el => { el.outerHTML = ic(el.dataset.ic); });
+    $$('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    $('#styleBtn').addEventListener('click', () => setStyle(UI.style === 'clear' ? 'dark' : 'clear'));
+    D.addEventListener('keydown', e => {
+      if (e.metaKey && /^[1-4]$/.test(e.key)) { setTab(['home', 'folder', 'tray', 'sessions'][+e.key - 1]); e.preventDefault(); }
+      else if (e.key === 'Escape' && !e.defaultPrevented) { if (APP) NB.call('ui.collapse'); else if (!$('#keepOpen').checked) nb.classList.add('closed'); }
+    });
+    NB.on('nav', d => d && d.tab && setTab(d.tab));
+    NB.on('drag', d => {
+      $('#tray').classList.toggle('dragging', !!(d && d.active));
+      if (d && d.active) { setTab('tray'); $('#trDropN').textContent = d.count ? `${d.count} item${d.count > 1 ? 's' : ''} — files, images, PDFs, text or folders` : 'Files, images, PDFs, text and folders'; }
+    });
+    NB.on('projects', ps => { const n = (ps || []).reduce((s, p) => s + (p.attention || 0), 0); $('#bdgFolder').textContent = n || ''; });
+    if (!APP) Review.init();
+    setStyle(UI.style, true);
+  }
+};
+const Review = {
+  init() {
+    drawStars(); addEventListener('resize', debounce(drawStars, 150));
+    $('#codeLines').innerHTML = CODE.map((l, i) => `<div><span class="n">${i + 41}</span>${l}</div>`).join('');
+    $$('#segScene button').forEach(b => b.onclick = () => setScene(b.dataset.scene));
+    $$('#segStyle button').forEach(b => b.onclick = () => setStyle(b.dataset.style));
+    $('#edge').onchange = e => Mock.edge(e.target.checked);
+    const tick = () => { const d = new Date(); $('#mbClock').textContent = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') + '  ' + clock(+d); };
+    tick(); setInterval(tick, 15000);
+    let t; const keep = $('#keepOpen');
+    $('#hwNotch').addEventListener('mouseenter', () => { clearTimeout(t); nb.classList.remove('closed'); });
+    nb.addEventListener('mouseenter', () => clearTimeout(t));
+    nb.addEventListener('mouseleave', () => { if (!keep.checked) t = setTimeout(() => nb.classList.add('closed'), 350); });
+    keep.onchange = () => { if (keep.checked) nb.classList.remove('closed'); };
+    const isDrop = e => e.dataTransfer && [...e.dataTransfer.types].some(x => x === 'Files' || x === 'text/plain') && ![...e.dataTransfer.types].includes('application/x-nb-item');
+    let depth = 0;
+    D.addEventListener('dragenter', e => { if (!isDrop(e)) return; depth++; nb.classList.remove('closed'); NB.push('drag', { active: true, count: e.dataTransfer.items ? e.dataTransfer.items.length : 0 }); });
+    D.addEventListener('dragover', e => { if (isDrop(e)) e.preventDefault(); });
+    D.addEventListener('dragleave', e => { if (isDrop(e) && --depth <= 0) { depth = 0; NB.push('drag', { active: false }); } });
+    D.addEventListener('drop', e => { if (!isDrop(e)) return; e.preventDefault(); depth = 0; NB.push('drag', { active: false }); Mock.dropFiles(e.dataTransfer); });
+    $('#openDrawer').onclick = () => Drawer.open();
+  }
+};
+
+/* ═══ Home ═══ */
+function renderMusic(s) {
+  const m = $('#music'), running = s && s.running, denied = running && s.permission === 'denied';
+  m.classList.toggle('off', !running || denied);
+  if (!running) { $('#mT').textContent = 'Spotify not running'; $('#mA').textContent = 'NotchBox never opens it for you'; return; }
+  if (denied) { $('#mT').textContent = 'Spotify control not allowed'; $('#mA').textContent = 'Settings › Privacy › Automation'; return; }
+  $('#mT').textContent = s.track || 'Nothing playing'; $('#mT').title = s.track || '';
+  $('#mA').textContent = s.artist || '—'; $('#mA').title = [s.artist, s.album].filter(Boolean).join(' — ');
+  const img = $('#mImg');
+  if (s.artwork && img.dataset.src !== s.artwork) { img.dataset.src = s.artwork; img.style.visibility = ''; img.src = s.artwork; }
+  $('#mEl').textContent = fmtDur(s.position); $('#mDu').textContent = fmtDur(s.duration);
+  m.style.setProperty('--mp', s.duration ? Math.min(1, s.position / s.duration) : 0);
+  const pp = $('#mPP'), label = s.playing ? 'Pause' : 'Play';
+  if (pp.getAttribute('aria-label') !== label) { pp.setAttribute('aria-label', label); pp.innerHTML = `<svg viewBox="0 0 24 24"><path d="${s.playing ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z'}"/></svg>`; }
+}
+const SRC = { statusline: 'status line', oauth: 'usage endpoint', logs: 'session logs', tokens: 'local logs' };
+function meter(label, w, th) {
+  if (!w) return `<div class="meter"><span class="mk">${label}</span><div class="mbar"></div><span class="mv">—</span><span class="mr">no window</span></div>`;
+  const pct = Math.max(0, Math.min(100, w.pct)), cls = pct >= 100 ? 'full' : pct >= th ? 'warn' : '';
+  const span = (w.windowMins || 300) * MIN, pace = w.resetsAt ? Math.min(1, Math.max(0, 1 - (w.resetsAt - Date.now()) / span)) : null;
+  const tip = `${Math.round(pct)}% used${pace != null ? ` · ${Math.round(pace * 100)}% of the window has passed (dark tick)` : ''} · flags at ${th}% (light gap)`;
+  return `<div class="meter ${cls}" title="${tip}"><span class="mk">${label}</span><div class="mbar"><i style="width:${pct}%"></i><span class="th" style="left:${th}%"></span>${pace != null ? `<span class="pace" style="left:${(pace * 100).toFixed(1)}%"></span>` : ''}</div><span class="mv num">${Math.round(pct)}%</span><span class="mr num">${ic('reset')}${fmtReset(w.resetsAt)}</span></div>`;
+}
+function provider(name, color, p, th) {
+  const dot = `<span class="dot" style="color:${color}"></span><span class="prov-n">${name}</span>`;
+  if (!p) return `<div class="prov" style="--pc:${color}"><div class="prov-h">${dot}<span class="prov-s">not connected</span></div><div class="empty">${name === 'Claude' ? 'Add the status-line command or allow the usage endpoint. Backend &amp; setup explains both.' : 'No Codex session logs from the last eight days.'}</div></div>`;
+  const worst = Math.max(p.fiveHour ? p.fiveHour.pct : 0, p.weekly ? p.weekly.pct : 0);
+  const flag = worst >= 100 ? '<span class="flag full">Limit reached</span>' : worst >= th ? '<span class="flag">Nearly used</span>' : '';
+  const head = `<div class="prov-h">${dot}${flag}<span class="prov-s" title="Data source">${SRC[p.source] || p.source}${p.updatedAt ? ' · ' + fmtAgo(p.updatedAt) : ''}</span></div>`;
+  if (!p.fiveHour && !p.weekly && p.tokens5h != null) return `<div class="prov" style="--pc:${color}">${head}<div class="tokens"><b>${fmtTokens(p.tokens5h)}</b> tokens in the last 5 hours<br>Logs can't give the true percentage</div></div>`;
+  return `<div class="prov" style="--pc:${color}">${head}${meter('5 h', p.fiveHour, th)}${meter('Week', p.weekly, th)}</div>`;
+}
+function renderUsage(u) {
+  const th = (u && u.threshold) || 80;
+  $('#usage').innerHTML = provider('Claude', 'var(--cl)', u && u.claude, th) + '<div class="vsep"></div>' + provider('Codex', 'var(--cx)', u && u.codex, th);
+}
+function setRO(id, v, d, parts) {
+  const r = $(id); r.querySelector('.rv').innerHTML = v; r.querySelector('.rd').textContent = d;
+  const bars = r.querySelectorAll('.rb2 i'); (parts || []).forEach((p, i) => { if (bars[i]) bars[i].style.width = Math.max(0, Math.min(1, p || 0)) * 100 + '%'; });
+}
+function renderSystem(s) {
+  if (!s) return;
+  setRO('#roCpu', `${Math.round(s.cpu || 0)}<small>%</small>`, `${s.cores || '—'} cores`, [(s.cpu || 0) / 100]);
+  setRO('#roMem', `${fmtGiB(s.memUsed)}<small>GB</small>`, `of ${Math.round(s.memTotal / 2 ** 30)} GB`, [s.memUsed / s.memTotal]);
+  const b = s.battery, rb = $('#roBat');
+  if (b) {
+    const d = b.charging ? (b.minutes > 0 ? `Charging · ${fmtHM(b.minutes)} to full` : 'Charging') : b.onAC ? 'On power adapter' : b.minutes > 0 ? `${fmtHM(b.minutes)} left` : 'Estimating…';
+    setRO('#roBat', `${b.pct}<small>%</small>`, d, [b.pct / 100]);
+    rb.classList.toggle('low', b.pct < 20 && !b.charging && !b.onAC); rb.classList.toggle('chg', !!b.charging);
+  } else setRO('#roBat', '—', 'No battery', [0]);
+  const k = s.disk;
+  if (k && k.total) {
+    const raw = k.definition === 'raw', used = raw ? k.total - k.free : k.total - k.available, left = raw ? k.free : k.available;
+    setRO('#roDisk', `${Math.round(used / 1e9)}<small>GB</small>`, `${Math.round(left / 1e9)} GB free`, [used / k.total, raw ? 0 : k.purgeable / k.total]);
+    $('#roDisk').title = `Used ${fmtBytes(k.total - k.available)} if purgeable space counts as free (Finder), ${fmtBytes(k.total - k.free)} if it counts as used (df). Purgeable now: ${fmtBytes(k.purgeable)}, the hatched part of the bar. Setting: storageUsed in config.json.`;
+  }
+}
+function renderNet(n) {
+  if (!n) return;
+  $('#roNet .rv').innerHTML = `<span style="font-weight:500">↓</span> ${fmtRate(n.down)}`;
+  $('#roNet .rd').textContent = `↑ ${fmtRate(n.up)}`;
+  const key = n.ssidStatus + '|' + n.ssid; if (renderNet.k === key) return; renderNet.k = key;
+  const w = $('#wifiRow'), name = { ok: esc(n.ssid), ask: 'Network name hidden', denied: 'Name needs Location access', disconnected: 'Wi-Fi not connected', off: 'Wi-Fi off', nowifi: 'No Wi-Fi hardware' }[n.ssidStatus] || '—';
+  w.innerHTML = `${ic('wifi')}<span class="grow" title="${n.ssidStatus === 'ok' ? 'Wi-Fi network' : 'macOS hides the network name from apps without Location access'}">${name}</span>${n.ssidStatus === 'ask' ? '<button class="tgl" data-wifi>Allow</button>' : n.ssidStatus === 'ok' ? '<span class="sub">Wi-Fi</span>' : ''}`;
+}
+function renderVPN(v) {
+  const key = JSON.stringify(v); if (renderVPN.k === key) return; renderVPN.k = key;
+  const r = $('#vpnRow'); if (!v) { r.innerHTML = ''; return; }
+  r.classList.toggle('vpn-on', !!v.connected);
+  const btn = v.controlEnabled
+    ? `<button class="tgl icon" data-vpn="${v.connected ? 'off' : 'on'}" title="${v.connected ? 'Disconnect' : 'Connect'}" aria-label="${v.connected ? 'Disconnect' : 'Connect'}">${ic('power')}</button>`
+    : `<button class="tgl icon locked" data-vpn="locked" title="Connect and disconnect stay off until you approve a one-time test (Backend &amp; setup)" aria-label="VPN control locked until tested">${ic('lock')}</button>`;
+  const city = v.location ? String(v.location).split(',')[0] : 'Connected';
+  r.innerHTML = `${ic('shield')}<span class="grow" title="${esc(v.location || '')} · detected via ${esc(v.method || '')}${v.service ? ' · ' + esc(v.service) : ''}">NordVPN <span class="sub">${v.connected ? esc(city) : 'Off'}</span></span>${btn}`;
+}
+function renderDevices(list) {
+  const key = JSON.stringify(list); if (renderDevices.k === key) return; renderDevices.k = key;
+  const el = $('#devRows');
+  if (!list || !list.length) { el.innerHTML = '<div class="empty">No connected devices report a battery level.</div>'; return; }
+  const lv = (v, pre = '') => v == null ? '' : v < 20 ? `${pre}<span class="low">${v}</span>` : `${pre}<b>${v}</b>`;
+  el.innerHTML = list.slice(0, 3).map(d => {
+    const parts = 'left' in d || 'right' in d;
+    const low = [d.level, d.left, d.right, d.case].some(v => v != null && v < 20);
+    const levels = parts ? [lv(d.left, 'L'), lv(d.right, 'R'), lv(d.case, 'C')].filter(Boolean).join(' ') : lv(d.level) + '%';
+    const tip = parts ? 'AirPods report only what is in range; the case often reads as missing' : '';
+    return `<div class="row" title="${tip}">${ic(d.kind && I[d.kind] ? d.kind : 'device')}<span class="grow">${esc(d.name)}</span>${low ? '<span class="lowdot" title="Below 20%"></span>' : ''}<span class="lv">${levels}</span></div>`;
+  }).join('');
+}
+function renderServers(list) {
+  const key = JSON.stringify(list); if (renderServers.k === key) return; renderServers.k = key;
+  const el = $('#srvRows');
+  if (!list || !list.length) { el.innerHTML = '<div class="empty">Nothing on your watched ports.</div>'; return; }
+  const sorted = [...list].sort((a, b) => ((b.state === 'stopped') - (a.state === 'stopped')) || a.port - b.port);
+  const rows = sorted.slice(0, sorted.length > 3 ? 2 : 3).map(s => `<div class="row ${s.state === 'stopped' ? 'stopped' : ''}" title="${s.state === 'stopped' ? 'Watched port with nothing listening' : `${esc(s.command || '')} · pid ${s.pid || '—'}`}"><span class="sd ${s.state === 'stopped' ? 'off' : ''}"></span><span class="port">:${s.port}</span><span class="grow">${esc(s.label || s.command || '')}</span><span class="sub">${s.state === 'stopped' ? 'stopped' : esc(s.command || '')}</span></div>`);
+  if (sorted.length > 3) rows.push(`<div class="row"><span class="sub">+ ${sorted.length - 2} more listening</span></div>`);
+  el.innerHTML = rows.join('');
+}
+const Home = {
+  init() {
+    $('#music').addEventListener('click', e => {
+      const b = e.target.closest('[data-sp]'), s = NB.state.spotify; if (!b || !s || !s.running) return;
+      if (b.dataset.sp === 'playpause') NB.push('spotify', { ...s, playing: !s.playing });
+      NB.call('spotify.' + b.dataset.sp);
+    });
+    $('#mSeek').addEventListener('click', e => {
+      const s = NB.state.spotify; if (!s || !s.running || !s.duration) return;
+      const r = e.currentTarget.getBoundingClientRect(), pos = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * s.duration;
+      NB.push('spotify', { ...s, position: pos }); NB.call('spotify.seek', { position: pos });
+    });
+    $('#vpnRow').addEventListener('click', async e => {
+      const b = e.target.closest('[data-vpn]'); if (!b) return;
+      if (b.dataset.vpn === 'locked') return toast('VPN control stays off until you approve the one-time test');
+      b.disabled = true; toast(b.dataset.vpn === 'on' ? 'Connecting…' : 'Disconnecting…');
+      const r = await NB.call('vpn.toggle', { connect: b.dataset.vpn === 'on' }); b.disabled = false; if (r && r.message) toast(r.message);
+    });
+    $('#wifiRow').addEventListener('click', e => { if (e.target.closest('[data-wifi]')) NB.call('wifi.request').then(r => r && toast(r.message)); });
+    NB.on('spotify', renderMusic); NB.on('usage', renderUsage); NB.on('system', renderSystem); NB.on('net', renderNet);
+    NB.on('vpn', renderVPN); NB.on('devices', renderDevices); NB.on('servers', renderServers);
+    setInterval(() => { if (UI.tab === 'home' && NB.state.usage) renderUsage(NB.state.usage); }, 30000);
+  }
+};
+</script>
+<script>
+'use strict';
+/* ═══ Folder ═══ */
+const Fo = { projects: [], pid: null, path: '', entries: [], focus: 0, q: '', results: [], rf: 0, storage: null, sess: [], indent: 16, tok: 0 };
+const GIT = { M: 'Modified', A: 'Added', U: 'Untracked', D: 'Deleted' };
+const curProj = () => Fo.projects.find(p => p.id === Fo.pid);
+function renderProjects() {
+  $('#projList').innerHTML = Fo.projects.map(p => `<button class="proj ${p.id === Fo.pid ? 'on' : ''}" data-pid="${esc(p.id)}" style="--pc:${esc(p.color || '#0a62d0')}"><span class="mono">${esc((p.name || '?')[0])}</span><span>${esc(p.name)}</span>${p.attention ? `<span class="att num" title="${p.attention} uncommitted change${p.attention > 1 ? 's' : ''}">${p.attention}</span>` : ''}</button>`).join('');
+}
+async function selectProject(id) {
+  Fo.pid = id; const p = curProj(); if (!p) return;
+  renderProjects();
+  $('#fSearch').value = ''; Fo.q = ''; $('#fSearch').placeholder = `Search ${p.name}`;
+  await openDir(p.path);
+  Fo.sess = []; renderSessions();
+  NB.call('sessions.list', { path: p.path, limit: 3 }).then(s => { if (Fo.pid === id) { Fo.sess = s || []; renderSessions(); } });
+  Fo.storage = null; renderStorage();
+  NB.call('project.storage', { path: p.path }).then(s => { if (Fo.pid === id) { Fo.storage = s; renderStorage(); } });
+}
+function renderSessions() {
+  const el = $('#sessList');
+  if (!Fo.sess.length) { el.innerHTML = '<div class="empty" style="padding:4px 8px">No Claude sessions for this project yet.</div>'; return; }
+  el.innerHTML = Fo.sess.slice(0, 3).map(s => `<button class="sess" data-sid="${esc(s.id)}" title="Resume “${esc(s.title)}”"><div class="st">${esc(s.title)}</div><div class="sm num">${fmtAgo(s.mtime)} · ${s.messages}${s.partial ? '+' : ''} messages</div></button>`).join('');
+}
+async function projectAct(target, sessionId) {
+  const p = curProj(); if (!p) return;
+  const r = await NB.call('project.open', { id: p.id, path: p.path, target, sessionId });
+  if (r && r.message) toast(r.message);
+}
+async function openDir(path, focusName) {
+  const r = await NB.call('fs.list', { path }); if (!r) return;
+  if (r.error) toast(r.error);
+  Fo.path = path; Fo.entries = r.entries || []; Fo.q = ''; $('#fSearch').value = '';
+  Fo.focus = Math.max(0, focusName ? Fo.entries.findIndex(e => e.name === focusName) : 0);
+  renderTrail(); renderList(); preview();
+}
+function crumbs() {
+  const p = curProj(), rel = Fo.path.slice(p.path.length).split('/').filter(Boolean);
+  return [{ name: p.name, path: p.path, root: true }, ...rel.map((n, i) => ({ name: n, path: p.path + '/' + rel.slice(0, i + 1).join('/') }))];
+}
+/* The trail is the path drawn as an outline: every ancestor is a row you can jump back to in one click,
+   and the folder's contents sit one indent deeper, so depth stays visible however far down you go. */
+function renderTrail() {
+  const c = crumbs(), p = curProj();
+  let rows = c.map((x, i) => ({ ...x, lvl: i, idx: i }));
+  if (rows.length > 5) rows = [rows[0], { gap: true, lvl: 1, path: rows[rows.length - 4].path, idx: rows.length - 4 }, ...rows.slice(-3).map((x, j) => ({ ...x, lvl: 2 + j }))];
+  $('#trail').style.display = '';
+  $('#trail').innerHTML = rows.map((x, i) => {
+    const cur = i === rows.length - 1, next = c[x.idx + 1], pad = 4 + x.lvl * 12;
+    if (x.gap) return `<button class="tr" data-path="${esc(x.path)}" data-focus="${esc(c[x.idx + 1].name)}" style="padding-left:${pad}px" title="${esc(c.slice(1, -3).map(y => y.name).join(' / '))}">${ic('more')}<span class="nm">${c.length - 4} more levels</span></button>`;
+    const lead = x.root ? `<span class="mono" style="--pc:${esc(p.color || '#0a62d0')};width:14px;height:14px;font-size:9px;border-radius:4px">${esc(x.name[0])}</span>` : ic(cur ? 'chevd' : 'chev');
+    return `<button class="tr ${cur ? 'cur' : ''}" data-path="${esc(x.path)}" ${next ? `data-focus="${esc(next.name)}"` : ''} style="padding-left:${pad}px" title="${cur ? esc(x.path) : 'Back to ' + esc(x.name)}">${lead}<span class="nm">${esc(x.name)}</span>${cur ? `<span class="kbd num">${Fo.entries.length}</span>` : ''}</button>`;
+  }).join('');
+  Fo.indent = 4 + (rows[rows.length - 1].lvl + 1) * 12;
+}
+function renderList() {
+  const el = $('#flist');
+  if (Fo.q) return renderResults();
+  if (!Fo.entries.length) { el.innerHTML = `<div class="empty" style="padding-left:${Fo.indent}px">Empty folder</div>`; return; }
+  el.innerHTML = Fo.entries.map((e, i) => `<div class="fr ${e.dir ? 'dir' : ''} ${i === Fo.focus ? 'focus' : ''}" data-i="${i}" role="option" aria-selected="${i === Fo.focus}" style="padding-left:${Fo.indent}px" title="${esc(e.name)}">${ic(e.dir ? 'folder' : kindIcon(extKind(e.name)))}<span class="nm">${esc(e.name)}</span>${e.git ? `<span class="gs ${e.git}" title="${GIT[e.git] || e.git}">${e.git === 'U' ? '?' : esc(e.git)}</span>` : ''}<span class="age ${Date.now() - e.mtime > 14 * DAY ? 'old' : ''}" title="${e.mtime ? new Date(e.mtime).toLocaleString('en-GB') : ''}">${e.mtime ? fmtAge(e.mtime) : ''}</span></div>`).join('');
+  scrollFocus();
+}
+function renderResults() {
+  $('#trail').style.display = 'none';
+  const el = $('#flist'), root = curProj().path;
+  if (!Fo.results.length) { el.innerHTML = `<div class="empty">No matches for “${esc(Fo.q)}” in ${esc(curProj().name)}.</div>`; return; }
+  el.innerHTML = Fo.results.map((r, i) => { const rel = r.path.slice(root.length + 1).split('/').slice(0, -1).join('/'); return `<div class="fr res ${i === Fo.rf ? 'focus' : ''}" data-r="${i}" style="padding-left:8px" title="${esc(r.path)}">${ic(r.dir ? 'folder' : kindIcon(extKind(r.name)))}<span class="nm">${esc(r.name)}</span><span class="rp">${esc(rel || 'project root')}</span><span class="age">${r.mtime ? fmtAge(r.mtime) : ''}</span></div>`; }).join('');
+  scrollFocus();
+}
+const scrollFocus = () => { const f = $('#flist .fr.focus'); if (f) f.scrollIntoView({ block: 'nearest' }); };
+function setFocus(i) {
+  const list = Fo.q ? Fo.results : Fo.entries; if (!list.length) return;
+  i = Math.max(0, Math.min(list.length - 1, i));
+  if (Fo.q) Fo.rf = i; else Fo.focus = i;
+  $$('#flist .fr').forEach((r, j) => { r.classList.toggle('focus', j === i); r.setAttribute('aria-selected', j === i); });
+  scrollFocus(); preview();
+}
+const focused = () => Fo.q ? Fo.results[Fo.rf] : Fo.entries[Fo.focus];
+function activate(e) { if (!e) return; if (Fo.q) return jumpTo(e); if (e.dir) openDir(e.path); else fileAct('editor', e); }
+function jumpTo(r) { const parent = r.path.slice(0, r.path.lastIndexOf('/')); Fo.q = ''; $('#fSearch').value = ''; openDir(parent, r.name); $('#files').focus(); }
+function up() { const c = crumbs(); if (c.length > 1) openDir(c[c.length - 2].path, c[c.length - 1].name); }
+let taBuf = '', taT;
+function filesKey(e) {
+  if (e.target.id === 'fSearch') return;
+  const k = e.key, m = e.metaKey;
+  if (k === 'ArrowDown') setFocus((Fo.q ? Fo.rf : Fo.focus) + 1);
+  else if (k === 'ArrowUp' && !m) setFocus((Fo.q ? Fo.rf : Fo.focus) - 1);
+  else if (k === 'ArrowUp' && m) openDir(curProj().path);
+  else if (k === 'ArrowRight') { const x = focused(); if (x && x.dir) Fo.q ? jumpTo(x) : openDir(x.path); }
+  else if (k === 'Enter' || (m && k === 'o')) activate(focused());
+  else if (k === 'ArrowLeft' || k === 'Backspace') up();
+  else if (m && k === 'c') fileAct('copy');
+  else if (m && e.altKey && (k === 'r' || k === '®')) fileAct('finder');
+  else if (m && k === 't') fileAct('terminal');
+  else if ((m && k === 'f') || k === '/') $('#fSearch').focus();
+  else if (k === 'Home') setFocus(0);
+  else if (k === 'End') setFocus(1e6);
+  else if (k.length === 1 && !m && !e.ctrlKey && !e.altKey) { clearTimeout(taT); taBuf += k.toLowerCase(); taT = setTimeout(() => { taBuf = ''; }, 700); const i = Fo.entries.findIndex(x => x.name.toLowerCase().startsWith(taBuf)); if (i >= 0) setFocus(i); }
+  else return;
+  e.preventDefault();
+}
+async function search(q) {
+  Fo.q = q.trim();
+  if (!Fo.q) { renderTrail(); renderList(); preview(); return; }
+  const asked = Fo.q, res = await NB.call('fs.search', { root: curProj().path, query: asked });
+  if (asked !== Fo.q) return;
+  Fo.results = res || []; Fo.rf = 0; renderResults(); preview();
+}
+function searchKey(e) {
+  const k = e.key;
+  if (k === 'ArrowDown' || k === 'ArrowUp') { if (Fo.q) setFocus(Fo.rf + (k === 'ArrowDown' ? 1 : -1)); }
+  else if (k === 'Enter') { const r = Fo.results[Fo.rf]; if (r) jumpTo(r); }
+  else if (k === 'Escape') { if (!e.target.value) { $('#files').focus(); return; } e.target.value = ''; search(''); $('#files').focus(); }
+  else return;
+  e.preventDefault(); e.stopPropagation();
+}
+const preview = debounce(async () => {
+  const e = focused(), tok = ++Fo.tok;
+  if (!e) return renderPreview(null);
+  const pv = await NB.call('fs.preview', { path: e.path });
+  if (tok === Fo.tok) renderPreview(e, pv);
+}, 70);
+function renderPreview(e, pv) {
+  const el = $('#prev');
+  if (!e) { el.innerHTML = '<div class="pv-none">Nothing selected</div>'; return; }
+  const kind = e.dir ? 'folder' : extKind(e.name);
+  let body;
+  if (!pv || pv.kind === 'missing') body = '<div class="pv-none">Not available</div>';
+  else if (pv.kind === 'text') body = `<div class="code">${(pv.lines || []).slice(0, 40).map((l, i) => `<span class="ln">${i + 1}</span>${esc(l)}`).join('\n')}</div>`;
+  else if (pv.kind === 'image' && pv.thumb) body = `<div class="pv-img"><img src="${esc(pv.thumb)}" alt=""></div>`;
+  else if (pv.kind === 'folder') body = `<div class="pv-items">${(pv.items || []).map(x => `<div>${ic(x.dir ? 'folder' : kindIcon(extKind(x.name)))}<span>${esc(x.name)}</span></div>`).join('')}${pv.count > (pv.items || []).length ? `<div class="pv-more">+ ${pv.count - pv.items.length} more</div>` : ''}${!pv.count ? '<div class="pv-more">Empty folder</div>' : ''}</div>`;
+  else body = `<div class="pv-none">No preview for this kind of file</div>`;
+  const meta = [e.dir ? `Folder${pv && pv.count != null ? ` · ${pv.count} item${pv.count === 1 ? '' : 's'}` : ''}` : `${KIND[kind] || 'File'} · ${fmtBytes(e.size)}`, e.mtime ? 'edited ' + fmtAgo(e.mtime) : '', e.git ? (GIT[e.git] || '').toLowerCase() : ''].filter(Boolean).join(' · ');
+  el.innerHTML = `<div class="pv-h">${ic(e.dir ? 'folder' : kindIcon(kind))}<div style="min-width:0"><div class="pv-n" title="${esc(e.path)}">${esc(e.name)}</div><div class="pv-m">${esc(meta)}</div></div></div>
+    <div class="pv-body">${body}</div>
+    <div class="pv-acts">
+      <button data-fact="editor" title="Open in editor (Return)"><span class="rb">${ic('code')}</span>Editor</button>
+      <button data-fact="finder" title="Show in Finder (⌥⌘R)"><span class="rb">${ic('reveal')}</span>Finder</button>
+      <button data-fact="copy" title="Copy path (⌘C)"><span class="rb">${ic('copy')}</span>Copy path</button>
+      <button data-fact="terminal" title="${e.dir ? 'Open a terminal here (⌘T)' : 'Folders only'}" ${e.dir ? '' : 'disabled'}><span class="rb">${ic('term')}</span>Terminal</button>
+    </div>`;
+}
+async function fileAct(target, e) {
+  e = e || focused(); if (!e || (target === 'terminal' && !e.dir)) return;
+  const r = await NB.call('fs.open', { path: e.path, target });
+  toast(r && r.message);
+}
+const storeSummary = () => { const s = Fo.storage, top = s.items[0]; return `<b>${fmtBytes(s.total)}</b>${top ? ` · biggest: ${esc(top.name)} ${fmtBytes(top.bytes)}` : ''}`; };
+function renderStorage() {
+  const el = $('#store'), s = Fo.storage;
+  if (!s) { el.innerHTML = '<div class="store-t"><span>Measuring project size…</span></div><div class="sbar"></div>'; return; }
+  const top = s.items.slice(0, 5), rest = s.items.slice(5).reduce((a, b) => a + b.bytes, 0), mix = [86, 62, 44, 30, 20];
+  el.innerHTML = `<div class="store-t"><span id="storeTxt">${storeSummary()}</span><span>${s.items.length} top-level items</span></div>
+    <div class="sbar" title="Click a segment to open it">${top.map((it, i) => `<i data-sg="${i}" style="flex:${Math.max(it.bytes, s.total * .006)};background:color-mix(in srgb,var(--fill) ${mix[i]}%,transparent)"></i>`).join('')}${rest ? `<i data-sg="rest" style="flex:${rest};background:color-mix(in srgb,var(--fill) 12%,transparent)"></i>` : ''}</div>`;
+}
+const Folder = {
+  init() {
+    NB.on('projects', ps => { Fo.projects = ps || []; renderProjects(); if ((!Fo.pid || !curProj()) && Fo.projects.length) selectProject(Fo.projects[0].id); });
+    $('#projList').addEventListener('click', e => { const b = e.target.closest('[data-pid]'); if (b && b.dataset.pid !== Fo.pid) selectProject(b.dataset.pid); });
+    $('.spine').addEventListener('click', e => { const a = e.target.closest('[data-pact]'), s = e.target.closest('[data-sid]'); if (a) projectAct(a.dataset.pact); else if (s) projectAct('claude-resume', s.dataset.sid); });
+    $('#allSess').onclick = () => setTab('sessions');
+    $('#trail').addEventListener('click', e => { const b = e.target.closest('[data-path]'); if (b && !b.classList.contains('cur')) openDir(b.dataset.path, b.dataset.focus); });
+    const fl = $('#flist');
+    fl.addEventListener('click', e => { const r = e.target.closest('[data-i],[data-r]'); if (r) setFocus(+(r.dataset.i ?? r.dataset.r)); $('#files').focus({ preventScroll: true }); });
+    fl.addEventListener('dblclick', e => { const r = e.target.closest('[data-i],[data-r]'); if (r) activate(focused()); });
+    $('#files').addEventListener('keydown', filesKey);
+    const s = $('#fSearch');
+    s.addEventListener('input', debounce(() => search(s.value), 140));
+    s.addEventListener('keydown', searchKey);
+    $('#prev').addEventListener('click', e => { const b = e.target.closest('[data-fact]'); if (b && !b.disabled) fileAct(b.dataset.fact); });
+    const st = $('#store');
+    st.addEventListener('click', e => { const i = e.target.closest('[data-sg]'); if (!i || !Fo.storage || i.dataset.sg === 'rest') return; const it = Fo.storage.items[+i.dataset.sg]; if (it && it.dir !== false) openDir(it.path); });
+    st.addEventListener('mouseover', e => { const i = e.target.closest('[data-sg]'), t = $('#storeTxt'); if (!t || !Fo.storage) return; const s2 = Fo.storage; if (!i) { t.innerHTML = storeSummary(); return; } if (i.dataset.sg === 'rest') { const r = s2.items.slice(5).reduce((a, b) => a + b.bytes, 0); t.innerHTML = `<b>${s2.items.length - 5} smaller items</b> · ${fmtBytes(r)}`; return; } const it = s2.items[+i.dataset.sg]; t.innerHTML = `<b>${esc(it.name)}</b> · ${fmtBytes(it.bytes)} · ${Math.round(it.bytes / s2.total * 100)}%`; });
+    st.addEventListener('mouseleave', () => { const t = $('#storeTxt'); if (t && Fo.storage) t.innerHTML = storeSummary(); });
+  },
+  show() { setTimeout(() => { if (D.activeElement !== $('#fSearch')) $('#files').focus({ preventScroll: true }); }, 30); }
+};
+
+/* ═══ Tray ═══ */
+const Tr = { items: [], sel: new Set(), anchor: -1, qv: null, arm: null };
+function renderTray() {
+  const g = $('#trGrid');
+  g.innerHTML = Tr.items.length ? Tr.items.map(i => `<div class="it" data-id="${esc(i.id)}" title="${esc(i.name)} · ${fmtBytes(i.bytes)}" ${APP ? '' : 'draggable="true"'}><div class="th">${i.thumb ? `<img src="${esc(i.thumb)}" alt="" draggable="false">` : ic(kindIcon(i.isDir ? 'folder' : i.kind))}</div><span class="ck">${ic('check')}</span><span class="nm">${esc(i.name)}</span><span class="sz num">${fmtBytes(i.bytes)}</span></div>`).join('')
+    : '<div class="tempty"><div><b>Tray is empty</b>Drop files, images, PDFs, text or folders here.<br>Drag anything over the notch from any tab and it lands here.</div></div>';
+  renderSel();
+}
+/* PATCH 3: formats each kind of file can be converted to; a selection gets the formats every item supports. */
+const DOC_EXT = ['docx', 'doc', 'rtf', 'rtfd', 'odt', 'html', 'htm', 'txt', 'md', 'markdown', 'text'];
+const extOf = i => ((i.name || '').split('.').pop() || '').toLowerCase();
+function convOpts(sel) {
+  if (!sel.length) return [];
+  const L = { png: 'Convert to PNG', jpeg: 'Convert to JPEG', heic: 'Convert to HEIC', tiff: 'Convert to TIFF', pdf: 'Convert to PDF', docx: 'Convert to Word', wordtxt: 'Convert to Word (text only)', txt: 'Convert to plain text' };
+  const per = sel.map(i => {
+    const e = extOf(i);
+    if (i.kind === 'image') return ['png', 'jpeg', 'heic', 'tiff'];
+    if (i.kind === 'pdf') return ['docx', 'txt'];
+    if (DOC_EXT.includes(e)) return ['pdf'].concat(e === 'docx' ? [] : ['docx'], ['txt']);
+    return [];
+  });
+  const common = per[0].filter(f => per.every(p => p.includes(f)));
+  return common.map(f => [f, f === 'docx' && sel.some(i => i.kind === 'pdf') ? L.wordtxt : L[f]]);
+}
+function renderSel() {
+  $$('#trGrid .it').forEach(el => el.classList.toggle('sel', Tr.sel.has(el.dataset.id)));
+  const total = Tr.items.reduce((s, i) => s + (i.bytes || 0), 0), sel = Tr.items.filter(i => Tr.sel.has(i.id)), n = sel.length;
+  $('#trSum').innerHTML = n ? `<b>${n} of ${Tr.items.length} selected</b> <span>· ${fmtBytes(sel.reduce((s, i) => s + (i.bytes || 0), 0))}</span>` : `<b>${Tr.items.length} item${Tr.items.length === 1 ? '' : 's'}</b> <span>· ${fmtBytes(total)}</span>`;
+  $('#trAll').textContent = n && n === Tr.items.length ? 'Select none' : 'Select all';
+  $('#trAll').style.visibility = Tr.items.length ? '' : 'hidden';
+  const imgs = n && convOpts(sel).length > 0, pdfable = n && sel.every(i => i.kind === 'image' || i.kind === 'pdf');
+  const on = { preview: n === 1, open: n, reveal: n, copyPath: n, share: n, airdrop: n, convert: imgs, pdf: pdfable, zip: n, remove: n };
+  $$('#trBar [data-tact]').forEach(b => { b.disabled = !on[b.dataset.tact]; });
+  $('#trClear').style.visibility = Tr.items.length ? '' : 'hidden';
+}
+function pick(id, e) {
+  const idx = Tr.items.findIndex(i => i.id === id);
+  if (e.shiftKey && Tr.anchor >= 0) { const a = Math.min(Tr.anchor, idx), b = Math.max(Tr.anchor, idx); if (!e.metaKey) Tr.sel.clear(); Tr.items.slice(a, b + 1).forEach(i => Tr.sel.add(i.id)); }
+  else if (e.metaKey) { Tr.sel.has(id) ? Tr.sel.delete(id) : Tr.sel.add(id); Tr.anchor = idx; }
+  else if (Tr.sel.has(id)) { Tr.sel.delete(id); Tr.anchor = idx; }   /* PATCH: click again to deselect */
+  else { Tr.sel.clear(); Tr.sel.add(id); Tr.anchor = idx; }
+  renderSel();
+}
+function moveSel(k, extend) {
+  if (!Tr.items.length) return;
+  const cols = getComputedStyle($('#trGrid')).gridTemplateColumns.split(' ').length || 1;
+  const cur = Tr.anchor < 0 ? -1 : Tr.anchor, step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[k];
+  const next = Math.max(0, Math.min(Tr.items.length - 1, cur < 0 ? 0 : cur + step));
+  if (!extend) Tr.sel.clear(); Tr.sel.add(Tr.items[next].id); Tr.anchor = next; renderSel();
+  const el = $(`#trGrid [data-id="${CSS.escape(Tr.items[next].id)}"]`); if (el) el.scrollIntoView({ block: 'nearest' });
+  if (Tr.qv) openQV(Tr.items[next].id);
+}
+async function trayAct(act, ids, btn, fmt) {
+  ids = ids || [...Tr.sel]; if (!ids.length) return;
+  if (act === 'preview') return openQV(ids[0]);
+  if (act === 'convert' && !fmt) {
+    const m = $('#convMenu'), r = btn.getBoundingClientRect(), t = $('#tray').getBoundingClientRect();
+    m.innerHTML = convOpts([...Tr.items.filter(i => Tr.sel.has(i.id))]).map(o => `<button data-fmt="${o[0]}">${o[1]}</button>`).join('');
+    m.style.left = Math.max(6, r.left - t.left - 40) + 'px'; m.style.bottom = (t.bottom - r.top + 6) + 'px'; m.classList.toggle('on'); return;
+  }
+  const args = { ids };
+  if (fmt) args.format = fmt;
+  if ((act === 'share' || act === 'airdrop') && btn) { const r = btn.getBoundingClientRect(); args.rect = { x: r.left, y: r.top, w: r.width, h: r.height }; }
+  const res = await NB.call('tray.' + act, args);
+  if (res && res.message) toast(res.message);
+}
+async function openQV(id) {
+  const it = Tr.items.find(i => i.id === id); if (!it) return;
+  Tr.qv = id;
+  const pv = await NB.call('tray.preview', { id });
+  if (Tr.qv !== id) return;
+  const media = pv && pv.kind === 'image' && pv.thumb ? `<img src="${esc(pv.thumb)}" alt="">` : pv && pv.kind === 'text' ? `<div class="code" style="padding:10px 12px">${(pv.lines || []).slice(0, 26).map(esc).join('\n')}</div>` : it.thumb ? `<img src="${esc(it.thumb)}" alt="">` : ic(kindIcon(it.isDir ? 'folder' : it.kind));
+  $('#trQV').innerHTML = `<div class="qv-media">${media}</div><div class="qv-side"><div class="qn">${esc(it.name)}</div><div class="qm">${KIND[it.isDir ? 'folder' : it.kind] || 'File'}<br>${fmtBytes(it.bytes)}<br>Added ${fmtAgo(it.added)}</div><div class="sp"></div>
+    <button class="pill" data-q="open">${ic('open')}Open</button><button class="pill" data-q="reveal">${ic('reveal')}Show in Finder</button>${APP ? `<button class="pill" data-q="quicklook">${ic('eye')}Quick Look</button>` : ''}<button class="pill" data-q="close">${ic('x')}Close · Space</button></div>`;
+  $('#trQV').classList.add('on');
+}
+function closeQV() { Tr.qv = null; $('#trQV').classList.remove('on'); $('#tray').focus({ preventScroll: true }); }
+function trayKey(e) {
+  if (e.target.tagName === 'INPUT') return;
+  const k = e.key, m = e.metaKey;
+  if (k === ' ') { if (Tr.qv) closeQV(); else if (Tr.sel.size) openQV([...Tr.sel][0]); }
+  else if (k === 'Escape' && Tr.qv) closeQV();
+  else if (m && k === 'a') { Tr.items.forEach(i => Tr.sel.add(i.id)); renderSel(); }
+  else if (k === 'Enter') trayAct('open');
+  else if (k === 'Backspace' || k === 'Delete') trayAct('remove');
+  else if (m && k === 'c') trayAct('copyPath');
+  else if (/^Arrow/.test(k)) moveSel(k, e.shiftKey);
+  else return;
+  e.preventDefault(); e.stopPropagation();
+}
+function clearAll() {
+  const b = $('#trClear');
+  if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'Clear all items?'; clearTimeout(Tr.arm); Tr.arm = setTimeout(() => { b.classList.remove('arm'); b.textContent = 'Clear all'; }, 3000); return; }
+  clearTimeout(Tr.arm); b.classList.remove('arm'); b.textContent = 'Clear all'; Tr.sel.clear(); closeQV();
+  NB.call('tray.clear').then(r => r && toast(r.message));
+}
+const Tray = {
+  init() {
+    NB.on('tray', d => {
+      Tr.items = (d && d.items) || [];
+      [...Tr.sel].forEach(id => { if (!Tr.items.some(i => i.id === id)) Tr.sel.delete(id); });
+      renderTray(); $('#bdgTray').textContent = Tr.items.length || '';
+      if (Tr.qv && !Tr.items.some(i => i.id === Tr.qv)) closeQV();
+    });
+    const g = $('#trGrid');
+    g.addEventListener('click', e => { const it = e.target.closest('[data-id]'); if (!it) { Tr.sel.clear(); renderSel(); return; } pick(it.dataset.id, e); $('#tray').focus({ preventScroll: true }); });
+    g.addEventListener('dblclick', e => { const it = e.target.closest('[data-id]'); if (it) trayAct('open', [it.dataset.id]); });
+    g.addEventListener('pointerdown', e => {   // in the app a drag hands the real files to macOS
+      const it = e.target.closest('[data-id]'); if (!it || e.button !== 0 || !APP) return;
+      const x0 = e.clientX, y0 = e.clientY, id = it.dataset.id;
+      const move = ev => { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 4) { done(); NB.call('tray.dragOut', { ids: Tr.sel.has(id) ? [...Tr.sel] : [id] }); } };
+      const done = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', done); removeEventListener('pointercancel', done); };
+      addEventListener('pointermove', move); addEventListener('pointerup', done); addEventListener('pointercancel', done);
+    });
+    g.addEventListener('dragstart', e => {   // prototype: drag carries the path as text
+      const it = e.target.closest('[data-id]'); if (!it) return; const item = Tr.items.find(i => i.id === it.dataset.id);
+      e.dataTransfer.setData('application/x-nb-item', item.id); e.dataTransfer.setData('text/plain', item.path || item.name); e.dataTransfer.effectAllowed = 'copy';
+    });
+    $('#trBar').addEventListener('click', e => { const b = e.target.closest('[data-tact]'); if (b && !b.disabled) trayAct(b.dataset.tact, null, b); });
+    $('#trAll').onclick = () => { if (Tr.sel.size === Tr.items.length) Tr.sel.clear(); else Tr.items.forEach(i => Tr.sel.add(i.id)); renderSel(); };
+    $('#trClear').onclick = clearAll;
+    $('#convMenu').addEventListener('click', e => { const b = e.target.closest('[data-fmt]'); if (!b) return; $('#convMenu').classList.remove('on'); trayAct('convert', null, null, b.dataset.fmt); });
+    D.addEventListener('click', e => { if (!e.target.closest('#convMenu,[data-tact="convert"]')) $('#convMenu').classList.remove('on'); });
+    $('#tray').addEventListener('keydown', trayKey);
+    $('#trQV').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; if (b.dataset.q === 'close') closeQV(); else trayAct(b.dataset.q, [Tr.qv]); });
+  },
+  show() { setTimeout(() => { if (!D.activeElement || !D.activeElement.closest('#clip')) $('#tray').focus({ preventScroll: true }); }, 30); }
+};
+
+/* ═══ Clipboard ═══ */
+const Cl = { items: [], paused: false, q: '', f: null, otpMin: 3 };
+const okColour = s => /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%/]+\)|hsla?\([\d\s.,%/deg]+\))$/i.test(String(s).trim());
+function clipRow(c) {
+  let g, body;
+  if (c.kind === 'colour' && okColour(c.text)) g = `<span class="g" style="background:${esc(c.text.trim())}"></span>`;
+  else if (c.kind === 'image' && c.thumb) g = `<span class="g"><img src="${esc(c.thumb)}" alt=""></span>`;
+  else g = `<span class="g">${ic(c.otp ? 'lock' : c.kind === 'text' ? 'text' : kindIcon(c.kind))}</span>`;
+  if (c.otp) body = `<div class="c1 num">••• •••</div><div class="c2">One-time code · ${esc(c.app || '')} · <span class="exp" data-exp="${c.expires}">expires in ${fmtDur((c.expires - Date.now()) / 1e3)}</span></div>`;
+  else {
+    let t = esc(String(c.text || '').replace(/\s+/g, ' ').slice(0, 220));
+    if (c.kind === 'link') { try { const u = new URL(c.text); t = `<span style="font-weight:500">${esc(u.host)}</span><span class="dm">${esc(u.pathname + u.search)}</span>`; } catch (e) {} }
+    body = `<div class="c1 ${c.kind === 'code' ? 'mono' : ''}">${t}</div><div class="c2">${esc(c.app || 'Unknown app')} · ${fmtAgo(c.time)}</div>`;
+  }
+  return `<div class="ce" data-cid="${esc(c.id)}" title="Click to copy again · double-click to paste into the app you were using">${g}<div class="c">${body}</div>${c.pinned ? `<span class="pin">${ic('pin')}</span>` : ''}<span class="ha"><button class="mini" data-ca="paste" title="Paste into the app you were using">${ic('paste')}</button><button class="mini ${c.pinned ? 'on' : ''}" data-ca="pin" title="${c.pinned ? 'Unpin' : 'Pin'}">${ic('pin')}</button><button class="mini" data-ca="delete" title="Delete">${ic('trash')}</button></span></div>`;
+}
+function renderClips() {
+  const p = $('#cPause'); p.classList.toggle('paused', Cl.paused); p.innerHTML = ic(Cl.paused ? 'play' : 'pause'); p.title = Cl.paused ? 'Resume capture' : 'Pause capture';
+  let list = Cl.items.filter(c => !c.expires || c.expires > Date.now());
+  if (Cl.f) list = list.filter(c => c.kind === Cl.f);
+  if (Cl.q) list = list.filter(c => !c.otp && `${c.text || ''} ${c.app || ''}`.toLowerCase().includes(Cl.q));
+  list.sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || b.time - a.time);
+  $('#cList').innerHTML = list.length ? list.map(clipRow).join('') : `<div class="empty">${Cl.q || Cl.f ? 'Nothing matches.' : Cl.paused ? 'Capture is paused.' : 'Copy something and it shows up here.'}</div>`;
+  $('#cNote').textContent = Cl.paused ? 'Paused · new copies are not kept' : `Password managers excluded · codes hidden, gone after ${Cl.otpMin} min`;
+  Cl.shown = list.length;
+}
+const Clip = {
+  init() {
+    NB.on('clips', d => { Cl.items = (d && d.items) || []; Cl.paused = !!(d && d.paused); Cl.otpMin = (d && d.otpMinutes) || 3; renderClips(); });
+    $('#cSearch').addEventListener('input', e => { Cl.q = e.target.value.trim().toLowerCase(); renderClips(); });
+    $('#cSearch').addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.value) { e.target.value = ''; Cl.q = ''; renderClips(); e.preventDefault(); } });
+    $('#cChips').addEventListener('click', e => { const c = e.target.closest('[data-f]'); if (!c) return; Cl.f = Cl.f === c.dataset.f ? null : c.dataset.f; $$('#cChips .chip').forEach(x => x.classList.toggle('on', x.dataset.f === Cl.f)); renderClips(); });
+    $('#cPause').onclick = () => NB.call('clip.pause', { paused: !Cl.paused });
+    $('#cClear').onclick = () => NB.call('clip.clear').then(r => r && toast(r.message));
+    const L = $('#cList');
+    L.addEventListener('click', e => {
+      const row = e.target.closest('[data-cid]'); if (!row) return; const id = row.dataset.cid, a = e.target.closest('[data-ca]');
+      if (a) { const act = a.dataset.ca; (act === 'pin' ? NB.call('clip.pin', { id, pinned: !(Cl.items.find(c => c.id === id) || {}).pinned }) : NB.call('clip.' + act, { id })).then(r => r && toast(r.message)); return; }
+      NB.call('clip.copy', { id }).then(r => toast((r && r.message) || 'Copied'));
+    });
+    L.addEventListener('dblclick', e => { const row = e.target.closest('[data-cid]'); if (row && !e.target.closest('[data-ca]')) NB.call('clip.paste', { id: row.dataset.cid }).then(r => r && toast(r.message)); });
+    setInterval(() => {   // tick one-time-code countdowns without re-rendering rows
+      if (UI.tab !== 'tray') return; let expired = false;
+      $$('#cList [data-exp]').forEach(el => { const s = (+el.dataset.exp - Date.now()) / 1e3; if (s <= 0) expired = true; else el.textContent = `expires in ${fmtDur(s)}`; });
+      if (expired) renderClips();
+    }, 1000);
+  }
+};
+
+/* ═══ Sessions (all Claude sessions, any project) ═══ */
+const Ss = { all: [], q: '', p: null };
+const projOf = cwd => Fo.projects.find(p => cwd === p.path || cwd.startsWith(p.path + '/'));
+function renderAllSessions() {
+  $('#sChips').innerHTML = `<button class="chip ${!Ss.p ? 'on' : ''}" data-sp="">All</button>` + Fo.projects.map(p => `<button class="chip ${Ss.p === p.id ? 'on' : ''}" data-sp="${esc(p.id)}">${esc(p.name)}</button>`).join('');
+  const list = Ss.all.filter(s => (!Ss.p || (projOf(s.cwd) || {}).id === Ss.p) && (!Ss.q || String(s.title).toLowerCase().includes(Ss.q)));
+  $('#sList').innerHTML = list.length ? list.map(s => { const p = projOf(s.cwd), pn = p ? p.name : s.cwd.split('/').pop(); return `<div class="srow"><span class="mono" style="--pc:${esc(p ? p.color : '#8a8f98')}">${esc((pn || '?')[0])}</span><div class="c"><div class="st" title="${esc(s.title)}">${esc(s.title)}</div><div class="sm">${esc(pn)} · ${fmtAgo(s.mtime)} · ${s.messages}${s.partial ? '+' : ''} messages</div></div><button class="pill sm" data-sid="${esc(s.id)}" data-cwd="${esc(s.cwd)}">${ic('resume')}Resume</button></div>`; }).join('') : '<div class="empty">No sessions match.</div>';
+}
+const Sessions = {
+  init() {
+    $('#sSearch').addEventListener('input', e => { Ss.q = e.target.value.trim().toLowerCase(); renderAllSessions(); });
+    $('#sChips').addEventListener('click', e => { const c = e.target.closest('[data-sp]'); if (c) { Ss.p = c.dataset.sp || null; renderAllSessions(); } });
+    $('#sList').addEventListener('click', e => { const b = e.target.closest('[data-sid]'); if (b) NB.call('project.open', { path: b.dataset.cwd, target: 'claude-resume', sessionId: b.dataset.sid }).then(r => r && toast(r.message)); });
+  },
+  async show() { $('#sList').innerHTML = '<div class="empty">Reading sessions…</div>'; Ss.all = (await NB.call('sessions.list', { limit: 200 })) || []; renderAllSessions(); }
+};
+
+/* ═══ Start ═══ */
+D.addEventListener('DOMContentLoaded', async () => {
+  Shell.init(); Home.init(); Folder.init(); Tray.init(); Clip.init(); Sessions.init();
+  Object.assign(pages, { folder: Folder, tray: Tray, sessions: Sessions });
+  if (!APP) Mock.start();
+  const env = await NB.call('ui.ready', {});
+  if (env && env.notch) D.documentElement.style.setProperty('--notch', env.notch + 'px'), nb.style.setProperty('--notch', env.notch + 'px');
+  if (env && env.style) setStyle(env.style, true);
+  setTab((env && env.tab) || 'home');
+});
+</script>
+</body>
+</html>

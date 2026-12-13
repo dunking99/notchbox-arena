@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NotchBox · Music design lab 5 · HomePod, Wheel, Case, Dock</title>
+<style>
+/* Panel tokens from Sources/HomeHTML.swift (body.v5 light / body.v6 dark). Lab-only vars: --wall, --fab, --ipod, --wh, --hub, --wg, --inner, --shell. */
+body.v5{--card:rgba(255,255,255,.52);--card-edge:rgba(255,255,255,.5);--ink:rgba(15,25,35,.92);--mut:rgba(15,25,35,.7);--track:rgba(15,25,35,.16);--playbg:rgba(15,25,35,.92);--playfg:#fff;--hair:rgba(15,25,35,.12);
+ --lab:#e7eaf1;
+ --wall:radial-gradient(60% 80% at 14% 8%,#c9ddf6,transparent 62%),radial-gradient(52% 70% at 92% 92%,#f6d3cc,transparent 62%),linear-gradient(135deg,#dde5f2,#efe3ee);
+ --fab:#e6e7eb;--ipod:linear-gradient(160deg,#fdfdfe,#d5d7dd);--wh:#eceef2;--hub:#fafafb;--wg:#5a5b61;--inner:#f4f4f6;--shell:linear-gradient(172deg,#fcfcfd,#d9dbe0)}
+body.v6{--card:rgba(255,255,255,.14);--card-edge:rgba(255,255,255,.12);--ink:#fff;--mut:rgba(255,255,255,.72);--track:rgba(255,255,255,.22);--playbg:#fff;--playfg:#111;--hair:rgba(255,255,255,.14);
+ --lab:#0b0c10;
+ --wall:radial-gradient(60% 80% at 14% 8%,#3a2a66,transparent 62%),radial-gradient(52% 70% at 92% 92%,#6b2f4e,transparent 62%),linear-gradient(135deg,#171a33,#2a1b36);
+ --fab:#2b2c31;--ipod:linear-gradient(160deg,#37383d,#0f1012);--wh:#1d1e22;--hub:#2d2e33;--wg:#b9bac0;--inner:#232428;--shell:linear-gradient(172deg,#3b3c41,#16171a)}
+:root{--acc:#8fb7da;--c2:#f0a58f;--c3:#dbe8f3;--ease:cubic-bezier(.34,1.2,.64,1);--out:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--lab);color:var(--ink);font:14px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif;min-height:100vh;font-variant-numeric:tabular-nums;transition:background .4s}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid #0a84ff;outline-offset:2px;border-radius:10px}
+::selection{background:color-mix(in srgb,var(--acc) 55%,transparent)}
+header{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:12px 32px;background:var(--card);backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 .5px 0 var(--hair)}
+header h1{font-size:15px;font-weight:650}
+.seg{display:flex;gap:2px;padding:2px;border-radius:10px;background:var(--track)}
+.seg button{padding:5px 12px;border-radius:8px;font-size:12px;font-weight:500;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--playbg);color:var(--playfg)}
+.sp{flex:1}
+main{padding:36px 32px 72px;display:flex;flex-wrap:wrap;gap:56px 44px;align-items:flex-start}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sec h2{font-size:20px;font-weight:650;letter-spacing:-.02em}
+.sec p{color:var(--mut);font-size:13px;max-width:46ch}
+.stage{position:relative;border-radius:28px;background:var(--wall);box-shadow:0 0 0 .5px var(--card-edge);display:grid;place-items:center;transition:background .4s}
+.note{flex:0 0 100%;color:var(--mut);font-size:12px;max-width:90ch}
+
+.ib{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;flex:0 0 auto;transition:transform .15s var(--out),opacity .15s}
+.ib:hover{transform:scale(1.08)}.ib:active{transform:scale(.92)}
+.ib svg{width:22px;height:22px;fill:currentColor}
+.like svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.like.on svg{fill:currentColor}
+.pp .i-play{display:none}.paused .pp .i-play{display:block}.paused .pp .i-pause{display:none}
+.spg{width:22px;height:22px;display:block;flex:0 0 auto}
+.cv{position:relative;overflow:hidden;container-type:inline-size;flex:0 0 auto}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cv span{position:absolute;left:0;right:0;bottom:9cqw;text-align:center;font:600 5.4cqw/1.2 Georgia,serif;letter-spacing:.14em;color:rgba(255,255,255,.9)}
+.t{font-size:17px;font-weight:650;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== HomePod ===== */
+.sA{width:440px;height:560px}
+.podw{display:flex;flex-direction:column;align-items:center;gap:26px}
+.pod{position:relative;width:300px;height:300px;border-radius:50%;background:var(--fab);box-shadow:0 30px 36px -10px rgba(0,0,0,.38),inset 0 0 0 1px rgba(255,255,255,.22)}
+.pod::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(45deg,rgba(0,0,0,.15) 0 1px,transparent 1px 3.5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.15) 0 1px,transparent 1px 3.5px)}
+.pod::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.5),transparent 52%),radial-gradient(circle at 72% 88%,rgba(0,0,0,.3),transparent 56%)}
+.pring{position:absolute;left:35px;top:35px;width:230px;height:230px;z-index:1;cursor:pointer;border-radius:50%}
+.pring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.pring circle{fill:none;stroke-width:7;stroke-linecap:round}
+.pring .tk{stroke:rgba(0,0,0,.2)}
+.pring .pg{stroke:var(--acc);transition:stroke .6s;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--acc) 80%,transparent))}
+.glass{position:absolute;left:65px;top:65px;width:170px;height:170px;border-radius:50%;background:#050506;overflow:hidden;z-index:2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 0 0 5px rgba(0,0,0,.14)}
+.glass .glow{position:absolute;inset:-20%;transition:opacity .8s}
+.glass .glow i{position:absolute;border-radius:50%;filter:blur(20px);animation:swirl 7s linear infinite}
+.glass .glow i:nth-child(1){width:90px;height:90px;left:20%;top:30%;background:var(--acc)}
+.glass .glow i:nth-child(2){width:80px;height:80px;left:45%;top:42%;background:var(--c2);animation-duration:9s;animation-direction:reverse}
+.glass .glow i:nth-child(3){width:70px;height:70px;left:34%;top:20%;background:var(--c3);animation-duration:11s}
+@keyframes swirl{from{transform:rotate(0) translateX(26px) rotate(0)}to{transform:rotate(360deg) translateX(26px) rotate(-360deg)}}
+.paused .glass .glow{opacity:.16}.paused .glass .glow i{animation-play-state:paused}
+.glass::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(155deg,rgba(255,255,255,.22),transparent 38%);pointer-events:none}
+.glass .zone{position:absolute;top:0;bottom:0;display:grid;place-items:center;color:rgba(255,255,255,.88);z-index:1}
+.glass .zone svg{width:24px;height:24px;fill:currentColor;opacity:.85;transition:opacity .15s,transform .15s var(--out)}
+.glass .zone:hover svg{opacity:1;transform:scale(1.15)}
+.glass .zl{left:0;width:34%}.glass .zc{left:34%;width:32%}.glass .zr{right:0;width:34%}
+.glass .zc svg{width:32px;height:32px}
+.pod .pp .i-play{display:none}.paused .pod .pp .i-play{display:block}.paused .pod .pp .i-pause{display:none}
+.plab{display:grid;grid-template-columns:56px 1fr auto auto;align-items:center;gap:12px;width:300px}
+.plab .cv{width:56px;height:56px;border-radius:12px;box-shadow:0 6px 14px rgba(0,0,0,.28)}
+.plab .meta{min-width:0}
+.plab .ib{width:34px;height:34px;color:var(--mut)}.plab .like.on{color:var(--ink)}
+
+/* ===== Wheel ===== */
+.sB{width:440px;height:560px}
+.ipod{position:relative;width:250px;height:422px;border-radius:34px;padding:18px;background:var(--ipod);box-shadow:0 30px 44px -12px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.5),inset 0 -2px 4px rgba(0,0,0,.12)}
+.screen{height:168px;border-radius:12px;background:#0b0c0e;color:#fff;padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 0 0 2px rgba(0,0,0,.7),inset 0 0 0 3px rgba(255,255,255,.09)}
+.screen .st{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:rgba(255,255,255,.72)}
+.screen .st svg{width:12px;height:12px;fill:currentColor}
+.screen .mid{display:flex;gap:11px;align-items:center}
+.screen .mid .cv{width:74px;height:74px;border-radius:8px}
+.screen .mid .meta{min-width:0}
+.screen .t{font-size:14px;white-space:normal;line-height:1.2}
+.screen .a{font-size:12px;color:rgba(255,255,255,.72);margin-top:2px}
+.screen .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
+.screen .bar i{display:block;height:100%;background:#fff}
+.screen .tm{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.72);margin-top:4px}
+.wheel{position:relative;width:196px;height:196px;border-radius:50%;margin:22px auto 0;background:var(--wh);touch-action:none;cursor:grab;box-shadow:inset 0 2px 5px rgba(0,0,0,.2),0 1px 0 rgba(255,255,255,.4)}
+.wheel.drag{cursor:grabbing}
+.wheel .grip{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from var(--rot,0deg),rgba(0,0,0,.16) 0 1deg,transparent 1deg 10deg);-webkit-mask:radial-gradient(circle,transparent 0 42%,#000 43%);mask:radial-gradient(circle,transparent 0 42%,#000 43%);pointer-events:none}
+.wheel .hub{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;background:var(--hub);box-shadow:0 2px 5px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.5);display:grid;place-items:center}
+.wheel .hub:active{transform:scale(.97)}
+.wheel .pt{position:absolute;display:grid;place-items:center;width:40px;height:40px;color:var(--wg)}
+.wheel .pt svg{width:20px;height:20px;fill:currentColor}
+.wheel .pt.like svg{fill:none;stroke:currentColor;stroke-width:2}.wheel .pt.like.on svg{fill:currentColor}
+.wheel .n{left:78px;top:6px}.wheel .s{left:78px;bottom:6px}.wheel .w{left:6px;top:78px}.wheel .e{right:6px;top:78px}
+.wheel .hub .sp2{width:22px;height:22px}
+.wheel .pt.like.on,.wheel .pt:hover{color:var(--ink)}
+
+/* ===== Case ===== */
+.sC{width:440px;height:560px}
+.cw{display:flex;flex-direction:column;align-items:center;gap:26px}
+.cs{position:relative;width:320px;height:330px;cursor:pointer}
+.cs .back{position:absolute;left:30px;top:0;width:260px;height:210px;border-radius:90px 90px 10px 10px;background:var(--inner);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 10px 24px rgba(0,0,0,.14);clip-path:inset(100% 0 0 0 round 90px 90px 10px 10px);transition:clip-path .75s var(--ease)}
+.open .cs .back{clip-path:inset(0 0 0 0 round 90px 90px 10px 10px)}
+.cs .back .cv{position:absolute;left:34px;top:34px;width:100px;height:100px;border-radius:16px;box-shadow:0 8px 18px rgba(0,0,0,.3)}
+.cs .back .info{position:absolute;left:150px;top:44px;right:16px}
+.cs .back .info .t{font-size:15px;white-space:normal;line-height:1.2}
+.cs .back .info .a{margin-top:2px}
+.cs .back .ico{position:absolute;left:146px;top:122px;display:flex;align-items:center;gap:2px}
+.cs .back .ico .ib{width:32px;height:32px;color:var(--mut)}.cs .back .ico .like.on{color:var(--ink)}
+.cs .lidf{position:absolute;left:0;top:100px;width:320px;height:82px;border-radius:84px 84px 6px 6px;background:var(--shell);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.2);transition:clip-path .6s var(--out),transform .6s var(--out);clip-path:inset(0 0 0 0 round 84px 84px 6px 6px)}
+.open .cs .lidf{clip-path:inset(100% 0 0 0);transform:translateY(8px)}
+.cs .body{position:absolute;left:0;top:180px;width:320px;height:150px;border-radius:8px 8px 80px 80px;background:var(--shell);box-shadow:0 30px 34px -12px rgba(0,0,0,.4),inset 0 -6px 12px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.18)}
+.cs .body::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:rgba(0,0,0,.22)}
+.cs .led{position:absolute;left:138px;top:248px;width:44px;height:44px;z-index:3}
+.cs .led svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.cs .led circle{fill:none;stroke-width:3.5;stroke-linecap:round}
+.cs .led .tk{stroke:rgba(0,0,0,.18)}.cs .led .pg{stroke:var(--ink);transition:stroke-dasharray .7s var(--out)}
+.cs .led i{position:absolute;left:17px;top:17px;width:10px;height:10px;border-radius:50%;background:#ff9f0a;box-shadow:0 0 10px #ff9f0a;transition:background .4s,box-shadow .4s}
+.open .cs .led i{background:#30d158;box-shadow:0 0 10px #30d158}
+.clab{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:12px;width:320px;text-align:center}
+.clab .ib{color:var(--mut)}
+.clab .meta{min-width:0}
+
+/* ===== Dock ===== */
+.sD{width:660px;height:280px;place-items:end center;padding-bottom:50px}
+.dock{position:relative;display:flex;align-items:flex-end;gap:10px;padding:12px 16px 16px;height:98px;border-radius:30px;background:var(--card);backdrop-filter:blur(28px) saturate(1.6);box-shadow:0 0 0 .5px var(--card-edge),0 20px 38px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.4)}
+.di{position:relative;width:var(--s,64px);height:var(--s,64px);border-radius:calc(var(--s,64px)*.23);flex:0 0 auto;transition:width .14s var(--out),height .14s var(--out),opacity .3s;cursor:pointer}
+.di .cv{position:absolute;inset:0;border-radius:inherit;box-shadow:0 5px 12px rgba(0,0,0,.3)}
+.di.prev{opacity:.5}
+.di .bar{position:absolute;left:0;right:0;bottom:-11px;height:4px;border-radius:2px;background:var(--track);display:none}
+.di .bar i{display:block;height:100%;border-radius:2px;background:var(--ink)}
+.di.hero .bar{display:block;cursor:pointer}
+.di .bar::before{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}
+.di .badge{position:absolute;left:50%;top:50%;width:34%;height:34%;min-width:22px;min-height:22px;margin:-17% 0 0 -17%;border-radius:50%;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);display:none;place-items:center;color:#fff}
+.di .badge svg{width:60%;height:60%;fill:currentColor}
+.paused .di.hero .badge{display:grid}
+.paused .di.hero .cv{filter:saturate(.5) brightness(.85)}
+.di .tip{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%) translateY(4px);padding:5px 11px;border-radius:10px;background:var(--card);backdrop-filter:blur(20px) saturate(1.5);box-shadow:0 0 0 .5px var(--card-edge),0 6px 16px rgba(0,0,0,.2);font-size:12px;font-weight:500;color:var(--ink);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .2s var(--out)}
+.di:hover .tip,.di:focus-visible .tip{opacity:1;transform:translateX(-50%)}
+.di.bounce{animation:bounce 1s var(--out)}
+@keyframes bounce{0%{transform:none}22%{transform:translateY(-26px)}44%{transform:none}62%{transform:translateY(-12px)}80%{transform:none}90%{transform:translateY(-4px)}100%{transform:none}}
+.dock .sep{width:1px;height:50px;background:var(--hair);margin:0 6px;align-self:center}
+.dock .ib.u{width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--mut);align-self:center}
+.dock .ib.u.like.on{color:var(--ink)}
+.dock .u .spg{width:26px;height:26px}
+
+/* ===== iPod nano 5th gen (blue). Everything is sized from --W, the body width; ratios measured from the reference render. ===== */
+.nano{--W:210px;--b1:#0a4fb8;--b2:#0b61d6;--b3:#2f84f0;
+ position:relative;width:var(--W);height:calc(var(--W)*2.333);border-radius:calc(var(--W)*.07);
+ background:linear-gradient(90deg,var(--b1) 0%,var(--b3) 4.5%,#0d68de 11%,var(--b2) 28%,#0b5fd0 55%,#0d66da 70%,var(--b3) 77%,#0a5cc8 86%,var(--b1) 100%);
+ box-shadow:0 0 0 1px var(--nrim,rgba(214,224,238,.85)),inset 0 0 0 1px rgba(255,255,255,.28),0 26px 30px -10px rgba(0,0,0,.42),0 6px 10px rgba(0,0,0,.16)}
+.nano::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 14%,transparent 78%,rgba(0,0,0,.2))}
+.nscreen{position:absolute;left:calc(var(--W)*.0758);top:calc(var(--W)*.0758);width:calc(var(--W)*.8485);height:calc(var(--W)*1.288);
+ border-radius:calc(var(--W)*.012);border:calc(var(--W)*.014) solid #04050a;
+ background:linear-gradient(90deg,rgba(255,255,255,.04) 0 71%,rgba(255,255,255,.1) 71.4%,rgba(255,255,255,.04) 100%),linear-gradient(180deg,#2a2d33,#3b3f47 45%,#2c2f35);
+ box-shadow:inset 0 0 14px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.25);z-index:1}
+.nwheel{position:absolute;left:calc(var(--W)*.1515);top:calc(var(--W)*1.4755);width:calc(var(--W)*.697);height:calc(var(--W)*.697);border-radius:50%;z-index:1;
+ background:radial-gradient(circle at 50% 28%,#fff,#eceef1 62%,#cfd3d9);
+ box-shadow:0 1px 2px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.12),inset 0 -3px 5px rgba(0,0,0,.1),inset 0 1px 0 #fff}
+.nl{position:absolute;color:#8c8f97;fill:currentColor;font:700 calc(var(--W)*.03)/1 -apple-system,"SF Pro Text",system-ui,sans-serif;letter-spacing:.07em}
+.nm{left:50%;top:8.5%;transform:translateX(-50%)}
+.nw,.ne{width:calc(var(--W)*.055);height:calc(var(--W)*.033);top:50%;margin-top:calc(var(--W)*-.0165)}
+.nw{left:8%}.ne{right:8%}
+.ns{width:calc(var(--W)*.055);height:calc(var(--W)*.033);left:50%;margin-left:calc(var(--W)*-.0275);bottom:8.5%}
+.nhub{position:absolute;left:50%;top:50%;width:50%;height:50%;margin:-25% 0 0 -25%;border-radius:50%;
+ background:radial-gradient(circle at 50% 24%,#3b8cf2,var(--b2) 52%,var(--b1));
+ box-shadow:0 0 0 1px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+
+body.v6 .nano{--nrim:rgba(120,150,215,.3)} /* dark theme: keep the metal edge, drop the white halo */
+/* nano v2: refinements after review. Only applied to the first copy on the iPod Nano 5 sub-page (class .v2). */
+.nano.v2{background:linear-gradient(90deg,var(--b1) 0%,#2872e0 3%,#2d7fe8 6.5%,#1a6ddd 13%,var(--b2) 30%,#0b5fd0 52%,#0d66da 62%,#2476e4 71%,#3382ea 77%,#2476e4 83%,#0a5cc8 91%,var(--b1) 100%)}
+.nano.v2 .nscreen,.wl{
+ background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .045 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  radial-gradient(130% 34% at 50% 0%,rgba(150,178,225,.17),transparent 72%),
+  linear-gradient(90deg,transparent 0 60%,rgba(255,255,255,.065) 72%,rgba(255,255,255,.045) 100%),
+  linear-gradient(180deg,#2b2f37,#394049 42%,#2a2e36);
+ box-shadow:inset 0 1px 0 rgba(190,210,245,.22),inset 0 0 14px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.25)}
+.nano.v2 .nhub{box-shadow:0 1px 2px rgba(0,20,70,.4),0 0 0 .5px rgba(0,30,90,.3),inset 0 1px 0 rgba(255,255,255,.3)}
+
+/* nano v3: wheel labels matched to the reference render (sizes are fractions of the wheel diameter D = .697W) */
+.nano.v3 .nl{color:#5a5c62}
+.nano.v3 .nm{top:5.7%;font:700 calc(var(--W)*.053)/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.005em}
+.nano.v3 .nw,.nano.v3 .ne{width:calc(var(--W)*.0753);height:calc(var(--W)*.0396);margin-top:calc(var(--W)*-.0198)}
+.nano.v3 .nw{left:6.7%}.nano.v3 .ne{right:6.7%}
+.nano.v3 .ns{width:calc(var(--W)*.092);height:calc(var(--W)*.0377);margin-left:calc(var(--W)*-.046);bottom:6.8%}
+
+/* nano colour switching (class .cc is added whenever the colour is not the original blue). Stops are mixes of the three sampled colours. */
+.nano.v2.cc{background:linear-gradient(90deg,var(--b1) 0%,color-mix(in srgb,var(--b2) 45%,var(--b3)) 3%,color-mix(in srgb,var(--b2) 15%,var(--b3)) 6.5%,color-mix(in srgb,var(--b2) 67%,var(--b3)) 13%,var(--b2) 30%,color-mix(in srgb,var(--b2) 90%,var(--b1)) 52%,color-mix(in srgb,var(--b2) 88%,var(--b3)) 62%,color-mix(in srgb,var(--b2) 40%,var(--b3)) 71%,var(--b3) 77%,color-mix(in srgb,var(--b2) 40%,var(--b3)) 83%,color-mix(in srgb,var(--b2) 65%,var(--b1)) 91%,var(--b1) 100%)}
+.nano.cc .nhub{background:radial-gradient(circle at 50% 24%,var(--h1),var(--h2) 52%,var(--h3));box-shadow:0 1px 2px rgba(0,0,0,.4),0 0 0 .5px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.3)}
+.nano.cc .nwheel{background:radial-gradient(circle at 50% 28%,var(--w1,#fff),var(--w2,#eceef1) 62%,var(--w3,#cfd3d9))}
+.nano.cc .nl{color:var(--nlab0,#8c8f97)}
+.nano.v3.cc .nl{color:var(--nlab,#5a5c62)}
+/* colour bar */
+.cbar{display:flex;gap:9px;align-items:center;height:28px}
+.cbar-ph{visibility:hidden}
+.csw{width:22px;height:22px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 1px 2px rgba(0,0,0,.25);transition:transform .15s var(--out),box-shadow .15s}
+.csw:hover{transform:scale(1.14)}
+.csw[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 0 0 2px var(--lab),0 0 0 3.5px var(--ink)}
+
+/* nano v4: each wheel label nudged by --dx/--dy (set by centreLabels) so its midpoint is exactly 50% of the white band */
+.nano.v4 .nl{translate:var(--dx,0px) var(--dy,0px)}
+/* label size on the v4 copy: --ls multiplies the text and icon sizes (1 = the original size) */
+.nano.v4 .nm{font-size:calc(var(--W)*.03*var(--ls,1))}
+.nano.v4 .nw,.nano.v4 .ne{width:calc(var(--W)*.055*var(--ls,1));height:calc(var(--W)*.033*var(--ls,1));margin-top:calc(var(--W)*-.0165*var(--ls,1))}
+.nano.v4 .ns{width:calc(var(--W)*.055*var(--ls,1));height:calc(var(--W)*.033*var(--ls,1));margin-left:calc(var(--W)*-.0275*var(--ls,1))}
+.slab{font-size:12px;color:var(--mut)}
+.ssz button{padding:5px 8px}
+
+/* dimension overlay (nano design 1 on the iPod Nano 5 page). Drawn in the nano's own px, so it scales with the zoom. */
+.nano{transition:transform .5s var(--out)}
+.stage.mz-stage{overflow:hidden}
+svg.mz{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:5}
+svg.mz line{stroke:#e5322d;stroke-width:.32}
+svg.mz circle{fill:#e5322d}
+svg.mz text{font:600 3.6px -apple-system,"SF Pro Text",system-ui,sans-serif;fill:#d3241f;paint-order:stroke;stroke:rgba(255,255,255,.9);stroke-width:1.1px;stroke-linejoin:round}
+.mbtn{margin-left:auto;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:500;background:var(--track);color:var(--mut)}
+.mbtn[aria-pressed=true]{background:var(--playbg);color:var(--playfg)}
+.sec p.mnote{font-size:12px}
+
+/* ===== nano Spotify designs (.ui-classic / .ui-spot): live screen + working wheel. Sized from --W like everything else. ===== */
+.nano.ui{user-select:none;-webkit-user-select:none}
+.nano.ui .nwheel{cursor:pointer;touch-action:none}.nano.ui .nwheel.drag{cursor:grabbing}
+.nano.ui .nwheel:focus-visible,.nano.ui .nhub:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.nano.ui .nhub{border:0;padding:0;cursor:pointer;appearance:none;-webkit-appearance:none;transition:filter .12s,transform .12s}
+.nano.ui .nhub:active{filter:brightness(.86);transform:scale(.975)}
+.nhub .hg{position:absolute;left:50%;top:50%;width:34%;height:34%;margin:-17% 0 0 -17%;fill:rgba(255,255,255,.94);opacity:0;pointer-events:none}
+.nhub.flash .hg{animation:hubf .6s var(--out) forwards}
+@keyframes hubf{0%{opacity:.95;transform:scale(.8)}100%{opacity:0;transform:scale(1.15)}}
+.nano.ui .nl{transition:opacity .12s,color .15s}.nano.ui .nl.pr{opacity:.4}
+/* icon labels (heart, shuffle) take square boxes; "on" = Spotify green (liked / shuffling) and heart also fills, so it is not colour alone */
+.nano.v4 .nl.sq{width:calc(var(--W)*.05*var(--ls,1));height:calc(var(--W)*.05*var(--ls,1));fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.nano.v4 .nl.sq.ns{margin-left:calc(var(--W)*-.025*var(--ls,1))}
+.nano.v4 .nl.sq.nh.on{fill:currentColor}
+.nano.nano .nl.sq.on{color:#14a44d}
+.nano.win{width:calc(var(--W)*.8485);height:calc(var(--W)*1.288);border-radius:0;background:none;box-shadow:none}
+.nano.win::after,.nano.win .nwheel{display:none}
+.nano.win .nscreen{left:0;top:0;cursor:pointer}
+/* ===== Bottom key row, two designs (Window 1: Keys, Window 2: Rings). Glyphs are authored line icons, one stroke weight. Green = on (Spotify's own meaning); white = the view that is showing. ===== */
+.nx-spot.kr .nx-strip{gap:calc(var(--W)*.014);padding-bottom:calc(var(--W)*.022)}
+.kr-row{position:relative;margin-top:auto;height:calc(var(--W)*.1);display:flex;align-items:center}
+.kr-row .k{color:rgba(255,255,255,.64);-webkit-tap-highlight-color:transparent}
+.kr-row .k svg{overflow:visible;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.kr-row .k .one{opacity:0;transition:opacity .2s}
+.kr-row .k[data-s=one] .one{opacity:1}
+.ktip{position:absolute;bottom:calc(100% + 3px);left:0;transform:translateX(-50%) translateY(3px);padding:2px 8px;border-radius:99px;background:rgba(10,12,16,.88);color:#fff;font:600 11px/1.3 -apple-system,"SF Pro Text",system-ui,sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .2s var(--out);z-index:6}
+.ktip.show{opacity:1;transform:translateX(-50%)}
+/* A: Keys. Bare glyphs, a dot under what is on (Spotify's convention), Spotify mark bottom right. */
+.kA{justify-content:space-between}
+.kA-set{display:flex;gap:calc(var(--W)*.008)}
+.kA .k{position:relative;width:calc(var(--W)*.13);height:100%;display:grid;place-items:center;transition:color .2s,transform .15s var(--out)}
+.kA .k svg{width:calc(var(--W)*.075);height:calc(var(--W)*.075);stroke-width:2;transform:translateY(-1px)}
+.kA .k::after{content:"";position:absolute;left:50%;bottom:0;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:currentColor;transform:scale(0);transition:transform .25s var(--out)}
+.kA .k[aria-pressed=true]{color:#fff}
+.kA .k[aria-pressed=true]::after{transform:scale(1)}
+.kA .k.tg[aria-pressed=true]{color:#1ed760}
+.kA .k:hover{color:#fff}
+.kA .k:active{transform:scale(.86)}
+.kA-logo{width:calc(var(--W)*.07);height:calc(var(--W)*.07);margin-right:calc(var(--W)*.01)}
+/* B: Rings. The device-ring grammar: a round-capped ring per control that draws itself closed when on. */
+.kB{justify-content:center;gap:calc(var(--W)*.04)}
+.kB .k{position:relative;width:calc(var(--W)*.1);height:calc(var(--W)*.1);border-radius:50%;display:grid;place-items:center;transition:background .25s,color .25s,transform .15s var(--out)}
+.kB .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible;stroke-width:2.8}
+.kB .tr{stroke:rgba(255,255,255,.22);transition:stroke .25s}
+.kB .fl{stroke:#1ed760;stroke-dasharray:0 100;opacity:0;transition:stroke-dasharray .6s var(--out),opacity .12s}
+.kB .gl{width:56%;height:56%;stroke-width:2.2;position:relative}
+.kB .k.tg[aria-pressed=true]{color:#1ed760}
+.kB .k.tg[aria-pressed=true] .fl{stroke-dasharray:100 100;opacity:1}
+.kB .k.vw[aria-pressed=true]{background:#fff;color:#0e1014}
+.kB .k.vw[aria-pressed=true] .tr{stroke:transparent}
+.kB .k:hover{color:#fff}
+.kB .k.tg[aria-pressed=true]:hover{color:#1ed760}.kB .k.vw[aria-pressed=true]:hover{color:#0e1014}
+.kB .k:active{transform:scale(.9)}
+.kr-row .k:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}.kB .k:focus-visible{border-radius:50%}
+/* ===== Window Lab: five screens, five ideas. One shared frame (the nano's own screen: size, bezel, glass), different content. All sizes are cqw/cqh of the screen, so the W scale still works. ===== */
+.wl{--W:210px;--a:#8fb7da;position:relative;width:calc(var(--W)*.8485);height:calc(var(--W)*1.288);border-radius:calc(var(--W)*.012);border:calc(var(--W)*.014) solid #04050a;overflow:hidden;container-type:size;cursor:pointer;color:#fff;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+.wl *{box-sizing:border-box}
+.wl:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.wl .tn{font-variant-numeric:tabular-nums}
+.wl i,.wl em{font-style:normal}
+@keyframes wlspin{to{transform:rotate(360deg)}}
+/* 1 Turntable: the tonearm's angle is the progress bar */
+.tt{position:absolute;inset:0;transform:translateY(5cqw)}
+.tt-disc{position:absolute;left:8cqw;top:8cqw;width:84cqw;height:84cqw;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#0b0c0f 0 .5cqw,#15171b .5cqw 1cqw);box-shadow:0 0 0 .6cqw #050608,0 5cqw 8cqw -2cqw rgba(0,0,0,.6)}
+.tt-sheen{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 14%,rgba(255,255,255,.13) 22%,transparent 30% 64%,rgba(255,255,255,.1) 72%,transparent 80%)}
+.tt-lab{position:absolute;left:50%;top:50%;width:36cqw;height:36cqw;margin:-18cqw 0 0 -18cqw;border-radius:50%;box-shadow:0 0 0 .8cqw #0d0e11;animation:wlspin 3.6s linear infinite;background-size:cover}
+.tt-lab::after{content:"";position:absolute;left:50%;top:50%;width:3.4cqw;height:3.4cqw;margin:-1.7cqw 0 0 -1.7cqw;border-radius:50%;background:#050608;box-shadow:0 0 0 .5cqw rgba(255,255,255,.35)}
+.paused .tt-lab{animation-play-state:paused}
+.tt-arm{position:absolute;left:0;top:0;width:100cqw;height:100cqw;overflow:visible;filter:drop-shadow(0 .9cqw 1.1cqw rgba(0,0,0,.55));pointer-events:none}
+.tt-arm .arm{transform-origin:93px 11px;transform:rotate(-3deg);transition:transform .9s var(--out)}
+.tt-sl{position:absolute;left:4cqw;top:80cqw;width:46cqw;height:46cqw;border-radius:1.6cqw;box-shadow:0 4cqw 7cqw -1cqw rgba(0,0,0,.65),0 0 0 .3cqw rgba(255,255,255,.14)}
+.tt-tx{position:absolute;left:55cqw;right:4cqw;top:98cqw;display:flex;flex-direction:column;gap:1.4cqw}
+.wl .wti{font-weight:700;font-size:max(12.5px,8.2cqw);line-height:1.14;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wl .war{font-size:max(11px,6.9cqw);color:rgba(255,255,255,.66);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl .wrm{font-size:max(11px,6.9cqw);color:rgba(255,255,255,.5)}
+/* 2 Headline: the title is the progress bar; it fills in like a lyric */
+.hl-top{position:absolute;left:7cqw;right:7cqw;top:8cqw;display:flex;justify-content:space-between;align-items:flex-start;gap:3cqw}
+.hl-ar{width:34cqw;font-size:max(11px,6.6cqw);font-weight:650;letter-spacing:.11em;text-transform:uppercase;line-height:1.3;color:rgba(255,255,255,.72);padding-top:1cqw}
+.hl-cv{width:54cqw;height:54cqw;margin-top:-1cqw;border-radius:1.4cqw;transform:rotate(3.5deg);box-shadow:0 3cqw 6cqw rgba(0,0,0,.5),0 0 0 .3cqw rgba(255,255,255,.14)}
+.hl-st{position:absolute;left:7cqw;right:7cqw;bottom:13cqw;display:flex;flex-direction:column;gap:1.2cqw}
+.hl-ln{position:relative;white-space:nowrap;font-family:"Avenir Next Condensed","Helvetica Neue Condensed","Arial Narrow",-apple-system,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:-.005em;line-height:.9;cursor:pointer}
+.hl-ln b{display:block;font-weight:inherit;color:rgba(255,255,255,.2)}
+.hl-ln u{position:absolute;left:0;top:0;text-decoration:none;color:var(--a);clip-path:inset(0 100% 0 0);transition:filter .3s}
+.paused .hl-ln u{filter:grayscale(1) brightness(1.25)}
+.hl-bt{position:absolute;left:7cqw;right:7cqw;bottom:5.5cqw;display:flex;justify-content:space-between;font-size:max(11px,6.9cqw);color:rgba(255,255,255,.55)}
+/* 3 Deck: the queue as a stack; the slivers above are what plays next, tap one to jump */
+.dk-c{position:absolute;left:11cqw;top:30cqw;width:78cqw;height:78cqw;border-radius:2cqw;transform-origin:50% 0;box-shadow:0 .5cqw 2cqw rgba(0,0,0,.45);transition:transform .55s var(--out),opacity .4s,filter .4s}
+.dk-c[data-k="0"]{box-shadow:0 5cqw 9cqw -1cqw rgba(0,0,0,.6),0 0 0 .3cqw rgba(255,255,255,.14)}
+.dk-c:not([data-k="0"]){cursor:pointer}
+.dk-c:not([data-k="0"]):hover{filter:brightness(1.25)}
+.dk-badge{position:absolute;right:3cqw;bottom:3cqw;width:13cqw;height:13cqw;border-radius:50%;background:rgba(20,22,26,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;opacity:0;transform:scale(.8);transition:opacity .25s,transform .3s var(--out);z-index:9}
+.dk-badge svg{width:56%;height:56%;fill:#fff}
+.paused .dk-badge{opacity:1;transform:none}
+.dk-tx{position:absolute;left:11cqw;right:11cqw;top:113cqw;display:flex;flex-direction:column;gap:1cqw}
+.dk-tx .wti{font-size:max(14px,8.8cqw);-webkit-line-clamp:1}
+.dk-row{display:flex;justify-content:space-between;gap:3cqw}
+.dk-pr{position:absolute;left:11cqw;right:11cqw;bottom:7cqw;height:max(3px,1.4cqw);border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}
+.dk-pr i{display:block;height:100%;width:0;background:#fff;border-radius:9px}
+/* 4 Ruler: a tape you read the time off; drag or scroll it to scrub */
+.rl-l{position:absolute;left:6cqw;top:7cqw;width:54cqw;bottom:6cqw;display:flex;flex-direction:column;gap:2.4cqw}
+.rl-cv{width:54cqw;height:54cqw;border-radius:1.6cqw;box-shadow:0 3cqw 6cqw rgba(0,0,0,.5),0 0 0 .3cqw rgba(255,255,255,.14)}
+.rl-l .wti{margin-top:2.2cqw}
+.rl-el{margin-top:auto;font-size:max(26px,19cqw);font-weight:700;letter-spacing:-.03em;line-height:1}
+.rl-l .wrm{margin-top:-.5cqw}
+.rl-cn{position:absolute;right:0;top:0;width:38cqw;height:100%;cursor:ns-resize}
+.rl-ph{position:absolute;left:61cqw;right:0;top:40%;height:2px;margin-top:-1px;background:var(--a);pointer-events:none;box-shadow:0 0 6px var(--a)}
+.rl-ph::before{content:"";position:absolute;left:-1.6cqw;top:50%;margin-top:-1.6cqw;border:1.6cqw solid transparent;border-left:2.4cqw solid var(--a);border-right:0}
+.paused .rl-ph{background:rgba(255,255,255,.6);box-shadow:none}.paused .rl-ph::before{border-left-color:rgba(255,255,255,.6)}
+/* 5 Reveal: the cover itself is the progress bar; colour is what has played */
+.rv-hd{position:absolute;left:7cqw;right:7cqw;top:8cqw;display:flex;flex-direction:column;gap:1.3cqw}
+.rv-hd .wti{font-size:max(15px,10.4cqw);letter-spacing:-.015em}
+.rv-ro{display:flex;justify-content:space-between;gap:3cqw}
+.rv-cv{position:absolute;left:0;right:0;bottom:0;height:100cqw;border-radius:7cqw 7cqw 0 0;overflow:hidden;box-shadow:0 -2cqw 7cqw rgba(0,0,0,.45);cursor:ew-resize}
+.rv-cv .cv{position:absolute;inset:0}
+.rv-bw{filter:grayscale(1) brightness(.5) contrast(.9)}
+.rv-co{clip-path:inset(0 100% 0 0)}
+.rv-ln{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.7);pointer-events:none;left:0}
+.rv-pill{position:absolute;bottom:5cqw;left:0;transform:translateX(-50%);padding:.8cqw 3cqw;border-radius:99px;background:rgba(14,16,20,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:max(11px,6.9cqw);font-weight:600;pointer-events:none}
+.rv-badge{left:50%;top:50%;right:auto;bottom:auto;margin:-8cqw 0 0 -8cqw;width:16cqw;height:16cqw}
+@media(prefers-reduced-motion:reduce){.wl *{animation:none!important;transition-duration:.01ms!important}}
+.nx-spot.kr:has(.pill) .nx-strip{gap:calc(var(--W)*.008);padding-bottom:calc(var(--W)*.014)}
+.nx-spot.kr .nx-strip>.pill{flex:0 0 auto;margin-top:auto;height:calc(var(--W)*.09);border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 1px 3px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.nx-spot.kr .nx-strip>.pill[data-k]{height:calc(var(--W)*.15);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--W)*.02);position:relative;overflow:hidden}
+.pill .pb{display:grid;place-items:center;width:calc(var(--W)*.105);height:calc(var(--W)*.105);border-radius:50%;flex:0 0 auto;color:rgba(255,255,255,.62);position:relative;z-index:1;transition:transform .15s var(--out),color .2s,background .2s}
+.pill .pb svg{width:calc(var(--W)*.062);height:calc(var(--W)*.062);fill:currentColor;display:block;overflow:visible}
+.pill .pb:hover{color:#fff}.pill .pb:active{transform:scale(.88)}
+.pill .pb:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.pill .pb .one{opacity:0;transition:opacity .2s}.pill .pb[data-s=one] .one{opacity:1}
+.pill .pb.sp{width:calc(var(--W)*.09);height:calc(var(--W)*.09)}.pill .pb.sp svg{width:calc(var(--W)*.066);height:calc(var(--W)*.066)}
+.pill:is([data-k=l],[data-k=s],[data-k=x],[data-k=y]) .pb.sp{width:calc(var(--W)*var(--ls,16)/210);height:calc(var(--W)*var(--ls,16)/210)}.pill:is([data-k=l],[data-k=s],[data-k=x],[data-k=y]) .pb.sp svg{width:100%;height:100%}
+.pill:is([data-k=s],[data-k=x],[data-k=y]){padding:0 calc(var(--W)*.03)!important}
+.pill:is([data-k=s],[data-k=x],[data-k=y]) .pb:not(.sp) svg{width:calc(var(--W)*.068);height:calc(var(--W)*.068)}
+/* S, X and Y: anything selected (shuffle, repeat, lyrics, queue) turns Spotify green. No dots. */
+.pill:is([data-k=s],[data-k=x],[data-k=y]) :is(.tg,.vw)[aria-pressed=true]{color:#1ed760}
+.pill .pb[aria-pressed=true]{color:#fff}
+/* A Classic: bare glyphs. Shuffle and repeat go Spotify green when on; the open view (lyrics or queue) goes white, with a dot under it. */
+.pill[data-k=a] .tg[aria-pressed=true]{color:#1ed760}
+.pill[data-k=a] .pb::after{content:"";position:absolute;left:50%;bottom:calc(var(--W)*.008);width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:currentColor;transform:scale(0);transition:transform .25s var(--out)}
+.pill[data-k=a] .pb[aria-pressed=true]::after{transform:scale(1)}
+/* B Disc: whatever is on sits in a solid white disc */
+.pill[data-k=b] .pb[aria-pressed=true]{background:#fff;color:#0e1014;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.pill[data-k=b] .tg[aria-pressed=true]{background:#1ed760;color:#06210f}
+/* C Segments: four equal cells and a narrower Spotify cell, split by hairlines */
+.pill[data-k=c]{padding:0!important}
+.pill[data-k=c] .pb{flex:1;width:auto;height:100%;border-radius:0}
+.pill[data-k=c] .pb+.pb{box-shadow:inset 1px 0 0 rgba(255,255,255,.14)}
+.pill[data-k=c] .pb.sp{flex:.8}
+.pill[data-k=c] .pb:active{transform:none;background:rgba(255,255,255,.14)}
+.pill[data-k=c] .pb[aria-pressed=true]{background:rgba(255,255,255,.16)}
+.pill[data-k=c] .tg[aria-pressed=true]{color:#1ed760}
+.pill[data-k=c] .pb:focus-visible{outline-offset:-3px;border-radius:99px}
+/* D Progress: the box is also the progress bar; the lighter part has played */
+.pill .pf{position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.26));box-shadow:inset -1px 0 0 rgba(255,255,255,.5);pointer-events:none;transition:width .25s linear}
+.pill[data-k=d] .tg[aria-pressed=true]{color:#1ed760}
+.pill[data-k=d] .vw[aria-pressed=true]{background:rgba(255,255,255,.22)}
+.icos{display:flex;flex-direction:column;gap:22px}.icorow{display:flex;gap:18px;align-items:center}.icorow>b{width:56px;font-size:13px}
+.ico{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 22px;border-radius:18px;background:#2b2e35;color:rgba(255,255,255,.8)}
+.ico .big svg{width:96px;height:96px;display:block}.ico .sm{width:44px;height:30px;border-radius:99px;background:rgba(255,255,255,.1);display:grid;place-items:center}.ico .sm svg{width:14px;height:14px;display:block;fill:currentColor}.ico .big svg{fill:currentColor}.ico figcaption{font-size:12px;color:rgba(255,255,255,.6)}
+.nx-spot.bzon .nx-bot{display:none}
+.nx-spot.bzon .nx-strip{padding-bottom:calc(var(--W)*.04)}
+.nx-spot.kr.pillnew .nx-strip>.pill[data-k]{height:calc(var(--W)*.115)}
+.nx-spot.kr.pillnew:has(.pill) .nx-strip{padding-bottom:calc(var(--W)*.046)}
+/* Dock layout (Windows 13, 14): no bezel bar. Bottom to top: gap, buttons, gap, divider line, timing ticks. Line-to-box gap = box-to-window-bottom gap = --dg. */
+.nx{--dg:calc(var(--W)*.03)}
+.nx-spot.dockon .nx-bot{display:none}
+.nx-spot.kr.dockon .nx-strip{gap:0;padding-bottom:var(--dg)}
+.nx-spot.kr.dockon .nx-strip>.pill[data-k]{height:calc(var(--W)*.105);margin-top:var(--dg)}
+.dk{margin-top:auto;padding-top:calc(var(--W)*.014);display:flex;flex-direction:column;gap:calc(var(--W)*.02);font-variant-numeric:tabular-nums}
+.dk-t{display:flex;align-items:center;gap:calc(var(--W)*.03);height:calc(var(--W)*.06);font:500 max(11px,calc(var(--W)*.052))/1 -apple-system,"SF Pro Text",system-ui,sans-serif;color:rgba(255,255,255,.66)}
+.dk-t>span{min-width:2.7em;white-space:nowrap}.dk-t>span:last-child{text-align:right}
+.dk-tk{flex:1;align-self:stretch;display:flex;align-items:center;gap:1.5px;cursor:pointer;touch-action:none;outline-offset:2px;border-radius:4px}
+.dk-tk i{flex:1;border-radius:2px;height:var(--h);background:rgba(255,255,255,.26);transition:background .15s}
+.dk-tk i.on{background:#1ed760}
+.dk-tk i.hd{background:#fff;height:100%;box-shadow:0 0 6px rgba(30,215,96,.55)}
+.dk-ln{display:block;height:1px;border-radius:1px;background:rgba(255,255,255,.18)}
+.nx-spot.kr.dockon.nobox .nx-strip>.pill[data-k]{transform:translateY(calc(var(--ry,0)*1px)) scale(var(--rs,1));transform-origin:50% 50%}
+/* Window 14: every glyph drawn 10 px tall at the 210 px lab size (icon box = .068W x measured-height factor) */
+.nx.nobox .pill>.pb:nth-child(1) svg{width:calc(var(--W)*.068*0.9606);height:calc(var(--W)*.068*0.9606)}
+.nx.nobox .pill>.pb:nth-child(2) svg{width:calc(var(--W)*.068*1.0256);height:calc(var(--W)*.068*1.0256)}
+.nx.nobox .pill>.pb:nth-child(4) svg{width:calc(var(--W)*.068*1.0132);height:calc(var(--W)*.068*1.0132)}
+.nx.nobox .pill>.pb:nth-child(5) svg{width:calc(var(--W)*.068*1.0504);height:calc(var(--W)*.068*1.0504)}
+/* Window 14: equal visible gaps between the four neighbouring glyphs: only shuffle and repeat shift outward from the disc */
+.nx.nobox .pill>.pb:nth-child(2){translate:calc(var(--W)*-.0131) 0}
+.nx.nobox .pill>.pb:nth-child(4){translate:calc(var(--W)*.0129) 0}
+/* Window 14: timing bar and divider shift down together; the shift is set in JS so divider-to-Spotify-disc equals disc-to-window-bottom */
+.nx.nobox .dk{transform:translateY(var(--dks,0px))}
+.nx.nobox .nx-meta{transform:translateY(var(--mts,0px))}
+.nx.nobox:not(.tl) .nx-ti{font-size:max(14px,calc(var(--W)*.0667))} /* Window 14 Compact title: 14px at the 210px lab size (was 13) */
+/* Queue view (Windows 19, 20): opens from the queue button. Replaces the cover and title only. Demo tracks (the other tracks in the lab), not real queue data. */
+.qu{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;padding:var(--g) var(--g) var(--lyb,80px);opacity:0;pointer-events:none;transition:opacity .25s;overflow:hidden;font-family:-apple-system,"SF Pro Display",system-ui,sans-serif}
+.nx.quon .qu{opacity:1;pointer-events:auto}
+.nx.quon .nx-cv,.nx.quon .nx-meta{visibility:hidden}
+.nx.quon .nx-strip{pointer-events:none}.nx.quon .nx-strip .dk,.nx.quon .nx-strip .pill{pointer-events:auto}
+.qu button{all:unset;box-sizing:border-box;cursor:pointer}
+.qc{flex:0 0 auto;display:block;width:calc(var(--W)*.16);height:calc(var(--W)*.16);border-radius:calc(var(--W)*.03);background:#444 center/cover;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.qc img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.qt{min-width:0;display:flex;flex-direction:column;gap:1px}
+.qt b{font-weight:700;font-size:max(14px,calc(var(--W)*.066));line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qt em{font-style:normal;font-weight:500;font-size:max(12px,calc(var(--W)*.056));line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* A List: same colour as the lyrics view; the current track first in white, the next ones softer; a hairline between; the last row fades out */
+.qu-a{background:color-mix(in srgb,var(--lyacc,#8fb7da) 52%,#000)}
+.qu-a .ql{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--W)*.04);-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);mask-image:linear-gradient(180deg,#000 72%,transparent)}
+.qu-a .qr{display:flex;align-items:center;gap:calc(var(--W)*.045);border-radius:calc(var(--W)*.03);transition:background .15s}
+.qu-a .qc{width:calc(var(--W)*.105);height:calc(var(--W)*.105);border-radius:calc(var(--W)*.02);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.qu-a .qr{gap:calc(var(--W)*.035)}
+.qu-a .ql{gap:calc(var(--W)*.028)}
+.qu-a .qt b{font-weight:var(--qtw,700);font-size:var(--qts,12px);line-height:1.15}
+.qu-a .qt em{font-weight:var(--qaw,500);font-size:var(--qas,11px);line-height:1.15}
+.qu-a .qc{width:calc(var(--W)*.125);height:calc(var(--W)*.125)}
+.qu-a .qt{justify-content:center;gap:1px}
+.qu-a .qt b,.qu-a .qt em{line-height:1.05}
+.qu-a .ql{gap:calc(var(--W)*.036)}
+/* the current-track row is the header: same size as the lyrics header (cover, title, artist) */
+.qu-a .qr.qnow{align-items:flex-start;gap:calc(var(--W)*.045)}
+.qu-a .qr.qnow .qc{width:calc(var(--W)*.16);height:calc(var(--W)*.16);border-radius:calc(var(--W)*.03);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.qu-a .qr.qnow .qt{height:calc(var(--W)*.16);justify-content:center;gap:1px}
+.qu-a .qr.qnow .qt b{font-size:max(14px,calc(var(--W)*.068));font-weight:700;line-height:1.2;color:#fff}
+.qu-a .qr.qnow .qt em{font-size:max(12px,calc(var(--W)*.058));font-weight:500;line-height:1.25;color:rgba(255,255,255,.72)}
+.qu-a .qr:hover{background:rgba(255,255,255,.08)}
+.qu-a .qr b{color:rgba(255,255,255,.74)}.qu-a .qr em{color:rgba(255,255,255,.5)}
+.qu-a .qr.qnow b{color:#fff}.qu-a .qr.qnow em{color:rgba(255,255,255,.74)}
+.qu-a .qd{display:block;height:1px;background:rgba(255,255,255,.18);flex:0 0 auto;margin:calc(var(--W)*-.005) 0}
+/* B Stack: the current track as a card, the next ones as glass capsules that step back */
+.qu-b{background:#0b0d11}
+.qu-b::before{content:"";position:absolute;inset:-20%;background:var(--lyimg) center/cover;filter:blur(22px) saturate(1.6) brightness(.7)}
+.qu-b::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,14,.3),rgba(8,10,14,.6) 60%,rgba(8,10,14,.82))}
+.qu-b>*{position:relative;z-index:1}
+.qu-b .qcur{display:flex;align-items:center;gap:calc(var(--W)*.045);padding-bottom:calc(var(--W)*.04)}
+.qu-b .qcur .qc{width:calc(var(--W)*.2);height:calc(var(--W)*.2);border-radius:calc(var(--W)*.04)}
+.qu-b .qcur b{white-space:normal;color:#fff;font-size:max(15px,calc(var(--W)*.074))}.qu-b .qcur em{color:rgba(255,255,255,.72);font-size:max(12px,calc(var(--W)*.058))}
+.qu-b .qeq{margin-left:auto;display:flex;align-items:flex-end;gap:2px;height:calc(var(--W)*.05);flex:0 0 auto}
+.qu-b .qeq i{display:block;width:2.5px;border-radius:1px;background:#1ed760}.qu-b .qeq i:nth-child(1){height:55%}.qu-b .qeq i:nth-child(2){height:100%}.qu-b .qeq i:nth-child(3){height:75%}
+.qu-b .qs{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--W)*.025)}
+.qu-b .qr{display:flex;align-items:center;gap:calc(var(--W)*.04);padding:calc(var(--W)*.02) calc(var(--W)*.035);border-radius:99px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transform-origin:50% 0}
+.qu-b .qr:nth-child(2){transform:scale(.965);opacity:.78}.qu-b .qr:nth-child(3){transform:scale(.93);opacity:.55}
+.qu-b .qr .qc{width:calc(var(--W)*.1);height:calc(var(--W)*.1);border-radius:50%}
+.qu-b .qr b{color:#fff;font-size:max(13px,calc(var(--W)*.062))}.qu-b .qr em{color:rgba(255,255,255,.6);font-size:max(11px,calc(var(--W)*.052))}
+/* Lyrics view (Windows 17, 18): opens from the speech-bubble button. It replaces the cover and title only; the timing bar, divider and open buttons stay put. Placeholder lines, not real lyrics. */
+.ly{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;padding:var(--g) var(--g) var(--lyb,80px);opacity:0;pointer-events:none;transition:opacity .25s;overflow:hidden;font-family:-apple-system,"SF Pro Display",system-ui,sans-serif}
+.nx.lyon .ly{opacity:1}
+.nx.lyon .nx-cv,.nx.lyon .nx-meta{visibility:hidden}
+.ly p{margin:0}
+/* A Spotify: modelled on the Spotify phone lyrics page. Solid colour taken from the cover, every line the same size, left-aligned, heavy and tight; sung lines white, the current line white, lines to come dark. The list scrolls so the current line sits in the upper third. */
+.ly-a{background:color-mix(in srgb,var(--lyacc,#8fb7da) 52%,#000);padding:var(--g) var(--g) var(--lyb,80px)}
+.ly-a .lyh{display:flex;align-items:flex-start;gap:calc(var(--W)*.045);flex:0 0 auto;padding-bottom:calc(var(--W)*.035);border-bottom:1px solid rgba(255,255,255,.18)}
+.ly-a .lyc{flex:0 0 auto;width:calc(var(--W)*.16);height:calc(var(--W)*.16);border-radius:calc(var(--W)*.03);background:#8fb7da center/cover;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.ly-a .lyt{min-width:0;display:flex;flex-direction:column;gap:1px}
+.ly-a .lyti{font-weight:700;font-size:max(14px,calc(var(--W)*.068));color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ly-a .lyar{font-weight:500;font-size:max(12px,calc(var(--W)*.058));color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ly-a .lyv{margin:0 calc(var(--W)*var(--lyi,0)/210);flex:1;min-height:0;position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 5%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 5%,#000 70%,transparent)}
+.ly-a .lyl2{position:absolute;left:0;right:0;top:calc(var(--W)*.05);display:flex;flex-direction:column;gap:calc(var(--W)*.05);text-align:left;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.ly-a .lyl2 p{font-weight:700;font-size:max(15px,calc(var(--W)*.078));line-height:1.14;letter-spacing:-.012em;color:rgba(0,0,0,.66);transition:color .35s}
+.ly-a .lyl2 p.past{color:rgba(255,255,255,.62)}
+.ly-a .lyl2 p.c{color:#fff}
+/* B Scroll: the cover's colour washes the whole screen; lines drift upward and the current one is large */
+.ly-b{background:#0b0d11}
+.ly-b::before{content:"";position:absolute;inset:-20%;background:var(--lyimg) center/cover;filter:blur(22px) saturate(1.6) brightness(.7)}
+.ly-b::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,14,.35),rgba(8,10,14,.55) 60%,rgba(8,10,14,.8))}
+.ly-b>*{position:relative;z-index:1}
+.ly-b .lyp{align-self:center;max-width:100%;padding:calc(var(--W)*.012) calc(var(--W)*.035);border-radius:99px;font-weight:600;font-size:max(11px,calc(var(--W)*.052));color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ly-b .lyv{flex:1;min-height:0;position:relative;overflow:hidden;margin-top:calc(var(--W)*.02);-webkit-mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent)}
+.ly-b .lyl2{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;gap:calc(var(--W)*.04);text-align:center;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.ly-b .lyl2 p{font-weight:800;font-size:max(11px,calc(var(--W)*.06));line-height:1.15;color:rgba(255,255,255,.3);transition:color .4s,font-size .4s,opacity .4s;opacity:.9}
+.ly-b .lyl2 p.d1{color:rgba(255,255,255,.5)}
+.ly-b .lyl2 p.c{color:#fff;font-size:max(15px,calc(var(--W)*.092));letter-spacing:-.012em;text-shadow:0 2px 16px rgba(0,0,0,.35)}
+/* Window 14: Spotify-style timing bar. White fill; on hover it turns green, the knob appears, the stretch between progress and pointer goes pale, and a time tip shows where a click would land. */
+.nx.nobox .dk-tk{position:relative}
+.nx.nobox .dk-t{gap:calc(var(--W)*.018);transform:translateY(calc(var(--W)*-.0095))}.nx.nobox .dk-t>span{min-width:2.1em} /* tighter time slots: the bar gets the room */
+.sp-r,.sp-h,.sp-f{position:absolute;display:block;height:calc(var(--W)*.019);border-radius:99px;top:50%;margin-top:calc(var(--W)*-.0095)}
+.sp-r{left:0;right:0;background:rgba(255,255,255,.3)}
+.sp-f{left:0;width:var(--p,0%);background:#fff;transition:background .12s}
+.sp-h{left:var(--hl,0);width:var(--hw,0);background:rgba(255,255,255,.72);opacity:0}
+.sp-k{position:absolute;display:block;left:var(--p,0%);top:50%;width:calc(var(--W)*.043);height:calc(var(--W)*.043);margin:calc(var(--W)*-.0215) 0 0 calc(var(--W)*-.0215);border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.5);opacity:0;transition:opacity .12s}
+.sp-tip{position:absolute;display:block;left:var(--hx,0);bottom:calc(50% + var(--W)*.03);transform:translateX(-50%);padding:calc(var(--W)*.014) calc(var(--W)*.03);border-radius:5px;background:#282828;color:#fff;font:600 max(11px,calc(var(--W)*.052))/1 -apple-system,"SF Pro Text",system-ui,sans-serif;font-style:normal;white-space:nowrap;pointer-events:none;opacity:0;box-shadow:0 2px 8px rgba(0,0,0,.45);z-index:7}
+.nx.nobox .dk-tk:hover .sp-f{background:#1ed760}
+.nx.nobox .dk-tk:hover .sp-h,.nx.nobox .dk-tk:hover .sp-k,.nx.nobox .dk-tk:hover .sp-tip{opacity:1}
+.nx-spot.kr.dockon.nobox .nx-strip>.pill[data-k]{background:none;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Expanded timing, four designs (data-bz on .nx): a Tag on the playhead, b Fat bar with the times inside it, c Readout in the middle, d Corners on the cover. All overlays: nothing in the window moves. */
+.nx{--bzh:calc(var(--W)*.15);--bzb:calc(var(--W)*.014)}
+.nx.pillnew{--bzh:calc(var(--W)*.115);--bzb:calc(var(--W)*.046)}
+.bz-x{z-index:6;position:absolute;opacity:0;pointer-events:none;transition:opacity .2s,transform .28s var(--out);font:600 max(11px,calc(var(--W)*.052))/1 -apple-system,"SF Pro Text",system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.glass-p{background:rgba(16,18,22,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+/* A Tag */
+.bz-a{left:clamp(30%,var(--p,0%),70%);bottom:calc(var(--bzb) + var(--bzh) + var(--W)*.014);transform:translate(-50%,4px);padding:calc(var(--W)*.014) calc(var(--W)*.03);border-radius:99px;white-space:nowrap}
+.bz-a b{font-weight:600;color:rgba(255,255,255,.55);margin-left:.7em}
+/* B Fat bar */
+.bz-b2{left:0;right:0;bottom:0;height:calc(var(--W)*.085);background:rgba(255,255,255,.2);overflow:hidden;transform:translateY(40%)}
+.bz-b2 i{position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:#1ed760}
+.bz-b2 .tx{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 calc(var(--W)*.035)}
+.bz-b2 .dk{color:#052e12;clip-path:inset(0 calc(100% - var(--p,0%)) 0 0)}
+/* C Readout */
+.bz-c{left:50%;top:34%;transform:translate(-50%,-46%) scale(.94);padding:calc(var(--W)*.035) calc(var(--W)*.06);border-radius:calc(var(--W)*.06);text-align:center;display:flex;flex-direction:column;gap:calc(var(--W)*.018)}
+.bz-c .big{font-size:max(26px,calc(var(--W)*.135));font-weight:700;letter-spacing:-.03em}
+.bz-c .sm{color:rgba(255,255,255,.62)}
+/* D Corners */
+.bz-d{left:0;right:0;top:calc(var(--cvb,60%) - var(--W)*.075);height:0;transform:translateY(4px)}
+.bz-d span{position:absolute;top:0;padding:calc(var(--W)*.012) calc(var(--W)*.028);border-radius:99px}
+.bz-d span:first-child{left:calc(var(--g,calc(var(--W)*.05)) + var(--W)*.02)}.bz-d span:last-child{right:calc(var(--g,calc(var(--W)*.05)) + var(--W)*.02)}
+.nx:is(:has(.bz-b:hover),.bzopen)[data-bz=a] .bz-a,.nx:is(:has(.bz-b:hover),.bzopen)[data-bz=c] .bz-c,.nx:is(:has(.bz-b:hover),.bzopen)[data-bz=d] .bz-d{opacity:1;transform:none}
+.nx:is(:has(.bz-b:hover),.bzopen)[data-bz=a] .bz-a{transform:translateX(-50%)}
+.nx:is(:has(.bz-b:hover),.bzopen)[data-bz=c] .bz-c{transform:translate(-50%,-46%)}
+.nx:is(:has(.bz-b:hover),.bzopen)[data-bz=b] .bz-b2{opacity:1;transform:none}
+.nx.bzopen[data-bz=b] .bz-b2{pointer-events:auto;cursor:pointer}
+.nx:is(:has(.bz-b:hover),.bzopen):not([data-bz=b]) .bz-b .tr,.nx:is(:has(.bz-b:hover),.bzopen):not([data-bz=b]) .bz-b i{height:5px}
+.nx:is(:has(.bz-b:hover),.bzopen)[data-bz=b] .bz-b{opacity:0}
+.bz-scrim{position:absolute;inset:0;background:rgba(4,6,10,.5);opacity:0;pointer-events:none;transition:opacity .28s;z-index:5}
+.bz{position:absolute;left:0;right:0;bottom:0;z-index:6;pointer-events:none;display:flex;flex-direction:column}
+.bz-b{position:relative;height:calc(var(--W)*.04);pointer-events:auto;cursor:pointer}
+.bz-b .tr,.bz-b i{position:absolute;left:0;bottom:0;height:3px;transition:height .25s var(--out)}
+.bz-b .tr{right:0;background:rgba(255,255,255,.22)}
+.bz-b i{width:var(--p,0%);background:#1ed760}
+.bz-b:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.nx:has(.bz-b:hover) .bz-scrim,.nx.bzopen .bz-scrim{opacity:1}
+.nx.bzopen .bz-scrim{pointer-events:auto}
+/* the screen */
+.nx{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;color:#fff;font:500 max(11px,calc(var(--W)*.054))/1.25 -apple-system,"SF Pro Text",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.nx-ti{font-weight:600;font-size:max(12px,calc(var(--W)*.062));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-ar{color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-meta{display:flex;flex-direction:column;gap:1px;min-width:0}
+.nx-trk{height:max(4px,calc(var(--W)*.02));border-radius:99px;background:rgba(255,255,255,.24);overflow:hidden}
+.nx-trk i{display:block;height:100%;background:#fff;border-radius:inherit}
+.nx-toast{position:absolute;top:calc(var(--W)*.04);left:50%;transform:translate(-50%,-6px);padding:3px 10px;border-radius:99px;background:rgba(18,20,24,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s var(--out);z-index:4}
+.nx-toast.show{opacity:1;transform:translate(-50%,0)}
+.nano.paused .nx-cv,.nano.paused .nx-bg{filter:saturate(.55) brightness(.78)}
+.nx-cv{transition:filter .3s}
+/* Classic: the iPod's own Now Playing layout */
+.nx-classic{padding:calc(var(--W)*.03) calc(var(--W)*.035) calc(var(--W)*.036);gap:calc(var(--W)*.025);background:linear-gradient(180deg,#23272e,#0d0f12)}
+.nx-bar{display:flex;align-items:center;justify-content:space-between;height:calc(var(--W)*.075);color:rgba(255,255,255,.72)}
+.nx-bar b{font-weight:600;color:#fff}
+.nx-bar svg{width:calc(var(--W)*.05);height:calc(var(--W)*.05);fill:currentColor}
+.nx-classic .nx-cv{width:100%;aspect-ratio:1;flex:0 0 auto;border-radius:calc(var(--W)*.014);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.nx-low{margin-top:auto;display:grid}
+.nx-prog,.nx-vol{grid-area:1/1;transition:opacity .25s}
+.nx-vol{opacity:0;display:flex;align-items:center;gap:calc(var(--W)*.025)}
+.nx-vol .nx-trk{flex:1}
+.nx-vol svg{width:calc(var(--W)*.055);height:calc(var(--W)*.055);flex:0 0 auto;fill:none;stroke:rgba(255,255,255,.85);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nx.vol-on .nx-prog{opacity:0}.nx.vol-on .nx-vol{opacity:1}
+.nx-tm{display:flex;justify-content:space-between;margin-top:3px;color:rgba(255,255,255,.72)}
+/* Spotify: the whole sleeve, uncropped, on a blurred copy of itself (the cover is only 500px, so it is never zoomed past its width) */
+.nx-spot{background:#0d0f12}
+.nx-bg{position:absolute;inset:0;overflow:hidden;background:#0d0f12}
+.nx-bg img{position:absolute;inset:-25%;width:150%;height:150%;object-fit:cover;filter:blur(18px) saturate(1.5) brightness(.8)}
+.nx-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,14,.05),rgba(8,10,14,.45))}
+.nx-spot .nx-cv{position:relative;z-index:1;flex:0 0 auto;width:100%;aspect-ratio:1;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+/* inset gap: --gv is in px at the lab's 210px body width (default 7) and scales with --W */
+.nx-spot{--tg:calc(var(--W)*var(--tv,14)/210)} /* --tg = space between the cover and the title, its own slider (px at 210 body width, default 14) */
+.nx-spot{--g:calc(var(--W)*.05)} /* --g = the gap that text and bar align to: the cover's edge gap when inset, a fixed margin when the cover fills */
+.nx-spot.inset{--g:calc(var(--W)*var(--gv,7)/210)}
+.nx-spot.inset .nx-cv{width:calc(100% - 2*var(--g));margin:var(--g) auto 0;border-radius:calc(var(--W)*.02)}
+.gap{display:inline-flex;align-items:center;gap:8px;margin-left:6px;font-size:12px;color:var(--mut)}
+.gap input{width:92px;accent-color:var(--ink)}
+.gap output{min-width:34px;font-variant-numeric:tabular-nums}
+.gap.off{opacity:.4}
+.nx-spot .nx-cv{transition:width .25s var(--out),margin .25s var(--out),border-radius .25s var(--out)}
+.nx-strip{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;gap:calc(var(--W)*.03);padding:var(--tg) var(--g) calc(var(--W)*.035)}
+.nx-bot{display:flex;flex-direction:column;gap:calc(var(--W)*.04)}
+.nx-spot.ctr .nx-meta{text-align:center}
+/* title style Large: heavier, bigger title over a smaller muted artist with air between them */
+.nx-spot.tl .nx-meta{gap:calc(var(--W)*.022)}
+.nx-spot.tl .nx-ti{font-weight:700;font-size:max(14px,calc(var(--W)*.075));letter-spacing:-.012em;line-height:1.12}
+.nx-spot.tl .nx-ar{font-weight:500;color:rgba(255,255,255,.62)}
+/* the Spotify mark sits under the bar and times, pinned to the bottom and centred */
+.nx-strip>svg{margin-top:auto;align-self:center;width:calc(var(--W)*.075);height:calc(var(--W)*.075);flex:0 0 auto}
+/* progress bar + times, same markup as the app's b-pr / b-tm. Thin = bar 1.4 and Thick = bar 2.0 (the two sampled designs), times off by default */
+.nx-spot .b-pr{height:calc(var(--W)*.0152);border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.nx-spot.thick .b-pr{height:calc(var(--W)*.0219);background:rgba(255,255,255,.2)}
+.b-pr i{display:block;height:100%;border-radius:inherit;background:#fff}
+.nx-spot .b-tm{display:none;justify-content:space-between;margin-top:calc(var(--W)*-.012);font-size:max(11px,calc(var(--W)*.052));color:rgba(255,255,255,.62)}
+.nx-spot.tm-on .b-tm{display:flex}
+.nx-big{position:absolute;z-index:2;left:50%;top:33%;transform:translate(-50%,-50%) scale(.94);display:flex;flex-direction:column;align-items:center;padding:calc(var(--W)*.03) calc(var(--W)*.07);border-radius:calc(var(--W)*.05);background:rgba(14,16,20,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s var(--out)}
+.nx-big b{font:600 calc(var(--W)*.15)/1.05 -apple-system,"SF Pro Display",system-ui,sans-serif}
+.nx.scrub .nx-big{opacity:1;transform:translate(-50%,-50%)}
+.nx-pz{position:absolute;z-index:2;left:50%;top:33%;width:calc(var(--W)*.2);height:calc(var(--W)*.2);margin:calc(var(--W)*-.1) 0 0 calc(var(--W)*-.1);border-radius:50%;background:rgba(14,16,20,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.nx-pz svg{width:46%;height:46%;fill:#fff}
+.nano.paused .nx-pz{opacity:1}
+.nano.paused .nx.scrub .nx-pz{opacity:0}
+
+/* ===== Pages ===== */
+main.page[hidden],.seg[hidden]{display:none}
+#ipodToggle i{display:inline-block;font-style:normal;font-size:9px;margin-left:5px;transition:transform .2s var(--out)}
+#ipodToggle[aria-expanded=true] i{transform:rotate(180deg)}
+.wheel .pt.xl svg{fill:none;stroke:currentColor;stroke-width:2}.wheel .pt.xl.on svg{fill:currentColor}
+.wheel .pt.xl.on{color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+</style></head>
+<body class="v5">
+<header>
+  <h1>Music · lab 5</h1>
+  <div class="seg" id="pages" role="group" aria-label="Page">
+    <button data-p="p-main" aria-pressed="true">Main</button><button data-p="p-2" aria-pressed="false">Page 2</button><button data-p="p-3" aria-pressed="false">Page 3</button><button id="ipodToggle" aria-pressed="false" aria-expanded="false" aria-controls="subpages">iPod<i aria-hidden="true">▼</i></button>
+  </div>
+  <div class="seg" id="subpages" role="group" aria-label="iPod pages" hidden>
+    <button data-p="p-nano5" aria-pressed="false">iPod Nano 5</button><button data-p="p-nano5v2" aria-pressed="false">iPod Nano 5 - v2</button><button data-p="p-spotnano" aria-pressed="false">Spotify Nano</button><button data-p="p-gen5" aria-pressed="false">iPod 5th Gen</button><button data-p="p-window" aria-pressed="false">Window</button><button data-p="p-wlab" aria-pressed="false">Window Lab</button><button data-p="p-classic6" aria-pressed="false">iPod Classic 6th Gen</button>
+  </div>
+  <div class="seg" id="tracks" role="group" aria-label="Track"></div>
+  <span class="sp"></span>
+  <div class="seg" id="theme" role="group" aria-label="Appearance">
+    <button data-th="v5" aria-pressed="true">Light</button><button data-th="v6" aria-pressed="false">Dark</button>
+  </div>
+  <button class="mbtn" id="reset" style="margin-left:0" title="Forget all saved settings and reload">Reset</button>
+</header>
+
+<main id="p-main" class="page">
+<section class="sec">
+  <h2>HomePod</h2>
+  <p>A light ring on a fabric puck. The ring fills as the song plays, the glass glows while it's playing and goes dark when paused.</p>
+  <div class="stage sA"><div class="podw" id="pod">
+    <div class="pod">
+      <div class="pring" id="pring" role="slider" tabindex="0" aria-label="Seek"><svg viewBox="0 0 230 230"><circle class="tk" cx="115" cy="115" r="102"/><circle class="pg" cx="115" cy="115" r="102" stroke-dasharray="0,641"/></svg></div>
+      <div class="glass">
+        <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+        <button class="zone zl" data-act="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+        <button class="zone zc pp" data-act="pp" aria-label="Play or pause"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></button>
+        <button class="zone zr" data-act="next" aria-label="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+      </div>
+    </div>
+    <div class="plab">
+      <div class="cv" data-cv></div>
+      <div class="meta"><div class="t ti"></div><div class="a ar"></div></div>
+      <button class="ib like" data-act="like" aria-label="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+      <svg class="spg" viewBox="0 0 24 24" role="img" aria-label="Spotify"><use href="#spot"/></svg>
+    </div>
+  </div></div>
+</section>
+
+<section class="sec">
+  <h2>Wheel</h2>
+  <p>One control, the click wheel. Drag around it to scrub, press the compass points to skip, press the centre to play or pause.</p>
+  <div class="stage sB"><div class="ipod" id="ipod">
+    <div class="screen">
+      <div class="st"><svg class="si" viewBox="0 0 24 24"><use href="#play"/></svg><span class="remm"></span></div>
+      <div class="mid"><div class="cv" data-cv></div><div class="meta"><div class="t ti"></div><div class="a ar"></div></div></div>
+      <div><div class="bar"><i id="ibar"></i></div><div class="tm"><span class="cur"></span><span class="tot"></span></div></div>
+    </div>
+    <div class="wheel" id="wheel" role="slider" tabindex="0" aria-label="Scrub wheel">
+      <div class="grip"></div>
+      <button class="pt n like" data-act="like" aria-label="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+      <button class="pt w" data-act="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+      <button class="pt e" data-act="next" aria-label="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+      <button class="pt s pp" data-act="pp" aria-label="Play or pause"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></button>
+      <button class="hub" data-act="pp" aria-label="Play or pause"></button>
+    </div>
+  </div></div>
+</section>
+
+<section class="sec">
+  <h2>Case</h2>
+  <p>The AirPods case as the player. Open means playing, with the cover on the lid. Closed means paused. The light on the front is green or amber, and its ring tracks the song.</p>
+  <div class="stage sC"><div class="cw" id="cw">
+    <div class="cs" data-act="pp" role="button" tabindex="0" aria-label="Open or close the lid">
+      <div class="back">
+        <div class="cv" data-cv></div>
+        <div class="info"><div class="t ti"></div><div class="a ar"></div></div>
+        <div class="ico">
+          <button class="ib like" data-act="like" aria-label="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+          <svg class="spg" viewBox="0 0 24 24" role="img" aria-label="Spotify"><use href="#spot"/></svg>
+        </div>
+      </div>
+      <div class="lidf"></div>
+      <div class="body"></div>
+      <div class="led"><svg viewBox="0 0 36 36"><circle class="tk" cx="18" cy="18" r="15.9155"/><circle class="pg" cx="18" cy="18" r="15.9155" stroke-dasharray="0,100"/></svg><i></i></div>
+    </div>
+    <div class="clab">
+      <button class="ib" data-act="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+      <div class="meta"><div class="t ti"></div><div class="a ar"></div></div>
+      <button class="ib" data-act="next" aria-label="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+    </div>
+  </div></div>
+</section>
+
+<section class="sec">
+  <h2>Dock</h2>
+  <p>The queue on a glass shelf. Hover to magnify and see when each song starts. The line under the current cover is the progress. Click a cover to jump to it.</p>
+  <div class="stage sD"><div class="dock" id="dock"></div></div>
+</section>
+
+<p class="note">Brothers in Arms uses the real cover from <code>Art/</code>. The other four covers are drawn stand-ins; put <code>sunsetz.jpg</code>, <code>midnight-city.jpg</code>, <code>nights.jpg</code> or <code>dreams.jpg</code> in <code>Art/</code> and they replace them on reload. Titles, artists and lengths are the real songs.</p>
+</main>
+<main id="p-2" class="page" hidden></main>
+<main id="p-3" class="page" hidden></main>
+<main id="p-nano5" class="page" hidden></main>
+<main id="p-nano5v2" class="page" hidden></main>
+<main id="p-gen5" class="page" hidden></main>
+<main id="p-classic6" class="page" hidden></main>
+<main id="p-spotnano" class="page" hidden></main>
+<main id="p-window" class="page" hidden></main>
+<main id="p-wlab" class="page" hidden></main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="spot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1ed760"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M5.3 8.5c4.3-1.2 9.2-.8 13.5 1.5" stroke-width="2"/><path d="M6 12.1c3.6-1 7.4-.7 10.9 1.2" stroke-width="1.7"/><path d="M6.6 15.4c2.8-.8 5.6-.5 8.4.9" stroke-width="1.4"/></g></symbol>
+</svg>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+// Settings survive a refresh: one localStorage entry, keyed per control group ('ui' for the theme, 'n5-3' / 'n5v2-3' for each nano copy).
+const LSK='notchbox-lab5';
+const store={
+  get:id=>{try{return(JSON.parse(localStorage.getItem(LSK))||{})[id]||{}}catch{return{}}},
+  put:(id,patch)=>{if(!id)return;try{const a=JSON.parse(localStorage.getItem(LSK))||{};a[id]=Object.assign(a[id]||{},patch);localStorage.setItem(LSK,JSON.stringify(a))}catch{}}
+};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const TR=[
+ {t:'Brothers in Arms',a:'Dire Straits',len:415,img:'../../Art/Album%20Cover%20-%20Brothers%20in%20Arms.jpg',plate:'#8fb7da',acc:'#8fb7da',c2:'#f0a58f',c3:'#dbe8f3'},
+ {t:'Sunsetz',a:'Cigarettes After Sex',len:215,img:'../../Art/sunsetz.jpg',plate:'#141515',word:'CIGARETTES AFTER SEX',acc:'#d8d2c4',c2:'#8a8678',c3:'#4a4740'},
+ {t:'Midnight City',a:'M83',len:243,img:'../../Art/midnight-city.jpg',plate:'radial-gradient(circle at 50% 40%,#ff9ad0 0 15%,transparent 16%),linear-gradient(180deg,#24093f,#8f2a8c 60%,#ff7ac6)',acc:'#ff7ac6',c2:'#7a2fd0',c3:'#2fd6e0'},
+ {t:'Nights',a:'Frank Ocean',len:307,img:'../../Art/nights.jpg',plate:'linear-gradient(180deg,#f6c26b 0 50%,#140c06 50%)',acc:'#f6b94f',c2:'#c9742a',c3:'#ffd98a'},
+ {t:'Dreams',a:'Fleetwood Mac',len:257,img:'../../Art/dreams.jpg',plate:'radial-gradient(circle at 30% 72%,rgba(230,194,122,.55),transparent 46%),linear-gradient(160deg,#1f3330,#0d1517)',acc:'#e6c27a',c2:'#2e7d6a',c3:'#8a5a2b'}
+];
+const N=TR.length, S={i:0,pos:168,playing:true,liked:true};
+const T=()=>TR[S.i], at=k=>TR[(S.i+k+N)%N];
+let lastI=null;
+
+TR.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.t;b.dataset.i=i;b.setAttribute('aria-pressed',i===0);b.onclick=()=>{S.i=i;S.pos=i?0:168;render()};$('#tracks').appendChild(b)});
+$('#reset').onclick=()=>{try{localStorage.removeItem(LSK)}catch{}location.reload()};
+const setTheme=th=>{document.body.className=th;$$('#theme button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th===th))};
+$$('#theme button').forEach(b=>b.onclick=()=>{setTheme(b.dataset.th);store.put('ui',{theme:b.dataset.th})});
+{const th=store.get('ui').theme;if(th==='v5'||th==='v6')setTheme(th)}
+
+const cover=(t,big)=>`<img alt="" src="${t.img}" onerror="this.remove()">${t.word&&big?`<span>${t.word}</span>`:''}`;
+function go(a){
+  if(a==='pp')S.playing=!S.playing;
+  if(a==='like')S.liked=!S.liked;
+  if(a==='next'){S.i=(S.i+1)%N;S.pos=0}
+  if(a==='prev'){if(S.pos>3)S.pos=0;else{S.i=(S.i+N-1)%N;S.pos=0}}
+  render();
+}
+let swallow=false;
+document.addEventListener('click',e=>{
+  if(swallow){swallow=false;e.stopPropagation();e.preventDefault();return}
+  const b=e.target.closest('[data-act]');
+  if(!b)return;
+  // inside the case, a nested button (like) must not also toggle the lid
+  go(b.dataset.act);
+},true);
+document.addEventListener('keydown',e=>{
+  const s=e.target.closest('[role=slider]');
+  if(s&&!s.closest('.xc')){const d={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[e.key];if(d){e.preventDefault();S.pos=clamp(S.pos+d,0,T().len);render()}}
+  const c=e.target.closest('.cs');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go('pp')}
+});
+setInterval(()=>{if(S.playing){S.pos+=.25;if(S.pos>=T().len){S.i=(S.i+1)%N;S.pos=0}render()}},250);
+
+// HomePod: click the light ring to seek
+const pring=$('#pring');
+pring.addEventListener('click',e=>{
+  const r=pring.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,d=Math.hypot(e.clientX-cx,e.clientY-cy),k=r.width/230;
+  if(d<90*k||d>116*k)return;
+  let a=Math.atan2(e.clientY-cy,e.clientX-cx)+Math.PI/2;if(a<0)a+=Math.PI*2;S.pos=a/(Math.PI*2)*T().len;render();
+});
+
+// Wheel: drag around to scrub (one turn = 45 s)
+const wheel=$('#wheel');let wDrag=false,wLast=0,wMoved=0,wRot=0;
+const ang=e=>{const r=wheel.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
+wheel.addEventListener('pointerdown',e=>{if(e.target.closest('.hub'))return;wDrag=true;wMoved=0;wLast=ang(e);wheel.classList.add('drag');wheel.setPointerCapture(e.pointerId)});
+wheel.addEventListener('pointermove',e=>{
+  if(!wDrag)return;
+  const a=ang(e);let d=a-wLast;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;wLast=a;wMoved+=Math.abs(d);
+  S.pos=clamp(S.pos+d/(2*Math.PI)*45,0,T().len);wRot+=d*180/Math.PI;render();
+});
+wheel.addEventListener('pointerup',()=>{wDrag=false;wheel.classList.remove('drag');if(wMoved>.12)swallow=true;setTimeout(()=>swallow=false,0)});
+
+// Dock: magnification
+const dock=$('#dock');
+function buildDock(){
+  dock.innerHTML='';
+  [-1,0,1,2,3].forEach(k=>{
+    const t=at(k),d=document.createElement('div');
+    d.className='di '+(k<0?'prev':k===0?'hero':'next');d.dataset.k=k;d.tabIndex=0;d.dataset.base=k===0?72:64;d.style.setProperty('--s',d.dataset.base+'px');
+    if(k===0){d.dataset.act='pp';d.setAttribute('role','button');d.setAttribute('aria-label','Play or pause')}
+    else d.setAttribute('aria-label',(k<0?'Previous: ':'Play ')+t.t);
+    d.innerHTML=`<div class="cv" style="background:${t.plate}">${cover(t,true)}</div><span class="tip"></span>${k===0?'<div class="badge"><svg viewBox="0 0 24 24"><use href="#play"/></svg></div><div class="bar" id="dbar"><i></i></div>':''}`;
+    if(k!==0)d.addEventListener('click',e=>{e.stopPropagation();S.i=(S.i+k+N)%N;S.pos=0;render()});
+    dock.appendChild(d);
+  });
+  dock.insertAdjacentHTML('beforeend',`<span class="sep"></span><button class="ib u like" data-act="like" aria-label="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button><span class="ib u"><svg class="spg" viewBox="0 0 24 24" role="img" aria-label="Spotify"><use href="#spot"/></svg></span>`);
+}
+dock.addEventListener('pointermove',e=>{
+  $$('#dock .di').forEach(d=>{const r=d.getBoundingClientRect(),c=r.left+r.width/2,dx=e.clientX-c,b=+d.dataset.base;
+    d.style.setProperty('--s',(b*(1+.7*Math.exp(-(dx*dx)/(2*70*70)))).toFixed(1)+'px')});
+});
+dock.addEventListener('pointerleave',()=>$$('#dock .di').forEach(d=>d.style.setProperty('--s',d.dataset.base+'px')));
+dock.addEventListener('pointerdown',e=>{const bar=e.target.closest('.bar');if(!bar)return;const r=bar.getBoundingClientRect();S.pos=clamp((e.clientX-r.left)/r.width)*T().len;render()});
+
+const set=(sel,txt)=>$$(sel).forEach(e=>e.textContent=txt);
+function render(){
+  const t=T(),p=S.pos/t.len,rem=t.len-S.pos,R=document.documentElement.style;
+  R.setProperty('--acc',t.acc);R.setProperty('--c2',t.c2);R.setProperty('--c3',t.c3);
+  if(lastI!==S.i){
+    $$('[data-cv]').forEach(e=>{e.style.background=t.plate;e.innerHTML=cover(t,!e.closest('.plab'))});
+    buildDock();
+    $$('#tracks button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===S.i));
+    if(lastI!==null){const h=dock.querySelector('.hero');h.classList.remove('bounce');void h.offsetWidth;h.classList.add('bounce')}
+    lastI=S.i;
+  }
+  set('.ti',t.t);set('.ar',t.a);set('.cur',fmt(S.pos));set('.tot',fmt(t.len));set('.remm','−'+fmt(rem));
+  $$('.podw,#ipod,.cw,.stage.sD').forEach(d=>d.classList.toggle('paused',!S.playing));
+  $('#cw').classList.toggle('open',S.playing);
+  $$('.like').forEach(b=>{b.classList.toggle('on',S.liked);b.setAttribute('aria-pressed',S.liked)});
+  // pod
+  $('#pring .pg').setAttribute('stroke-dasharray',`${p*641},641`);
+  // wheel
+  $('#ibar').style.width=p*100+'%';
+  wheel.style.setProperty('--rot',wRot+'deg');
+  $('#ipod .si').innerHTML=`<use href="#${S.playing?'play':'pause'}"/>`;
+  // case
+  $('.cs .led .pg').setAttribute('stroke-dasharray',`${p*100},100`);
+  // dock
+  const hb=$('#dbar i');if(hb)hb.style.width=p*100+'%';
+  $$('#dock .di').forEach(d=>{const k=+d.dataset.k,tip=d.querySelector('.tip');
+    if(k===0)tip.textContent=t.t+' · −'+fmt(rem);
+    else if(k<0)tip.textContent=at(k).t;
+    else{let w=rem;for(let j=1;j<k;j++)w+=at(j).len;tip.textContent=at(k).t+' · in '+fmt(w)}});
+}
+render();
+
+// Pages
+// The page lives in the URL (?page=2, ?page=3; Main has no param) so a refresh or a shared link stays on the same page.
+var MEASURE=[],CENTRE=[]; // nanos with a dimension overlay / with centred labels; redone when their page becomes visible (hidden pages have no layout to measure)
+const PAGE_ID={'2':'p-2','3':'p-3','ipod-nano-5':'p-nano5','ipod-nano-5-v2':'p-nano5v2','ipod-5th-gen':'p-gen5','ipod-classic-6':'p-classic6','window':'p-window','spotify-nano':'p-spotnano','window-lab':'p-wlab'};
+const SUB=['p-nano5','p-nano5v2','p-gen5','p-classic6','p-window','p-spotnano','p-wlab']; // pages under the iPod tab
+const pageFromURL=()=>PAGE_ID[new URLSearchParams(location.search).get('page')]||'p-main';
+function setSubOpen(open){$('#subpages').hidden=!open;$('#ipodToggle').setAttribute('aria-expanded',open)}
+function showPage(id){
+  if(!$('#'+id))id='p-main';
+  $$('main.page').forEach(m=>m.hidden=m.id!==id);
+  $$('button[data-p]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===id));
+  $('#ipodToggle').setAttribute('aria-pressed',SUB.includes(id));
+  if(SUB.includes(id))setSubOpen(true);
+  $('#tracks').style.display=id==='p-main'?'':'none'; // the track picker only drives the Main page
+  requestAnimationFrame(()=>{CENTRE.forEach(centreLabels);MEASURE.forEach(applyMeasure);if(window.wlRefit)wlRefit()});
+}
+$$('button[data-p]').forEach(b=>b.onclick=()=>{
+  showPage(b.dataset.p);
+  const u=new URL(location.href),n=Object.keys(PAGE_ID).find(k=>PAGE_ID[k]===b.dataset.p);
+  n?u.searchParams.set('page',n):u.searchParams.delete('page');
+  try{history.pushState(null,'',u)}catch(e){}
+});
+$('#ipodToggle').onclick=()=>setSubOpen($('#subpages').hidden); // the iPod tab only opens/closes the list
+addEventListener('popstate',()=>showPage(pageFromURL()));
+showPage(pageFromURL());
+
+// Page 2: three independent copies of the Wheel. Each has its own state, timer and drag; none share the Main page's state.
+const WHEEL_HTML=`<h2>Wheel</h2>
+  <p>One control, the click wheel. Drag around it to scrub, press the compass points to skip, press the centre to play or pause.</p>
+  <div class="stage sB"><div class="ipod xc">
+    <div class="screen">
+      <div class="st"><svg class="si" viewBox="0 0 24 24"><use href="#play"/></svg><span class="xremm"></span></div>
+      <div class="mid"><div class="cv" data-xcv></div><div class="meta"><div class="t xti"></div><div class="a xar"></div></div></div>
+      <div><div class="bar"><i class="xbar"></i></div><div class="tm"><span class="xcur"></span><span class="xtot"></span></div></div>
+    </div>
+    <div class="wheel" role="slider" tabindex="0" aria-label="Scrub wheel">
+      <div class="grip"></div>
+      <button class="pt n xl" data-xact="like" aria-label="Like"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
+      <button class="pt w" data-xact="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+      <button class="pt e" data-xact="next" aria-label="Next"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+      <button class="pt s pp" data-xact="pp" aria-label="Play or pause"><svg class="i-pause" viewBox="0 0 24 24"><use href="#pause"/></svg><svg class="i-play" viewBox="0 0 24 24"><use href="#play"/></svg></button>
+      <button class="hub" data-xact="pp" aria-label="Play or pause"></button>
+    </div>
+  </div></div>`;
+
+function makeWheel(sec){
+  const q=s=>sec.querySelector(s), ip=q('.ipod'), wh=q('.wheel');
+  const st={i:0,pos:168,playing:true,liked:true};
+  let last=null,drag=false,wLast=0,moved=0,rot=0,swallowX=false;
+  const T=()=>TR[st.i];
+  function act(a){
+    if(a==='pp')st.playing=!st.playing;
+    if(a==='like')st.liked=!st.liked;
+    if(a==='next'){st.i=(st.i+1)%N;st.pos=0}
+    if(a==='prev'){if(st.pos>3)st.pos=0;else{st.i=(st.i+N-1)%N;st.pos=0}}
+    draw();
+  }
+  function draw(){
+    const t=T(),p=st.pos/t.len;
+    if(last!==st.i){const cv=q('[data-xcv]');cv.style.background=t.plate;cv.innerHTML=cover(t,true);last=st.i}
+    q('.xti').textContent=t.t;q('.xar').textContent=t.a;
+    q('.xcur').textContent=fmt(st.pos);q('.xtot').textContent=fmt(t.len);q('.xremm').textContent='−'+fmt(t.len-st.pos);
+    q('.xbar').style.width=p*100+'%';
+    ip.classList.toggle('paused',!st.playing);
+    q('.si').innerHTML=`<use href="#${st.playing?'play':'pause'}"/>`;
+    const lk=q('.xl');lk.classList.toggle('on',st.liked);lk.setAttribute('aria-pressed',st.liked);
+    wh.style.setProperty('--rot',rot+'deg');
+  }
+  sec.addEventListener('click',e=>{
+    if(swallowX){swallowX=false;e.stopPropagation();e.preventDefault();return}
+    const b=e.target.closest('[data-xact]');if(b)act(b.dataset.xact);
+  },true);
+  wh.addEventListener('keydown',e=>{
+    const d={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[e.key];
+    if(d){e.preventDefault();st.pos=clamp(st.pos+d,0,T().len);draw()}
+  });
+  const ang=e=>{const r=wh.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
+  wh.addEventListener('pointerdown',e=>{if(e.target.closest('.hub'))return;drag=true;moved=0;wLast=ang(e);wh.classList.add('drag');wh.setPointerCapture(e.pointerId)});
+  wh.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const a=ang(e);let d=a-wLast;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;wLast=a;moved+=Math.abs(d);
+    st.pos=clamp(st.pos+d/(2*Math.PI)*45,0,T().len);rot+=d*180/Math.PI;draw();
+  });
+  const end=()=>{if(!drag)return;drag=false;wh.classList.remove('drag');if(moved>.12)swallowX=true;setTimeout(()=>swallowX=false,0)};
+  wh.addEventListener('pointerup',end);wh.addEventListener('pointercancel',end);
+  setInterval(()=>{if(st.playing){st.pos+=.25;if(st.pos>=T().len){st.i=(st.i+1)%N;st.pos=0}draw()}},250);
+  draw();
+}
+// Copy 1 is the iPod nano 5th gen replica (visual only, no content on the screen). Copies 2 and 3 stay as Wheel copies.
+const NANO_HTML=`<h2>iPod nano</h2>
+  <p>5th generation, blue. Built in CSS from the reference render, so it stays sharp at any size.</p>
+  <div class="stage sB"><div class="nano" role="img" aria-label="iPod nano 5th generation, blue">
+    <div class="nscreen"></div>
+    <div class="nwheel">
+      <span class="nl nm">MENU</span>
+      <svg class="nl nw" viewBox="0 0 20 12"><path d="M10 1v10L3 6zM19 1v10l-7-5z"/></svg>
+      <svg class="nl ne" viewBox="0 0 20 12"><path d="M1 1v10l7-5zM10 1v10l7-5z"/></svg>
+      <svg class="nl ns" viewBox="0 0 20 12"><path d="M2 1v10l7-5zM12 1h2.6v10H12zM16.4 1H19v10h-2.6z"/></svg>
+      <div class="nhub"></div>
+    </div>
+  </div></div>`;
+for(let k=0;k<3;k++){
+  const s=document.createElement('section');s.className='sec';
+  s.innerHTML=k===0?NANO_HTML:WHEEL_HTML;
+  $('#p-2').appendChild(s);
+  if(k>0)makeWheel(s);
+}
+// v3 wheel labels, measured from the reference render: skip-track glyphs (bar + two triangles), bolder, larger, darker
+const NANO_V3_HTML=NANO_HTML
+ .replace(/<svg class="nl nw"[\s\S]*?<\/svg>/,'<svg class="nl nw" viewBox="0 0 19 10"><path d="M0 0h3v10H0zM11 0 3.4 5 11 10zM19 0 11.4 5 19 10z"/></svg>')
+ .replace(/<svg class="nl ne"[\s\S]*?<\/svg>/,'<svg class="nl ne" viewBox="0 0 19 10"><path d="M0 0 7.6 5 0 10zM8 0 15.6 5 8 10zM16 0h3v10h-3z"/></svg>')
+ .replace(/<svg class="nl ns"[\s\S]*?<\/svg>/,'<svg class="nl ns" viewBox="0 0 24.4 10"><path d="M0 0 10.6 5 0 10zM15 0h3.4v10H15zM21 0h3.4v10H21z"/></svg>');
+// Colours of the nano 5G, sampled from the iPodN33-*_Normal@2x.png renders (b1 = dark edge, b2 = main face, b3 = brightest streak).
+// h = hub [highlight, mid, edge], w = wheel [highlight, mid, edge] (only the black and silver models have a dark wheel), nlab = label colour on a dark wheel.
+// Blue is the original design (its colours live in the .nano rules), so it needs no overrides.
+const DARKWHEEL={w:['#3a3a3c','#262628','#161617'],nlab:'#c8c8cc'};
+const PAL={
+  blue:{n:'Blue',b1:'#0a4fb8',b2:'#0b61d6',b3:'#2f84f0'},
+  green:{n:'Green',b1:'#005828',b2:'#00a552',b3:'#00d36a'},
+  pink:{n:'Pink',b1:'#bc1f5a',b2:'#fe5696',b3:'#ff7daf'},
+  black:{n:'Black',b1:'#3c3d3e',b2:'#5c5d5e',b3:'#9b9b9b',h:['#a0a1a2','#8c8d8d','#6a6b6c'],...DARKWHEEL},
+  purple:{n:'Purple',b1:'#360f5c',b2:'#852ed7',b3:'#9d38ff'},
+  red:{n:'Red',b1:'#92132c',b2:'#d32143',b3:'#df3a55'},
+  silver:{n:'Silver',b1:'#909294',b2:'#bebfc0',b3:'#fdfdfd',h:['#f6f6f7','#e9e9ea','#cfd0d1'],...DARKWHEEL},
+  yellow:{n:'Yellow',b1:'#a68d00',b2:'#f0d122',b3:'#ffe34b'},
+  orange:{n:'Orange',b1:'#b54f01',b2:'#f88c28',b3:'#ffaa55'}
+};
+const mixHex=(a,b,t)=>{const A=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)),B=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const NANO_VARS=['--b1','--b2','--b3','--h1','--h2','--h3','--w1','--w2','--w3','--nlab','--nlab0'];
+function setNanoColour(nano,key){
+  const p=PAL[key],st=nano.style;
+  NANO_VARS.forEach(v=>st.removeProperty(v));
+  nano.classList.toggle('cc',key!=='blue');
+  if(key==='blue')return;
+  st.setProperty('--b1',p.b1);st.setProperty('--b2',p.b2);st.setProperty('--b3',p.b3);
+  const h=p.h||[mixHex(p.b3,'#ffffff',.1),p.b2,p.b1];
+  st.setProperty('--h1',h[0]);st.setProperty('--h2',h[1]);st.setProperty('--h3',h[2]);
+  if(p.w){st.setProperty('--w1',p.w[0]);st.setProperty('--w2',p.w[1]);st.setProperty('--w3',p.w[2]);st.setProperty('--nlab',p.nlab);st.setProperty('--nlab0',p.nlab)}
+}
+const CBAR_HTML=`<div class="cbar" role="group" aria-label="Colour">`+Object.entries(PAL).map(([k,p])=>
+  `<button class="csw" data-c="${k}" aria-label="${p.n}" title="${p.n}" aria-pressed="${k==='blue'}" style="--sw:linear-gradient(135deg,${p.b3},${p.b2} 55%,${p.b1})"></button>`).join('')+`</div>`;
+const CBAR_GAP='<div class="cbar cbar-ph" aria-hidden="true"></div>'; // keeps the other nanos level with the two that have a colour bar
+const SIZES=['1.0','1.25','1.4','1.5','1.65','1.8','2.0','2.5']; // label-size multipliers for the v4 copy (1.0 = the original size)
+const sbarHTML=sel=>'<div class="cbar"><span class="slab">Label size</span><div class="seg ssz" role="group" aria-label="Label size">'+SIZES.map(v=>`<button data-s="${v}" aria-pressed="${v===sel}">${v}</button>`).join('')+'</div></div>';
+
+// Dimension overlay: thin red dimension lines on the wheel, measured live from the DOM (so they stay true if the design changes).
+// Figures are mm, scaled so the body (--W) is 38.7 mm wide.
+// Wheel geometry in the nano's own px (independent of any zoom on it): wheel circle, centre button, and the ink box of each label.
+function geom(nano){
+  const W=nano.offsetWidth,H=nano.offsetHeight,nr=nano.getBoundingClientRect(),sc=nr.width/W;
+  const loc=r=>({l:(r.left-nr.left)/sc,t:(r.top-nr.top)/sc,r:(r.right-nr.left)/sc,b:(r.bottom-nr.top)/sc});
+  const q=s=>nano.querySelector(s);
+  const wr=loc(q('.nwheel').getBoundingClientRect()),hr=loc(q('.nhub').getBoundingClientRect());
+  const cx=(wr.l+wr.r)/2,cy=(wr.t+wr.b)/2,R=(wr.r-wr.l)/2,rh=(hr.r-hr.l)/2,band=R-rh;
+  const cv=document.createElement('canvas').getContext('2d');
+  const inkText=el=>{ // ink box of a text label (not its line box), from canvas font metrics
+    const cs=getComputedStyle(el),b=loc(el.getBoundingClientRect()),fs=parseFloat(cs.fontSize);
+    cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;cv.letterSpacing=cs.letterSpacing==='normal'?'0px':cs.letterSpacing;
+    const m=cv.measureText(el.textContent),base=b.t+(fs-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent))/2+m.fontBoundingBoxAscent;
+    return{l:b.l-m.actualBoundingBoxLeft,r:b.l+m.actualBoundingBoxRight,t:base-m.actualBoundingBoxAscent,b:base+m.actualBoundingBoxDescent};
+  };
+  const inkSvg=el=>loc(el.querySelector('path').getBoundingClientRect());
+  return{W,H,wr,hr,cx,cy,R,rh,band,inks:{t:q('.nm').tagName==='svg'?inkSvg(q('.nm')):inkText(q('.nm')),b:inkSvg(q('.ns')),l:inkSvg(q('.nw')),r:inkSvg(q('.ne'))}};
+}
+// Move each label (via its --dx/--dy, applied as CSS translate) so its midpoint sits at exactly 50% of the white band, and is centred on its axis.
+function centreLabels(nano){
+  if(!nano.offsetWidth)return; // its page is hidden
+  const els={t:'.nm',b:'.ns',l:'.nw',r:'.ne'};
+  Object.values(els).forEach(s=>{const e=nano.querySelector(s);e.style.removeProperty('--dx');e.style.removeProperty('--dy')}); // measure from the natural position
+  const g=geom(nano),mid=(g.R+g.rh)/2,tgt={t:[g.cx,g.cy-mid],b:[g.cx,g.cy+mid],l:[g.cx-mid,g.cy],r:[g.cx+mid,g.cy]};
+  for(const k in els){
+    const i=g.inks[k],e=nano.querySelector(els[k]);
+    e.style.setProperty('--dx',(tgt[k][0]-(i.l+i.r)/2)+'px');
+    e.style.setProperty('--dy',(tgt[k][1]-(i.t+i.b)/2)+'px');
+  }
+}
+function drawMeasure(nano,svg){
+  const{W,H,wr,cx,cy,R,rh,band,inks}=geom(nano);
+  const mm=v=>(v*38.7/W).toFixed(2),f=v=>v.toFixed(2);
+  let L='',T='';const FS=3.6,tk=1.5;
+  const ln=(x1,y1,x2,y2)=>{L+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"/>`};
+  const hd=(x1,x2,y)=>{ln(x1,y,x2,y);ln(x1,y-tk,x1,y+tk);ln(x2,y-tk,x2,y+tk)}; // horizontal dimension with end ticks
+  const vd=(y1,y2,x)=>{ln(x,y1,x,y2);ln(x-tk,y1,x+tk,y1);ln(x-tk,y2,x+tk,y2)};
+  const tx=(x,y,s,a='middle')=>{T+=`<text x="${f(x)}" y="${f(y)}" text-anchor="${a}">${s}</text>`};
+  const dot=(x,y)=>{L+=`<circle cx="${f(x)}" cy="${f(y)}" r=".85"/>`};
+  // wheel diameter, left to right and bottom to top (outside the wheel, with extension lines)
+  ln(wr.l,cy,wr.l,wr.b+11);ln(wr.r,cy,wr.r,wr.b+11);hd(wr.l,wr.r,wr.b+9);tx(cx,wr.b+9+FS+1.6,mm(2*R));
+  ln(cx,wr.t,wr.r+11,wr.t);ln(cx,wr.b,wr.r+11,wr.b);vd(wr.t,wr.b,wr.r+9);tx(wr.r+11.6,cy+FS/2-.4,mm(2*R),'start');
+  ['t','b','l','r'].map(k=>({k,ink:inks[k]})).forEach(({k,ink})=>{
+    const w=ink.r-ink.l,h=ink.b-ink.t,mx=(ink.l+ink.r)/2,my=(ink.t+ink.b)/2;let a; // a = outer wheel edge to the label's midpoint, along the axis
+    if(k==='t'){vd(wr.t,cy-rh,cx);a=my-wr.t;dot(cx,my)}
+    if(k==='b'){vd(cy+rh,wr.b,cx);a=wr.b-my;dot(cx,my)}
+    if(k==='l'){hd(wr.l,cx-rh,cy);a=mx-wr.l;dot(mx,cy)}
+    if(k==='r'){hd(cx+rh,wr.r,cy);a=wr.r-mx;dot(mx,cy)}
+    hd(ink.l,ink.r,ink.b+2.8);tx(mx,ink.b+2.8+FS+1.3,mm(w));                   // label width, under it
+    vd(ink.t,ink.b,ink.l-2.8);tx(ink.l-4.4,my+FS/2-.4,mm(h),'end');           // label height, beside it
+    const lab=`m ${mm(a)} · ${(a/band*100).toFixed(1)}%`;
+    if(k==='t'||k==='b'){
+      tx(ink.r+3.2,my+FS/2-.4,lab,'start');
+      tx(cx-2.2,(k==='t'?wr.t+.82*band:wr.b-.82*band)+FS/2-.4,mm(band),'end');
+    }else{
+      tx(mx,ink.t-3,lab);
+      tx(k==='l'?wr.l+.84*band:wr.r-.84*band,cy+FS+3.2,mm(band));
+    }
+  });
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
+  svg.innerHTML=L+T;
+  return{cx,cy};
+}
+function applyMeasure(t){ // t = {nano, svg, stage, note, on}
+  const{nano,svg,stage,note}=t;
+  if(!nano.offsetWidth)return; // its page is hidden
+  stage.classList.toggle('mz-stage',t.on);svg.style.display=t.on?'':'none';note.hidden=!t.on;
+  if(!t.on){nano.style.transform='';return}
+  const{cx,cy}=drawMeasure(nano,svg);
+  // zoom 2.4x around the wheel centre, parked slightly left of the stage centre so the right-hand dimension has room
+  nano.style.transformOrigin=`${cx}px ${cy}px`;
+  nano.style.transform=`translate(${stage.clientWidth*.466-(nano.offsetLeft+cx)}px,${stage.clientHeight*.49-(nano.offsetTop+cy)}px) scale(2.4)`;
+}
+const MBTN='<button class="mbtn" aria-pressed="true" title="Show or hide the dimension lines (zooms to the wheel)">Dimensions</button>';
+const MNOTE='<p class="mnote">All figures in mm, scaled so the body is 38.7 mm wide. Outer lines: wheel diameter. Lines through each label: the white band, wheel edge to centre button. Under and beside each label: its width and height. m = distance from the wheel edge to the label\'s midpoint, and that distance as a share of the band.</p>';
+
+// ===== Nano Spotify designs. Both start from NANO_HTML; they differ in screen, wheel labels and what the wheel does. =====
+// The blue centre button is play/pause in both, so the old play/pause label is free for something else.
+const HEART='<path d="M12 20.5s-7.8-4.7-9.7-9.6C.9 7.5 3.2 4 6.7 4c2 0 3.7 1.1 5.3 3.1C13.6 5.1 15.3 4 17.3 4c3.5 0 5.8 3.5 4.4 6.9-1.9 4.9-9.7 9.6-9.7 9.6z"/>';
+const SHUF='<path d="M3 7h3.5c2 0 3.2.8 4.4 2.6l2.2 3.8c1.2 1.8 2.4 2.6 4.4 2.6H21M3 17h3.5c1.4 0 2.4-.4 3.2-1.2M13.6 8.2c.8-.9 1.8-1.4 3.4-1.4H21M18.5 4.3 21 6.8l-2.5 2.5M18.5 14.7 21 17.2l-2.5 2.5"/>';
+const SPK='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7"/></svg>';
+const NANO_UI_BASE=(h,p,ui,screen)=>NANO_HTML
+  .replace(/<h2>iPod nano<\/h2>\s*<p>[\s\S]*?<\/p>/,`<h2>${h}</h2><p>${p}</p>`)
+  .replace('class="nano" role="img" aria-label="iPod nano 5th generation, blue"',`class="nano ui ui-${ui}" role="group" aria-label="iPod nano, Spotify now playing"`)
+  .replace('<div class="nscreen"></div>',`<div class="nscreen">${screen}</div>`)
+  .replace('<div class="nwheel">','<div class="nwheel" tabindex="0" role="group" aria-label="Click wheel. Arrow keys turn it, left and right skip.">')
+  .replace('<div class="nhub"></div>','<button class="nhub" aria-label="Play or pause"><svg class="hg" viewBox="0 0 24 24"><use href="#play"/></svg></button>');
+const NANO_CLASSIC_HTML=NANO_UI_BASE('Classic','Centre: play/pause. MENU: open Spotify. Bottom: like. Turn: volume.','classic',
+ `<div class="nx nx-classic">
+   <div class="nx-bar"><svg viewBox="0 0 24 24" class="nx-st"><use href="#play"/></svg><b>Now Playing</b><svg viewBox="0 0 24 24"><use href="#spot"/></svg></div>
+   <div class="cv nx-cv"></div>
+   <div class="nx-meta"><span class="nx-ti"></span><span class="nx-ar"></span></div>
+   <div class="nx-low">
+     <div class="nx-prog"><div class="nx-trk"><i class="nx-pf"></i></div><div class="nx-tm"><span class="nx-cur"></span><span class="nx-rem"></span></div></div>
+     <div class="nx-vol">${SPK}<div class="nx-trk"><i class="nx-vf"></i></div></div>
+   </div>
+   <div class="nx-toast"></div>
+ </div>`)
+ .replace(/<svg class="nl ns"[\s\S]*?<\/svg>/,`<svg class="nl ns sq nh" viewBox="0 0 24 24">${HEART}</svg>`);
+const NANO_SPOT_HTML=NANO_UI_BASE('Spotify','Centre: play/pause. Top: like. Bottom: shuffle. Turn: scrub. Double-click screen: Spotify.','spot',
+ `<div class="nx nx-spot">
+   <div class="nx-bg"></div>
+   <div class="cv nx-cv"></div>
+   <div class="nx-pz"><svg viewBox="0 0 24 24"><use href="#pause"/></svg></div>
+   <div class="nx-big"><b class="nx-bt"></b><span class="nx-br"></span></div>
+   <div class="nx-strip"><div class="nx-meta"><span class="nx-ti"></span><span class="nx-ar"></span></div><div class="nx-bot"><div class="b-pr"><i class="fill nx-pf"></i></div><div class="b-tm"><span class="el"></span><span class="rm"></span></div></div><svg viewBox="0 0 24 24"><use href="#spot"/></svg></div>
+   <div class="nx-toast"></div>
+ </div>`)
+ .replace('<span class="nl nm">MENU</span>',`<svg class="nl nm sq nh" viewBox="0 0 24 24">${HEART}</svg>`)
+ .replace(/<svg class="nl ns"[\s\S]*?<\/svg>/,`<svg class="nl ns sq nsh" viewBox="0 0 24 24">${SHUF}</svg>`);
+
+function makeNano(sec,mode,id,defs){
+  const n=sec.querySelector('.nano'),q=s=>n.querySelector(s),wh=q('.nwheel'),hub=q('.nhub'),scr=q('.nx');
+  const st={i:0,pos:168,playing:true,liked:true,vol:.62,shuffle:false};
+  const L={t:q('.nm'),b:q('.ns'),l:q('.nw'),r:q('.ne')};
+  const mw=n.classList.contains('mw'),ZA={t:mode==='classic'||mw?'menu':'like',b:mode==='classic'||mw?'like':'shuffle',l:'prev',r:'next'};
+  let last=-1,drag=false,aLast=0,moved=0,zone=null,tVol=0,tBig=0,tToast=0;
+  const T=()=>TR[st.i];
+  const next=()=>{if(st.shuffle&&N>1){let j;do j=Math.floor(Math.random()*N);while(j===st.i);st.i=j}else st.i=(st.i+1)%N;st.pos=0};
+  const prev=()=>{if(st.pos>3)st.pos=0;else{st.i=(st.i+N-1)%N;st.pos=0}};
+  const toast=m=>{const e=q('.nx-toast');e.textContent=m;e.classList.add('show');clearTimeout(tToast);tToast=setTimeout(()=>e.classList.remove('show'),1400)};
+  const flash=()=>{hub.querySelector('use').setAttribute('href',st.playing?'#play':'#pause');hub.classList.remove('flash');void hub.offsetWidth;hub.classList.add('flash')};
+  const showVol=()=>{scr.classList.add('vol-on');clearTimeout(tVol);tVol=setTimeout(()=>scr.classList.remove('vol-on'),1200)};
+  const showBig=()=>{scr.classList.add('scrub');clearTimeout(tBig);tBig=setTimeout(()=>scr.classList.remove('scrub'),900)};
+  function act(a){
+    if(a==='pp'){st.playing=!st.playing;flash()}
+    if(a==='next')next();
+    if(a==='prev')prev();
+    if(a==='like'){st.liked=!st.liked;toast(st.liked?'Added to Liked Songs':'Removed from Liked Songs')}
+    if(a==='shuffle'){st.shuffle=!st.shuffle;toast(st.shuffle?'Shuffle on':'Shuffle off')}
+    if(a==='menu')toast('Opening Spotify…');
+    draw();
+  }
+  n.act=act;n.st=st; // the pill buttons on the Window Lab page drive the same player
+  function turn(d){ // d = radians turned (clockwise positive)
+    if(mode==='classic'){st.vol=clamp(st.vol+d/(2*Math.PI)*2);showVol()}
+    else{st.pos=clamp(st.pos+d/(2*Math.PI)*45,0,T().len);showBig()}
+    draw();
+  }
+  function draw(){
+    const t=T(),p=st.pos/t.len;
+    if(last!==st.i){const cv=q('.nx-cv');cv.style.background=t.plate;cv.innerHTML=cover(t,true);const bg=q('.nx-bg');if(bg){bg.style.background=t.plate;bg.innerHTML=cover(t,false)}last=st.i}
+    q('.nx-ti').textContent=t.t;q('.nx-ar').textContent=t.a;
+    q('.nx-pf').style.width=p*100+'%';
+    n.classList.toggle('paused',!st.playing);
+    if(mode==='classic'){
+      q('.nx-cur').textContent=fmt(st.pos);q('.nx-rem').textContent='−'+fmt(t.len-st.pos);
+      q('.nx-vf').style.width=st.vol*100+'%';
+      q('.nx-st use').setAttribute('href',st.playing?'#play':'#pause');
+    }else{
+      q('.nx-bt').textContent=fmt(st.pos);q('.nx-br').textContent='−'+fmt(t.len-st.pos);
+      q('.el').textContent=fmt(st.pos);q('.rm').textContent='-'+fmt(t.len-st.pos);
+    }
+    for(const k of ['t','b']){
+      if(ZA[k]==='like')L[k].classList.toggle('on',st.liked);
+      if(ZA[k]==='shuffle')L[k].classList.toggle('on',st.shuffle);
+    }
+  }
+  const mark=(k,on)=>{if(k)L[k].classList.toggle('pr',on)};
+  const zoneOf=e=>{const r=wh.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+    return Math.abs(dy)>=Math.abs(dx)?(dy<0?'t':'b'):(dx<0?'l':'r')};
+  const ang=e=>{const r=wh.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
+  hub.addEventListener('click',()=>act('pp'));
+  wh.addEventListener('pointerdown',e=>{
+    if(e.target.closest('.nhub'))return;
+    drag=true;moved=0;aLast=ang(e);zone=zoneOf(e);mark(zone,true);wh.classList.add('drag');wh.setPointerCapture(e.pointerId);
+  });
+  wh.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const a=ang(e);let d=a-aLast;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;aLast=a;
+    const before=moved;moved+=Math.abs(d);
+    if(moved>.12){mark(zone,false);turn(before>.12?d:Math.sign(d)*(moved-.12))} // a click wobbles a little; only real turning counts
+  });
+  const end=ok=>{if(!drag)return;drag=false;wh.classList.remove('drag');mark(zone,false);if(ok&&moved<=.12)act(ZA[zone])};
+  wh.addEventListener('pointerup',()=>end(true));wh.addEventListener('pointercancel',()=>end(false));
+  wh.addEventListener('keydown',e=>{
+    const k=e.key;
+    if(k==='ArrowRight'){e.preventDefault();act('next')}
+    else if(k==='ArrowLeft'){e.preventDefault();act('prev')}
+    else if(k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();turn((k==='ArrowUp'?1:-1)*(mode==='classic'?.0785:.7))}
+  });
+  if(mode==='spot'){
+    if(n.classList.contains('win'))scr.addEventListener('click',()=>act('pp'));
+    else scr.addEventListener('dblclick',()=>toast('Opening Spotify…'));
+    // Cover fit toggle: Fill = the sleeve touches the screen edges, Inset = a small gap all round
+    const row=document.createElement('div');row.className='cbar';
+    row.innerHTML='<span class="slab">Cover</span><div class="seg" role="group" aria-label="Cover fit"><button data-f="fill" aria-pressed="true">Fill</button><button data-f="inset" aria-pressed="false">Inset</button></div><label class="gap off">Gap<input type="range" min="0" max="40" step="1" value="7" disabled aria-label="Inset gap in pixels"><output>7 px</output></label>';
+    // Progress bar: Thin / Thick switches the two bar designs; the Times button adds or removes the elapsed / remaining line
+    const row2=document.createElement('div');row2.className='cbar';
+    row2.innerHTML='<span class="slab">Bar</span><div class="seg" role="group" aria-label="Progress bar style"><button data-b="thin" aria-pressed="true">Thin</button><button data-b="thick" aria-pressed="false">Thick</button></div><button class="mbtn" aria-pressed="false" title="Show or hide elapsed and remaining time">Times</button>';
+    const row3=document.createElement('div');row3.className='cbar';
+    row3.innerHTML='<span class="slab">Text</span><div class="seg" role="group" aria-label="Title and artist alignment"><button data-a="left" aria-pressed="true">Left</button><button data-a="ctr" aria-pressed="false">Centre</button></div><label class="gap" title="Space between the cover and the title">Gap<input type="range" min="0" max="40" step="1" value="14" aria-label="Gap between cover and title in pixels"><output>14 px</output></label>';
+    const row4=document.createElement('div');row4.className='cbar';
+    row4.innerHTML='<span class="slab">Title</span><div class="seg" role="group" aria-label="Title style"><button data-t="compact" aria-pressed="true">Compact</button><button data-t="large" aria-pressed="false">Large</button></div>';
+    const tgRow=row3.querySelector('.gap'),tgIn=tgRow.querySelector('input');
+    const stage=sec.querySelector('.stage');stage.before(row);stage.before(row2);stage.before(row3);stage.before(row4);
+    row3.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      scr.classList.toggle('ctr',b.dataset.a==='ctr');store.put(id,{txt:b.dataset.a});
+      row3.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    });
+    tgIn.oninput=()=>{store.put(id,{tg:+tgIn.value});scr.style.setProperty('--tv',tgIn.value);tgRow.querySelector('output').textContent=tgIn.value+' px'};
+    row4.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      scr.classList.toggle('tl',b.dataset.t==='large');store.put(id,{ts:b.dataset.t});
+      row4.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    });
+    const gapRow=row.querySelector('.gap'),gapIn=gapRow.querySelector('input');
+    row.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const on=b.dataset.f==='inset';scr.classList.toggle('inset',on);store.put(id,{fit:b.dataset.f});
+      gapRow.classList.toggle('off',!on);gapIn.disabled=!on;
+      row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    });
+    gapIn.oninput=()=>{store.put(id,{gap:+gapIn.value});scr.style.setProperty('--gv',gapIn.value);gapRow.querySelector('output').textContent=gapIn.value+' px'};
+    row2.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
+      scr.classList.toggle('thick',b.dataset.b==='thick');store.put(id,{bar:b.dataset.b});
+      row2.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    });
+    const tb=row2.querySelector('.mbtn');const sv0=Object.assign({},defs,store.get(id)); /* saved settings win over the defaults */
+    tb.onclick=()=>{const on=!scr.classList.contains('tm-on');store.put(id,{times:on});scr.classList.toggle('tm-on',on);tb.setAttribute('aria-pressed',on)};
+    // restore what was saved before the refresh (clicking the controls re-saves the same values, harmlessly)
+    if(sv0.fit==='inset')row.querySelector('[data-f="inset"]').click();
+    if(sv0.gap!=null){gapIn.value=sv0.gap;gapIn.oninput()}
+    if(sv0.bar==='thick')row2.querySelector('[data-b="thick"]').click();
+    if(sv0.times)tb.click();
+    if(sv0.txt==='ctr')row3.querySelector('[data-a="ctr"]').click();
+    if(sv0.tg!=null){tgIn.value=sv0.tg;tgIn.oninput()}
+    if(sv0.ts==='large')row4.querySelector('[data-t="large"]').click();
+  }
+  setInterval(()=>{if(st.playing){st.pos+=.25;if(st.pos>=T().len)next();draw()}},250);
+  draw();
+}
+
+// ===== Bottom key rows =====
+const KI={
+  shuffle:SHUF,
+  repeat:'<path d="M4 11V9a3 3 0 0 1 3-3h13M17 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H4M7 21l-3-3 3-3"/><path class="one" d="M10.7 10.4 12.3 9.3V15"/>',
+  lyrics:'<path d="M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6l-4.5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7.5 9h9M7.5 12.5h5.5"/>',
+  queue:'<path d="M3 6h12M3 11h12M3 16h6M15.5 14.2v6.6L21 17.5z"/>'
+};
+const KEYS=[['shuffle','Shuffle','tg'],['repeat','Repeat','tg'],['lyrics','Lyrics','vw'],['queue','Queue','vw']];
+const RING='<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="tr" cx="18" cy="18" r="15.9155" fill="none"/><circle class="fl" cx="18" cy="18" r="15.9155" fill="none" pathLength="100" stroke-linecap="round"/></svg>';
+function makeKeys(sec,style,id){
+  const strip=sec.querySelector('.nx-strip'),scr=sec.querySelector('.nx');
+  strip.querySelector(':scope>svg')?.remove();
+  scr.classList.add('kr');
+  const row=document.createElement('div');
+  row.className='kr-row '+(style==='a'?'kA':'kB');row.setAttribute('role','toolbar');row.setAttribute('aria-label','Playback options');
+  const btns=KEYS.map(([k,label,t])=>`<button class="k ${t}" data-k="${k}" aria-pressed="false" aria-label="${label}">${style==='b'?RING:''}<svg class="${style==='b'?'gl':''}" viewBox="0 0 24 24" aria-hidden="true">${KI[k]}</svg></button>`).join('');
+  row.innerHTML=(style==='a'?`<div class="kA-set">${btns}</div><svg class="kA-logo" viewBox="0 0 24 24" aria-label="Spotify"><use href="#spot"/></svg>`:btns)+'<span class="ktip"></span>';
+  strip.appendChild(row);
+  const tip=row.querySelector('.ktip'),B=k=>row.querySelector(`[data-k="${k}"]`);
+  const label=b=>b.dataset.k==='repeat'?(b.dataset.s==='one'?'Repeat one':b.dataset.s==='all'?'Repeat all':'Repeat'):
+                 b.dataset.k==='shuffle'?(b.getAttribute('aria-pressed')==='true'?'Shuffle on':'Shuffle'):KEYS.find(x=>x[0]===b.dataset.k)[1];
+  const showTip=b=>{tip.textContent=label(b);const r=row.getBoundingClientRect(),c=b.getBoundingClientRect();
+    tip.style.left=Math.max(30,Math.min(r.width-30,(c.left+c.width/2-r.left)/(r.width/row.offsetWidth)))+'px';tip.classList.add('show')};
+  const save=()=>store.put(id,{kk:{sh:B('shuffle').getAttribute('aria-pressed')==='true',rp:B('repeat').dataset.s||'off',vw:B('lyrics').getAttribute('aria-pressed')==='true'?'lyrics':B('queue').getAttribute('aria-pressed')==='true'?'queue':''}});
+  const set=(k,on,s)=>{const b=B(k);b.setAttribute('aria-pressed',on);if(s!==undefined)b.dataset.s=s};
+  row.querySelectorAll('.k').forEach(b=>{
+    b.addEventListener('mouseenter',()=>showTip(b));b.addEventListener('focus',()=>showTip(b));
+    b.addEventListener('mouseleave',()=>tip.classList.remove('show'));b.addEventListener('blur',()=>tip.classList.remove('show'));
+    b.addEventListener('click',e=>{
+      e.stopPropagation();const k=b.dataset.k,on=b.getAttribute('aria-pressed')==='true';
+      if(k==='shuffle')set('shuffle',!on);
+      if(k==='repeat'){const n=!on?'all':b.dataset.s==='all'?'one':'off';set('repeat',n!=='off',n)}
+      if(k==='lyrics'||k==='queue'){set('lyrics',false);set('queue',false);if(!on)set(k,true)}
+      showTip(b);save();
+    });
+  });
+  const kk=store.get(id).kk;
+  if(kk){set('shuffle',!!kk.sh);set('repeat',kk.rp&&kk.rp!=='off',kk.rp||'off');if(kk.vw)set(kk.vw,true)}
+}
+
+// ===== Pill controls: four designs of the same box. The buttons are shuffle, repeat, lyrics, queue and the Spotify mark. Glyphs are solid shapes in the music-lab-4 style (filled, no outline). =====
+const PG={
+ shuffle:'<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c2 0 3.2.9 4.4 2.7l2.2 3.8c1.2 1.8 2.4 2.7 4.4 2.7H17M3 17h3.5c1.3 0 2.3-.4 3.1-1.1M13.9 8.3c.8-.9 1.8-1.5 3.2-1.5H17"/></g><path d="M16.5 3.6 21.5 7l-5 3.4zM16.5 13.6l5 3.4-5 3.4z"/>',
+ repeat:'<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11v-1a3 3 0 0 1 3-3h8M19 13v1a3 3 0 0 1-3 3H8"/></g><path d="M16 4l5 3-5 3zM8 14l-5 3 5 3z"/><path class="one" d="M10.9 10.7l1.5-1.1v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+ lyrics:'<path fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4 4.5V16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 7h10v1.8H7zm0 3.6h6v1.8H7z"/>',
+ queue:'<path d="M3 5h13v2H3zM3 10h13v2H3zM3 15h7v2H3zM14 14v7l6.5-3.5z"/>'};
+const PGS={s:{lyrics:'<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(45 12 12)"><ellipse cx="12" cy="6" rx="3.7" ry="4.3"/><path d="M8.5 9.4h7M10.4 11.2h3.2l-.55 7.9a1.05 1.05 0 0 1-2.1 0z"/></g></g>',shuffle:'<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c2 0 3.2.9 4.4 2.7l2.2 3.8c1.2 1.8 2.4 2.7 4.4 2.7h2.7M3 17h3.5c1.3 0 2.3-.4 3.1-1.1M13.9 8.3c.8-.9 1.8-1.5 3.2-1.5h3.1M17.8 4.6l2.6 2.4-2.6 2.4M17.8 14.6l2.6 2.4-2.6 2.4"/></g>',repeat:'<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v-1a3 3 0 0 1 3-3h13M19 13v1a3 3 0 0 1-3 3H4M17.6 4.5 20 7l-2.4 2.5M6.4 14.5 4 17l2.4 2.5"/><path class="one" d="M10.8 10.9l1.4-1v4.4"/></g>',queue:'<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.8" width="16" height="4.6" rx="2.3"/></g><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 13h14.4M4.8 18h14.4"/></g>'},y:{lyrics:'<g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18.2v3"/></g>',shuffle:'<g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c2 0 3.2.9 4.4 2.7l2.2 3.8c1.2 1.8 2.4 2.7 4.4 2.7h2.7M3 17h3.5c1.3 0 2.3-.4 3.1-1.1M13.9 8.3c.8-.9 1.8-1.5 3.2-1.5h3.1M17.8 4.6l2.6 2.4-2.6 2.4M17.8 14.6l2.6 2.4-2.6 2.4"/></g>',repeat:'<g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-13.6 5.7M4 12a8 8 0 0 1 13.6-5.7M18 3.3v3.4h-3.4M6 20.7v-3.4h3.4"/><path class="one" d="M10.7 10.9l1.5-1.1v4.8" stroke-width="1.7"/></g>',queue:'<g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></g>'}};
+PGS.s.lyrics=PG.lyrics;PGS.s.queue=PG.queue; // Window 10 uses Window 11's speech bubble and list-with-triangle
+function fillPill(pl,n,k){
+  pl.dataset.k=k;pl.setAttribute('role','toolbar');pl.setAttribute('aria-label','Playback options');
+  const L={shuffle:'Shuffle',repeat:'Repeat',lyrics:'Lyrics',queue:'Queue'};
+  const IC=PGS[k]||PG; // 's' Spotify lookalikes, 'x' solid, 'y' bold outline; the other kinds use the solid set
+  const B=a=>`<button class="pb ${a==='shuffle'||a==='repeat'?'tg':'vw'}" data-a="${a}" aria-pressed="false" aria-label="${L[a]}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[a]}</svg></button>`;
+  const sp=`<button class="pb sp" data-a="spotify" aria-label="Open Spotify"><svg viewBox="0 0 24 24"><use href="#spot"/></svg></button>`;
+  if(k==='l'){pl.innerHTML=sp;pl.style.justifyContent='center';pl.querySelector('.pb').onclick=e=>{e.stopPropagation();n.act('menu')};pl.onclick=e=>e.stopPropagation();return}
+  pl.innerHTML=k==='s'||k==='x'||k==='y'?B('lyrics')+B('shuffle')+sp+B('repeat')+B('queue'):(k==='d'?'<i class="pf"></i>':'')+B('shuffle')+B('repeat')+B('lyrics')+B('queue')+sp;
+  const b=a=>pl.querySelector(`[data-a="${a}"]`),set=(a,on,v)=>{const e=b(a);e.setAttribute('aria-pressed',on);if(v!==undefined)e.dataset.s=v};
+  const wire=()=>{pl.onclick=e=>e.stopPropagation();pl.querySelectorAll('.pb').forEach(e=>{
+    e.ondblclick=ev=>ev.stopPropagation();if(e.dataset.a==='spotify')return;
+    e.onclick=ev=>{ev.stopPropagation();const a=e.dataset.a,on=e.getAttribute('aria-pressed')==='true';
+      if(a==='shuffle'){set('shuffle',!on);n.st.shuffle=!on}
+      else if(a==='repeat'){const v=!on?'all':e.dataset.s==='all'?'one':'off';set('repeat',v!=='off',v)}
+      else if(a==='lyrics'||a==='queue'){set('lyrics',false);set('queue',false);if(!on)set(a,true)}}})};
+  wire();pl.querySelector('.sp').onclick=e=>{e.stopPropagation();n.act('menu')};
+  const sync=()=>{const st=n.st,t=TR[st.i];pl.style.setProperty('--p',(st.pos/t.len*100)+'%')};
+  sync();setInterval(sync,250);
+}
+// Dock layout: a row of fine ticks (played = green, the playhead a tall white tick) with the times at each end, a hairline divider, then the buttons. Drag the ticks to scrub.
+function addDock(s,n,nobox,id,dd){dd=dd||{};
+  const nx=s.querySelector('.nx'),strip=nx.querySelector('.nx-strip'),pl=strip.querySelector('.pill');nx.classList.add('dockon');if(nobox)nx.classList.add('nobox');
+  const bar0=[...s.querySelectorAll('.cbar')].find(r=>r.querySelector('.slab')?.textContent==='Bar');if(bar0)bar0.style.display='none';
+  const N=28,dk=document.createElement('div');dk.className='dk';
+  dk.innerHTML='<div class="dk-t"><span class="dk-el">0:00</span><div class="dk-tk" role="slider" tabindex="0" aria-label="Track position">'+(nobox?'<b class="sp-r"></b><b class="sp-h"></b><b class="sp-f"></b><b class="sp-k"></b><em class="sp-tip">0:00</em>':'')+Array.from({length:nobox?0:N},(_,k)=>`<i style="--h:${Math.round(34+34*Math.abs(Math.sin(k*1.9)*.6+Math.sin(k*.55+1)*.4))}%"></i>`).join('')+'</div><span class="dk-rm">−0:00</span></div><i class="dk-ln"></i>';
+  strip.insertBefore(dk,pl);
+  const tk=dk.querySelector('.dk-tk'),ticks=nobox?[]:[...tk.children],el=dk.querySelector('.dk-el'),rm=dk.querySelector('.dk-rm');let drag=false;
+  const seek=e=>{const r=tk.getBoundingClientRect();n.st.pos=clamp((e.clientX-r.left)/r.width)*(TR[n.st.i].len-1)};
+  tk.onpointerdown=e=>{e.stopPropagation();tk.setPointerCapture(e.pointerId);drag=true;seek(e)};tk.onpointermove=e=>{if(drag)seek(e)};tk.onpointerup=tk.onpointercancel=()=>{drag=false};
+  tk.onclick=e=>e.stopPropagation();tk.ondblclick=e=>e.stopPropagation();
+  tk.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();n.st.pos=clamp(n.st.pos+(e.key==='ArrowRight'?10:-10),0,TR[n.st.i].len-1)}};
+  let hov=null; // hovered fraction (Spotify-style bar)
+  const tip=tk.querySelector('.sp-tip'),hint=()=>{const f=n.st.pos/TR[n.st.i].len;if(hov==null)return;const w=tk.getBoundingClientRect().width;
+    tk.style.setProperty('--hl',Math.min(hov,f)*100+'%');tk.style.setProperty('--hw',Math.abs(hov-f)*100+'%');tk.style.setProperty('--hx',Math.max(20,Math.min(w-20,hov*w))+'px');tip.textContent=fmt(hov*TR[n.st.i].len)};
+  if(nobox){tk.addEventListener('pointermove',e=>{const r=tk.getBoundingClientRect();hov=clamp((e.clientX-r.left)/r.width);hint()});tk.addEventListener('pointerleave',()=>{hov=null});}
+  const sync=()=>{const st=n.st,t=TR[st.i],f=st.pos/t.len,h=Math.min(N-1,Math.floor(f*N));
+    if(nobox){tk.style.setProperty('--p',f*100+'%');hint();el.textContent=fmt(st.pos);rm.textContent=fmt(t.len)}
+    else{ticks.forEach((b,k)=>{b.classList.toggle('on',k<h);b.classList.toggle('hd',k===h)});el.textContent=fmt(st.pos);rm.textContent='−'+fmt(t.len-st.pos)}
+    tk.setAttribute('aria-valuenow',Math.round(st.pos))};
+  if(nobox){ // two sliders: Width (scales the row and its icons together, 100% = as it was) and Position (pixels lower/higher)
+    const mk=(label,aria,min,max,def,unit,key,apply)=>{const row=document.createElement('div');row.className='cbar';
+      row.innerHTML=`<span class="slab">${label}</span><label class="gap"><input type="range" min="${min}" max="${max}" step="1" value="${def}" aria-label="${aria}"><output></output></label>`;
+      const inp=row.querySelector('input'),out=row.querySelector('output'),sv=store.get(id)[key];if(sv!=null)inp.value=sv;
+      const go=()=>{out.textContent=(+inp.value>0&&unit==='px'?'+':'')+inp.value+(unit==='px'?' px':'%');apply(+inp.value)};go();
+      inp.oninput=()=>{store.put(id,{[key]:+inp.value});go()};s.querySelector('.stage').before(row)};
+    mk('Width','Button row width',60,115,dd.rw??100,'%','rw',v=>nx.style.setProperty('--rs',v/100));
+    mk('Position','Button row vertical position',-10,8,dd.ry??0,'px','ry',v=>nx.style.setProperty('--ry',v));
+  }
+  if(nobox){ // keep the gap above the Spotify disc (from the divider) equal to the gap below it (to the window bottom), whatever the sliders say
+    const eq=()=>{const disc=pl.querySelector('.sp svg')||pl.querySelector('.sp'),ln=dk.querySelector('.dk-ln');if(!disc)return;
+      nx.style.setProperty('--dks','0px');const d=disc.getBoundingClientRect(),l=ln.getBoundingClientRect(),b=nx.getBoundingClientRect();if(!d.height)return;
+      const above=d.top-l.bottom,below=b.bottom-d.bottom;const ar=nx.querySelector('.nx-ar').getBoundingClientRect(),tk=dk.querySelector('.dk-t').getBoundingClientRect(); // never let the ticks run into the artist name
+      nx.style.setProperty('--dks',Math.max(above-below,ar.bottom+2-tk.top).toFixed(2)+'px')};
+    const cx=document.createElement('canvas').getContext('2d');
+    const ink=el2=>{const cs=getComputedStyle(el2),r=el2.getBoundingClientRect();cx.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const m=cx.measureText(el2.textContent),fa=m.fontBoundingBoxAscent,fd=m.fontBoundingBoxDescent;
+      const base=r.top+(r.height-(fa+fd))/2+fa;return {top:base-m.actualBoundingBoxAscent,bottom:base+m.actualBoundingBoxDescent}};
+    const mid=()=>{ // centre the visible letters of title + artist between the cover's bottom and the timer digits
+      const meta=nx.querySelector('.nx-meta'),ti=nx.querySelector('.nx-ti'),ar=nx.querySelector('.nx-ar'),cv=nx.querySelector('.nx-cv');if(!meta||!ti||!ar||!cv)return;
+      nx.style.setProperty('--mts','0px');const c=cv.getBoundingClientRect();if(!c.height)return;
+      const above=ink(ti).top-c.bottom,below=ink(el).top-ink(ar).bottom;
+      nx.style.setProperty('--mts',((below-above)/2).toFixed(2)+'px')};
+    const both=()=>{mid();eq()};both();setInterval(both,250);requestAnimationFrame(both);
+    // Re-centre the moment the window gets its size (its page was hidden while building) or the fonts arrive, before the first paint. Waiting for the 250 ms timer made the title start a few px high, then drop.
+    new ResizeObserver(both).observe(nx);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(both);
+  }
+  sync();setInterval(sync,250);
+}
+// Lyrics view for the dock windows: opens with the speech-bubble button (aria-pressed on it), closes when pressed again. Placeholder text.
+const LY_LINES=['Lyrics appear here, line by line','The line being sung is the bright one','Lines before and after fade back','Each line moves up as it ends','This is placeholder text, not real lyrics','Spotify would supply the real words','Tap the speech bubble to close this','Then the cover and title come back'];
+function addLyrics(s,n,variant,open,id){
+  const nx=s.querySelector('.nx'),pl=nx.querySelector('.pill'),dk=nx.querySelector('.dk'),btn=pl.querySelector('[data-a="lyrics"]');
+  const ly=document.createElement('div');ly.className='ly ly-'+variant;
+  ly.innerHTML='<div class="lyv"><div class="lyl2">'+LY_LINES.map(t=>`<p>${t}</p>`).join('')+'</div></div>';
+  if(variant==='b')ly.innerHTML='<span class="lyp"></span>'+ly.innerHTML;
+  else ly.insertAdjacentHTML('afterbegin','<div class="lyh"><i class="lyc"></i><div class="lyt"><b class="lyti"></b><span class="lyar"></span></div></div>');
+  nx.insertBefore(ly,nx.querySelector('.nx-strip'));
+  const L=ly.querySelector('.lyl2'),ps=[...L.children];let lastTr=-1;
+  const sync=()=>{const st=n.st,t=TR[st.i],i=Math.floor(st.pos/7)%LY_LINES.length;
+    const top=dk.getBoundingClientRect().top,b=nx.getBoundingClientRect().bottom;if(top)nx.style.setProperty('--lyb',(b-top+3)+'px'); // keep the lines clear of the timing row
+    if(lastTr!==st.i){ly.style.setProperty('--lyimg',`url("${t.img}")`);ly.style.setProperty('--lyacc',t.acc||t.plate);const pill=ly.querySelector('.lyp');if(pill)pill.textContent=t.t+' \u00b7 '+t.a;const lc=ly.querySelector('.lyc');if(lc){lc.style.backgroundImage=`url("${t.img}")`;ly.querySelector('.lyti').textContent=t.t;ly.querySelector('.lyar').textContent=t.a}lastTr=st.i}
+    ps.forEach((p,k)=>{p.className=variant==='b'?(k===i?'c':Math.abs(k-i)===1?'d1':''):(k===i?'c':k<i?'past':'')});
+    const h=L.parentElement.clientHeight,c=ps[i];if(c){const y=h*(variant==='b'?.5:.28)-(c.offsetTop+c.offsetHeight/2);L.style.transform=`translateY(${(variant==='b'?y:Math.min(0,y)).toFixed(1)}px)`} /* A: the list never scrolls below its first line, so the first line starts at the top instead of leaving a gap */};
+  if(variant==='a'){ // slider: indent the lyric lines (0 = flush with the cover; negative runs into the screen border, positive pulls both sides in)
+    const row=document.createElement('div');row.className='cbar';
+    row.innerHTML='<span class="slab">Lyrics</span><label class="gap">Indent<input type="range" min="-4" max="16" step="1" value="0" aria-label="Lyrics indent in pixels"><output>0 px</output></label>';
+    const inp=row.querySelector('input'),out=row.querySelector('output'),sv=store.get(id).lyi;if(sv!=null)inp.value=sv;
+    const go=()=>{nx.style.setProperty('--lyi',inp.value);out.textContent=(+inp.value>0?'+':'')+inp.value+' px'};go();
+    inp.oninput=()=>{store.put(id,{lyi:+inp.value});go()};s.querySelector('.stage').before(row);
+  }
+  new MutationObserver(()=>nx.classList.toggle('lyon',btn.getAttribute('aria-pressed')==='true')).observe(btn,{attributes:true,attributeFilter:['aria-pressed']});
+  sync();setInterval(sync,250);requestAnimationFrame(()=>{if(open)btn.click();sync()}); // open from the start only where asked; otherwise the speech bubble opens it
+}
+// Queue view for the dock windows: opens with the queue button, closes when pressed again. Demo tracks.
+function addQueue(s,n,variant,open,id,qd){
+  const nx=s.querySelector('.nx'),pl=nx.querySelector('.pill'),dk=nx.querySelector('.dk'),btn=pl.querySelector('[data-a="queue"]');
+  const qu=document.createElement('div');qu.className='qu qu-'+variant;nx.insertBefore(qu,nx.querySelector('.nx-strip'));
+  const row=(j,cls)=>`<button class="qr ${cls||''}" data-i="${j}" aria-label="Play ${TR[j].t}"><i class="qc" style="background:${TR[j].plate}"><img src="${TR[j].img}" alt="" onerror="this.remove()"></i><span class="qt"><b>${TR[j].t}</b><em>${TR[j].a}</em></span></button>`;
+  let last=-1;
+  const sync=()=>{const st=n.st,t=TR[st.i],M=TR.length,id=k=>(st.i+k)%M;
+    const top=dk.getBoundingClientRect().top,b=nx.getBoundingClientRect().bottom;if(top)nx.style.setProperty('--lyb',(b-top+3)+'px');
+    if(last!==st.i){qu.style.setProperty('--lyacc',t.acc||t.plate);qu.style.setProperty('--lyimg',`url("${t.img}")`);
+      qu.innerHTML=variant==='a'
+        ?'<div class="ql">'+row(id(0),'qnow')+'<i class="qd"></i>'+[1,2,3,4,5].map(k=>row(id(k))).join('')+'</div>'
+        :`<div class="qcur"><i class="qc" style="background:${t.plate}"><img src="${t.img}" alt="" onerror="this.remove()"></i><span class="qt"><b>${t.t}</b><em>${t.a}</em></span><span class="qeq" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="qs">`+[1,2,3].map(k=>row(id(k))).join('')+'</div>';
+      qu.querySelectorAll('.qr:not(.qnow)').forEach(r=>r.onclick=e=>{e.stopPropagation();n.st.i=+r.dataset.i;n.st.pos=0});
+      last=st.i}};
+  if(variant==='a'){ // sliders: title and artist font sizes
+    const row=document.createElement('div');row.className='cbar';
+    row.innerHTML='<span class="slab">Queue</span><label class="gap">Title<input type="range" min="4" max="20" step="0.5" value="12" aria-label="Queue title size in pixels"><output></output></label><label class="gap">Artist<input type="range" min="4" max="20" step="0.5" value="11" aria-label="Queue artist size in pixels"><output></output></label><label class="gap">Title weight<input type="range" min="300" max="800" step="100" value="700" aria-label="Queue title weight"><output></output></label><label class="gap">Artist weight<input type="range" min="300" max="800" step="100" value="500" aria-label="Queue artist weight"><output></output></label>';
+    const [ti,ar,tw,aw]=row.querySelectorAll('input'),sv=store.get(id);if(qd){ti.value=qd.ts;ar.value=qd.as;tw.value=qd.tw;aw.value=qd.aw}if(sv.qts!=null)ti.value=sv.qts;if(sv.qas!=null)ar.value=sv.qas;if(sv.qtw!=null)tw.value=sv.qtw;if(sv.qaw!=null)aw.value=sv.qaw;
+    const go=()=>{nx.style.setProperty('--qts',ti.value+'px');nx.style.setProperty('--qas',ar.value+'px');ti.nextElementSibling.textContent=ti.value+' px';ar.nextElementSibling.textContent=ar.value+' px';nx.style.setProperty('--qtw',tw.value);nx.style.setProperty('--qaw',aw.value);tw.nextElementSibling.textContent=tw.value;aw.nextElementSibling.textContent=aw.value};go();
+    ti.oninput=()=>{store.put(id,{qts:+ti.value});go()};ar.oninput=()=>{store.put(id,{qas:+ar.value});go()};tw.oninput=()=>{store.put(id,{qtw:+tw.value});go()};aw.oninput=()=>{store.put(id,{qaw:+aw.value});go()};s.querySelector('.stage').before(row);
+  }
+  qu.onclick=e=>e.stopPropagation();qu.ondblclick=e=>e.stopPropagation();
+  new MutationObserver(()=>nx.classList.toggle('quon',btn.getAttribute('aria-pressed')==='true')).observe(btn,{attributes:true,attributeFilter:['aria-pressed']});
+  sync();setInterval(sync,250);requestAnimationFrame(()=>{if(open)btn.click();sync()});
+}
+// Progress as a hairline on the bottom bezel (Windows 10-12). Hover or click: it expands (four designs, picked with the Timing toggle) and the window darkens behind. Overlays only, so nothing else moves.
+function addBezel(s,n,id){
+  const nx=s.querySelector('.nx');nx.classList.add('bzon');
+  const bar0=[...s.querySelectorAll('.cbar')].find(r=>r.querySelector('.slab')?.textContent==='Bar');if(bar0)bar0.style.display='none'; // the old Bar and Times controls no longer apply
+  const scrim=document.createElement('div');scrim.className='bz-scrim';
+  const bz=document.createElement('div');bz.className='bz';
+  const T='<span class="bz-el"></span>',R='<span class="bz-rm"></span>';
+  bz.innerHTML=`<div class="bz-x bz-a glass-p tn">${T}<b class="bz-rm"></b></div><div class="bz-x bz-b2 tn"><i></i><div class="tx">${T}${R}</div><div class="tx dk">${T}${R}</div></div><div class="bz-b" role="slider" aria-label="Track position" tabindex="0"><span class="tr"></span><i></i></div>`;
+  const cc=document.createElement('div');cc.className='bz-x bz-c glass-p';cc.innerHTML='<span class="big bz-el"></span><span class="sm bz-rm"></span>';
+  const dd=document.createElement('div');dd.className='bz-x bz-d tn';dd.innerHTML='<span class="glass-p bz-el"></span><span class="glass-p bz-rm"></span>';
+  nx.append(scrim,cc,dd,bz);
+  // Box height toggle: Current (as it was) or Shorter (lifted off the bar a little, less tall, same icons)
+  const mk=(label,aria,btns,cur,fn,key)=>{const row=document.createElement('div');row.className='cbar';
+    row.innerHTML=`<span class="slab">${label}</span><div class="seg" role="group" aria-label="${aria}">${btns.map(([v,t])=>`<button data-v="${v}" aria-pressed="false">${t}</button>`).join('')}</div>`;
+    s.querySelector('.stage').before(row);
+    const set=v=>{fn(v);row.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
+    set(store.get(id)[key]||cur);row.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.v);store.put(id,{[key]:b.dataset.v})})};
+  mk('Box','Button box height',[['cur','Current'],['new','Shorter']],'new',v=>nx.classList.toggle('pillnew',v==='new'),'box');
+  mk('Timing','Expanded timing design',[['a','Tag'],['b','Bar'],['c','Readout'],['d','Corners']],'a',v=>{nx.dataset.bz=v},'bzd');
+  const bar=bz.querySelector('.bz-b'),fat=bz.querySelector('.bz-b2'),cv=nx.querySelector('.nx-cv');let drag=null;
+  const seek=(e,el)=>{const r=el.getBoundingClientRect();n.st.pos=clamp((e.clientX-r.left)/r.width)*(TR[n.st.i].len-1)};
+  scrim.onclick=e=>{e.stopPropagation();nx.classList.remove('bzopen')};
+  [bz,cc,dd].forEach(e=>{e.onclick=ev=>ev.stopPropagation();e.ondblclick=ev=>ev.stopPropagation()});
+  [bar,fat].forEach(el=>{
+    el.onpointerdown=e=>{e.stopPropagation();if(!nx.classList.contains('bzopen')){nx.classList.add('bzopen');return}el.setPointerCapture(e.pointerId);drag=el;seek(e,el)};
+    el.onpointermove=e=>{if(drag===el)seek(e,el)};el.onpointerup=el.onpointercancel=()=>{drag=null}});
+  bar.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();n.st.pos=clamp(n.st.pos+(e.key==='ArrowRight'?10:-10),0,TR[n.st.i].len-1)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();nx.classList.toggle('bzopen')}};
+  const sync=()=>{const st=n.st,t=TR[st.i],p=(st.pos/t.len*100)+'%';bz.style.setProperty('--p',p);
+    nx.querySelectorAll('.bz-el').forEach(e=>e.textContent=fmt(st.pos));nx.querySelectorAll('.bz-rm').forEach(e=>e.textContent='−'+fmt(t.len-st.pos));
+    if(cv)nx.style.setProperty('--cvb',(cv.offsetTop+cv.offsetHeight)+'px');bar.setAttribute('aria-valuenow',Math.round(st.pos))};
+  sync();setInterval(sync,250);
+}
+// One nano section, every control independent of every other copy. Options:
+//   v2 refined screen/streaks | v3 larger skip-track labels | bar colour bar | dims Dimensions button + overlay (dimsOn = starts on)
+//   sizes label-size bar + labels centred at 50% of the band (class v4; size = starting multiplier) | gap spacer to keep a row level
+function buildNano(o){
+  const sv=store.get(o.id),size=sv.s||o.size;
+  const pre=o.win?'':(o.bar?(o.dims?CBAR_HTML.replace(/<\/div>$/,MBTN+'</div>'):CBAR_HTML):CBAR_GAP)+(o.sizes?sbarHTML(size||'1.0'):o.gap?CBAR_GAP:'');
+  const s=document.createElement('section');s.className='sec';
+  s.innerHTML=(o.ui==='classic'?NANO_CLASSIC_HTML:o.ui==='spot'?NANO_SPOT_HTML:o.v3?NANO_V3_HTML:NANO_HTML).replace('<div class="stage sB">',pre+'<div class="stage sB">');
+  const n=s.querySelector('.nano');
+  if(o.mw){ // wheel: MENU on top, heart at the bottom where shuffle was (no shuffle button); the same 50%-of-the-band centring applies
+    n.classList.add('mw');
+    const t=n.querySelector('.nm'),b=n.querySelector('.ns');
+    const m=document.createElement('span');m.className='nl nm';m.textContent='MENU';t.replaceWith(m);
+    b.outerHTML=`<svg class="nl ns sq nh" viewBox="0 0 24 24">${HEART}</svg>`;
+  }
+  if(o.win){n.classList.add('win');s.querySelector('h2').textContent='Window '+o.win+(o.name?' · '+o.name:'');s.querySelector('p').textContent='The screen only. Click it to play or pause.'}
+  if(o.ui)makeNano(s,o.ui,o.id,o.defs);
+  if(o.keys)makeKeys(s,o.keys,o.id);
+  if(o.pill){const st=s.querySelector('.nx-strip');st.querySelector(':scope>svg')?.remove();s.querySelector('.nx').classList.add('kr');const pl=document.createElement('div');pl.className='pill';st.appendChild(pl);if(typeof o.pill==='string')fillPill(pl,n,o.pill);
+    if(['l','s','x','y'].includes(o.pill)){const row=document.createElement('div');row.className='cbar';row.innerHTML='<span class="slab">Logo</span><label class="gap">Size<input type="range" min="8" max="40" step="1" value="'+(o.ls||16)+'" aria-label="Spotify logo size in pixels"><output>'+(o.ls||16)+' px</output></label>';
+      const inp=row.querySelector('input'),out=row.querySelector('output');const sv=store.get(o.id).ls;
+      const apply=v=>{pl.style.setProperty('--ls',v);out.textContent=v+' px'};
+      if(sv!=null){inp.value=sv}apply(inp.value);inp.oninput=()=>{store.put(o.id,{ls:+inp.value});apply(inp.value)};
+      s.querySelector('.stage').before(row)}}
+  if(o.dock)addDock(s,n,o.dock==='open',o.id,o.dd);
+  else if(['s','x','y'].includes(o.pill)){addBezel(s,n,o.id);if(o.nobz){const z=s.querySelector('.bz');if(z)z.style.display='none'}}
+  if(o.lyrics)addLyrics(s,n,o.lyrics,o.lyOpen,o.id);
+  if(o.queue)addQueue(s,n,o.queue,o.quOpen,o.id,o.qd);
+  if(o.nobz){/* TEMP alignment guide: 1px line at the vertical midpoint of the Spotify logo. Delete this block to remove. */
+    const nx=s.querySelector('.nx'),g=document.createElement('div');g.className='sp-guide';
+    g.style.cssText='position:absolute;left:0;right:0;height:1px;background:#ff1744;z-index:50;pointer-events:none';nx.appendChild(g);
+    // The red line is closed-loop: it measures its own centre and corrects until it sits exactly on the Spotify disc's centre (the disc fills its 24x24 box).
+    const logoMid=()=>{const l=nx.querySelector('.pb.sp svg');if(!l)return null;const r=l.getBoundingClientRect();return r.height?r.top+r.height/2:null};
+    const upd=()=>{const t=logoMid();if(t==null)return;const k=nx.getBoundingClientRect().height/nx.offsetHeight||1;const e=t-(g.getBoundingClientRect().top+g.getBoundingClientRect().height/2);if(Math.abs(e)>.005)g.style.top=((parseFloat(g.style.top)||0)+e/k)+'px'};
+    upd();(function loop(){upd();requestAnimationFrame(loop)})();
+    /* Each icon is centred on the line automatically (vertical only; sideways positions are left as they are). The midpoint of the speech bubble is the middle of its box (tail ignored) and of the queue is the middle of its three bars (play triangle ignored). The boxes below are extra nudges in px, 0 = exactly centred. */
+    const row=document.createElement('div');row.className='cbar';row.innerHTML='<span class="slab">Nudge</span>';
+    const BODY={lyrics:(3+16)/2,queue:(5+17)/2},sv=store.get(o.id).al2||{},inps={};
+    const mid=(b,k)=>{const svg=b.querySelector('svg'),r=svg.getBoundingClientRect(),u=r.height/24;let c=BODY[k];if(c==null){let t=1e9,m=-1e9;svg.querySelectorAll('path').forEach(p=>{const bb=p.getBBox();t=Math.min(t,bb.y);m=Math.max(m,bb.y+bb.height)});c=(t+m)/2}return r.top+c*u};
+    const place=()=>{const T=logoMid();if(T==null)return;
+      for(const k of Object.keys(inps)){const b=nx.querySelector('.pb[data-a="'+k+'"]');if(!b)continue;const nud=parseFloat(inps[k].value)||0;
+        b.style.translate='0 0px';let cur=0;const ratio=(b.getBoundingClientRect().height/b.offsetHeight)||1;
+        for(let n2=0;n2<3;n2++){const e=T+nud-mid(b,k);if(Math.abs(e)<.004)break;cur+=e/ratio;b.style.translate='0 '+cur+'px'}}};
+    ['lyrics','shuffle','repeat','queue'].forEach(k=>{const lab=document.createElement('label');lab.className='gap';lab.textContent=k[0].toUpperCase()+k.slice(1)+' ';
+      const inp=document.createElement('input');inp.type='number';inp.step='0.1';inp.style.width='64px';inp.value=(sv[k]!=null?sv[k]:0).toFixed(1);inps[k]=inp;
+      inp.oninput=()=>{place();const m=Object.assign({},store.get(o.id).al2||{});m[k]=parseFloat(inp.value)||0;store.put(o.id,{al2:m})};
+      lab.appendChild(inp);row.appendChild(lab)});
+    place();setTimeout(place,0);setTimeout(place,400);setInterval(place,500);
+    const gb=document.createElement('button');gb.className='mbtn';gb.textContent='Red line';gb.title='Show or hide the red alignment line';
+    const gOn=store.get(o.id).guide!==false;const gSet=on=>{g.style.display=on?'':'none';gb.setAttribute('aria-pressed',on)};gSet(gOn);
+    gb.onclick=()=>{const on=gb.getAttribute('aria-pressed')!=='true';gSet(on);store.put(o.id,{guide:on})};row.appendChild(gb);
+    s.querySelector('.stage').before(row)}
+  if(o.note)s.querySelector('p').textContent=o.note;
+  if(o.v2)n.classList.add('v2');
+  if(o.v3)n.classList.add('v3');
+  if(o.sizes){
+    n.classList.add('v4');if(size)n.style.setProperty('--ls',size);
+    CENTRE.push(n);requestAnimationFrame(()=>centreLabels(n));
+    s.querySelectorAll('.ssz button').forEach(b=>b.onclick=()=>{
+      n.style.setProperty('--ls',b.dataset.s);store.put(o.id,{s:b.dataset.s});
+      s.querySelectorAll('.ssz button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+      centreLabels(n);                                           // re-centre at the new size
+      const t=MEASURE.find(m=>m.nano===n);if(t&&t.on)applyMeasure(t); // and redraw the dimension lines if they're showing
+    });
+  }
+  if(o.dims){
+    s.insertAdjacentHTML('beforeend',MNOTE);
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','mz');svg.setAttribute('aria-hidden','true');n.appendChild(svg);
+    const t={nano:n,svg,stage:s.querySelector('.stage'),note:s.querySelector('.mnote'),on:sv.d!==undefined?sv.d:!!o.dimsOn},btn=s.querySelector('.mbtn');btn.setAttribute('aria-pressed',t.on);
+    btn.onclick=()=>{t.on=!t.on;store.put(o.id,{d:t.on});btn.setAttribute('aria-pressed',t.on);applyMeasure(t)};
+    MEASURE.push(t);requestAnimationFrame(()=>applyMeasure(t));
+  }
+  if(o.bar){
+    s.querySelectorAll('.csw').forEach(b=>b.onclick=()=>{
+      setNanoColour(n,b.dataset.c);store.put(o.id,{c:b.dataset.c});
+      s.querySelectorAll('.csw').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    });
+    if(sv.c&&PAL[sv.c]){setNanoColour(n,sv.c);s.querySelectorAll('.csw').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===sv.c))}
+  }
+  return s;
+}
+// iPod Nano 5 page (3 per row): design 1 (dimensions on), design 2 (v3 labels), a plain v2 copy, a copy of design 1 with the size bar
+// under design 1 (its two row-mates get a spacer so the row stays level), then five original nanos.
+[{bar:1,dims:1,v2:1,dimsOn:1},{bar:1,v2:1,v3:1},{v2:1},{bar:1,dims:1,v2:1,sizes:1},{gap:1},{gap:1},{},{},{}]
+  .forEach((o,i)=>$('#p-nano5').appendChild(buildNano({...o,id:'n5-'+i})));
+// iPod Nano 5 - v2 page: five independent copies of the size-bar design, each starting at 1.4x with dimensions off
+// Copies 3 and 4 are the two Spotify designs (Classic, Spotify); 1, 2 and 5 stay plain.
+for(let i=0;i<5;i++)$('#p-nano5v2').appendChild(buildNano({bar:1,dims:1,v2:1,sizes:1,size:'1.4',id:i===0?'n5v2-w14':'n5v2-'+i,ui:i===0?'spot':i===2?'classic':i===3?'spot':undefined,...(i===0?{mw:1,pill:'s',nobz:1,dock:'open',lyrics:'a',queue:'a',qd:{ts:9.5,as:8.5,tw:500,aw:400},ls:15,dd:{rw:111,ry:4},defs:{fit:'inset',gap:4,bar:'thin',times:false,txt:'ctr',tg:8,ts:'compact'},note:"Window 14's design on the nano screen: tick-free Spotify timing bar, divider, and open buttons. Wheel: centre play/pause, top like, bottom shuffle, turn to scrub."}:{})}));
+// Window page: just the screen of the Spotify design, five independent copies (settings saved per copy)
+// All five start from the same settings (Inset 4 px, Thin bar, Times on, Centre text with an 8 px gap, Large title). New ids ('win2-') so older saved tweaks don't override them.
+const WIN_DEFS={fit:'inset',gap:4,bar:'thin',times:true,txt:'ctr',tg:8,ts:'large'};
+// ===== Window Lab =====
+// Each design is { name, note, html, render(w,t) on track change, frame(w,t) on every tick }. w = {scr,i,pos,playing,q}.
+const WLPAL=['#8fb7da','#d8d2c4','#ff7ac6','#f6b94f','#e6c27a'];
+const wlCover=(el,t)=>{el.style.background=t.plate;el.innerHTML=cover(t,true)};
+const wlSplit=title=>{ // balance the words over at most three lines so no line is far longer than the others
+  const w=title.split(/\s+/);if(w.length<2)return[title];
+  let best=null;const n=w.length;
+  const tries=[];for(let a=1;a<n;a++){tries.push([w.slice(0,a).join(' '),w.slice(a).join(' ')]);for(let b=a+1;b<n;b++)tries.push([w.slice(0,a).join(' '),w.slice(a,b).join(' '),w.slice(b).join(' ')])}
+  tries.forEach(l=>{const m=Math.max(...l.map(x=>x.length))+(l.length-2)*2;if(!best||m<best.m)best={m,l}});
+  return best.l;
+};
+const WL=[
+{name:'Turntable',note:'The tonearm is the progress bar: it starts on the outer groove and walks to the label, and lifts off when paused. The record spins only while playing.',
+ html:`<div class="tt"><div class="tt-disc"><i class="tt-sheen"></i><i class="tt-lab"></i></div>
+ <svg class="tt-arm" viewBox="0 0 100 100" aria-hidden="true"><g class="arm"><rect x="90.8" y="0" width="4.4" height="9" rx="1.6" fill="#8d9199"/><path d="M93 11V70" stroke="#d6d9df" stroke-width="2.2" stroke-linecap="round"/><rect x="90.4" y="69" width="5.2" height="8.5" rx="1.2" fill="#aeb2ba"/><circle cx="93" cy="77" r=".9" fill="#2b2d33"/></g><circle cx="93" cy="11" r="5" fill="#c9ccd2"/><circle cx="93" cy="11" r="2.2" fill="#666a73"/></svg>
+ <div class="tt-sl cv"></div><div class="tt-tx"><b class="wti"></b><span class="war"></span><em class="wrm tn"></em></div></div>`,
+ render(w,t){wlCover(w.q('.tt-sl'),t);w.q('.tt-lab').style.background=`url("${t.img}") center/cover,${t.plate}`;w.q('.wti').textContent=t.t;w.q('.war').textContent=t.a},
+ frame(w,t){const p=w.pos/t.len;w.q('.arm').style.transform=`rotate(${w.playing?12.5+19.5*p:-3}deg)`;w.q('.wrm').textContent='−'+fmt(t.len-w.pos)}},
+{name:'Headline',note:'The title is the progress bar and it fills in like a lyric, line by line. Tap a line to jump to it. Cover as a sticker, artist in small caps.',
+ html:`<div class="hl-top"><span class="hl-ar"></span><div class="hl-cv cv"></div></div><div class="hl-st"></div><div class="hl-bt tn"><span class="wel"></span><span class="wrm"></span></div>`,
+ render(w,t){wlCover(w.q('.hl-cv'),t);w.q('.hl-ar').textContent=t.a;
+  const st=w.q('.hl-st');st.innerHTML='';const lines=wlSplit(t.t);const tot=lines.join('').length;let acc=0;w.lines=lines.map(txt=>{
+    const d=document.createElement('div');d.className='hl-ln';d.innerHTML=`<b></b><u></u>`;d.firstChild.textContent=txt;d.lastChild.textContent=txt;st.appendChild(d);
+    const s0=acc/tot;acc+=txt.length;const e0=acc/tot;
+    d.onclick=e=>{e.stopPropagation();w.pos=s0*t.len;w.frame()};return{d,s0,e0}});
+  w.scr.style.setProperty('--a',t.acc);wlFit(w)},
+ frame(w,t){const p=w.pos/t.len;(w.lines||[]).forEach(l=>{const f=clamp((p-l.s0)/(l.e0-l.s0));l.d.lastChild.style.clipPath=`inset(0 ${(1-f)*100}% 0 0)`});w.q('.wel').textContent=fmt(w.pos);w.q('.wrm').textContent='−'+fmt(t.len-w.pos)}},
+{name:'Deck',note:'The queue as a stack. The slivers above the cover are what plays next; tap one to jump straight to it. Arrow keys step through.',
+ html:`<div class="dk-tx"><b class="wti"></b><div class="dk-row"><span class="war"></span><em class="wrm tn"></em></div></div><div class="dk-pr"><i></i></div>`,
+ build(w){w.cards=TR.map((t,j)=>{const c=document.createElement('div');c.className='dk-c cv';c.dataset.j=j;wlCover(c,t);
+   c.insertAdjacentHTML('beforeend','<span class="dk-badge"><svg viewBox="0 0 24 24"><use href="#pause"/></svg></span>');
+   c.onclick=e=>{const k=(j-w.i+N)%N;if(k>0&&k<4){e.stopPropagation();w.go(j)}};w.scr.insertBefore(c,w.q('.dk-tx'));return c})},
+ render(w,t){const t0=t;w.cards.forEach((c,j)=>{const k=(j-w.i+N)%N;c.dataset.k=k;const hide=k>3;
+   c.style.zIndex=hide?20:10-k;c.style.opacity=hide?0:1;c.style.pointerEvents=hide?'none':'';
+   c.style.transform=k===0?'none':hide?'translateY(52cqw) scale(1)':`translateY(${-7.4*k}cqw) scale(${1-.055*k})`;
+   c.style.filter=k===0?'':`brightness(${1-.17*k})`;c.querySelector('.dk-badge').style.display=k===0?'':'none'});
+   w.q('.wti').textContent=t0.t;w.q('.war').textContent=t0.a},
+ frame(w,t){w.q('.dk-pr i').style.width=(w.pos/t.len*100)+'%';w.q('.wrm').textContent='−'+fmt(t.len-w.pos);
+   const f=w.q('.dk-c[data-k="0"]');if(f)f.style.transform=w.playing?'none':'scale(.965)'}},
+{name:'Ruler',note:'A tape you read the time off. It scrolls under a fixed playhead, so motion shows it is alive. Drag it, or scroll over it, to scrub.',
+ html:`<div class="rl-l"><div class="rl-cv cv"></div><b class="wti"></b><span class="war"></span><b class="rl-el tn"></b><span class="wrm tn"></span></div><canvas class="rl-cn"></canvas><i class="rl-ph"></i>`,
+ build(w){const c=w.q('.rl-cn');w.cn=c;const PPS=1.3,tm=()=>TR[w.i].len;
+   let drag=null;const seek=d=>{w.pos=clamp(drag.p0-d/(PPS*(c.clientHeight/c.height*(window.devicePixelRatio||1))),0,tm()-1);w.frame()};
+   c.onpointerdown=e=>{e.stopPropagation();c.setPointerCapture(e.pointerId);drag={y:e.clientY,p0:w.pos}};
+   c.onpointermove=e=>{if(drag)seek(e.clientY-drag.y)};c.onpointerup=c.onpointercancel=()=>{drag=null};
+   c.onclick=e=>e.stopPropagation();
+   c.onwheel=e=>{e.preventDefault();w.pos=clamp(w.pos+e.deltaY/PPS*.5,0,tm()-1);w.frame()}},
+ render(w,t){wlCover(w.q('.rl-cv'),t);w.q('.wti').textContent=t.t;w.q('.war').textContent=t.a;w.scr.style.setProperty('--a',t.acc)},
+ frame(w,t){w.q('.rl-el').textContent=fmt(w.pos);w.q('.wrm').textContent='−'+fmt(t.len-w.pos);
+  const c=w.cn,r=c.getBoundingClientRect();if(!r.width)return;const dp=window.devicePixelRatio||1;
+  if(c.width!==Math.round(r.width*dp)||c.height!==Math.round(r.height*dp)){c.width=Math.round(r.width*dp);c.height=Math.round(r.height*dp)}
+  const g=c.getContext('2d'),W=r.width,H=r.height;g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,W,H);
+  const PPS=1.3,y0=H*.4,top=w.pos-y0/PPS,bot=w.pos+(H-y0)/PPS;
+  g.font='600 11px -apple-system,system-ui,sans-serif';g.textBaseline='middle';g.textAlign='right';
+  for(let s=Math.max(0,Math.ceil(top/5)*5);s<=Math.min(t.len,bot);s+=5){
+    const y=y0+(s-w.pos)*PPS,past=s<=w.pos,big=s%60===0,mid=s%15===0,len=big?15:mid?9.5:5.5;
+    const a=(past?.85:.34)*(big?1:mid?.75:.5)*clamp(Math.min(y,H-y)/22);
+    g.strokeStyle=`rgba(255,255,255,${a})`;g.lineWidth=big?1.6:1;g.beginPath();g.moveTo(W-4,Math.round(y)+.5);g.lineTo(W-4-len,Math.round(y)+.5);g.stroke();
+    if(big){g.fillStyle=`rgba(255,255,255,${a})`;g.fillText(fmt(s),W-4-len-5,y)}}
+  [0,t.len].forEach(s=>{const y=y0+(s-w.pos)*PPS;if(y>0&&y<H){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2;g.beginPath();g.moveTo(W-4,y);g.lineTo(W-26,y);g.stroke()}})}},
+{name:'Reveal',note:'The cover is the progress bar. What has played is in colour, what is left is dimmed to grey. Drag across the cover to scrub; tap it to pause.',
+ html:`<div class="rv-hd"><b class="wti"></b><div class="rv-ro"><span class="war"></span><em class="wrm tn"></em></div></div>
+ <div class="rv-cv"><div class="cv rv-bw"></div><div class="cv rv-co"></div><i class="rv-ln"></i><span class="rv-pill tn"></span><span class="dk-badge rv-badge"><svg viewBox="0 0 24 24"><use href="#pause"/></svg></span></div>`,
+ build(w){const cv=w.q('.rv-cv');let d=null;
+   cv.onpointerdown=e=>{e.stopPropagation();cv.setPointerCapture(e.pointerId);d={x:e.clientX,moved:false}};
+   cv.onpointermove=e=>{if(!d)return;if(Math.abs(e.clientX-d.x)>4)d.moved=true;if(d.moved){const r=cv.getBoundingClientRect();w.pos=clamp((e.clientX-r.left)/r.width)*(TR[w.i].len-1);w.frame()}};
+   cv.onpointerup=e=>{const m=d&&d.moved;d=null;if(!m)w.toggle();e.stopPropagation()};cv.onpointercancel=()=>{d=null};cv.onclick=e=>e.stopPropagation()},
+ render(w,t){w.scr.querySelectorAll('.rv-cv .cv').forEach(c=>wlCover(c,t));w.q('.wti').textContent=t.t;w.q('.war').textContent=t.a},
+ frame(w,t){const p=w.pos/t.len*100;w.q('.rv-co').style.clipPath=`inset(0 ${100-p}% 0 0)`;w.q('.rv-ln').style.left=p+'%';
+  const pl=w.q('.rv-pill');pl.textContent=fmt(w.pos);pl.style.left=clamp(p,13,87)+'%';w.q('.wrm').textContent='−'+fmt(t.len-w.pos)}}
+];
+function wlFit(w){ // headline: scale each line to the full width of the screen (capped so a one-word title does not swallow the screen)
+  if(!w.lines)return;const st=w.q('.hl-st');const avail=st.clientWidth;if(!avail)return;
+  const cap=w.scr.clientHeight*.3/Math.max(1,w.lines.length>2?1.25:1);
+  w.lines.forEach(l=>{const b=l.d.firstChild;l.d.style.fontSize='100px';const wd=b.scrollWidth||b.offsetWidth;
+    l.d.style.fontSize=Math.max(14,Math.min(100*avail/wd,cap,64))+'px'});
+}
+const wlWins=[];
+window.wlRefit=()=>wlWins.forEach(w=>{wlFit(w);w.frame()});
+function wlBuild(host){
+  const bar=document.createElement('div');bar.className='sec';bar.style.flex='1 0 100%';bar.style.flexDirection='row';bar.style.alignItems='center';bar.style.gap='20px';
+  bar.innerHTML='<p style="max-width:none">Five new screens, same size as the Window page. Pick a track to see each design with a different cover and title length. Click a screen to play or pause; arrow keys change track.</p><div class="seg" role="group" aria-label="Track" style="align-self:flex-start"></div>';
+  const seg=bar.querySelector('.seg');host.appendChild(bar);
+  TR.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.t;b.setAttribute('aria-pressed',i===0);b.onclick=()=>{seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));wlWins.forEach(w=>w.go(i))};seg.appendChild(b)});
+  WL.forEach((d,idx)=>{
+    const sec=document.createElement('section');sec.className='sec';
+    sec.innerHTML=`<h2>Window ${idx+1} · ${d.name}</h2><p>${d.note}</p><div class="stage sB"><div class="wl" tabindex="0" role="button" aria-label="${d.name}. Click to play or pause."></div></div>`;
+    const scr=sec.querySelector('.wl');scr.innerHTML=d.html;
+    const w={scr,i:0,pos:168,playing:true,q:s=>scr.querySelector(s)};
+    w.frame=()=>d.frame(w,TR[w.i]);
+    w.go=j=>{w.i=((j%N)+N)%N;w.pos=w.i?0:168;scr.style.setProperty('--a',TR[w.i].acc);d.render(w,TR[w.i]);w.frame()};
+    w.toggle=()=>{w.playing=!w.playing;scr.classList.toggle('paused',!w.playing);w.frame()};
+    scr.onclick=w.toggle;
+    scr.onkeydown=e=>{if(e.key==='ArrowRight'){w.go(w.i+1);e.preventDefault()}else if(e.key==='ArrowLeft'){w.go(w.i-1);e.preventDefault()}else if(e.key===' '||e.key==='Enter'){w.toggle();e.preventDefault()}};
+    if(d.build)d.build(w);
+    host.appendChild(sec);wlWins.push(w);w.go(0);
+  });
+  setInterval(()=>{if(host.hidden)return;wlWins.forEach(w=>{if(!w.playing)return;w.pos+=.25;if(w.pos>=TR[w.i].len)w.go(w.i+1);else w.frame()})},250);
+}
+wlBuild($('#p-wlab'));
+// Pill designs: Window 3's blank box, repeated with controls in four styles (Times off so the box has room).
+{const host=$('#p-wlab'),dd=Object.assign({},WIN_DEFS,{times:false});
+ [['a','Classic','Bare solid glyphs in the music-lab-4 style: shuffle, repeat, lyrics, queue, Spotify mark. On = green (shuffle, repeat) or white with a dot (lyrics, queue).'],
+  ['b','Disc','Same five buttons; whatever is on sits in a solid disc. Green disc for shuffle and repeat, white for the open view.'],
+  ['c','Segments','A segmented control: four equal cells and a narrower Spotify cell, split by hairlines. On = tinted cell.'],
+  ['d','Progress','The box doubles as the progress bar: the lighter part has played. The same five buttons sit on top of it.']].forEach(([k,nm,note],i)=>{
+  host.appendChild(buildNano({ui:'spot',v2:1,win:6+i,id:'wlp-'+k,defs:dd,pill:k,name:nm,note:note}));
+ });
+ [['s','Spotify','Spotify-style lookalikes: thin 1.6 px outlines, a microphone for lyrics, stacked lines for the queue. Green plus a dot when on.'],['x','Solid','Solid filled glyphs in the music-lab-4 style: a speech bubble for lyrics, a list with a play triangle for the queue.'],['y','Bold','Heavier 2.3 px rounded outlines: an upright microphone, a circular repeat, a bulleted list for the queue.']].forEach(([k,nm,note],i)=>host.appendChild(buildNano({ui:'spot',v2:1,win:10+i,id:'wlp-i'+k,defs:dd,pill:k,name:nm,note:note})));
+ // Windows 13-16: four more copies of Window 10, each with its own settings
+ for(let c=1;c<=4;c++)host.appendChild(buildNano({ui:'spot',v2:1,win:12+c,id:c<3?'wlp-dk'+c:'wlp-is'+(c+1),defs:c<3?Object.assign({},dd,{ts:'compact'}):dd,pill:'s',name:c===1?'Divider':c===2?'Open':'Spotify copy '+c,dock:c===1?'box':c===2?'open':'',note:c===1?'No bezel bar. Buttons sit at the bottom, a hairline divider above them, then a tick scrubber with the times at each end. Title is Compact so it all fits the fixed screen.':c===2?'Window 13 with the buttons box removed: the same buttons in the same places, just sitting on the screen.':'A copy of Window 10, to try variations on.'}))}
+
+ // Windows 17-18: lyrics view designs on the Window 14 layout (open by default; press the speech bubble to close it)
+ [['a','Lyrics A · Spotify','Modelled on the Spotify phone lyrics page: a solid colour taken from the cover, every line the same size, left-aligned and heavy. Sung lines and the current line are white, lines still to come are dark. Placeholder lines, not real lyrics.'],['b','Lyrics B · Scroll','The cover\'s colour washes the screen, the lines drift upward and the current one is large; title and artist sit in a small pill. Placeholder lines, not real lyrics.']].forEach(([k,nm,note],i)=>$('#p-wlab').appendChild(buildNano({ui:'spot',v2:1,win:17+i,id:'wlp-ly'+k,defs:{fit:'inset',gap:4,bar:'thin',times:false,txt:'ctr',tg:8,ts:'compact'},pill:'s',dock:'open',ls:15,dd:{rw:111,ry:4},lyrics:k,lyOpen:1,name:nm,note:note})));
+ // Windows 19-20: queue view designs on the Window 14 layout (open by default; press the queue button to close it). Demo tracks.
+ [['a','Queue A · List','Same colour as the lyrics view. The current track first in white, the next three softer, a hairline between, the last row fading out. Click a row to jump to it. Demo tracks, not real queue data.'],['b','Queue B · Stack','The cover washes the screen. The current track is a card with a small green playing mark; the next three are glass capsules that step back. Click one to jump to it. Demo tracks, not real queue data.']].forEach(([k,nm,note],i)=>$('#p-wlab').appendChild(buildNano({ui:'spot',v2:1,win:19+i,id:'wlp-qu'+k,defs:{fit:'inset',gap:4,bar:'thin',times:false,txt:'ctr',tg:8,ts:'compact'},pill:'s',dock:'open',ls:15,dd:{rw:111,ry:4},queue:k,quOpen:1,name:nm,note:note})));
+
+// Icon options: four lyrics (microphone) and four queue drawings to pick from, shown large and at pill size.
+{const g=(sw,inner)=>`<g fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${inner}</g>`,rot=i=>`<g transform="rotate(45 12 12)">${i}</g>`;
+ const MIC=[
+  g(1.6,rot('<circle cx="12" cy="6.4" r="4.4"/><path d="M8.7 11.1h6.6"/><path d="M10.6 12.4h2.8l-.6 7.6a.8.8 0 0 1-1.6 0z"/>')),
+  g(1.6,rot('<circle cx="12" cy="6.2" r="4.6"/><path d="M8.5 11.1h7M8.9 12.7h6.2"/><path d="M10.9 12.7v7.1a1.1 1.1 0 0 0 2.2 0v-7.1"/>')),
+  g(1.6,rot('<circle cx="12" cy="6.2" r="4.2"/>')+'<g transform="rotate(45 12 12)" fill="currentColor"><rect x="8.4" y="10.6" width="7.2" height="2.2" rx="1.1"/><path d="M10.4 13.2h3.2l-.6 6.8a1 1 0 0 1-2 0z"/></g>'),
+  g(1.5,'<g transform="rotate(40 12 12)"><circle cx="12" cy="6" r="5"/><path d="M8.2 11.6h7.6"/><path d="M10.7 12.8h2.6l-.5 7.4a.8.8 0 0 1-1.6 0z"/></g>')];
+ const QUE=[
+  g(1.5,'<rect x="3.5" y="3.8" width="17" height="5" rx="2.5"/>')+g(2,'<path d="M4.5 13.6h15M4.5 18.6h15"/>'),
+  g(1.6,'<rect x="3.5" y="4" width="17" height="4.2" rx="2.1"/><path d="M4.4 12.8h15.2M4.4 17.6h15.2"/>'),
+  g(1.4,'<rect x="4.5" y="3.8" width="15" height="4.8" rx="2.4"/>')+g(1.8,'<path d="M3.8 13.4h16.4M3.8 18.2h16.4"/>'),
+  g(1.6,'<rect x="4" y="3.5" width="16" height="5.6" rx="2.8"/>')+g(2.2,'<path d="M4.6 14h14.8M4.6 19h14.8"/>')];
+ const tile=(n,svg)=>`<figure class="ico"><div class="big"><svg viewBox="0 0 24 24">${svg}</svg></div><div class="sm"><svg viewBox="0 0 24 24">${svg}</svg></div><figcaption>${n}</figcaption></figure>`;
+ const sec=document.createElement('section');sec.className='sec';sec.style.flex='1 0 100%';
+ sec.innerHTML=`<h2>Icon options · lyrics and queue</h2><p style="max-width:none">Four drawings of each. Each tile shows it large, with the real size (about 14 px) underneath. Tell me the number.</p>
+ <div class="icos"><div class="icorow"><b>Lyrics</b>${MIC.map((m,i)=>tile('L'+(i+1),m)).join('')}</div><div class="icorow"><b>Queue</b>${QUE.map((m,i)=>tile('Q'+(i+1),m)).join('')}</div></div>`;
+ $('#p-wlab').appendChild(sec)}
+// Spotify Nano page: one copy of the Spotify nano on its own, starting from the same settings as the windows (blue, label size 1.4)
+$('#p-spotnano').appendChild(buildNano({bar:1,dims:1,v2:1,sizes:1,size:'1.4',ui:'spot',id:'spotnano',defs:WIN_DEFS}));
+for(let i=0;i<5;i++)$('#p-window').appendChild(buildNano({ui:'spot',v2:1,win:i+1,id:'win2-'+i,defs:WIN_DEFS,keys:i===0?'a':i===1?'b':undefined,pill:i===2,name:i===0?'Keys':i===1?'Rings':''}));
+// copy 1 (Window 14 design) has six extra control rows (Cover, Text, Title, Logo, Width, Position); spacers keep copies 2 and 3 level with it
+[1,2].forEach(i=>$('#p-nano5v2').children[i].querySelector('.stage').insertAdjacentHTML('beforebegin',CBAR_GAP.repeat(9)+'<div style="height:6px"></div>'));
+// copy 5 shares a row with the Spotify copy, which has four extra control rows (Cover, Bar, Text, Title); spacers keep the two nanos level
+$('#p-nano5v2').lastElementChild.querySelector('.stage').insertAdjacentHTML('beforebegin',CBAR_GAP+CBAR_GAP+CBAR_GAP+CBAR_GAP);
+</script>
+</body></html>

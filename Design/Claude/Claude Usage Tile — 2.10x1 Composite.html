@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Usage — 2.10 : 1 Composite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F2EA;
+    --paper-hi:#FCF9F3;
+    --paper-lo:#EDE3D4;
+    --ink:#1F1E1D;
+    --muted:#6F665E;
+    --faint:#A2968A;
+    --line:rgba(58,40,28,.10);
+    --clay:#D97757;
+    --clay-deep:#B5502F;
+    --clay-dark:#83331D;
+    --salmon:#E48F6D;
+    --track:#E8DCCD;
+    --font-sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --font-serif:"Newsreader",ui-serif,Georgia,"Times New Roman",serif;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  html,body{height:100%}
+
+  body{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:16px;
+    padding:44px;
+    font-family:var(--font-sans);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    background:radial-gradient(120% 120% at 50% 0%,#E8ECF0 0%,#DCE2E8 52%,#D1D8E0 100%);
+  }
+
+  /* ── card ─────────────────────────────────────────────── */
+  .card{
+    position:relative;
+    width:630px;
+    height:300px;
+    padding:20px 22px;
+    border-radius:24px;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.65);
+    background:
+      radial-gradient(130% 150% at 0% 0%,var(--paper-hi) 0%,var(--paper) 46%,var(--paper-lo) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.9),
+      0 18px 44px -24px rgba(58,38,22,.48),
+      0 2px 8px rgba(58,38,22,.06);
+    animation:rise .6s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .card::after{
+    content:"";
+    position:absolute;inset:0;
+    pointer-events:none;
+    opacity:.035;
+    mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  @keyframes rise{
+    from{opacity:0;transform:translateY(12px)}
+    to{opacity:1;transform:none}
+  }
+
+  /* ── header ───────────────────────────────────────────── */
+  .hd{
+    flex:0 0 auto;
+    height:26px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .brand{display:flex;align-items:center;gap:8px}
+  .spark{width:18px;height:18px;display:block}
+  .brand .name{
+    font-family:var(--font-serif);
+    font-size:19px;
+    font-weight:500;
+    letter-spacing:-.01em;
+    color:var(--ink);
+    line-height:1;
+    padding-bottom:2px;
+  }
+  .meta{display:flex;align-items:center;gap:10px}
+  .chip{
+    font-size:9px;
+    font-weight:600;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    padding:3px 8px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:rgba(255,255,255,.35);
+  }
+  .live{
+    display:flex;align-items:center;gap:5px;
+    font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);
+  }
+  .live i{
+    width:6px;height:6px;border-radius:50%;
+    background:#5C8A5A;
+    box-shadow:0 0 0 3px rgba(92,138,90,.14);
+  }
+
+  /* ── main grid ────────────────────────────────────────── */
+  .main{
+    flex:1 1 auto;
+    min-height:0;
+    display:grid;
+    grid-template-columns:172px 1fr 158px;
+    gap:20px;
+    align-items:stretch;
+  }
+
+  .k{
+    font-size:9.5px;
+    font-weight:600;
+    letter-spacing:.13em;
+    text-transform:uppercase;
+    color:var(--faint);
+    line-height:1;
+  }
+
+  /* ── usage ring column ────────────────────────────────── */
+  .usage{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+  .usage .k{align-self:flex-start}
+  .ring-wrap{
+    position:relative;
+    width:150px;height:150px;
+    flex:0 0 auto;
+  }
+  .ring{width:100%;height:100%;display:block;overflow:visible}
+  .arc{animation:ringIn 1s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes ringIn{
+    from{opacity:0}
+    to{opacity:1}
+  }
+  .ring-center{
+    position:absolute;inset:0;
+    display:grid;place-items:center;
+  }
+  .spark-lg{width:44px;height:44px;display:block;opacity:.92}
+
+  .legend{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding:0 4px;
+  }
+  .lg{
+    display:flex;align-items:center;gap:6px;
+    font-size:10px;
+    color:var(--muted);
+    line-height:1;
+  }
+  .lg i{
+    width:8px;height:8px;border-radius:3px;
+    flex:0 0 auto;
+  }
+  .lg span{flex:1 1 auto}
+  .lg b{
+    font-weight:600;
+    color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* ── week gauge column ────────────────────────────────── */
+  .weeks{
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:10px;
+    min-width:0;
+  }
+  .k-row{display:flex;align-items:baseline;justify-content:space-between}
+  .k-note{
+    font-size:9.5px;font-weight:600;color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+
+  .wk-head,.wk-row{display:flex;align-items:center;gap:6px}
+  .days{
+    display:grid;
+    grid-template-columns:repeat(7,23px);
+    gap:5px;
+  }
+  .days.head span{
+    height:13px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:8.5px;font-weight:600;letter-spacing:.03em;
+    color:var(--faint);
+  }
+  .sun-cell{display:flex;align-items:center;justify-content:center;height:13px}
+  .sun{width:11px;height:11px;display:block}
+
+  .wk-body{display:flex;flex-direction:column;gap:5px}
+
+  .d{
+    height:23px;
+    border-radius:7px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:9.5px;
+    font-weight:600;
+    font-variant-numeric:tabular-nums;
+    color:#fff;
+    text-shadow:0 .5px 1px rgba(60,20,5,.28);
+    transition:filter .15s;
+  }
+  .d:hover{filter:brightness(1.05)}
+  .d.sel{
+    outline:2px solid var(--ink);
+    outline-offset:2px;
+  }
+  .d.fut{
+    background:repeating-linear-gradient(135deg,rgba(181,80,47,.18) 0 2px,rgba(181,80,47,.05) 2px 6px);
+    color:#B5502F;
+    text-shadow:none;
+  }
+
+  .cap{
+    width:10px;height:23px;
+    flex:0 0 auto;
+    border:0;padding:0;
+    border-radius:5px;
+    background:#E6DAD0;
+    position:relative;
+    overflow:hidden;
+    cursor:pointer;
+  }
+  .cap i{
+    position:absolute;left:0;right:0;bottom:0;
+    background:var(--clay-dark);
+    transition:height .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .cap:hover i{background:var(--clay-deep)}
+  .cap-space{width:10px;flex:0 0 auto}
+
+  .wk-foot{
+    font-size:9px;
+    font-weight:500;
+    letter-spacing:.02em;
+    color:var(--faint);
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* ── right rail ───────────────────────────────────────── */
+  .rail{
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding-left:18px;
+    border-left:1px solid var(--line);
+    min-width:0;
+  }
+  .block{display:flex;flex-direction:column;gap:3px}
+  .big{
+    font-size:24px;
+    font-weight:600;
+    letter-spacing:-.02em;
+    line-height:1.05;
+    color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+  .big.sm{font-size:13.5px;letter-spacing:-.005em;line-height:1.15}
+  .sub{
+    font-size:10.5px;
+    font-weight:500;
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+
+  .ctx{gap:6px}
+  .sess{display:flex;flex-direction:column;gap:4px}
+  .sess-l{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+  .sess-n{
+    font-size:8.5px;font-weight:600;letter-spacing:.04em;
+    color:var(--faint);
+    width:16px;flex:0 0 auto;
+  }
+  .sess-v{
+    font-size:11.5px;font-weight:600;color:var(--ink);
+    font-variant-numeric:tabular-nums;
+    margin-left:auto;
+  }
+  .sess-v em{
+    font-style:normal;
+    font-size:9px;
+    font-weight:500;
+    color:var(--faint);
+  }
+  .meter{
+    height:3px;border-radius:2px;
+    background:var(--track);
+    overflow:hidden;
+  }
+  .meter i{
+    display:block;height:100%;border-radius:2px;
+    background:linear-gradient(90deg,var(--clay-deep),var(--clay));
+    transition:width .7s cubic-bezier(.2,.8,.2,1);
+  }
+  .meter.s2 i{background:linear-gradient(90deg,#D97757,var(--salmon))}
+
+  .synced{
+    font-size:8.5px;
+    font-weight:500;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--faint);
+    opacity:.8;
+  }
+
+  /* ── caption ──────────────────────────────────────────── */
+  .caption{
+    font-size:10px;
+    font-weight:500;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#8794A2;
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .card,.arc{animation:none}
+    .cap i,.meter i{transition:none}
+  }
+</style>
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="spark" viewBox="-50 -50 100 100">
+        <g fill="none" stroke="#D97757" stroke-width="8.5" stroke-linecap="round">
+          <line x1="0" y1="-5" x2="0" y2="-44.67202366875474"></line>
+          <line x1="2.5" y1="-4.330127018922193" x2="14.594388771114328" y2="-25.27822285698272"></line>
+          <line x1="4.330127018922194" y1="-2.4999999999999996" x2="34.332407380006586" y2="-19.82182464277469"></line>
+          <line x1="5" y1="0" x2="36.222978829080205" y2="0"></line>
+          <line x1="4.330127018922194" y1="2.4999999999999996" x2="27.672259392931764" y2="15.9765864095943"></line>
+          <line x1="2.5" y1="4.330127018922193" x2="21.54713430318893" y2="37.32073137063344"></line>
+          <line x1="0" y1="5" x2="0" y2="27.219365950786592"></line>
+          <line x1="-2.499999999999999" y1="4.330127018922194" x2="-22.391192329951384" y2="38.782682757522366"></line>
+          <line x1="-4.330127018922194" y1="2.4999999999999996" x2="-25.02884034919278" y2="14.450407713110616"></line>
+          <line x1="-5" y1="0" x2="-40.053965348478506" y2="0"></line>
+          <line x1="-4.330127018922193" y1="-2.5000000000000004" x2="-30.97688890962215" y2="-17.884515150627486"></line>
+          <line x1="-2.500000000000002" y1="-4.330127018922192" x2="-16.181830596046236" y2="-28.027752751824618"></line>
+        </g>
+        <circle cx="0" cy="0" r="5.4" fill="#D97757"></circle>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="card">
+
+    <header class="hd">
+      <div class="brand">
+        <svg class="spark" aria-hidden="true"><use href="#spark"></use></svg>
+        <span class="name">Claude</span>
+      </div>
+      <div class="meta">
+        <span class="chip">Max 20×</span>
+        <span class="live"><i></i>Live</span>
+      </div>
+    </header>
+
+    <div class="main">
+
+      <!-- usage ring -->
+      <section class="usage">
+        <div class="k">Usage</div>
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 200 200" role="img"
+               aria-label="Weekly usage 78 percent, 5-hour usage 71 percent">
+            <defs>
+              <linearGradient id="gW" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#B5502F"></stop>
+                <stop offset="1" stop-color="#D97757"></stop>
+              </linearGradient>
+            </defs>
+            <g transform="rotate(-90 100 100)" fill="none" stroke-linecap="round">
+              <circle cx="100" cy="100" r="82" stroke="#E8DCCD" stroke-width="15"></circle>
+              <circle class="arc" cx="100" cy="100" r="82"
+                      stroke="url(#gW)" stroke-width="15" pathLength="100"
+                      stroke-dasharray="78 100"></circle>
+              <circle cx="100" cy="100" r="58" stroke="#E8DCCD" stroke-width="15"></circle>
+              <circle class="arc" cx="100" cy="100" r="58"
+                      stroke="#E48F6D" stroke-width="15" pathLength="100"
+                      stroke-dasharray="71 100"></circle>
+            </g>
+          </svg>
+          <div class="ring-center">
+            <svg class="spark-lg" aria-hidden="true"><use href="#spark"></use></svg>
+          </div>
+        </div>
+        <div class="legend">
+          <div class="lg">
+            <i style="background:linear-gradient(135deg,#B5502F,#D97757)"></i>
+            <span>Weekly</span><b>78%</b>
+          </div>
+          <div class="lg">
+            <i style="background:#E48F6D"></i>
+            <span>5-hour</span><b>71%</b>
+          </div>
+        </div>
+      </section>
+
+      <!-- week gauge -->
+      <section class="weeks">
+        <div class="k-row">
+          <div class="k">Past 5 weeks</div>
+          <div class="k-note">89% avg</div>
+        </div>
+
+        <div class="wk-head" aria-hidden="true">
+          <div class="days head">
+            <span class="sun-cell"><svg class="sun"><use href="#spark"></use></svg></span>
+            <span>F</span><span>S</span><span>S</span>
+            <span>M</span><span>T</span><span>W</span>
+          </div>
+          <div class="cap-space"></div>
+        </div>
+
+        <div class="wk-body">
+          <div class="wk-row">
+            <div class="days">
+              <div class="d" style="background:#BC6044">22</div>
+              <div class="d" style="background:#BC6044">23</div>
+              <div class="d" style="background:#A4482D">24</div>
+              <div class="d" style="background:#BC6044">25</div>
+              <div class="d" style="background:#CD785A">26</div>
+              <div class="d" style="background:#D9917A">27</div>
+              <div class="d" style="background:#CD785A">28</div>
+            </div>
+            <button class="cap" title="Week 22 – 28 Oct · 78%"><i style="height:78%"></i></button>
+          </div>
+
+          <div class="wk-row">
+            <div class="days">
+              <div class="d" style="background:#BC6044">29</div>
+              <div class="d" style="background:#A4482D">30</div>
+              <div class="d" style="background:#BC6044">31</div>
+              <div class="d" style="background:#83331D">1</div>
+              <div class="d" style="background:#BC6044">2</div>
+              <div class="d" style="background:#D9917A">3</div>
+              <div class="d" style="background:#CD785A">4</div>
+            </div>
+            <button class="cap" title="Week 29 Oct – 4 Nov · 91%"><i style="height:91%"></i></button>
+          </div>
+
+          <div class="wk-row">
+            <div class="days">
+              <div class="d" style="background:#A4482D">5</div>
+              <div class="d" style="background:#83331D">6</div>
+              <div class="d" style="background:#A4482D">7</div>
+              <div class="d" style="background:#83331D">8</div>
+              <div class="d" style="background:#BC6044">9</div>
+              <div class="d" style="background:#D9917A">10</div>
+              <div class="d" style="background:#D9917A">11</div>
+            </div>
+            <button class="cap" title="Week 5 – 11 Nov · 100%"><i style="height:100%"></i></button>
+          </div>
+
+          <div class="wk-row">
+            <div class="days">
+              <div class="d" style="background:#BC6044">12</div>
+              <div class="d" style="background:#A4482D">13</div>
+              <div class="d" style="background:#BC6044">14</div>
+              <div class="d" style="background:#BC6044">15</div>
+              <div class="d" style="background:#A4482D">16</div>
+              <div class="d" style="background:#CD785A">17</div>
+              <div class="d" style="background:#CD785A">18</div>
+            </div>
+            <button class="cap" title="Week 12 – 18 Nov · 91%"><i style="height:91%"></i></button>
+          </div>
+
+          <div class="wk-row">
+            <div class="days">
+              <div class="d" style="background:#A4482D">19</div>
+              <div class="d" style="background:#83331D">20</div>
+              <div class="d" style="background:#CD785A">21</div>
+              <div class="d" style="background:#BC6044">22</div>
+              <div class="d sel" style="background:#83331D">23</div>
+              <div class="d fut">24</div>
+              <div class="d fut">25</div>
+            </div>
+            <button class="cap" title="Week 19 – 25 Nov · 83%"><i style="height:83%"></i></button>
+          </div>
+        </div>
+
+        <div class="wk-foot">Peak 100% · 5–11 Nov</div>
+      </section>
+
+      <!-- right rail -->
+      <aside class="rail">
+        <div class="block">
+          <div class="k">5-hour reset</div>
+          <div class="big">2h 14m</div>
+          <div class="sub">at 18:40</div>
+        </div>
+
+        <div class="block">
+          <div class="k">Weekly reset</div>
+          <div class="big sm">Thu 26 Nov</div>
+          <div class="sub">09:00 · in 2d 4h</div>
+        </div>
+
+        <div class="block ctx">
+          <div class="k">Context</div>
+          <div class="sess">
+            <div class="sess-l">
+              <span class="sess-n">S1</span>
+              <span class="sess-v">142k<em>/200k</em></span>
+            </div>
+            <div class="meter"><i style="width:71%"></i></div>
+          </div>
+          <div class="sess">
+            <div class="sess-l">
+              <span class="sess-n">S2</span>
+              <span class="sess-v">38k<em>/200k</em></span>
+            </div>
+            <div class="meter s2"><i style="width:19%"></i></div>
+          </div>
+        </div>
+
+        <div class="synced">Synced 16:26</div>
+      </aside>
+
+    </div>
+  </div>
+
+  <div class="caption">2.10 : 1 · 630 × 300</div>
+
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Tab bar options</title><style>
+html,body{margin:0;width:232px;height:284px;overflow:hidden;background:linear-gradient(#e3e9f1,#d9e1ea);-webkit-user-select:none;user-select:none}
+*{box-sizing:border-box}
+.a{position:absolute}
+.fl{position:absolute;inset:0;font:11.5px/1.25 -apple-system,system-ui,sans-serif;color:rgba(15,25,35,.85)}
+.fl .bx{border:1.5px solid rgba(15,25,35,.5);border-radius:10px}
+.fl .ds{border:1.5px dashed rgba(15,25,35,.38);border-radius:8px}
+.fl .h{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:rgba(15,25,35,.55)}
+.fl .n{font-size:10px;font-style:italic;color:rgba(15,25,35,.5)}
+.fl .fbt{border:1.5px solid rgba(15,25,35,.55);border-radius:14px;padding:4px 11px;font-weight:650;background:rgba(255,255,255,.35);cursor:pointer;display:inline-block}
+.fl .fbt:active{transform:translateY(1px)}
+.fl .fbt.on{background:rgba(15,25,35,.88)!important;color:#fff}
+.fl .mono{font:10px ui-monospace,Menlo,monospace}
+.fl .bar{left:12px;right:12px;top:7px;height:26px;display:flex;align-items:center;gap:6px;font-size:10.5px;white-space:nowrap}
+.fl .view{left:12px;width:528px;top:40px;height:284px;background:#0b0f14;overflow:hidden}
+.fl .view iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}
+.fl .tt{position:absolute;right:10px;bottom:10px;background:rgba(15,25,35,.9);color:#fff;border-radius:9px;padding:5px 11px;font-size:11px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}
+.fl .tt.show{opacity:1}.fl .tt.act{pointer-events:auto;padding:4px 5px 4px 11px;display:flex;align-items:center;gap:9px}.fl .tt .go{background:#fff;color:#0f1923;border-radius:7px;padding:2px 10px;font-weight:650;cursor:pointer}
+.fl .panel{left:556px;right:12px;top:40px;height:284px;padding:7px 10px;background:rgba(255,255,255,.28)}
+.fl .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px;font-size:10.5px;text-align:center}
+.fl .tabs span{padding:3px 0}
+.fl .tabs span:not(.on){font-weight:500}
+.fl .pane{position:absolute;left:10px;right:10px;top:38px;bottom:0;display:none}
+.fl .pane.on{display:block}
+.fl .sw{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid rgba(15,25,35,.35);vertical-align:-1px;margin-right:6px}
+.fl .ln{display:flex;justify-content:space-between;align-items:center}
+.fl .nm{font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fl .crumb{display:flex;flex-wrap:wrap;align-content:flex-start;column-gap:3px;overflow:auto}.fl .crumb .sp{opacity:.6}
+.fl .crumb .ds{padding:1px 5px;cursor:pointer}
+.fl .row{display:grid;grid-template-columns:50px 1fr 38px;align-items:center;gap:6px;margin-bottom:5px;font-size:10.5px}
+.fl .row b{font:600 10px ui-monospace,Menlo,monospace;text-align:right}
+.fl input[type=range]{width:100%;margin:0;height:14px;accent-color:#0f1923}
+.fl .swb{width:18px;height:18px;border-radius:6px;border:1px solid rgba(15,25,35,.3);cursor:pointer;display:inline-block}
+.fl .swb.on{outline:2px solid #0f1923;outline-offset:1px}
+.fl textarea{width:100%;height:46px;resize:none;border:1px solid rgba(15,25,35,.2);border-radius:9px;background:rgba(255,255,255,.5);font:11px/1.3 -apple-system,system-ui,sans-serif;padding:5px 7px;color:inherit}
+.fl .pin{display:flex;gap:6px;align-items:flex-start;background:rgba(255,255,255,.45);border-radius:9px;padding:4px 6px;margin-bottom:4px;font-size:10.5px;line-height:1.3}
+.fl .pin i{flex:none;width:15px;height:15px;border-radius:50%;background:#2f6df0;color:#fff;font:700 9px/15px -apple-system,sans-serif;text-align:center;font-style:normal;margin-top:1px;cursor:pointer}
+.fl .pin span{min-width:0;flex:1}
+.fl .pin u{margin-left:auto;text-decoration:none;opacity:.5;cursor:pointer}
+.fl .pin [contenteditable]{outline:0;border-bottom:1px dashed rgba(15,25,35,.35);-webkit-user-select:text;user-select:text}
+.fl .pane[data-pane=el].on{display:flex;flex-direction:column;gap:5px;padding-bottom:9px}
+.fl .eb{display:flex;align-items:center;gap:6px;min-width:0;border:1px solid rgba(15,25,35,.3);border-radius:8px;background:rgba(255,255,255,.4);padding:0 8px;height:27px;font-size:11px}
+.fl .eh{flex:1;min-height:0;border:1px solid rgba(15,25,35,.3);border-radius:8px;background:rgba(255,255,255,.4);padding:5px 7px;display:flex;flex-direction:column;gap:5px}
+.fl .eht{display:flex;align-items:center;gap:5px}.fl .eht .nm{flex:1;min-width:0}
+.fl .sq{width:21px;height:21px;padding:0;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:500;flex:none}
+.fl .crumb{margin:0;flex:1;min-height:21px;border:1px dashed rgba(15,25,35,.4);border-radius:6px;padding:3px 6px;font-size:10px;line-height:1.5;background:rgba(255,255,255,.35)}
+.fl .crumb .ds{padding:0 2px;border:0}.fl .crumb .cur{font-weight:700}
+.fl .esz{gap:5px;font-size:11px}.fl .esz b{font-size:12px}.fl .esz .el{color:rgba(15,25,35,.5)}
+.fl .esz .hr{position:relative;flex:1;max-width:30px;height:1px;background:rgba(15,25,35,.5)}
+.fl .esz .hr:before,.fl .esz .hr:after{content:"";position:absolute;top:-3px;width:1px;height:7px;background:rgba(15,25,35,.5)}.fl .esz .hr:before{left:0}.fl .esz .hr:after{right:0}
+.fl .esz{padding:0}.fl .esz .eg{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0}.fl .esz u{flex:none;width:1px;height:16px;background:rgba(15,25,35,.4)}
+.fl .ecol{display:grid;grid-template-columns:1fr 1fr;gap:5px}.fl .ecol .eb{padding:0 6px;gap:5px;justify-content:center}.fl .ecol .sw{margin:0;width:12px;height:12px;flex:none}
+.fl .efont b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}.fl .efont .n{font-style:normal;flex:none}
+.fl .pane[data-pane=el] .claude{margin:auto 0 0;padding:6px 0;border-radius:9px}
+.fl .bot{position:absolute;left:0;right:0;bottom:9px}
+.fl .btns3{display:flex;gap:5px}.fl .btns3 .fbt{flex:1;text-align:center;border-radius:9px;font-weight:500;padding:3px 0}
+.fl .claude{text-align:center;border-radius:9px;margin-bottom:5px;display:block}
+.fl .css{background:rgba(15,25,35,.08);border-radius:8px;padding:4px 7px;line-height:1.4;min-height:30px;color:rgba(15,25,35,.7);max-height:50px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fl .panel{left:0}
+html,body{width:auto!important;height:auto!important;overflow:visible!important;background:#fff!important}
+body{margin:0;padding:6px;font:12px -apple-system,system-ui,sans-serif;color:#333}
+.wrap{display:flex;flex-wrap:wrap;gap:22px 24px}
+.o{width:232px}.o h3{font-size:13px;margin:0 0 2px}.o p{font-size:11.5px;color:#666;margin:0 0 8px;min-height:48px;line-height:1.35}
+.o .fl{position:relative;inset:auto;width:232px;height:92px;background:linear-gradient(#e3e9f1,#d9e1ea);border-radius:14px 14px 0 0;overflow:hidden}
+.o .fl .panel{left:0;top:0;width:232px;height:130px;right:auto}
+.o .pane{left:10px;right:10px;bottom:auto}
+.ul,.qp,.ic,.ft{display:flex;height:26px}
+/* A underline */
+.ul{border-bottom:1.5px solid rgba(15,25,35,.22);gap:0;height:28px;margin:-0px -0px 8px}
+.ul span{flex:1;text-align:center;font-size:11.5px;font-weight:500;color:rgba(15,25,35,.6);padding-top:5px;position:relative;cursor:pointer}
+.ul span.on{color:#0f1923;font-weight:700}.ul span.on:after{content:"";position:absolute;left:14%;right:14%;bottom:-1.5px;height:2.5px;border-radius:2px;background:#0f1923}
+/* B quiet pills */
+.qp{gap:4px;margin-bottom:8px}
+.qp span{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:13px;font-size:11.5px;font-weight:500;color:rgba(15,25,35,.62);background:rgba(15,25,35,.06);cursor:pointer}
+.qp span.on{background:#0f1923;color:#fff;font-weight:650;background:rgba(15,25,35,.88)}
+.qp em{font-style:normal;font:700 9px/14px -apple-system,sans-serif;min-width:14px;height:14px;border-radius:7px;background:#2f6df0;color:#fff;text-align:center}
+/* C folder tabs */
+.ft{gap:3px;margin:0 0 -1.5px;height:28px;align-items:flex-end;position:relative;z-index:1}
+.ft span{flex:1;text-align:center;height:24px;line-height:24px;font-size:11.5px;font-weight:500;color:rgba(15,25,35,.6);border:1.5px solid rgba(15,25,35,.3);border-bottom:0;border-radius:9px 9px 0 0;background:rgba(15,25,35,.06);cursor:pointer}
+.ft span.on{height:28px;line-height:28px;color:#0f1923;font-weight:700;background:#eef1f6;border-color:rgba(15,25,35,.5)}
+.ft + .eb{border-radius:0 0 9px 9px;border-color:rgba(15,25,35,.5);margin-top:0!important;background:#eef1f6}
+/* D icons */
+.ic{gap:4px;margin-bottom:8px}
+.ic span{flex:none;width:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:13px;border:1.5px solid rgba(15,25,35,.45);background:rgba(255,255,255,.35);color:rgba(15,25,35,.75);cursor:pointer}
+.ic span.on{flex:1;width:auto;background:rgba(15,25,35,.88);border-color:rgba(15,25,35,.88);color:#fff;font-size:11.5px;font-weight:650}
+.ic span svg path,.ic span svg circle{vector-effect:non-scaling-stroke}
+</style></head><body><div class="wrap"><div class="o"><h3>A · Underline</h3><p>Plain text labels. The current tab is bold with a dark underline. No outlines at all, the lightest look.</p><div class="fl"><div class="a bx panel"><div class="pane" style="display:block;top:7px"><div class="ul"><span>Element</span><span>Tweak</span><span class="on">Code</span></div><div class="eb" style="height:34px;margin-top:0px;justify-content:space-between;padding:0 9px"><b class="nm">[ Element name ]</b><span class="n" style="font-style:normal">2 changes</span></div></div></div></div></div><div class="o"><h3>B · Quiet pills</h3><p>Soft grey pills with no outline. Only the current tab is dark. Room for a small badge, like the number of Tweak changes.</p><div class="fl"><div class="a bx panel"><div class="pane" style="display:block;top:7px"><div class="qp"><span>Element</span><span>Tweak<em>2</em></span><span class="on">Code</span></div><div class="eb" style="height:34px;margin-top:0px;justify-content:space-between;padding:0 9px"><b class="nm">[ Element name ]</b><span class="n" style="font-style:normal">2 changes</span></div></div></div></div></div><div class="o"><h3>C · Folder tabs</h3><p>The current tab is joined to the box below it, like a file tab. Makes it clear the content belongs to that tab.</p><div class="fl"><div class="a bx panel"><div class="pane" style="display:block;top:7px"><div class="ft"><span>Element</span><span>Tweak</span><span class="on">Code</span></div><div class="eb" style="height:34px;margin-top:0px;justify-content:space-between;padding:0 9px"><b class="nm">[ Element name ]</b><span class="n" style="font-style:normal">2 changes</span></div></div></div></div></div><div class="o"><h3>D · Icons</h3><p>Each tab has an icon. Only the current tab shows its name, so the others shrink and the bar stays uncrowded.</p><div class="fl"><div class="a bx panel"><div class="pane" style="display:block;top:7px"><div class="ic"><span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2.5 1.5l7 3.2-3 1.1-1.1 3z"/></svg></span><span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1.5 3.5h9M1.5 8.5h9"/><circle cx="4" cy="3.5" r="1.3" fill="#fff"/><circle cx="8" cy="8.5" r="1.3" fill="#fff"/></svg></span><span class="on"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3L1.5 6 4 9M8 3l2.5 3L8 9"/></svg> Code</span></div><div class="eb" style="height:34px;margin-top:0px;justify-content:space-between;padding:0 9px"><b class="nm">[ Element name ]</b><span class="n" style="font-style:normal">2 changes</span></div></div></div></div></div></div></body></html>

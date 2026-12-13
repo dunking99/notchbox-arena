@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Claude Web Devices Design - Finished v2</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; font: 14px/1.4 -apple-system, "SF Pro Text", system-ui, sans-serif; background: #15151a; color: #eee; padding: 24px; display: flex; justify-content: center; align-items: center; }
+
+  /* Wallpaper & notch glass container */
+  .desk { position: relative; width: 880px; padding: 40px; border-radius: 16px; overflow: hidden;
+          background: radial-gradient(circle at 20% 20%, #ff9a76 0, transparent 45%), radial-gradient(circle at 80% 70%, #4a49d6 0, transparent 50%), #2b2b3a; }
+  .notch { width: 186px; height: 32px; margin: 0 auto; background: #000; border-radius: 0 0 14px 14px; }
+  .box { position: relative; width: 800px; min-height: 172px; border-radius: 0 0 22px 22px; overflow: hidden;
+         background: rgba(255,255,255,.18); backdrop-filter: blur(30px) saturate(1.6); box-shadow: 0 0 0 .5px rgba(255,255,255,.4), 0 20px 50px rgba(0,0,0,.35); }
+  .box.dark { background: rgba(20,20,24,.55); }
+
+  /* Theme variables */
+  body.v5 { --card:rgba(255,255,255,.52); --card-edge:rgba(255,255,255,.5); --track:rgba(0,0,0,.1); }
+  body.v6 { --card:rgba(255,255,255,.14); --card-edge:rgba(255,255,255,.12); --track:rgba(255,255,255,.15); }
+
+  /* Lab Grid Container */
+  .hm { position: relative; inset: 0; height: 171px; padding: 12px; display: flex; gap: 16px; }
+
+  /* The Card */
+  .card { 
+    position: relative; 
+    width: 378.66px; 
+    height: 91.82px; 
+    background: var(--card); 
+    border-radius: 14px; 
+    box-shadow: 0 0 0 .5px var(--card-edge); 
+    overflow: hidden; 
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  /* Quadrant Container */
+  .quad {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+    padding: 8px; /* Slightly reduced padding to give rings more room */
+  }
+
+  /* --- NEW SVG Ring Styles --- */
+  .ring-wrap {
+    position: relative;
+    width: 80%; 
+    height: 80%; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .ring-wrap svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+     transform: rotate(-90deg); /* Starts at 12 o'clock and fills clockwise; the empty part grows counter-clockwise from 12 */
+  }
+
+  .ring-wrap .track {
+    fill: none;
+    stroke-width: 3.5;
+    stroke: var(--track);
+  }
+
+  .ring-wrap .progress {
+    fill: none;
+    stroke: #30d158; /* Apple Green */
+    stroke-width: 3.5;
+    stroke-linecap: round;
+   /* Each device sets its own percentage with its SVG stroke-dasharray attribute. */
+  }
+
+  .ring-wrap img {
+    width: 55%; 
+    height: 55%;
+    object-fit: contain;
+    filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.15));
+    z-index: 2;
+  }
+
+  /* --- Temporary Apple-style charging indicators: remove this block and four spans to disable --- */
+  .charging-indicator {
+    position: absolute;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* A tiny CSS-drawn bolt sits over the ring at 12 o'clock. */
+  .charging-bolt {
+    top: -3%;
+    left: 50%;
+    width: 9px;
+    height: 15px;
+    transform: translateX(-50%);
+    background: #f5f7fb;
+    clip-path: polygon(58% 0, 0 58%, 38% 58%, 24% 100%, 100% 38%, 60% 38%);
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .65));
+  }
+
+  /* Supplied Apple charging assets for quadrants 2-4. */
+  .ring-wrap > img.charging-asset {
+    top: 0;
+    left: 50%;
+    width: 8px !important;
+    height: 11px !important;
+    max-width: 8px !important;
+    max-height: 11px !important;
+    object-fit: fill;
+    transform: translateX(-50%);
+    filter: none;
+  }
+  /* --------------------------- */
+
+  /* Apple-style charging bolt: white, seated in the ring gap at 12 o'clock */
+  .ring-wrap > .chg-apple { position: absolute; left: 50%; top: 5.8%; width: 9px; height: 14px; transform: translate(-50%, -50%); color: #fff; z-index: 3; pointer-events: none; filter: drop-shadow(0 0 1px rgba(0,0,0,.45)); }
+  .ring-wrap > .chg-apple svg { position: static; inset: auto; transform: none; width: 100%; height: 100%; display: block; }
+
+  .ring-wrap > .chg-apple.ko { width: 8px; height: 13px; filter: none; }
+
+  .ring-wrap > .chg-apple.ol { width: 6.2px; height: 9.92px; filter: none; }
+
+  /* Row 3 charging toggle */
+  #row3 .track, #row3 .progress { transition: stroke-dasharray .4s ease, stroke-dashoffset .4s ease; }
+  #row3 .chg-apple { transition: opacity .3s ease; }
+  #row3.unplugged .chgq .track { stroke-dasharray: 100, 100; stroke-dashoffset: 0; stroke-linecap: butt !important; }
+  #row3.unplugged .chgq .progress { stroke-dasharray: var(--p) 100; stroke-dashoffset: 0; }
+  #row3.unplugged .chgq .chg-apple { opacity: 0; }
+  .tog { position: absolute; top: 9px; left: 40px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: rgba(255,255,255,.9); cursor: pointer; user-select: none; }
+  .tog input { position: absolute; opacity: 0; pointer-events: none; }
+  .tog .sw { width: 30px; height: 18px; border-radius: 9px; background: rgba(255,255,255,.28); position: relative; transition: background .2s; }
+  .tog .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .tog input:checked + .sw { background: #30d158; }
+  .tog input:checked + .sw::after { transform: translateX(12px); }
+
+  /* iPhone icon size picker (area % of ring interior; 14% = original size, default now 30%) */
+  .hm .ring-wrap img { transition: transform .2s ease; }
+  .hm .ring-wrap img[alt="iPhone"] { transform: scale(var(--ip, 1.464)); }
+  .hm .ring-wrap img[alt="AirPods Case"] { transform: scale(var(--ic, 1)); }
+  .hm .ring-wrap img[alt="AirPods"] { transform: scale(var(--ia, 1)); }
+  .hm:not(#row4) .ring-wrap img[alt="Mac"] { transform: scale(var(--mo, 1)); }
+  #row4 .ring-wrap img[alt="Mac"] { transform: scale(var(--mn, 1)); }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .ctl { width: 880px; padding: 12px 16px; border-radius: 14px; background: rgba(255,255,255,.06); color: rgba(255,255,255,.9); font-size: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .ctl .tog { position: static; }
+
+
+  .quad { position: relative; }
+
+  /* Three-device card: 3 equal columns; keep ring/icon size identical to the 4-device card */
+  .card.three { grid-template-columns: repeat(3, 1fr); }
+  .card.three .ring-wrap { width: 62.93px; }
+
+  /* Five-device card: 5 equal columns; rings and icons keep the same size as in the 4-device card */
+  .card.five { grid-template-columns: repeat(5, 1fr); }
+  .card.five .quad { padding: 8px 0; }
+  .card.five .ring-wrap { width: 62.93px; flex: none; }
+
+  /* Five-device card, equal spacing: six identical gaps (left edge, 4 between, right edge) around five 62.93px boxes */
+  .card.five-eq { display: flex; justify-content: space-evenly; }
+  .card.five-eq .quad { width: 62.93px; flex: none; padding: 8px 0; }
+  .card.five-eq .ring-wrap { width: 62.93px; flex: none; }
+
+  /* Five-device card, equal VISIBLE spacing: all six gaps between circle outer edges (and card edges) = 13.5027px */
+  /* 3 devices, all four visible gaps (2 sides + 2 between) equal: (378.66 - 3*59.5288)/4 = 50.0184 */
+  .card.three-eq { display: flex; justify-content: center; gap: 46.6172px; }
+  .card.three-eq .quad { width: 62.93px; flex: none; padding: 8px 0; }
+  .card.three-eq .ring-wrap { width: 62.93px; flex: none; }
+  .card.five-vis { display: flex; justify-content: center; gap: 10.1015px; }
+  .card.five-vis .quad { width: 62.93px; flex: none; padding: 8px 0; }
+  .card.five-vis .ring-wrap { width: 62.93px; flex: none; }
+
+  .rowtag { position: absolute; left: 400px; top: 12px; z-index: 5; font: 700 22px/1 -apple-system, "SF Pro Display", system-ui, sans-serif; color: rgba(255,255,255,.95); text-shadow: 0 1px 3px rgba(0,0,0,.35); }
+
+  /* Headphones/AirPods group: a backdrop behind devices 3-5 only. Absolutely positioned, so it does not move or resize anything. */
+  .card .grp { position: absolute; left: 152.6px; top: 9.5px; width: 220.8px; height: 72.8px; border-radius: 20px;
+               background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.08));
+               box-shadow: 0 0 0 .5px rgba(255,255,255,.5), inset 0 1px 0 rgba(255,255,255,.35); pointer-events: none; }
+
+  /* Group-box ideas for devices 3-5 (case, AirPods, Max). All absolutely positioned behind the circles: nothing else moves. */
+  .grp.g2 { left: 152.6px; top: 9.5px; width: 220.8px; height: 72.8px; border-radius: 20px; background: rgba(24,24,32,.22);
+            box-shadow: inset 0 1px 3px rgba(0,0,0,.25), 0 0 0 .5px rgba(255,255,255,.25); }
+  .grp.g3 { left: 152.6px; top: 9.5px; width: 220.8px; height: 72.8px; border-radius: 20px; background: transparent;
+            box-shadow: 0 0 0 .75px rgba(255,255,255,.75); overflow: visible; }
+  .grp.g3 i { position: absolute; left: 50%; top: -4.5px; transform: translateX(-50%); padding: 1.5px 5px; border-radius: 6px; font: 700 6px/1 -apple-system, system-ui, sans-serif;
+              letter-spacing: .1em; font-style: normal; color: rgba(70,50,50,.8); background: rgba(255,255,255,.75); }
+  .grp.g4 { left: 159.6px; top: 82px; width: 206.8px; height: 4.5px; border: .75px solid rgba(255,255,255,.85); border-top: 0; border-radius: 0 0 3px 3px; background: none; box-shadow: none; }
+  .grp.g5 { left: 0; top: 0; width: 100%; height: 100%; background: none; box-shadow: none; border-radius: 0; }
+  .grp.g5 .disc { position: absolute; transform: none; top: 12.41px; width: 67px; height: 67px; border-radius: 50%;
+                  background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.30), rgba(255,255,255,.10)); box-shadow: 0 0 0 .5px rgba(255,255,255,.5), 0 2px 6px rgba(0,0,0,.08); }
+
+  .togrow { display: flex; gap: 28px; align-items: center; }
+
+  /* White-background preview: plain white wallpaper, light frosted cards like the macOS Devices widget */
+  body.whitebg.v5, body.whitebg.v6 { --card: var(--wcard, #f0f2f6); --card-edge: rgba(0,0,0,.08); --track: rgba(0,0,0,.09); --label: rgba(0,0,0,.62); --bolt-edge: rgba(255,255,255,.95); }
+  body.whitebg .desk { background: #fff; }
+  body.whitebg .box, body.whitebg .box.dark { background: #fff; backdrop-filter: none; box-shadow: 0 0 0 .5px rgba(0,0,0,.1), 0 10px 30px rgba(0,0,0,.08); }
+  body.whitebg .rowtag { color: rgba(0,0,0,.55); text-shadow: none; }
+  body.whitebg .card .grp { background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.02)); box-shadow: 0 0 0 .5px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+
+  .seg { display: flex; align-items: center; gap: 4px; font-size: 12px; color: rgba(255,255,255,.9); }
+  .seg .seglab { margin-right: 4px; }
+  .seg button { font: inherit; color: rgba(255,255,255,.85); background: rgba(255,255,255,.14); border: 0; border-radius: 9px; padding: 3px 10px; cursor: pointer; }
+  .seg button.on { background: #fff; color: #111; font-weight: 600; }
+
+  /* --- Charging indicator lab --- */
+  .stage { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; justify-content: center; }
+  body.v5 { --edge: rgba(255,255,255,.95); --label: rgba(0,0,0,.62); }
+  body.v6 { --edge: rgba(20,20,24,.95); --label: rgba(255,255,255,.7); }
+  .lab { width: 800px; padding: 16px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .cell { position: relative; height: 118px; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 .5px var(--card-edge);
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; }
+  .cap { font-size: 10px; line-height: 1.2; color: var(--label); text-align: center; padding: 0 6px; }
+  .cap b { font-weight: 700; margin-right: 2px; }
+  .rw { position: relative; width: 60px; height: 60px; }
+  .rw > svg.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+  .rw .track { fill: none; stroke: var(--track); stroke-width: 3.5; }
+  .rw .prog { fill: none; stroke: var(--c); stroke-width: 3.5; stroke-linecap: round; }
+  .rw .ic { position: absolute; left: 50%; top: 50%; width: 33px; height: 33px; object-fit: contain; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 4px rgba(0,0,0,.15)); }
+  .rw .ic.up { width: 30px; height: 30px; top: 44%; }
+  .rw .ic.dim { opacity: .35; }
+  .bolt { display: block; width: 100%; height: 100%; overflow: visible; }
+  .b { position: absolute; color: var(--c); pointer-events: none; }
+  .b.outl .bolt { stroke: var(--edge); stroke-width: 1.6; paint-order: stroke; stroke-linejoin: round; }
+  .b.apple { color: #fff; filter: drop-shadow(0 0 1px rgba(0,0,0,.45)); }
+  .b.over { filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+  .disc { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--c); color: #fff; transform: translate(-50%, -50%);
+          box-shadow: 0 0 0 1.5px var(--edge); display: grid; place-items: center; }
+  .disc .bolt { width: 7px; height: 11px; }
+  .tip { position: absolute; inset: 0; transform: rotate(calc(var(--a) * 1deg)); pointer-events: none; }
+  .tip .dot { position: absolute; left: 50%; top: 5.8%; width: 17px; height: 17px; margin: -8.5px 0 0 -8.5px; border-radius: 50%;
+              background: var(--c); color: #fff; display: grid; place-items: center; transform: rotate(calc(var(--a) * -1deg)); box-shadow: 0 0 0 1.5px var(--edge); }
+  .tip .dot.white { background: #fff; color: var(--c); box-shadow: 0 0 0 .5px rgba(0,0,0,.15), 0 1px 3px rgba(0,0,0,.25); }
+  .tip .dot .bolt { width: 7px; height: 11px; }
+  .pill { position: absolute; left: 50%; top: 58px; transform: translate(-50%, -50%); height: 15px; padding: 0 6px 0 5px; border-radius: 8px; display: flex; align-items: center; gap: 2px;
+          background: rgba(24,24,28,.78); backdrop-filter: blur(6px); color: #fff; font: 700 9px/1 -apple-system, system-ui, sans-serif; box-shadow: 0 0 0 .5px rgba(255,255,255,.3); }
+  .pill .bolt { width: 5px; height: 8px; color: var(--c); }
+  .glow .prog { animation: glow 2s ease-in-out infinite; }
+  @keyframes glow { 0%,100% { filter: drop-shadow(0 0 0 transparent); } 50% { filter: drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 8px var(--c)); } }
+  .sweep { fill: none; stroke: #fff; stroke-opacity: .65; stroke-width: 3.5; stroke-linecap: butt; animation: sweep 2.2s ease-in-out infinite; }
+  @keyframes sweep { from { stroke-dashoffset: 9; } to { stroke-dashoffset: calc(9 - var(--p)); } }
+  .stripes { fill: none; stroke: #fff; stroke-opacity: .4; stroke-width: 3.5; stroke-dasharray: 1.2 2.4; animation: march 1.2s linear infinite; }
+  @keyframes march { to { stroke-dashoffset: -3.6; } }
+  .ripple { position: absolute; inset: 1px; border-radius: 50%; border: 1.5px solid var(--c); opacity: 0; animation: ripple 2.4s ease-out infinite; pointer-events: none; }
+  .ripple.r2 { animation-delay: 1.2s; }
+  @keyframes ripple { 0% { transform: scale(1); opacity: .65; } 100% { transform: scale(1.38); opacity: 0; } }
+</style>
+</head>
+<body class="v5">
+
+<div class="stage">
+<div class="col">
+<div class="ctl">
+  <div class="togrow">
+  <label class="tog"><input type="checkbox" id="chgToggle" checked><span class="sw"></span><span id="chgLabel">Row 1: charging</span></label>
+  <div class="seg" id="bgSeg" role="group" aria-label="Background">
+    <span class="seglab">Background</span>
+    <button type="button" data-bg="orig" class="on">Original</button>
+    <button type="button" data-bg="f0f2f6">#f0f2f6</button>
+    <button type="button" data-bg="eff4f7">#eff4f7</button>
+  </div>
+  </div>
+</div>
+<div class="desk" id="desk">
+  <div class="notch"></div>
+  <div class="box" id="box">
+    <div class="hm" id="row3">
+      
+      <!-- The Box -->
+      <div class="card">
+        
+        <!-- Quadrant 1: Mac (84%) -->
+        <div class="quad chgq" style="--p:45">
+          <div class="ring-wrap">
+             <svg viewBox="0 0 36 36">
+               <circle class="track" cx="18" cy="18" r="15.9155" stroke-dasharray="87, 100" stroke-dashoffset="-6.5" style="stroke-linecap: round;"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="38.50, 100" stroke-dashoffset="-6.5"></circle>
+             </svg>
+             <img src="MacBookAir2_Normal@2x 2.png" alt="Mac"><span class="chg-apple" aria-label="Charging" style="color: #30d158; filter: none;"><svg viewBox="0 0 10 16" overflow="visible"><path d="M6.4 0 0 9.2h4.1L3.3 16 10 6.6H5.9z" fill="currentColor"/></svg></span>
+           </div>
+        </div>
+
+        <!-- Quadrant 2: iPhone (62%) -->
+        <div class="quad chgq" style="--p:15">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155" stroke-dasharray="87, 100" stroke-dashoffset="-6.5" style="stroke-linecap: round;"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="8.50, 100" stroke-dashoffset="-6.5" style="stroke: #ff3b30;"></circle>
+             </svg>
+             <img src="iPhone16Pro_Normal@2x 2.png" alt="iPhone"><span class="chg-apple" aria-label="Charging" style="color: #ff3b30; filter: none;"><svg viewBox="0 0 10 16" overflow="visible"><path d="M6.4 0 0 9.2h4.1L3.3 16 10 6.6H5.9z" fill="currentColor"/></svg></span>
+           </div>
+        </div>
+
+        <!-- Quadrant 3: AirPods Case (90%) -->
+        <div class="quad">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="90, 100"></circle>
+             </svg>
+             <img src="B788_ProxCard_case-closed-charged_Normal@2x.png" alt="AirPods Case">
+           </div>
+        </div>
+
+        <!-- Quadrant 4: AirPods (60%) -->
+        <div class="quad">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="60, 100"></circle>
+             </svg>
+             <img src="ZZZZPackedAsset-2.0_Normal@2x.png" alt="AirPods">
+           </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="hm">
+      
+      <!-- The Box -->
+      <div class="card three">
+        
+        <!-- Quadrant 1: Mac (84%) -->
+        <div class="quad chgq" style="--p:45">
+          <div class="ring-wrap">
+             <svg viewBox="0 0 36 36">
+               <circle class="track" cx="18" cy="18" r="15.9155" stroke-dasharray="87, 100" stroke-dashoffset="-6.5" style="stroke-linecap: round;"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="38.50, 100" stroke-dashoffset="-6.5"></circle>
+             </svg>
+             <img src="MacBookAir2_Normal@2x 2.png" alt="Mac"><span class="chg-apple" aria-label="Charging" style="color: #30d158; filter: none;"><svg viewBox="0 0 10 16" overflow="visible"><path d="M6.4 0 0 9.2h4.1L3.3 16 10 6.6H5.9z" fill="currentColor"/></svg></span>
+           </div>
+        </div>
+
+        <!-- Quadrant 2: iPhone (62%) -->
+        <div class="quad chgq" style="--p:15">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155" stroke-dasharray="87, 100" stroke-dashoffset="-6.5" style="stroke-linecap: round;"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="8.50, 100" stroke-dashoffset="-6.5" style="stroke: #ff3b30;"></circle>
+             </svg>
+             <img src="iPhone16Pro_Normal@2x 2.png" alt="iPhone"><span class="chg-apple" aria-label="Charging" style="color: #ff3b30; filter: none;"><svg viewBox="0 0 10 16" overflow="visible"><path d="M6.4 0 0 9.2h4.1L3.3 16 10 6.6H5.9z" fill="currentColor"/></svg></span>
+           </div>
+        </div>
+
+        <!-- Quadrant 3: AirPods Case (90%) -->
+        <div class="quad">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="90, 100"></circle>
+             </svg>
+             <img src="B788_ProxCard_case-closed-charged_Normal@2x.png" alt="AirPods Case">
+           </div>
+        </div>
+
+        
+      </div>
+
+    </div>
+
+    <div class="hm">
+      
+      <!-- The Box -->
+      <div class="card three three-eq">
+        
+        <!-- Quadrant 1: Mac (84%) -->
+        <div class="quad chgq" style="--p:45">
+          <div class="ring-wrap">
+             <svg viewBox="0 0 36 36">
+               <circle class="track" cx="18" cy="18" r="15.9155" stroke-dasharray="87, 100" stroke-dashoffset="-6.5" style="stroke-linecap: round;"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="38.50, 100" stroke-dashoffset="-6.5"></circle>
+             </svg>
+             <img src="MacBookAir2_Normal@2x 2.png" alt="Mac"><span class="chg-apple" aria-label="Charging" style="color: #30d158; filter: none;"><svg viewBox="0 0 10 16" overflow="visible"><path d="M6.4 0 0 9.2h4.1L3.3 16 10 6.6H5.9z" fill="currentColor"/></svg></span>
+           </div>
+        </div>
+
+        <!-- Quadrant 2: iPhone (62%) -->
+        <div class="quad chgq" style="--p:15">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155" stroke-dasharray="87, 100" stroke-dashoffset="-6.5" style="stroke-linecap: round;"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="8.50, 100" stroke-dashoffset="-6.5" style="stroke: #ff3b30;"></circle>
+             </svg>
+             <img src="iPhone16Pro_Normal@2x 2.png" alt="iPhone"><span class="chg-apple" aria-label="Charging" style="color: #ff3b30; filter: none;"><svg viewBox="0 0 10 16" overflow="visible"><path d="M6.4 0 0 9.2h4.1L3.3 16 10 6.6H5.9z" fill="currentColor"/></svg></span>
+           </div>
+        </div>
+
+        <!-- Quadrant 3: AirPods Case (90%) -->
+        <div class="quad">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="90, 100"></circle>
+             </svg>
+             <img src="B788_ProxCard_case-closed-charged_Normal@2x.png" alt="AirPods Case">
+           </div>
+        </div>
+
+        
+      </div>
+
+    </div>
+
+    <div class="hm">
+      <span class="rowtag">B</span>
+      
+      <!-- The Box -->
+      <div class="card five-eq">
+        
+        <!-- Quadrant 1: Mac (84%) -->
+        <div class="quad chgq" style="--p:45">
+          <div class="ring-wrap">
+             <svg viewBox="0 0 36 36">
+               <circle class="track" cx="18" cy="18" r="15.9155" stroke-dasharray="87, 100" stroke-dashoffset="-6.5" style="stroke-linecap: round;"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="38.50, 100" stroke-dashoffset="-6.5"></circle>
+             </svg>
+             <img src="MacBookAir2_Normal@2x 2.png" alt="Mac"><span class="chg-apple" aria-label="Charging" style="color: #30d158; filter: none;"><svg viewBox="0 0 10 16" overflow="visible"><path d="M6.4 0 0 9.2h4.1L3.3 16 10 6.6H5.9z" fill="currentColor"/></svg></span>
+           </div>
+        </div>
+
+        <!-- Quadrant 2: iPhone (62%) -->
+        <div class="quad chgq" style="--p:15">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155" stroke-dasharray="87, 100" stroke-dashoffset="-6.5" style="stroke-linecap: round;"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="8.50, 100" stroke-dashoffset="-6.5" style="stroke: #ff3b30;"></circle>
+             </svg>
+             <img src="iPhone16Pro_Normal@2x 2.png" alt="iPhone"><span class="chg-apple" aria-label="Charging" style="color: #ff3b30; filter: none;"><svg viewBox="0 0 10 16" overflow="visible"><path d="M6.4 0 0 9.2h4.1L3.3 16 10 6.6H5.9z" fill="currentColor"/></svg></span>
+           </div>
+        </div>
+
+        <!-- Quadrant 3: AirPods Case (90%) -->
+        <div class="quad">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="90, 100"></circle>
+             </svg>
+             <img src="B788_ProxCard_case-closed-charged_Normal@2x.png" alt="AirPods Case">
+           </div>
+        </div>
+
+        <!-- Quadrant 4: AirPods (60%) -->
+        <div class="quad">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="60, 100"></circle>
+             </svg>
+             <img src="ZZZZPackedAsset-2.0_Normal@2x.png" alt="AirPods">
+           </div>
+        </div>
+
+        <!-- Quadrant 5: AirPods Max (80%) -->
+        <div class="quad">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="80, 100"></circle>
+             </svg>
+             <img src="ProxCard_status_Normal@2x.png" alt="AirPods Max">
+           </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="hm">
+      <span class="rowtag">B</span>
+      
+      <!-- The Box -->
+      <div class="card five-eq">
+        <span class="grp" aria-hidden="true"></span>
+        
+        <!-- Quadrant 1: Mac (84%) -->
+        <div class="quad chgq" style="--p:45">
+          <div class="ring-wrap">
+             <svg viewBox="0 0 36 36">
+               <circle class="track" cx="18" cy="18" r="15.9155" stroke-dasharray="87, 100" stroke-dashoffset="-6.5" style="stroke-linecap: round;"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="38.50, 100" stroke-dashoffset="-6.5"></circle>
+             </svg>
+             <img src="MacBookAir2_Normal@2x 2.png" alt="Mac"><span class="chg-apple" aria-label="Charging" style="color: #30d158; filter: none;"><svg viewBox="0 0 10 16" overflow="visible"><path d="M6.4 0 0 9.2h4.1L3.3 16 10 6.6H5.9z" fill="currentColor"/></svg></span>
+           </div>
+        </div>
+
+        <!-- Quadrant 2: iPhone (62%) -->
+        <div class="quad chgq" style="--p:15">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155" stroke-dasharray="87, 100" stroke-dashoffset="-6.5" style="stroke-linecap: round;"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="8.50, 100" stroke-dashoffset="-6.5" style="stroke: #ff3b30;"></circle>
+             </svg>
+             <img src="iPhone16Pro_Normal@2x 2.png" alt="iPhone"><span class="chg-apple" aria-label="Charging" style="color: #ff3b30; filter: none;"><svg viewBox="0 0 10 16" overflow="visible"><path d="M6.4 0 0 9.2h4.1L3.3 16 10 6.6H5.9z" fill="currentColor"/></svg></span>
+           </div>
+        </div>
+
+        <!-- Quadrant 3: AirPods Case (90%) -->
+        <div class="quad">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="90, 100"></circle>
+             </svg>
+             <img src="B788_ProxCard_case-closed-charged_Normal@2x.png" alt="AirPods Case">
+           </div>
+        </div>
+
+        <!-- Quadrant 4: AirPods (60%) -->
+        <div class="quad">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="60, 100"></circle>
+             </svg>
+             <img src="ZZZZPackedAsset-2.0_Normal@2x.png" alt="AirPods">
+           </div>
+        </div>
+
+        <!-- Quadrant 5: AirPods Max (80%) -->
+        <div class="quad">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15.9155"></circle>
+               <circle class="progress" cx="18" cy="18" r="15.9155" stroke-dasharray="80, 100"></circle>
+             </svg>
+             <img src="ProxCard_status_Normal@2x.png" alt="AirPods Max">
+           </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+
+<script>
+  document.getElementById('chgToggle').addEventListener('change', (e) => {
+    document.getElementById('row3').classList.toggle('unplugged', !e.target.checked);
+    document.getElementById('chgLabel').textContent = e.target.checked ? 'Row 1: charging' : 'Row 1: not charging';
+  });
+  // Icon sizes are fixed (area % of ring interior): iPhone 30, AirPods case 45, AirPods 26, Mac 29
+  document.documentElement.style.setProperty('--ip', '1.464');
+  (function () {
+    const seg = document.getElementById('bgSeg');
+    const cards = { f0f2f6: '#f0f2f6', eff4f7: '#eff4f7' };
+    function apply(v) {
+      if (!(v === 'orig' || cards[v])) v = 'orig';
+      document.body.classList.toggle('whitebg', v !== 'orig');
+      if (cards[v]) document.body.style.setProperty('--wcard', cards[v]); else document.body.style.removeProperty('--wcard');
+      seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.bg === v));
+      try { localStorage.setItem('notchbox-bg', v); } catch (e) {}
+    }
+    let v = 'orig'; try { v = localStorage.getItem('notchbox-bg') || 'orig'; } catch (e) {}
+    apply(v);
+    seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) apply(b.dataset.bg); });
+  })();
+  // Toggle dark mode by pressing 'd'
+  addEventListener('keydown', (e) => {
+    if (e.key === 'd') {
+      document.body.classList.toggle('v6');
+      document.querySelectorAll('.box').forEach(b => b.classList.toggle('dark'));
+    }
+  });
+</script>
+</body>
+</html>
